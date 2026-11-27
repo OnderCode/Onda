@@ -16,7 +16,6 @@ namespace Onda;
 public partial class OndaGrid : OndaControl
 {
     const int ScrollW = 10, ResizeGrip = 5, CellPad = 12;
-    static readonly Regex NumFilter = new(@"^\s*(>=|<=|<>|>|<|=)\s*(-?[\d.,]+)\s*$", RegexOptions.Compiled);
 
     // Grup satırları açık sürümde hiç oluşmaz; bu alanları Onda Pro (gruplama) doldurur.
 #pragma warning disable CS0649
@@ -289,56 +288,33 @@ public partial class OndaGrid : OndaControl
         _ => null,
     };
 
-    static readonly CultureInfo Tr = new("tr-TR");
-
     /// <summary>
     /// Arama anahtarı: küçük harf + Türkçe karakterleri sadeleştirir (İ/I/ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c).
-    /// Harf harf çevrildiği için uzunluk değişmez; vurgulama konumu korunur.
+    /// Harf harf çevrildiği için uzunluk değişmez; vurgulama konumu korunur. (<see cref="OndaText.Fold"/>)
     /// </summary>
-    public static string Fold(string s)
-    {
-        var a = new char[s.Length];
-        for (int i = 0; i < s.Length; i++)
-        {
-            char ch = char.ToLower(s[i], Tr);
-            a[i] = ch switch
-            {
-                'ı' or 'i' or 'î' or 'ì' or 'í' => 'i',
-                'ş' => 's', 'ğ' => 'g', 'ü' or 'û' => 'u', 'ö' => 'o', 'ç' => 'c', 'â' or 'à' or 'á' => 'a',
-                _ => ch,
-            };
-        }
-        return new string(a);
-    }
+    public static string Fold(string s) => OndaText.Fold(s);
 
-    static bool Contains(string text, string foldedWord) => text.Length > 0 && Fold(text).Contains(foldedWord, StringComparison.Ordinal);
+    static bool Contains(string text, string foldedWord) => OndaText.Contains(text, foldedWord);
 
-    bool MatchFilter(OndaGridColumn col, object item)
+    /// <summary>Bir kolonun filtre ifadesi, satır satır yeniden çözülmesin diye bir kez hazırlanır.</summary>
+    readonly record struct ColumnFilter(OndaGridColumn Col, OndaNumberFilter? Number, string Folded);
+
+    static ColumnFilter PrepareFilter(OndaGridColumn col)
     {
         string f = col.FilterText.Trim();
-        if (f.Length == 0) return true;
-        if (col.IsNumeric)
-        {
-            var m = NumFilter.Match(f);
-            if (m.Success && double.TryParse(m.Groups[2].Value, NumberStyles.Number, CultureInfo.CurrentCulture, out var n))
-            {
-                var d = ToDouble(GetValue(col, item));
-                if (d == null) return false;
-                return m.Groups[1].Value switch
-                {
-                    ">" => d > n, "<" => d < n, ">=" => d >= n, "<=" => d <= n, "<>" => d != n, _ => Math.Abs(d.Value - n) < 0.0001,
-                };
-            }
-        }
-        return Contains(GetText(col, item), Fold(f));
+        OndaNumberFilter? num = col.IsNumeric && OndaFilter.TryParseNumber(f, CultureInfo.CurrentCulture, out var nf) ? nf : null;
+        return new ColumnFilter(col, num, OndaText.Fold(f));
     }
+
+    bool MatchFilter(ColumnFilter f, object item) =>
+        f.Number is { } n ? n.Matches(ToDouble(GetValue(f.Col, item))) : Contains(GetText(f.Col, item), f.Folded);
 
     /// <summary>Filtre, arama, sıralama ve gruplamayı yeniden uygular.</summary>
     public void ApplyView()
     {
         if (_editCol != null) CancelEdit();
         var selItem = SelectedItem;
-        var filters = VisibleColumns.Where(c => c.FilterText.Trim().Length > 0).ToList();
+        var filters = VisibleColumns.Where(c => c.FilterText.Trim().Length > 0).Select(PrepareFilter).ToList();
         var cols = VisCols;
         IEnumerable<object> q = _all;
         if (filters.Count > 0) q = q.Where(it => filters.All(f => MatchFilter(f, it)));

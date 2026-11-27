@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    Onda.Core: arayüzden bağımsız ortak mantık. WinForms, Blazor (Onda.Web) ve ileride diğer arayüzler aynı kodu kullanır.
+    netstandard2.0 sayesinde .NET Framework 4.8'de de çalışır; bu yüzden aralık (s[1..]) gibi yeni söz dizimleri kullanılmaz.
+  -->
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>Onda</RootNamespace>
+    <AssemblyName>Onda.Core</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+
+    <PackageId>Onda.Core</PackageId>
+    <Description>UI-independent core of Onda: Turkish ID/tax/IBAN/phone validation, Turkish-aware text folding and search, filter expressions (&gt;1000, &lt;&gt;0) and Turkish formatting. Shared by Onda.WinForms and Onda.Web.</Description>
+    <PackageTags>validation;tckn;vkn;iban;turkish;search;formatting</PackageTags>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Onda.Tests" />
+  </ItemGroup>
+
+</Project>

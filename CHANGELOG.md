@@ -2,6 +2,17 @@
 
 All notable changes to Onda are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- **Onda.Core** (.NET Standard 2.0 + .NET 8): UI-independent rules shared by WinForms and Blazor — `OndaRules` (TCKN, VKN, IBAN, phone, e-mail), `OndaText` (Turkish folding, multi-word search, highlight ranges), `OndaFilter` (`>1000`, `<>0` …), `OndaFormat`.
+- 37 new tests (91 in total).
+
+### Changed
+- `OndaValidate` (WinForms) and `Onda.Web.Core.OndaFormat` now delegate to Onda.Core; public API unchanged.
+- WinForms and Blazor grids share one search rule: every word must appear in at least one column (Blazor no longer matches across column boundaries).
+- WinForms grid parses each column filter once per view refresh instead of once per row.
+
 ## [0.4.0] — 2026-11-27
 
 ### Added

@@ -22,7 +22,7 @@
 
 WinForms is still where a huge amount of line-of-business software lives — but the stock controls look like 2005, and the modern alternatives are expensive commercial suites. Onda is a small, focused alternative:
 
-- **One DLL, zero dependencies.** No runtime, no designer packages, no license server.
+- **Zero third-party dependencies.** No runtime, no designer packages, no license server — just Onda and .NET.
 - **Dark and light theme in one line**, applied to every open window instantly.
 - **Built for data entry.** Keyboard-first grid, `Enter` moves to the next field, inputs that validate and format Turkish IDs, tax numbers, IBANs and phone numbers.
 - **Same design language on the web.** `Onda.Web` brings the same components to Blazor (Server, WebAssembly, MAUI Hybrid).
@@ -107,6 +107,14 @@ app.MapStaticAssets();
 <OndaStyles Accent="#E11D48" />
 ```
 
+## Architecture
+
+| Package | What it contains |
+|---|---|
+| `Onda.Core` | UI-independent logic shared by every UI: TCKN/VKN/IBAN/phone validation (`OndaRules`), Turkish-aware search and highlighting (`OndaText`), filter expressions (`OndaFilter`), Turkish formatting (`OndaFormat`). Targets .NET Standard 2.0 and .NET 8. |
+| `Onda.WinForms` | WinForms controls (rendering and input only). |
+| `Onda.Web` | Blazor components. Same rules as WinForms, because both use `Onda.Core`. |
+
 ## Onda Pro
 
 Onda is open core. Everything above is MIT. **Onda Pro** (WinForms) adds grid **grouping with group totals**, **Excel (xlsx) export**, **charts** and **KPI cards** — free for individuals, open-source projects and small companies. See [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda).
@@ -137,7 +145,7 @@ Requires the .NET 10 SDK (the library itself targets .NET 8 and .NET 10). Contri
 
 **Onda, WinForms ve Blazor için modern, temalı ve bağımlılıksız bir bileşen çatısıdır.** ERP ekranlarınızı standart WinForms kontrollerine dokunmadan, tek satırla koyu temaya geçebilen modern bir görünümle yazın.
 
-- **Tek DLL, sıfır bağımlılık.** Ek çalışma zamanı, tasarımcı paketi ya da lisans sunucusu yok.
+- **Sıfır dış bağımlılık.** Ek çalışma zamanı, tasarımcı paketi ya da lisans sunucusu yok; yalnız Onda ve .NET.
 - **Açık/koyu tema tek satır:** `OndaTheme.Apply(OndaThemeMode.Dark, renk)` bütün açık pencerelere anında uygulanır.
 - **Veri girişi için tasarlandı:** klavyeyle hızlı grid, Enter ile sonraki alan; **TCKN, VKN, IBAN, telefon** doğrulama ve biçimlendirme.
 - **Türkçe arama:** `ışık` yazınca `IŞIK` da bulunur; filtre satırında `>1000`, `<>0` gibi ifadeler.

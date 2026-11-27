@@ -1,5 +1,6 @@
 <Solution>
   <Folder Name="/src/">
+    <Project Path="src/Onda.Core/Onda.Core.csproj" />
     <Project Path="src/Onda.WinForms/Onda.WinForms.csproj" />
     <Project Path="src/Onda.Web/Onda.Web.csproj" />
   </Folder>

@@ -26,6 +26,7 @@ jobs:
 
       - name: Pack
         run: |
+          dotnet pack src/Onda.Core/Onda.Core.csproj -c Release --no-build -o artifacts
           dotnet pack src/Onda.WinForms/Onda.WinForms.csproj -c Release --no-build -o artifacts
           dotnet pack src/Onda.Web/Onda.Web.csproj -c Release --no-build -o artifacts
 

@@ -129,15 +129,12 @@
         get
         {
             IEnumerable<TItem> rows = Items ?? [];
-            var words = Fold(_search).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            var words = OndaText.Words(_search);
             if (words.Length > 0)
             {
+                // Kural WinForms grid'iyle aynı (Onda.Core): her kelime, aranabilir kolonlardan en az birinde geçmeli
                 var searchCols = _columns.Where(c => c.Searchable).ToList();
-                rows = rows.Where(r =>
-                {
-                    var hay = string.Join(" ", searchCols.Select(c => Fold(c.Text(r))));
-                    return words.All(hay.Contains);
-                });
+                rows = rows.Where(r => OndaText.MatchesAll(words, searchCols.Select(c => c.Text(r))));
             }
             if (_sortBy is { } s)
                 rows = _sortDesc ? rows.OrderByDescending(s.Raw, Comparer) : rows.OrderBy(s.Raw, Comparer);
@@ -199,48 +196,22 @@
 
     MarkupString Highlight(string text)
     {
-        var enc = System.Net.WebUtility.HtmlEncode(text);
-        var words = (_search ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        if (words.Length == 0 || text.Length == 0) return new MarkupString(enc);
-        var folded = Fold(text);
-        var marks = new bool[text.Length];
-        foreach (var w in words.Select(Fold))
-        {
-            var i = folded.IndexOf(w, StringComparison.Ordinal);
-            while (i >= 0 && w.Length > 0)
-            {
-                for (var k = i; k < i + w.Length && k < marks.Length; k++) marks[k] = true;
-                i = folded.IndexOf(w, i + w.Length, StringComparison.Ordinal);
-            }
-        }
+        var words = OndaText.Words(_search);
+        if (words.Length == 0 || text.Length == 0) return new MarkupString(System.Net.WebUtility.HtmlEncode(text));
         var sb = new System.Text.StringBuilder();
-        var open = false;
-        for (var i = 0; i < text.Length; i++)
+        int pos = 0;
+        foreach (var (start, length) in OndaText.Highlights(text, words))
         {
-            if (marks[i] && !open) { sb.Append("<mark>"); open = true; }
-            if (!marks[i] && open) { sb.Append("</mark>"); open = false; }
-            sb.Append(System.Net.WebUtility.HtmlEncode(text[i].ToString()));
+            sb.Append(System.Net.WebUtility.HtmlEncode(text.Substring(pos, start - pos)));
+            sb.Append("<mark>").Append(System.Net.WebUtility.HtmlEncode(text.Substring(start, length))).Append("</mark>");
+            pos = start + length;
         }
-        if (open) sb.Append("</mark>");
+        sb.Append(System.Net.WebUtility.HtmlEncode(text.Substring(pos)));
         return new MarkupString(sb.ToString());
     }
 
-    /// <summary>Türkçe harf duyarsız karşılaştırma için sadeleştirir (İ→i, ş→s ...). Uzunluk korunur.</summary>
-    internal static string Fold(string? s)
-    {
-        if (string.IsNullOrEmpty(s)) return "";
-        var chars = s.ToLower(OndaFormat.Tr).ToCharArray();
-        if (chars.Length != s.Length) chars = s.ToLowerInvariant().ToCharArray();
-        for (var i = 0; i < chars.Length; i++)
-        {
-            chars[i] = chars[i] switch
-            {
-                'ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u', 'â' => 'a', 'î' => 'i', 'û' => 'u',
-                _ => chars[i],
-            };
-        }
-        return new string(chars);
-    }
+    /// <summary>Türkçe harf duyarsız karşılaştırma için sadeleştirir (İ→i, ş→s ...). Uzunluk korunur. (Onda.Core)</summary>
+    internal static string Fold(string? s) => OndaText.Fold(s);
 
     async Task ExportAsync()
     {

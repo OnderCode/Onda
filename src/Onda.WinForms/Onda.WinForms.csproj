@@ -23,4 +23,9 @@
     <InternalsVisibleTo Include="Onda.Tests" />
   </ItemGroup>
 
+  <!-- Arayüzden bağımsız ortak mantık (doğrulama, arama, filtre, biçim) -->
+  <ItemGroup>
+    <ProjectReference Include="..\Onda.Core\Onda.Core.csproj" />
+  </ItemGroup>
+
 </Project>

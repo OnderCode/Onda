@@ -17,6 +17,7 @@
        (WebAssembly) ve telefonda (MAUI Blazor Hybrid) çalışır. -->
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.11" />
+    <ProjectReference Include="..\Onda.Core\Onda.Core.csproj" />
   </ItemGroup>
 
   <!-- CSS ve JS, statik dosya olarak _content/Onda.Web/ altından sunulur; sürüm parametresi için derlemeye de gömülür. -->
