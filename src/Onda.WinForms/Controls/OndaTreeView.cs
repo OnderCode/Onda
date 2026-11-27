@@ -234,7 +234,8 @@ public class OndaTreeView : OndaControl
 
     /// <summary>Aramada sonuç çıkmazsa gösterilen metin.</summary>
     [Category("Onda"), DefaultValue("Eşleşen kayıt yok")]
-    public string EmptyText { get; set; } = "Eşleşen kayıt yok";
+    public string EmptyText { get => _emptyText ?? OndaStrings.Current.NoMatches; set => _emptyText = value; }
+    string? _emptyText;
 
     /// <summary>Arama metni. Türkçe harf duyarsız; eşleşen düğümler ve ataları görünür, eşleşen kısım vurgulanır.</summary>
     [Category("Onda"), DefaultValue("")]

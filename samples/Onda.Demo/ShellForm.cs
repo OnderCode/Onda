@@ -27,6 +27,11 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(dash);
         _menu.Items.Add(new OndaMenuItem("Müşteriler", "", "cust") { Badge = DemoData.Customers.Count(c => c.Status == "Riskli").ToString() });
         _menu.Items.Add(new OndaMenuItem("Ürünler ve stok", "\uE7B8", "prod"));
+        _menu.Items.Add(OndaMenuItem.Header("Ekran yapı taşları"));
+        _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "", "crud"));
+        _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "", "tabs"));
+        _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "", "tree"));
+        _menu.Items.Add(new OndaMenuItem("Komut paleti", "", "palette") { Badge = "Ctrl+K" });
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
@@ -71,6 +76,10 @@ sealed class ShellForm : OndaForm
                 "prod" => new ProductsPage(),
                 "comp" => new ComponentsPage(),
                 "look" => new AppearancePage(),
+                "crud" => new CrudPage(),
+                "tabs" => new TabsPage(),
+                "tree" => new TreeWizardPage(),
+                "palette" => new PalettePage(),
 #if ONDA_PRO
                 _ => new DashboardPage(),
 #else

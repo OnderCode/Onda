@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace Onda;
 
@@ -43,7 +43,8 @@ public class OndaEditForm<T> : OndaForm where T : class
 
     /// <summary>Kaydedilmemiş değişiklik uyarısının metni.</summary>
     [Category("Onda"), DefaultValue("Kaydedilmemiş değişiklikler var. Çıkılsın mı?")]
-    public string UnsavedMessage { get; set; } = "Kaydedilmemiş değişiklikler var. Çıkılsın mı?";
+    public string UnsavedMessage { get => _unsaved ?? OndaStrings.Current.UnsavedChanges; set => _unsaved = value; }
+    string? _unsaved;
 
     /// <summary>Kaydet işleminden önce (doğrulama geçtikten sonra) gelir; <see cref="CancelEventArgs.Cancel"/> ile durdurulabilir.</summary>
     public event CancelEventHandler? Saving;
@@ -211,7 +212,7 @@ public class OndaEditForm<T> : OndaForm where T : class
     {
         if (!OndaValidate.All(this))
         {
-            OndaToast.Error("Kırmızı işaretli alanları düzeltin.", "Kaydedilemedi");
+            OndaToast.Error(OndaStrings.Current.FixInvalidFields, OndaStrings.Current.SaveFailed);
             return;
         }
         TrySave();

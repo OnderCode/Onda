@@ -82,13 +82,18 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 
 | WinForms (`Onda.WinForms`) | |
 |---|---|
-| `OndaGrid` | Virtual rendering, filter row with expressions (`>1000`, `<>0`), multi-word highlighted search, sorting, inline editing with change tracking and validation, totals, badge/progress/check cells, smooth scrolling, column resizing |
+| `OndaGrid` | Virtual rendering, filter row with expressions (`>1000`, `<>0`), multi-word highlighted search, sorting, inline editing with change tracking and validation, totals, badge/progress/check cells, smooth scrolling, column resizing, frozen columns, drag-to-reorder columns |
 | `OndaTextBox` | Text, password (reveal), integer, decimal, money, **TCKN, VKN, IBAN, phone, e-mail** — key filtering, formatting and validation |
 | `OndaLookup`, `OndaComboBox`, `OndaDatePicker` | Searchable multi-column lookup, type-to-jump combo, date picker with quick typing (`5` → 5th of this month) |
 | `OndaButton` | 8 styles, predefined actions (`OndaAction.Save`), shortcuts, badges, `Busy` state |
 | `OndaSwitch`, `OndaCheckBox`, `OndaRadio`, `OndaSegmented` | Animated selection controls |
 | `OndaSideMenu`, `OndaForm`, `OndaCard`, `OndaPanel` | App shell: grouped side menu, borderless Windows 11 window, cards |
 | `OndaToast`, `OndaMessageBox` | Notifications and themed dialogs |
+| `OndaListView`, `OndaEditForm<T>` | Ready-made CRUD screens: searchable list with New/Edit/Delete, and an edit form with field binding, dirty tracking, validation and "unsaved changes" guard |
+| `OndaTabs`, `OndaToolbar` | Tabs with closable pages, badges and scrolling; action toolbar with drop-down buttons and overflow menu |
+| `OndaTreeView` | Virtual tree with Turkish-aware search and highlighting, tri-state check boxes, keyboard navigation |
+| `OndaWizard` | Step-by-step wizard with step indicator and per-step validation |
+| `OndaCommandPalette` | `Ctrl+K` command palette: grouped, highlighted search over commands, pages and records |
 | `OndaTheme`, `OndaValidate` | Theme engine (mode, accent, corner radius) and form-wide validation |
 
 | Blazor (`Onda.Web`) | |

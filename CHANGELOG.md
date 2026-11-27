@@ -5,10 +5,12 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 ## [Unreleased]
 
 ### Added
+- **New WinForms components:** `OndaListView` + `OndaEditForm<T>` (ready-made CRUD screens), `OndaTabs`, `OndaToolbar`, `OndaTreeView`, `OndaWizard`, `OndaCommandPalette` (Ctrl+K). Each has a demo page and tests.
+- `OndaGrid`: `FrozenColumnCount` (frozen columns) and drag-to-reorder column headers (`AllowColumnReorder`, `ColumnsReordered`).
 - **Onda.Core** (.NET Standard 2.0 + .NET 8): UI-independent rules shared by WinForms and Blazor — `OndaRules` (TCKN, VKN, IBAN, phone, e-mail), `OndaText` (Turkish folding, multi-word search, highlight ranges), `OndaFilter` (`>1000`, `<>0` …), `OndaFormat`.
 - **`OndaDataView<TItem, TColumn>`** in Onda.Core: the grid data engine (column filters, multi-word search, stable sorting, totals) with no UI dependency. `OndaValues` holds the shared compare/number rules.
 - **`OndaStrings`** in Onda.Core: every user-visible text of the WinForms and Blazor components (action buttons, message boxes, toasts, validation messages, grid footer and filter hints, date picker, lookup, shell tooltips, Excel total row). Turkish by default, `OndaStrings.English()` built in, `With(...)` to override single texts.
-- 53 new tests (107 in total), including UI-free data engine tests.
+- 102 new tests (156 in total), including UI-free data engine tests.
 
 ### Changed
 - `OndaValidate` (WinForms) and `Onda.Web.Core.OndaFormat` now delegate to Onda.Core; public API unchanged.

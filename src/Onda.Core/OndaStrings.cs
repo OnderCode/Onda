@@ -69,6 +69,21 @@ public sealed class OndaStrings
         ExportVisibleRows = "Export visible rows to Excel",
         SheetName = "Sheet1",
 
+        Finish = "Finish",
+        UnsavedChanges = "You have unsaved changes. Close anyway?",
+        FixInvalidFields = "Fix the fields marked in red.",
+        SaveFailed = "Could not save",
+        DeleteConfirm = "Delete the selected record?\nThis cannot be undone.",
+        DeleteConfirmTitle = "Confirm delete",
+        ListFileName = "List",
+        ExcelExportedFormat = "{0:N0} records exported to Excel.",
+        ExcelReady = "Excel ready",
+
+        PalettePlaceholder = "Search commands, pages or records…",
+        NoResults = "No results",
+        RecentGroup = "Recent",
+        PaletteFooter = "↑↓ navigate    Enter select    Esc close",
+
         CollapseMenu = "Collapse menu",
         ExpandMenu = "Expand menu",
         ToggleTheme = "Light / dark theme",
@@ -162,6 +177,24 @@ public sealed class OndaStrings
     public string SearchPlaceholder { get; set; } = "Ara…";
     public string ExportVisibleRows { get; set; } = "Görünen satırları Excel'e aktar";
     public string SheetName { get; set; } = "Sayfa1";
+
+    // ---------------- Liste, form, sihirbaz ----------------
+    public string Finish { get; set; } = "Bitir";
+    public string UnsavedChanges { get; set; } = "Kaydedilmemiş değişiklikler var. Çıkılsın mı?";
+    public string FixInvalidFields { get; set; } = "Kırmızı işaretli alanları düzeltin.";
+    public string SaveFailed { get; set; } = "Kaydedilemedi";
+    public string DeleteConfirm { get; set; } = "Seçili kayıt silinsin mi?\nBu işlem geri alınamaz.";
+    public string DeleteConfirmTitle { get; set; } = "Silme onayı";
+    public string ListFileName { get; set; } = "Liste";
+    /// <summary>{0}: aktarılan kayıt sayısı.</summary>
+    public string ExcelExportedFormat { get; set; } = "{0:N0} kayıt Excel'e aktarıldı.";
+    public string ExcelReady { get; set; } = "Excel hazır";
+
+    // ---------------- Komut paleti ----------------
+    public string PalettePlaceholder { get; set; } = "Komut, sayfa ya da kayıt arayın…";
+    public string NoResults { get; set; } = "Sonuç yok";
+    public string RecentGroup { get; set; } = "Son kullanılanlar";
+    public string PaletteFooter { get; set; } = "↑↓ gezin    Enter seç    Esc kapat";
 
     // ---------------- Uygulama kabuğu ----------------
     public string CollapseMenu { get; set; } = "Menüyü daralt";

@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace Onda;
 
@@ -54,7 +54,7 @@ public class OndaListView : OndaPanel
         _excel.Click += (_, _) =>
         {
             var path = _grid.ExportExcelWithDialog(ExcelFileName);
-            if (path != null) OndaToast.Success($"{_grid.RowCount:N0} kayıt Excel'e aktarıldı.", "Excel hazır");
+            if (path != null) OndaToast.Success(OndaStrings.Format(OndaStrings.Current.ExcelExportedFormat, _grid.RowCount), OndaStrings.Current.ExcelReady);
         };
 #endif
 
@@ -91,15 +91,16 @@ public class OndaListView : OndaPanel
 
     /// <summary>Silme onayı metni.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string DeleteMessage { get; set; } = "Seçili kayıt silinsin mi?\nBu işlem geri alınamaz.";
+    public string DeleteMessage { get => _deleteMessage ?? OndaStrings.Current.DeleteConfirm; set => _deleteMessage = value; }
+    string? _deleteMessage, _deleteTitle, _excelName;
 
     /// <summary>Silme onayı başlığı.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string DeleteTitle { get; set; } = "Silme onayı";
+    public string DeleteTitle { get => _deleteTitle ?? OndaStrings.Current.DeleteConfirmTitle; set => _deleteTitle = value; }
 
     /// <summary>Excel dosyasının varsayılan adı (yalnız Pro).</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
-    public string ExcelFileName { get; set; } = "Liste";
+    public string ExcelFileName { get => _excelName ?? OndaStrings.Current.ListFileName; set => _excelName = value; }
 
     [Browsable(false)] public OndaButton NewButton => _new;
     [Browsable(false)] public OndaButton EditButton => _edit;

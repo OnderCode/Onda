@@ -75,7 +75,7 @@ public class OndaWizard : OndaPanel
     readonly OndaButton _next = new() { Action = OndaAction.Next, Width = 130 };
     readonly OndaButton _cancel = new() { Action = OndaAction.Cancel, Width = 110, Visible = false };
     int _index, _hoverStep = -1;
-    string _finishText = "Bitir";
+    string? _finishText;
     bool _showCancel;
 
     /// <summary>Adım değişince (ileri, geri ya da CurrentIndex ataması).</summary>
@@ -103,7 +103,7 @@ public class OndaWizard : OndaPanel
 
     /// <summary>Son adımdaki onay düğmesinin metni.</summary>
     [Category("Onda"), DefaultValue("Bitir")]
-    public string FinishText { get => _finishText; set { _finishText = value ?? "Bitir"; UpdateButtons(); } }
+    public string FinishText { get => _finishText ?? OndaStrings.Current.Finish; set { _finishText = value; UpdateButtons(); } }
 
     /// <summary>Sol altta İptal düğmesi.</summary>
     [Category("Onda"), DefaultValue(false)]

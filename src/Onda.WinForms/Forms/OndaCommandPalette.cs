@@ -53,13 +53,14 @@ public sealed class OndaCommandPalette : IMessageFilter
     /// <summary>Statik komutlar.</summary>
     public List<OndaCommand> Commands { get; } = new();
     /// <summary>Arama kutusu boşken görünen ipucu.</summary>
-    public string Placeholder { get; set; } = "Komut, sayfa ya da kayıt arayın…";
+    public string Placeholder { get => _placeholder ?? OndaStrings.Current.PalettePlaceholder; set => _placeholder = value; }
+    string? _placeholder, _emptyText, _recentText, _footerText;
     /// <summary>Sonuç çıkmazsa gösterilen metin.</summary>
-    public string EmptyText { get; set; } = "Sonuç yok";
+    public string EmptyText { get => _emptyText ?? OndaStrings.Current.NoResults; set => _emptyText = value; }
     /// <summary>Son kullanılanların grup başlığı.</summary>
-    public string RecentGroupText { get; set; } = "Son kullanılanlar";
+    public string RecentGroupText { get => _recentText ?? OndaStrings.Current.RecentGroup; set => _recentText = value; }
     /// <summary>Alt çubuktaki ipucu.</summary>
-    public string FooterText { get; set; } = "↑↓ gezin    Enter seç    Esc kapat";
+    public string FooterText { get => _footerText ?? OndaStrings.Current.PaletteFooter; set => _footerText = value; }
     /// <summary>En fazla gösterilecek sonuç sayısı.</summary>
     public int MaxResults { get; set; } = 50;
     /// <summary>Yazdıkça kayıt aramak için: yazılan metne göre ek komutlar döner.</summary>
@@ -79,7 +80,7 @@ public sealed class OndaCommandPalette : IMessageFilter
     /// Grup sırası komut listesindeki ilk görünüşe göredir.
     /// </summary>
     public static IReadOnlyList<OndaPaletteItem> Search(IEnumerable<OndaCommand> commands, string? text,
-        IEnumerable<OndaCommand>? recent = null, int maxResults = 50, string recentGroup = "Son kullanılanlar")
+        IEnumerable<OndaCommand>? recent = null, int maxResults = 50, string? recentGroup = null)
     {
         var all = commands.Distinct().ToList();
         var groupOrder = new Dictionary<string, int>();
@@ -90,7 +91,7 @@ public sealed class OndaCommandPalette : IMessageFilter
         if (words.Length == 0)
         {
             var rec = (recent ?? Enumerable.Empty<OndaCommand>()).Distinct().Take(5).ToList();
-            result.AddRange(rec.Select(c => new OndaPaletteItem(c, recentGroup)));
+            result.AddRange(rec.Select(c => new OndaPaletteItem(c, recentGroup ?? OndaStrings.Current.RecentGroup)));
             var rest = all.Where(c => !rec.Contains(c))
                 .Select((c, i) => (c, i)).OrderBy(x => groupOrder[x.c.Group ?? ""]).ThenBy(x => x.i);
             result.AddRange(rest.Select(x => new OndaPaletteItem(x.c, x.c.Group ?? "")));
