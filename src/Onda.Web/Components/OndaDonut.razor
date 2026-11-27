@@ -1,0 +1,61 @@
+<div class="o-donut-wrap @Class">
+    <svg width="@Size" height="@Size" viewBox="0 0 100 100" style="flex:none">
+        <circle cx="50" cy="50" r="38" fill="none" stroke="var(--o-surface-alt)" stroke-width="14" />
+        @{
+            var total = Slices.Sum(s => Math.Max(0, s.Value));
+            var start = -90.0;
+        }
+        @if (total > 0)
+        {
+            foreach (var s in Slices.Where(s => s.Value > 0))
+            {
+                var sweep = s.Value / total * 360;
+                <path d="@Arc(start, Math.Min(359.99, sweep))" fill="none" stroke="@s.Color" stroke-width="14"><title>@s.Name: @OndaFormat.Percent(s.Value / total)</title></path>
+                start += sweep;
+            }
+        }
+        <g><text x="50" y="@(string.IsNullOrEmpty(Caption) ? "55" : "51")" text-anchor="middle" class="o-donut-center" style="font-size:@(FitSize)px">@Center</text></g>
+        @if (!string.IsNullOrEmpty(Caption))
+        {
+            <g><text x="50" y="64" text-anchor="middle" style="font-size:8px;fill:var(--o-muted)">@Caption</text></g>
+        }
+    </svg>
+    @if (ShowLegend)
+    {
+        <div class="o-col" style="gap:8px;min-width:0;flex:1">
+            @foreach (var s in Slices)
+            {
+                <div class="o-row" style="gap:8px;flex-wrap:nowrap">
+                    <span style="width:10px;height:10px;border-radius:3px;background:@s.Color;flex:none"></span>
+                    <span class="o-ellipsis" style="flex:1">@s.Name</span>
+                    <span class="o-muted o-small">@(total > 0 ? OndaFormat.Percent(s.Value / total) : "")</span>
+                    <span class="o-strong">@(ValueFormat?.Invoke(s.Value) ?? s.Value.ToString("N0", OndaFormat.Tr))</span>
+                </div>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<OndaSlice> Slices { get; set; } = [];
+    [Parameter] public string? Center { get; set; }
+    [Parameter] public string? Caption { get; set; }
+    [Parameter] public int Size { get; set; } = 140;
+    [Parameter] public int CenterSize { get; set; } = 14;
+
+    // Uzun değerler halkanın içine sığsın: iç çap ~64 birim, karakter başına ~0,6 em.
+    int FitSize => (int)Math.Min(CenterSize, Math.Floor(60.0 / Math.Max(1, (Center ?? "").Length * 0.6)));
+    [Parameter] public bool ShowLegend { get; set; } = true;
+    [Parameter] public Func<double, string>? ValueFormat { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    static string Arc(double startDeg, double sweepDeg)
+    {
+        static (double, double) P(double deg) => (50 + 38 * Math.Cos(deg * Math.PI / 180), 50 + 38 * Math.Sin(deg * Math.PI / 180));
+        var (x1, y1) = P(startDeg);
+        var (x2, y2) = P(startDeg + sweepDeg);
+        var large = sweepDeg > 180 ? 1 : 0;
+        string F(double v) => v.ToString("0.###", CultureInfo.InvariantCulture);
+        return $"M{F(x1)},{F(y1)} A38,38 0 {large} 1 {F(x2)},{F(y2)}";
+    }
+}

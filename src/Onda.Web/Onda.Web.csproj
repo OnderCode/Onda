@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Onda.Web</RootNamespace>
+    <AssemblyName>Onda.Web</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <PackageId>Onda.Web</PackageId>
+    <Description>Onda for Blazor: modern, themeable, dependency-free components (app shell, grid with xlsx export, inputs, charts, modal, toast). Same design language and component names as Onda.WinForms. Works with Blazor Server, WebAssembly and MAUI Hybrid.</Description>
+    <PackageTags>blazor;ui;components;theme;dark-mode;grid;erp;turkish</PackageTags>
+  </PropertyGroup>
+
+  <!-- Yalnızca Blazor bileşen kütüphanesine bağlı: aynı dll sunucuda (Blazor Server), tarayıcıda
+       (WebAssembly) ve telefonda (MAUI Blazor Hybrid) çalışır. -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.11" />
+  </ItemGroup>
+
+  <!-- CSS ve JS, statik dosya olarak _content/Onda.Web/ altından sunulur; sürüm parametresi için derlemeye de gömülür. -->
+  <ItemGroup>
+    <EmbeddedResource Include="wwwroot\onda.css" LogicalName="Onda.Web.onda.css" />
+    <EmbeddedResource Include="wwwroot\onda.js" LogicalName="Onda.Web.onda.js" />
+  </ItemGroup>
+
+</Project>

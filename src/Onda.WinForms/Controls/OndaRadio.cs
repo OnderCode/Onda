@@ -1,0 +1,49 @@
+using System.ComponentModel;
+
+namespace Onda;
+
+/// <summary>Seçenek düğmesi. Aynı kapsayıcıda ve aynı GroupName'deki radiolardan yalnızca biri seçili olur.</summary>
+[ToolboxItem(true)]
+public class OndaRadio : OndaCheckableControl
+{
+    const int Size_ = 18;
+
+    [Category("Onda"), DefaultValue("")]
+    public string GroupName { get; set; } = "";
+
+    protected override void Toggle() => Checked = true;
+
+    protected override void OnCheckedChanged(EventArgs e)
+    {
+        if (Checked && Parent != null)
+            foreach (var r in Parent.Controls.OfType<OndaRadio>())
+                if (r != this && r.GroupName == GroupName) r.Checked = false;
+        base.OnCheckedChanged(e);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.Smooth();
+        var c = C;
+        var r = new RectangleF(1, (Height - Size_) / 2f, Size_, Size_);
+
+        if (Checked)
+        {
+            using var b = new SolidBrush(Enabled ? c.Primary : ColorX.Alpha(c.Primary, 100));
+            g.FillEllipse(b, r);
+            using var dot = new SolidBrush(Color.White);
+            g.FillEllipse(dot, RectangleF.Inflate(r, -5.5f, -5.5f));
+        }
+        else
+        {
+            using var b = new SolidBrush(c.Surface);
+            g.FillEllipse(b, r);
+            using var p = new Pen(IsHover && Enabled ? c.Primary : c.BorderStrong, 1.5f);
+            g.DrawEllipse(p, RectangleF.Inflate(r, -0.75f, -0.75f));
+        }
+
+        DrawFocus(g, r, Size_ / 2f);
+        DrawLabel(g, Size_ + 10);
+    }
+}

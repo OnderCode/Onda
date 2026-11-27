@@ -1,0 +1,10 @@
+* text=auto
+*.cs     text diff=csharp
+*.razor  text
+*.csproj text
+*.slnx   text
+*.md     text
+*.yml    text
+*.bat    text eol=crlf
+*.png    binary
+*.ico    binary

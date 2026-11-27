@@ -1,0 +1,14 @@
+<div class="o-empty @Class">
+    <div class="o-empty-icon"><OndaIcon Name="@Icon" /></div>
+    <div class="o-empty-title">@Title</div>
+    @if (!string.IsNullOrEmpty(Text)) { <div>@Text</div> }
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public string Icon { get; set; } = "inbox-outline";
+    [Parameter] public string Title { get; set; } = "Kayıt yok";
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

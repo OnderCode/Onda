@@ -1,0 +1,8 @@
+<svg class="o-icon @Class" viewBox="0 0 24 24" aria-hidden="true" style="@Style"><path d="@OndaIcons.Get(Name)" /></svg>
+
+@code {
+    /// <summary>Material Design Icons adı (ör. "content-save", "account-group").</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+}

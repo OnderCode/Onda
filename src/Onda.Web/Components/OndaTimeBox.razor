@@ -1,0 +1,23 @@
+<OndaFieldFrame Label="@Label" Required="Required" Error="@Error" Help="@Help" Icon="@Icon" Disabled="Disabled" Class="@Class" Style="@Style">
+    <input class="o-input" type="time" step="@(StepMinutes * 60)" disabled="@Disabled" value="@(Value?.ToString("HH:mm", CultureInfo.InvariantCulture))" @onchange="OnChange" />
+</OndaFieldFrame>
+
+@code {
+    [Parameter] public TimeOnly? Value { get; set; }
+    [Parameter] public EventCallback<TimeOnly?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string? Help { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public int StepMinutes { get; set; } = 5;
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    async Task OnChange(ChangeEventArgs e)
+    {
+        Value = TimeOnly.TryParse(e.Value?.ToString(), CultureInfo.InvariantCulture, out var t) ? t : null;
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

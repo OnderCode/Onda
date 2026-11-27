@@ -1,0 +1,50 @@
+@typeparam TItem
+@code {
+    [CascadingParameter] public OndaGrid<TItem>? Grid { get; set; }
+
+    [Parameter] public string Title { get; set; } = "";
+    /// <summary>Hücre değeri: sıralama, arama, toplam ve Excel bundan yapılır.</summary>
+    [Parameter] public Func<TItem, object?>? Value { get; set; }
+    [Parameter] public OndaColumnKind Kind { get; set; } = OndaColumnKind.Text;
+    /// <summary>CSS genişlik (ör. "120px"). Excel kolon genişliği de bundan hesaplanır.</summary>
+    [Parameter] public string? Width { get; set; }
+    [Parameter] public bool Total { get; set; }
+    [Parameter] public bool Sortable { get; set; } = true;
+    [Parameter] public bool Searchable { get; set; } = true;
+    [Parameter] public bool Export { get; set; } = true;
+    /// <summary>Rozet kolonlarında renk.</summary>
+    [Parameter] public Func<TItem, OndaTone>? Tone { get; set; }
+    /// <summary>Özel hücre görünümü. Değer yine sıralama/arama için kullanılır.</summary>
+    [Parameter] public RenderFragment<TItem>? Template { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    protected override void OnInitialized() => Grid?.AddColumn(this);
+
+    internal object? Raw(TItem item) => Value?.Invoke(item);
+
+    internal bool IsNumeric => Kind is OndaColumnKind.Number or OndaColumnKind.Money or OndaColumnKind.Percent or OndaColumnKind.Progress;
+
+    internal string Text(TItem item)
+    {
+        var v = Raw(item);
+        return Format(v);
+    }
+
+    internal string Format(object? v) => v switch
+    {
+        null => "",
+        bool b => b ? "Evet" : "Hayır",
+        _ when Kind == OndaColumnKind.Money => OndaFormat.Money(Convert.ToDecimal(v, CultureInfo.InvariantCulture)),
+        _ when Kind == OndaColumnKind.Number => Convert.ToDecimal(v, CultureInfo.InvariantCulture).ToString(v is int or long ? "N0" : "N2", OndaFormat.Tr),
+        _ when Kind is OndaColumnKind.Percent or OndaColumnKind.Progress => OndaFormat.Percent(Convert.ToDouble(v, CultureInfo.InvariantCulture)),
+        DateTime d when Kind == OndaColumnKind.DateTime => OndaFormat.DateTimeText(d),
+        DateTime d when Kind == OndaColumnKind.Time => OndaFormat.Time(d),
+        DateTime d => OndaFormat.Date(d),
+        DateOnly d => OndaFormat.Date(d),
+        TimeOnly t => t.ToString("HH:mm", OndaFormat.Tr),
+        IFormattable f => f.ToString(null, OndaFormat.Tr),
+        _ => v.ToString() ?? "",
+    };
+
+    internal double WidthPx => Width is { } w && w.EndsWith("px", StringComparison.Ordinal) && double.TryParse(w[..^2], NumberStyles.Number, CultureInfo.InvariantCulture, out var px) ? px : 140;
+}

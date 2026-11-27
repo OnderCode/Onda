@@ -1,0 +1,25 @@
+@typeparam TValue
+<div class="o-seg @(Block ? "block" : "") @Class">
+    @foreach (var item in Items)
+    {
+        var it = item;
+        <button type="button" class="o-seg-item @(EqualityComparer<TValue?>.Default.Equals(it.Value, Value) ? "on" : "")" @onclick="() => Select(it.Value)">
+            @if (!string.IsNullOrEmpty(it.Icon)) { <OndaIcon Name="@it.Icon" /> }
+            @it.Text
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue?> ValueChanged { get; set; }
+    [Parameter, EditorRequired] public IReadOnlyList<OndaOption<TValue>> Items { get; set; } = [];
+    [Parameter] public bool Block { get; set; }
+    [Parameter] public string? Class { get; set; }
+
+    async Task Select(TValue v)
+    {
+        Value = v;
+        await ValueChanged.InvokeAsync(v);
+    }
+}

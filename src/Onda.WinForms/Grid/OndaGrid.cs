@@ -1,0 +1,1298 @@
+using System.Collections;
+using System.ComponentModel;
+using System.Data;
+using System.Globalization;
+using System.Text.RegularExpressions;
+
+namespace Onda;
+
+/// <summary>
+/// Sanal çizimli veri tablosu: filtre satırı, çoklu kelime arama (vurgulu), sıralama,
+/// satır içi düzenleme ve değişiklik takibi, toplamlar, rozet/ilerleme/onay hücreleri,
+/// yumuşak kaydırma ve kolon boyutlandırma. List&lt;T&gt;, BindingList, DataTable destekler.
+/// Gruplama (grup toplamlarıyla) ve Excel'e aktarma Onda Pro'dadır.
+/// </summary>
+[ToolboxItem(true), DefaultEvent("RowActivated")]
+public partial class OndaGrid : OndaControl
+{
+    const int ScrollW = 10, ResizeGrip = 5, CellPad = 12;
+    static readonly Regex NumFilter = new(@"^\s*(>=|<=|<>|>|<|=)\s*(-?[\d.,]+)\s*$", RegexOptions.Compiled);
+
+    // Grup satırları açık sürümde hiç oluşmaz; bu alanları Onda Pro (gruplama) doldurur.
+#pragma warning disable CS0649
+    sealed class GroupInfo
+    {
+        public string Text = "";
+        public int Count;
+        public bool Collapsed;
+        public readonly Dictionary<OndaGridColumn, double> Sums = new();
+    }
+    OndaGridColumn? _groupCol;
+#pragma warning restore CS0649
+
+    readonly record struct Row(object? Item, GroupInfo? Group);
+
+    object? _source;
+    List<object> _all = new(), _view = new();
+    readonly List<Row> _rows = new();
+    int _sel = -1, _hoverRow = -1, _hoverHeader = -1, _curCol;
+    float _scrollY, _targetY;
+    int _scrollX;
+    OndaGridColumn? _sortCol;
+    bool _sortDesc;
+    readonly HashSet<string> _collapsed = new();
+    string _search = "";
+    string[] _searchWords = Array.Empty<string>();
+
+    readonly TextBox _filterBox = new() { BorderStyle = BorderStyle.None, Visible = false };
+    OndaGridColumn? _filterCol;
+
+    readonly TextBox _editBox = new() { BorderStyle = BorderStyle.None, Visible = false };
+    OndaGridColumn? _editCol;
+    object? _editItem;
+    bool _editError;
+    readonly HashSet<(object item, OndaGridColumn col)> _changed = new();
+
+    OndaGridColumn? _resizeCol;
+    int _resizeStartX, _resizeStartW;
+    int _dragBar; // 0 yok, 1 dikey, 2 yatay
+    int _dragStart;
+    float _dragStartScroll;
+    bool _overVBar, _overHBar;
+
+    public OndaGrid()
+    {
+        Size = new Size(600, 360);
+        TabStop = true;
+        Controls.Add(_filterBox);
+        Controls.Add(_editBox);
+        _filterBox.TextChanged += (_, _) =>
+        {
+            if (_filterCol == null) return;
+            _filterCol.FilterText = _filterBox.Text;
+            ApplyView();
+        };
+        _filterBox.KeyDown += FilterKeyDown;
+        _filterBox.LostFocus += (_, _) => EndFilterEdit();
+        _editBox.KeyDown += EditKeyDown;
+        _editBox.TextChanged += (_, _) => { if (_editError) { _editError = false; Invalidate(); } };
+        _editBox.LostFocus += (_, _) => { if (_editCol != null && !CommitEdit()) CancelEdit(); };
+    }
+
+    // ---------------- Olaylar ----------------
+
+    /// <summary>Satıra çift tıklanınca veya Enter'a basılınca (düzenleme kapalıyken).</summary>
+    public event EventHandler<OndaRowEventArgs>? RowActivated;
+    public event EventHandler? SelectionChanged;
+    /// <summary>Filtre/arama/sıralama/gruplama sonrası görünen satırlar değişince.</summary>
+    public event EventHandler? ViewChanged;
+    /// <summary>Hücre değeri yazılmadan önce. e.Cancel = true ve e.Error ile reddedin.</summary>
+    public event EventHandler<OndaCellEventArgs>? CellValidating;
+    /// <summary>Hücre değeri değiştikten sonra.</summary>
+    public event EventHandler<OndaCellEventArgs>? CellValueChanged;
+
+    // ---------------- Özellikler ----------------
+
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public List<OndaGridColumn> Columns { get; } = new();
+
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public object? DataSource { get => _source; set { _source = value; RefreshData(); } }
+
+    bool _showFilter = true, _showFooter = true, _showBorder = true, _striped = true, _showHeader = true, _allowEdit;
+    int _rowH = 38, _headerH = 42;
+
+    [Category("Onda"), DefaultValue(true)] public bool AutoGenerateColumns { get; set; } = true;
+    [Category("Onda"), DefaultValue(true)] public bool ShowFilterRow { get => _showFilter; set { _showFilter = value; EndFilterEdit(); Invalidate(); } }
+    [Category("Onda"), DefaultValue(true)] public bool ShowFooter { get => _showFooter; set { _showFooter = value; Invalidate(); } }
+    [Category("Onda"), DefaultValue(true)] public bool ShowBorder { get => _showBorder; set { _showBorder = value; Invalidate(); } }
+    [Category("Onda"), DefaultValue(true)] public bool Striped { get => _striped; set { _striped = value; Invalidate(); } }
+    [Category("Onda"), DefaultValue(true)] public bool ShowHeader { get => _showHeader; set { _showHeader = value; Invalidate(); } }
+    [Category("Onda"), DefaultValue(38)] public int RowHeight { get => _rowH; set { _rowH = Math.Max(20, value); ClampScroll(); Invalidate(); } }
+    [Category("Onda"), DefaultValue(42)] public int HeaderHeight { get => _headerH; set { _headerH = value; Invalidate(); } }
+    [Category("Onda"), DefaultValue("Kayıt bulunamadı")] public string EmptyText { get; set; } = "Kayıt bulunamadı";
+    [Category("Onda"), DefaultValue("₺")] public string CurrencySymbol { get; set; } = "₺";
+    /// <summary>Fare üzerindeki satırı seçer (açılır listeler için).</summary>
+    [Category("Onda"), DefaultValue(false)] public bool HoverSelect { get; set; }
+    /// <summary>Filtre sonrası seçim yoksa ilk satırı seç.</summary>
+    [Category("Onda"), DefaultValue(false)] public bool AutoSelectFirst { get; set; }
+
+    /// <summary>
+    /// Satır içi düzenleme: F2, Enter, çift tık veya doğrudan yazmaya başlayınca hücre düzenlenir.
+    /// ←/→ hücre değiştirir, Tab sonraki hücre, Esc vazgeçer. Onay kutuları tek tıkla değişir.
+    /// </summary>
+    [Category("Onda"), DefaultValue(false)]
+    public bool AllowEdit { get => _allowEdit; set { _allowEdit = value; if (!value) CancelEdit(); Invalidate(); } }
+
+    /// <summary>Satıra özel arka plan tonu (örn. riskli kayıtlar kırmızımsı).</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Func<object, Color?>? RowTint { get; set; }
+
+    /// <summary>Bütün kolonlarda arar. Boşlukla ayrılan her kelime bir yerde geçmeli.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public string SearchText
+    {
+        get => _search;
+        set
+        {
+            _search = value ?? "";
+            _searchWords = _search.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Fold).ToArray();
+            ApplyView();
+        }
+    }
+
+    /// <summary>Filtre ve aramadan geçen kayıtlar (grup başlıkları hariç).</summary>
+    [Browsable(false)] public IReadOnlyList<object> VisibleRows => _view;
+    /// <summary>Filtre ve aramadan geçen kayıt sayısı.</summary>
+    [Browsable(false)] public int RowCount => _view.Count;
+    [Browsable(false)] public int TotalCount => _all.Count;
+    [Browsable(false)] public IReadOnlyList<object> AllRows => _all;
+    /// <summary>Kaydedilmemiş hücre değişikliği var mı.</summary>
+    [Browsable(false)] public bool HasChanges => _changed.Count > 0;
+    [Browsable(false)] public int ChangeCount => _changed.Count;
+
+    /// <summary>Ekrandaki satır sırası (grup başlıkları dahil).</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public int SelectedIndex
+    {
+        get => _sel;
+        set
+        {
+            int v = _rows.Count == 0 ? -1 : Math.Clamp(value, -1, _rows.Count - 1);
+            if (v == _sel) return;
+            EndEdit();
+            _sel = v;
+            if (v >= 0) EnsureVisible(v);
+            Invalidate();
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    /// <summary>Seçili kayıt (grup başlığı seçiliyse null).</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public object? SelectedItem
+    {
+        get => _sel >= 0 && _sel < _rows.Count ? _rows[_sel].Item : null;
+        set => SelectedIndex = value == null ? -1 : IndexOfItem(value);
+    }
+
+    int IndexOfItem(object item)
+    {
+        for (int i = 0; i < _rows.Count; i++) if (ReferenceEquals(_rows[i].Item, item) || Equals(_rows[i].Item, item)) return i;
+        return -1;
+    }
+
+    List<OndaGridColumn> VisCols => Columns.Where(c => c.Visible).ToList();
+    IEnumerable<OndaGridColumn> VisibleColumns => Columns.Where(c => c.Visible);
+
+    // ---------------- Veri ----------------
+
+    /// <summary>Veri kaynağını yeniden okur (kayıt ekleyip sildikten sonra çağırın).</summary>
+    public void RefreshData()
+    {
+        CancelEdit();
+        IEnumerable? list = _source switch
+        {
+            DataTable dt => dt.DefaultView,
+            DataSet ds when ds.Tables.Count > 0 => ds.Tables[0].DefaultView,
+            IListSource ls => ls.GetList(),
+            string => null,
+            IEnumerable e => e,
+            _ => null,
+        };
+        _all = list?.Cast<object>().ToList() ?? new List<object>();
+
+        PropertyDescriptorCollection? props = list is ITypedList tl ? tl.GetItemProperties(null) : ElementProps(list);
+        if (Columns.Count == 0 && AutoGenerateColumns) Generate(props);
+        foreach (var c in Columns)
+            c.Prop = c.Field.Length == 0 ? null : props?.Find(c.Field, true);
+        _changed.RemoveWhere(x => !_all.Contains(x.item));
+        ApplyView();
+    }
+
+    PropertyDescriptorCollection? ElementProps(IEnumerable? list)
+    {
+        if (list == null) return null;
+        var t = list.GetType().GetInterfaces().Concat(new[] { list.GetType() })
+            .FirstOrDefault(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IEnumerable<>))?.GetGenericArguments()[0];
+        if (t == null || t == typeof(object)) t = _all.FirstOrDefault()?.GetType();
+        if (t == null || IsSimple(t)) return null;
+        return TypeDescriptor.GetProperties(t);
+    }
+
+    static bool IsSimple(Type t)
+    {
+        t = Nullable.GetUnderlyingType(t) ?? t;
+        return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) || t == typeof(DateTime) || t == typeof(Guid) || t == typeof(DateOnly) || t == typeof(TimeSpan);
+    }
+
+    void Generate(PropertyDescriptorCollection? props)
+    {
+        if (props == null)
+        {
+            if (_all.Count > 0) Columns.Add(new OndaGridColumn("", "Değer", 200));
+            return;
+        }
+        foreach (PropertyDescriptor p in props)
+        {
+            if (!p.IsBrowsable || !IsSimple(p.PropertyType)) continue;
+            var t = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
+            var kind = t == typeof(bool) ? OndaColumnKind.Check
+                : t == typeof(DateTime) ? OndaColumnKind.Date
+                : t == typeof(decimal) || t == typeof(double) || t == typeof(float) || t == typeof(int) || t == typeof(long) || t == typeof(short) ? OndaColumnKind.Number
+                : OndaColumnKind.Text;
+            int w = Math.Max(kind == OndaColumnKind.Text ? 140 : 100, Gfx.Measure(p.DisplayName, OndaTheme.FontSemibold).Width + 40);
+            Columns.Add(new OndaGridColumn(p.Name, p.DisplayName, w, kind) { Format = t == typeof(decimal) ? "N2" : null });
+        }
+    }
+
+    public object? GetValue(OndaGridColumn col, object item)
+    {
+        if (col.Prop != null) return col.Prop.GetValue(item);
+        return col.Field.Length == 0 ? item : null;
+    }
+
+    public string GetText(OndaGridColumn col, object item) => FormatValue(col, GetValue(col, item));
+
+    string FormatValue(OndaGridColumn col, object? v)
+    {
+        if (col.Formatter != null) return col.Formatter(v);
+        if (v is null or DBNull) return "";
+        var cul = CultureInfo.CurrentCulture;
+        if (col.Format != null && v is IFormattable f) return f.ToString(col.Format, cul);
+        return col.Kind switch
+        {
+            OndaColumnKind.Money when v is IFormattable m => m.ToString("N2", cul) + (CurrencySymbol.Length > 0 ? " " + CurrencySymbol : ""),
+            OndaColumnKind.Number when v is double or float or decimal => ((IFormattable)v).ToString("#,0.##", cul),
+            OndaColumnKind.Number when v is IFormattable n => n.ToString("N0", cul),
+            OndaColumnKind.Check => v is true ? "Evet" : "Hayır",
+            _ => v switch
+            {
+                DateTime d => d.TimeOfDay == TimeSpan.Zero ? d.ToString("dd.MM.yyyy", cul) : d.ToString("dd.MM.yyyy HH:mm", cul),
+                IFormattable x => x.ToString(null, cul),
+                _ => v.ToString() ?? "",
+            },
+        };
+    }
+
+    static double? ToDouble(object? v) => v switch
+    {
+        null or DBNull => null,
+        double d => d,
+        decimal m => (double)m,
+        float f => f,
+        int i => i,
+        long l => l,
+        short s => s,
+        byte b => b,
+        IConvertible c when v is not string and not bool and not DateTime => c.ToDouble(CultureInfo.InvariantCulture),
+        _ => null,
+    };
+
+    static readonly CultureInfo Tr = new("tr-TR");
+
+    /// <summary>
+    /// Arama anahtarı: küçük harf + Türkçe karakterleri sadeleştirir (İ/I/ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c).
+    /// Harf harf çevrildiği için uzunluk değişmez; vurgulama konumu korunur.
+    /// </summary>
+    public static string Fold(string s)
+    {
+        var a = new char[s.Length];
+        for (int i = 0; i < s.Length; i++)
+        {
+            char ch = char.ToLower(s[i], Tr);
+            a[i] = ch switch
+            {
+                'ı' or 'i' or 'î' or 'ì' or 'í' => 'i',
+                'ş' => 's', 'ğ' => 'g', 'ü' or 'û' => 'u', 'ö' => 'o', 'ç' => 'c', 'â' or 'à' or 'á' => 'a',
+                _ => ch,
+            };
+        }
+        return new string(a);
+    }
+
+    static bool Contains(string text, string foldedWord) => text.Length > 0 && Fold(text).Contains(foldedWord, StringComparison.Ordinal);
+
+    bool MatchFilter(OndaGridColumn col, object item)
+    {
+        string f = col.FilterText.Trim();
+        if (f.Length == 0) return true;
+        if (col.IsNumeric)
+        {
+            var m = NumFilter.Match(f);
+            if (m.Success && double.TryParse(m.Groups[2].Value, NumberStyles.Number, CultureInfo.CurrentCulture, out var n))
+            {
+                var d = ToDouble(GetValue(col, item));
+                if (d == null) return false;
+                return m.Groups[1].Value switch
+                {
+                    ">" => d > n, "<" => d < n, ">=" => d >= n, "<=" => d <= n, "<>" => d != n, _ => Math.Abs(d.Value - n) < 0.0001,
+                };
+            }
+        }
+        return Contains(GetText(col, item), Fold(f));
+    }
+
+    /// <summary>Filtre, arama, sıralama ve gruplamayı yeniden uygular.</summary>
+    public void ApplyView()
+    {
+        if (_editCol != null) CancelEdit();
+        var selItem = SelectedItem;
+        var filters = VisibleColumns.Where(c => c.FilterText.Trim().Length > 0).ToList();
+        var cols = VisCols;
+        IEnumerable<object> q = _all;
+        if (filters.Count > 0) q = q.Where(it => filters.All(f => MatchFilter(f, it)));
+        if (_searchWords.Length > 0) q = q.Where(it => _searchWords.All(w => cols.Any(c => Contains(GetText(c, it), w))));
+        _view = q.ToList();
+
+        if (_sortCol != null)
+        {
+            var col = _sortCol;
+            var keyed = _view.Select((it, i) => (it, i, k: GetValue(col, it))).ToList();
+            keyed.Sort((a, b) =>
+            {
+                int r = CompareValues(a.k, b.k);
+                if (_sortDesc) r = -r;
+                return r != 0 ? r : a.i.CompareTo(b.i);
+            });
+            _view = keyed.Select(x => x.it).ToList();
+        }
+
+        BuildRows();
+
+        int old = _sel;
+        _sel = selItem != null ? IndexOfItem(selItem) : -1;
+        if (_sel < 0 && AutoSelectFirst && _rows.Count > 0) _sel = _rows.FindIndex(r => r.Item != null);
+        ClampScroll();
+        Invalidate();
+        ViewChanged?.Invoke(this, EventArgs.Empty);
+        if (old != _sel || !Equals(selItem, SelectedItem)) SelectionChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    void BuildRows()
+    {
+        _rows.Clear();
+        bool built = false;
+        BuildGroupedRows(ref built);
+        if (built) return;
+        foreach (var it in _view) _rows.Add(new Row(it, null));
+    }
+
+    // Uzantı noktaları: Onda Pro (gruplama) bunları doldurur; açık sürümde derleyici çağrıları kaldırır.
+    partial void BuildGroupedRows(ref bool built);
+    partial void ToggleGroup(GroupInfo g);
+    partial void PaintGroupRow(Graphics g, OndaPalette c, GroupInfo grp, Rectangle rr, bool selected, List<(OndaGridColumn col, Rectangle r)> cols);
+
+    static int CompareValues(object? a, object? b)
+    {
+        if (a is null or DBNull) return b is null or DBNull ? 0 : -1;
+        if (b is null or DBNull) return 1;
+        if (a is string sa && b is string sb) return string.Compare(sa, sb, CultureInfo.CurrentCulture, CompareOptions.IgnoreCase);
+        if (a.GetType() == b.GetType() && a is IComparable ca) return ca.CompareTo(b);
+        var da = ToDouble(a); var db = ToDouble(b);
+        if (da != null && db != null) return da.Value.CompareTo(db.Value);
+        return string.Compare(a.ToString(), b.ToString(), StringComparison.CurrentCultureIgnoreCase);
+    }
+
+    /// <summary>Kolona göre sıralar (null: sıralamayı kaldırır).</summary>
+    public void Sort(OndaGridColumn? col, bool descending = false)
+    {
+        _sortCol = col; _sortDesc = descending;
+        ApplyView();
+    }
+
+    /// <summary>Bütün filtreleri ve aramayı temizler.</summary>
+    public void ClearFilters()
+    {
+        EndFilterEdit();
+        foreach (var c in Columns) c.FilterText = "";
+        SearchText = "";
+    }
+
+    public double Sum(OndaGridColumn col) => _view.Sum(it => ToDouble(GetValue(col, it)) ?? 0);
+
+    /// <summary>Değişiklik işaretlerini temizler (kaydettikten sonra çağırın).</summary>
+    public void AcceptChanges() { _changed.Clear(); Invalidate(); }
+
+    // ---------------- Ölçüler / kaydırma ----------------
+
+    int HeaderH => ShowHeader ? HeaderHeight : 0;
+    int FilterH => ShowFilterRow && ShowHeader ? 38 : 0;
+    int FooterH => ShowFooter ? 38 : 0;
+    int DataTop => HeaderH + FilterH;
+    int DataBottom => Height - FooterH;
+    int DataHeight => Math.Max(0, DataBottom - DataTop);
+    int ContentH => _rows.Count * RowHeight;
+    int TotalW => VisibleColumns.Sum(c => c.Width);
+    float MaxScrollY => Math.Max(0, ContentH - DataHeight);
+    int MaxScrollX => Math.Max(0, TotalW + ScrollW - Width);
+    bool VBar => ContentH > DataHeight;
+    bool HBar => MaxScrollX > 0;
+
+    /// <summary>Belirli sayıda satırı gösterecek yükseklik (açılır listeler için).</summary>
+    public int PreferredHeightFor(int maxRows) => DataTop + FooterH + Math.Max(1, Math.Min(maxRows, _rows.Count)) * RowHeight + (ShowBorder ? 2 : 0);
+
+    void ClampScroll()
+    {
+        _targetY = Math.Clamp(_targetY, 0, MaxScrollY);
+        _scrollY = Math.Clamp(_scrollY, 0, MaxScrollY);
+        _scrollX = Math.Clamp(_scrollX, 0, MaxScrollX);
+    }
+
+    void ScrollTo(float y, bool smooth = true)
+    {
+        _targetY = Math.Clamp(y, 0, MaxScrollY);
+        if (!smooth) _scrollY = _targetY;
+        Animate();
+        Invalidate();
+    }
+
+    protected override bool OnAnimate()
+    {
+        if (Math.Abs(_scrollY - _targetY) < 0.5f) { _scrollY = _targetY; return false; }
+        _scrollY += (_targetY - _scrollY) * 0.3f;
+        return true;
+    }
+
+    public void EnsureVisible(int index, bool smooth = true)
+    {
+        if (index < 0) return;
+        float top = index * RowHeight, bottom = top + RowHeight;
+        if (top < _targetY) ScrollTo(top, smooth);
+        else if (bottom > _targetY + DataHeight) ScrollTo(bottom - DataHeight, smooth);
+    }
+
+    /// <summary>Satır sayısı kadar kaydırır (pozitif: aşağı).</summary>
+    public void ScrollRows(int rows) => ScrollTo(_targetY + rows * RowHeight);
+
+    public void MoveSelection(int delta)
+    {
+        if (_rows.Count == 0) return;
+        SelectedIndex = _sel < 0 ? (delta > 0 ? 0 : _rows.Count - 1) : Math.Clamp(_sel + delta, 0, _rows.Count - 1);
+    }
+
+    int PageRows => Math.Max(1, DataHeight / RowHeight - 1);
+
+    // ---------------- Hücre geometrisi ----------------
+
+    IEnumerable<(OndaGridColumn col, Rectangle r)> ColumnRects(int top, int height)
+    {
+        int x = -_scrollX;
+        foreach (var c in VisibleColumns)
+        {
+            yield return (c, new Rectangle(x, top, c.Width, height));
+            x += c.Width;
+        }
+    }
+
+    int RowAt(int y)
+    {
+        if (y < DataTop || y >= DataBottom) return -1;
+        int i = (int)((y - DataTop + _scrollY) / RowHeight);
+        return i >= 0 && i < _rows.Count ? i : -1;
+    }
+
+    OndaGridColumn? ColumnAt(int x) => ColumnRects(0, 1).FirstOrDefault(t => x >= t.r.Left && x < t.r.Right).col;
+
+    OndaGridColumn? ResizeEdgeAt(Point p)
+    {
+        if (p.Y >= HeaderH) return null;
+        foreach (var (c, r) in ColumnRects(0, HeaderH))
+            if (Math.Abs(p.X - r.Right) <= ResizeGrip) return c;
+        return null;
+    }
+
+    Rectangle CellRect(int row, OndaGridColumn col)
+    {
+        var r = ColumnRects(0, RowHeight).First(t => t.col == col).r;
+        return new Rectangle(r.X, DataTop + row * RowHeight - (int)_scrollY, r.Width, RowHeight);
+    }
+
+    void EnsureColumnVisible(OndaGridColumn col)
+    {
+        var r = ColumnRects(0, 1).First(t => t.col == col).r;
+        if (r.Left < 0) _scrollX = Math.Max(0, _scrollX + r.Left);
+        else if (r.Right > Width - ScrollW) _scrollX = Math.Min(MaxScrollX, _scrollX + r.Right - Width + ScrollW);
+        Invalidate();
+    }
+
+    Rectangle VThumb()
+    {
+        int track = DataHeight - 8;
+        int th = Math.Max(32, (int)(track * (DataHeight / (float)Math.Max(1, ContentH))));
+        int ty = DataTop + 4 + (MaxScrollY <= 0 ? 0 : (int)((track - th) * (_scrollY / MaxScrollY)));
+        return new Rectangle(Width - ScrollW - 1, ty, ScrollW - 2, th);
+    }
+
+    Rectangle HThumb()
+    {
+        int track = Width - 8 - (VBar ? ScrollW : 0);
+        int tw = Math.Max(40, (int)(track * (Width / (float)Math.Max(1, TotalW + ScrollW))));
+        int tx = 4 + (MaxScrollX <= 0 ? 0 : (int)((track - tw) * (_scrollX / (float)MaxScrollX)));
+        return new Rectangle(tx, DataBottom - ScrollW - 1, tw, ScrollW - 2);
+    }
+
+    // ---------------- Filtre düzenleyici ----------------
+
+    Rectangle FilterCellBox(Rectangle cell) => new(cell.X + 4, cell.Y + 5, cell.Width - 8, cell.Height - 10);
+
+    void BeginFilterEdit(OndaGridColumn col)
+    {
+        if (!col.Filterable) return;
+        EndEdit();
+        EnsureColumnVisible(col);
+        var cell = ColumnRects(HeaderH, FilterH).First(t => t.col == col).r;
+        _filterCol = col;
+        var box = FilterCellBox(cell);
+        _filterBox.Font = Font;
+        _filterBox.BackColor = C.Surface;
+        _filterBox.ForeColor = C.Text;
+        _filterBox.Text = col.FilterText;
+        _filterBox.SetBounds(box.X + 24, box.Y + (box.Height - _filterBox.PreferredHeight) / 2 + 1, Math.Max(20, box.Width - 30), _filterBox.PreferredHeight);
+        _filterBox.Visible = true;
+        _filterBox.Focus();
+        _filterBox.SelectAll();
+        Invalidate();
+    }
+
+    void EndFilterEdit()
+    {
+        if (_filterCol == null) return;
+        _filterCol = null;
+        _filterBox.Visible = false;
+        Invalidate();
+    }
+
+    void FilterKeyDown(object? s, KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Escape)
+        {
+            e.SuppressKeyPress = e.Handled = true;
+            _filterBox.Text = "";
+            EndFilterEdit();
+            Focus();
+        }
+        else if (e.KeyCode is Keys.Enter or Keys.Down)
+        {
+            e.SuppressKeyPress = e.Handled = true;
+            EndFilterEdit();
+            Focus();
+            if (_sel < 0) MoveSelection(1);
+        }
+        else if (e.KeyCode == Keys.Tab && _filterCol != null)
+        {
+            e.SuppressKeyPress = e.Handled = true;
+            var cols = VisibleColumns.Where(c => c.Filterable).ToList();
+            int i = cols.IndexOf(_filterCol) + (e.Shift ? -1 : 1);
+            if (i >= 0 && i < cols.Count) { var next = cols[i]; EndFilterEdit(); BeginFilterEdit(next); }
+        }
+    }
+
+    // ---------------- Satır içi düzenleme ----------------
+
+    bool IsEditable(OndaGridColumn col) => AllowEdit && !col.ReadOnly && col.Prop is { IsReadOnly: false };
+
+    /// <summary>Seçili satırın geçerli hücresini düzenlemeye başlar.</summary>
+    public bool BeginEdit(char? firstChar = null)
+    {
+        if (!AllowEdit || SelectedItem is not { } item) return false;
+        var cols = VisCols;
+        if (cols.Count == 0) return false;
+        _curCol = Math.Clamp(_curCol, 0, cols.Count - 1);
+        var col = cols[_curCol];
+        if (!IsEditable(col)) { System.Media.SystemSounds.Beep.Play(); return false; }
+        if (col.Kind == OndaColumnKind.Check) { SetCellValue(item, col, !(GetValue(col, item) is true)); return true; }
+
+        EndFilterEdit();
+        EnsureVisible(_sel, false);
+        EnsureColumnVisible(col);
+        var r = CellRect(_sel, col);
+        _editCol = col;
+        _editItem = item;
+        _editError = false;
+        _editBox.Font = col.Kind == OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
+        _editBox.BackColor = C.Surface;
+        _editBox.ForeColor = C.Text;
+        _editBox.TextAlign = col.EffectiveAlign;
+        _editBox.Text = firstChar is { } ch ? ch.ToString() : EditText(col, GetValue(col, item));
+        int h = _editBox.PreferredHeight;
+        _editBox.SetBounds(r.X + CellPad - 2, r.Y + (r.Height - h) / 2 + 1, Math.Max(30, r.Width - CellPad * 2 + 4), h);
+        _editBox.Visible = true;
+        _editBox.Focus();
+        if (firstChar != null) _editBox.SelectionStart = _editBox.Text.Length; else _editBox.SelectAll();
+        Invalidate();
+        return true;
+    }
+
+    static string EditText(OndaGridColumn col, object? v)
+    {
+        var cul = CultureInfo.CurrentCulture;
+        return v switch
+        {
+            null or DBNull => "",
+            DateTime d => d.ToString("dd.MM.yyyy", cul),
+            decimal or double or float => ((IFormattable)v).ToString("0.##", cul),
+            IFormattable f => f.ToString(null, cul),
+            _ => v.ToString() ?? "",
+        };
+    }
+
+    /// <summary>Düzenlenen hücreyi kaydeder. Değer geçersizse false.</summary>
+    public bool CommitEdit()
+    {
+        if (_editCol == null || _editItem == null) return true;
+        var col = _editCol; var item = _editItem;
+        if (!TryParseCell(col, _editBox.Text, out var value))
+        {
+            _editError = true;
+            System.Media.SystemSounds.Beep.Play();
+            Invalidate();
+            return false;
+        }
+        _editCol = null; _editItem = null;
+        bool hadFocus = _editBox.Focused;
+        _editBox.Visible = false;
+        if (hadFocus) Focus();
+        if (!SetCellValue(item, col, value)) { Invalidate(); return true; }
+        return true;
+    }
+
+    public void CancelEdit()
+    {
+        if (_editCol == null) return;
+        _editCol = null; _editItem = null; _editError = false;
+        bool hadFocus = _editBox.Focused;
+        _editBox.Visible = false;
+        if (hadFocus) Focus();
+        Invalidate();
+    }
+
+    void EndEdit() { if (_editCol != null && !CommitEdit()) CancelEdit(); }
+
+    bool SetCellValue(object item, OndaGridColumn col, object? value)
+    {
+        if (col.Prop == null) return false;
+        var old = col.Prop.GetValue(item);
+        if (Equals(old, value)) return false;
+        var args = new OndaCellEventArgs(item, col, old, value);
+        CellValidating?.Invoke(this, args);
+        if (args.Cancel)
+        {
+            if (!string.IsNullOrEmpty(args.Error)) OndaToast.Warning(args.Error);
+            return false;
+        }
+        try { col.Prop.SetValue(item, args.NewValue); }
+        catch (Exception ex) { OndaToast.Error(ex.Message, "Değer yazılamadı"); return false; }
+        _changed.Add((item, col));
+        CellValueChanged?.Invoke(this, args);
+        ApplyView();
+        return true;
+    }
+
+    bool TryParseCell(OndaGridColumn col, string text, out object? value)
+    {
+        value = null;
+        if (col.Prop == null) return false;
+        var pt = col.Prop.PropertyType;
+        var t = Nullable.GetUnderlyingType(pt) ?? pt;
+        bool nullable = !pt.IsValueType || Nullable.GetUnderlyingType(pt) != null;
+        var cul = CultureInfo.CurrentCulture;
+        text = text.Trim();
+        if (text.Length == 0)
+        {
+            if (t == typeof(string)) { value = ""; return true; }
+            return nullable;
+        }
+        string num = text.Replace(CurrencySymbol, "").Replace("%", "").Trim();
+        const NumberStyles ns = NumberStyles.Number;
+        bool ok = true;
+        if (t == typeof(string)) value = text;
+        else if (t == typeof(decimal)) { ok = decimal.TryParse(num, ns, cul, out var v); value = v; }
+        else if (t == typeof(double)) { ok = double.TryParse(num, ns, cul, out var v); value = v; }
+        else if (t == typeof(float)) { ok = float.TryParse(num, ns, cul, out var v); value = v; }
+        else if (t == typeof(int)) { ok = int.TryParse(num, ns, cul, out var v); value = v; }
+        else if (t == typeof(long)) { ok = long.TryParse(num, ns, cul, out var v); value = v; }
+        else if (t == typeof(short)) { ok = short.TryParse(num, ns, cul, out var v); value = v; }
+        else if (t == typeof(DateTime)) { var d = OndaDatePicker.Parse(text); ok = d != null; value = d; }
+        else if (t == typeof(bool)) value = Fold(text) is "evet" or "e" or "1" or "true" or "x";
+        else if (t.IsEnum) { ok = Enum.TryParse(t, text, true, out var v); value = v; }
+        else
+        {
+            try { value = col.Prop.Converter.ConvertFromString(null, cul, text); }
+            catch { ok = false; }
+        }
+        return ok;
+    }
+
+    void EditKeyDown(object? s, KeyEventArgs e)
+    {
+        switch (e.KeyCode)
+        {
+            case Keys.Escape:
+                e.SuppressKeyPress = e.Handled = true;
+                CancelEdit();
+                break;
+            case Keys.Enter:
+            case Keys.Down:
+            case Keys.Up:
+                e.SuppressKeyPress = e.Handled = true;
+                if (CommitEdit()) MoveToItemRow(e.KeyCode == Keys.Up ? -1 : 1);
+                break;
+            case Keys.Tab:
+                e.SuppressKeyPress = e.Handled = true;
+                if (CommitEdit()) { MoveCell(e.Shift ? -1 : 1, wrap: true); BeginEdit(); }
+                break;
+        }
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        // formun Esc/Enter davranışından önce düzenleyiciler yakalasın
+        if (keyData == Keys.Escape && _editCol != null) { CancelEdit(); return true; }
+        if (keyData == Keys.Enter && _editCol != null) { if (CommitEdit()) MoveToItemRow(1); return true; }
+        if (keyData == Keys.Escape && _filterCol != null) { _filterBox.Text = ""; EndFilterEdit(); Focus(); return true; }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    protected override bool ProcessDialogKey(Keys keyData)
+    {
+        // düzenlerken Tab formun sonraki kontrolüne değil sonraki hücreye gitsin
+        if (_editCol != null && (keyData & Keys.KeyCode) == Keys.Tab)
+        {
+            EditKeyDown(this, new KeyEventArgs(keyData));
+            return true;
+        }
+        return base.ProcessDialogKey(keyData);
+    }
+
+    void MoveToItemRow(int dir)
+    {
+        int i = _sel + dir;
+        while (i >= 0 && i < _rows.Count && _rows[i].Item == null) i += dir;
+        if (i >= 0 && i < _rows.Count) SelectedIndex = i;
+    }
+
+    void MoveCell(int dir, bool wrap)
+    {
+        var cols = VisCols;
+        if (cols.Count == 0) return;
+        int c = _curCol;
+        for (int n = 0; n < cols.Count; n++)
+        {
+            c += dir;
+            if (c >= cols.Count || c < 0)
+            {
+                if (!wrap) return;
+                c = c < 0 ? cols.Count - 1 : 0;
+                MoveToItemRow(dir);
+            }
+            if (!wrap || IsEditable(cols[c])) break;
+        }
+        _curCol = Math.Clamp(c, 0, cols.Count - 1);
+        EnsureColumnVisible(cols[_curCol]);
+    }
+
+    // ---------------- Fare ----------------
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        if (_resizeCol != null)
+        {
+            _resizeCol.Width = Math.Max(_resizeCol.MinWidth, _resizeStartW + e.X - _resizeStartX);
+            ClampScroll(); Invalidate(); return;
+        }
+        if (_dragBar == 1)
+        {
+            var th = VThumb(); int track = DataHeight - 8 - th.Height;
+            if (track > 0) ScrollTo(_dragStartScroll + (e.Y - _dragStart) * MaxScrollY / track, false);
+            return;
+        }
+        if (_dragBar == 2)
+        {
+            var th = HThumb(); int track = Width - 8 - (VBar ? ScrollW : 0) - th.Width;
+            if (track > 0) { _scrollX = (int)Math.Clamp(_dragStartScroll + (e.X - _dragStart) * MaxScrollX / (float)track, 0, MaxScrollX); Invalidate(); }
+            return;
+        }
+
+        bool ov = VBar && e.X >= Width - ScrollW - 4 && e.Y >= DataTop && e.Y < DataBottom;
+        bool oh = HBar && e.Y >= DataBottom - ScrollW - 4 && e.Y < DataBottom;
+        int hr = ov || oh ? -1 : RowAt(e.Y);
+        int hh = e.Y < HeaderH ? VisCols.IndexOf(ColumnAt(e.X)!) : -1;
+        if (hr != _hoverRow || hh != _hoverHeader || ov != _overVBar || oh != _overHBar)
+        {
+            _hoverRow = hr; _hoverHeader = hh; _overVBar = ov; _overHBar = oh;
+            if (HoverSelect && hr >= 0 && hr != _sel) { _sel = hr; SelectionChanged?.Invoke(this, EventArgs.Empty); } // kaydırmadan seç
+            Invalidate();
+        }
+        Cursor = ResizeEdgeAt(e.Location) != null ? Cursors.VSplit
+            : (e.Y >= HeaderH && e.Y < DataTop) ? Cursors.IBeam
+            : e.Y < HeaderH || (hr >= 0 && _rows[hr].Group != null) ? Cursors.Hand : Cursors.Default;
+    }
+
+    protected override void OnMouseLeave(EventArgs e)
+    {
+        _hoverRow = _hoverHeader = -1; _overVBar = _overHBar = false;
+        Invalidate();
+        base.OnMouseLeave(e);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        base.OnMouseDown(e);
+        if (e.Button != MouseButtons.Left) return;
+        EndFilterEdit();
+        EndEdit();
+
+        if (VBar && e.X >= Width - ScrollW - 4 && e.Y >= DataTop && e.Y < DataBottom)
+        {
+            var th = VThumb();
+            if (th.Contains(new Point(th.X, e.Y))) { _dragBar = 1; _dragStart = e.Y; _dragStartScroll = _scrollY; }
+            else ScrollTo(_targetY + (e.Y < th.Y ? -DataHeight : DataHeight));
+            return;
+        }
+        if (HBar && e.Y >= DataBottom - ScrollW - 4 && e.Y < DataBottom)
+        {
+            var th = HThumb();
+            if (th.Contains(new Point(e.X, th.Y))) { _dragBar = 2; _dragStart = e.X; _dragStartScroll = _scrollX; }
+            else { _scrollX = Math.Clamp(_scrollX + (e.X < th.X ? -Width / 2 : Width / 2), 0, MaxScrollX); Invalidate(); }
+            return;
+        }
+
+        if (e.Y < HeaderH)
+        {
+            var edge = ResizeEdgeAt(e.Location);
+            if (edge != null) { _resizeCol = edge; _resizeStartX = e.X; _resizeStartW = edge.Width; return; }
+            var col = ColumnAt(e.X);
+            if (col != null && col.Sortable)
+            {
+                if (_sortCol != col) Sort(col, false);
+                else if (!_sortDesc) Sort(col, true);
+                else Sort(null);
+            }
+            return;
+        }
+        if (e.Y < DataTop)
+        {
+            var col = ColumnAt(e.X);
+            if (col != null) BeginFilterEdit(col);
+            return;
+        }
+        int row = RowAt(e.Y);
+        if (row < 0) return;
+        if (_rows[row].Group is { } g) { SelectedIndex = row; ToggleGroup(g); return; }
+        SelectedIndex = row;
+        if (AllowEdit && ColumnAt(e.X) is { } cc)
+        {
+            _curCol = VisCols.IndexOf(cc);
+            if (cc.Kind == OndaColumnKind.Check && IsEditable(cc)) BeginEdit();
+            Invalidate();
+        }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        _resizeCol = null; _dragBar = 0;
+        base.OnMouseUp(e);
+    }
+
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        base.OnMouseClick(e);
+        // açılır listede tek tık seçimi onaylar
+        if (HoverSelect && e.Button == MouseButtons.Left && RowAt(e.Y) is int r && r >= 0 && _rows[r].Item is { } it)
+            RowActivated?.Invoke(this, new OndaRowEventArgs(it, r));
+    }
+
+    protected override void OnMouseDoubleClick(MouseEventArgs e)
+    {
+        base.OnMouseDoubleClick(e);
+        if (e.Y < HeaderH && ResizeEdgeAt(e.Location) is { } col) { AutoFit(col); return; }
+        if (HoverSelect) return;
+        int row = RowAt(e.Y);
+        if (row < 0 || _rows[row].Item is not { } it) return;
+        if (AllowEdit && ColumnAt(e.X) is { } cc && IsEditable(cc))
+        {
+            if (cc.Kind != OndaColumnKind.Check) BeginEdit();
+            return;
+        }
+        RowActivated?.Invoke(this, new OndaRowEventArgs(it, row));
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        EndFilterEdit();
+        EndEdit();
+        if (ModifierKeys.HasFlag(Keys.Shift) && HBar) { _scrollX = Math.Clamp(_scrollX - e.Delta / 2, 0, MaxScrollX); Invalidate(); }
+        else ScrollTo(_targetY - e.Delta / 120f * RowHeight * 3);
+    }
+
+    /// <summary>Kolonu içeriğine göre genişletir (başlık kenarına çift tık).</summary>
+    public void AutoFit(OndaGridColumn col)
+    {
+        int w = Gfx.Measure(col.Caption, OndaTheme.FontSemibold).Width + 40;
+        foreach (var it in _view.Take(300))
+            w = Math.Max(w, Gfx.Measure(GetText(col, it), Font).Width + CellPad * 2 + (col.Kind == OndaColumnKind.Badge ? 20 : 0));
+        col.Width = Math.Min(w, 600);
+        ClampScroll();
+        Invalidate();
+    }
+
+    // ---------------- Klavye ----------------
+
+    protected override bool IsInputKey(Keys keyData) =>
+        (keyData & Keys.KeyCode) is Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown or Keys.Home or Keys.End or Keys.Left or Keys.Right or Keys.Enter
+        || base.IsInputKey(keyData);
+
+    protected override void OnKeyPress(KeyPressEventArgs e)
+    {
+        base.OnKeyPress(e);
+        // düzenleme açıkken yazmaya başlamak hücreyi düzenler (Excel gibi)
+        if (AllowEdit && !char.IsControl(e.KeyChar) && e.KeyChar != ' ' && _editCol == null && SelectedItem != null)
+        {
+            var cols = VisCols;
+            if (_curCol < cols.Count && IsEditable(cols[_curCol]) && cols[_curCol].Kind != OndaColumnKind.Check)
+            {
+                BeginEdit(e.KeyChar);
+                e.Handled = true;
+            }
+        }
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        var group = _sel >= 0 && _sel < _rows.Count ? _rows[_sel].Group : null;
+        switch (e.KeyCode)
+        {
+            case Keys.Up: MoveSelection(-1); break;
+            case Keys.Down: MoveSelection(1); break;
+            case Keys.PageUp: MoveSelection(-PageRows); break;
+            case Keys.PageDown: MoveSelection(PageRows); break;
+            case Keys.Home when e.Control: SelectedIndex = 0; break;
+            case Keys.End when e.Control: SelectedIndex = _rows.Count - 1; break;
+            case Keys.Left when group != null: if (!group.Collapsed) ToggleGroup(group); break;
+            case Keys.Right when group != null: if (group.Collapsed) ToggleGroup(group); break;
+            case Keys.Left when AllowEdit: MoveCell(-1, wrap: false); break;
+            case Keys.Right when AllowEdit: MoveCell(1, wrap: false); break;
+            case Keys.Left: _scrollX = Math.Max(0, _scrollX - 60); Invalidate(); break;
+            case Keys.Right: _scrollX = Math.Min(MaxScrollX, _scrollX + 60); Invalidate(); break;
+            case Keys.Space when group != null: ToggleGroup(group); break;
+            case Keys.Space when AllowEdit && SelectedItem != null && _curCol < VisCols.Count && VisCols[_curCol].Kind == OndaColumnKind.Check:
+                BeginEdit(); break;
+            case Keys.F2 when AllowEdit: BeginEdit(); break;
+            case Keys.Enter:
+                if (group != null) ToggleGroup(group);
+                else if (AllowEdit) BeginEdit();
+                else if (SelectedItem is { } it) RowActivated?.Invoke(this, new OndaRowEventArgs(it, _sel));
+                break;
+            case Keys.C when e.Control && SelectedItem is { } row:
+                Clipboard.SetText(string.Join("\t", VisibleColumns.Select(c => GetText(c, row))));
+                break;
+            case Keys.F when e.Control && ShowFilterRow:
+                var first = VisibleColumns.FirstOrDefault(c => c.Filterable);
+                if (first != null) BeginFilterEdit(first);
+                break;
+            default: return;
+        }
+        e.Handled = true;
+    }
+
+    protected override void OnResize(EventArgs e) { EndFilterEdit(); EndEdit(); ClampScroll(); base.OnResize(e); }
+
+    // ---------------- Çizim ----------------
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.Smooth();
+        var c = C;
+        float rad = ShowBorder ? OndaTheme.Radius + 2 : 0;
+        var all = new RectangleF(0, 0, Width, Height);
+        using var clip = Gfx.Round(all, rad);
+
+        Gfx.FillRound(g, c.Surface, all, rad);
+        var state = g.Save();
+        if (ShowBorder) g.SetClip(clip);
+
+        if (ShowHeader) PaintHeader(g, c);
+        if (FilterH > 0) PaintFilterRow(g, c);
+        PaintRows(g, c);
+        if (ShowFooter) PaintFooter(g, c);
+        PaintScrollBars(g, c);
+
+        g.Restore(state);
+        if (ShowBorder) Gfx.DrawRound(g, c.Border, all, rad);
+    }
+
+    static TextFormatFlags AlignFlags(HorizontalAlignment a) => a switch
+    {
+        HorizontalAlignment.Right => (Gfx.Left & ~TextFormatFlags.Left) | TextFormatFlags.Right,
+        HorizontalAlignment.Center => (Gfx.Left & ~TextFormatFlags.Left) | TextFormatFlags.HorizontalCenter,
+        _ => Gfx.Left,
+    };
+
+    void PaintHeader(Graphics g, OndaPalette c)
+    {
+        using (var b = new SolidBrush(ColorX.Blend(c.Surface, c.SurfaceAlt, 0.7f))) g.FillRectangle(b, 0, 0, Width, HeaderH);
+        int i = 0;
+        using var sep = new Pen(ColorX.Alpha(c.Border, 160));
+        foreach (var (col, r) in ColumnRects(0, HeaderH))
+        {
+            if (r.Right >= 0 && r.Left <= Width)
+            {
+                if (i == _hoverHeader && col.Sortable)
+                    using (var hb = new SolidBrush(ColorX.Alpha(c.Text, 10))) g.FillRectangle(hb, r);
+
+                bool sorted = col == _sortCol;
+                bool grouped = col == _groupCol;
+                int glyphW = sorted ? 16 : 0;
+                int groupW = grouped ? 18 : 0;
+                if (grouped)
+                    Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(r.X + CellPad - 2, r.Y, 14, r.Height), c.Primary, Gfx.Center);
+                var tr = new Rectangle(r.X + CellPad + groupW, r.Y, r.Width - CellPad * 2 - glyphW - groupW, r.Height);
+                Gfx.Text(g, col.Caption, OndaTheme.FontSemibold, tr, sorted || grouped ? c.Primary : c.TextMuted, AlignFlags(col.EffectiveAlign));
+                if (sorted)
+                    Gfx.Text(g, _sortDesc ? "" : "", OndaTheme.IconFontSmall, new Rectangle(r.Right - CellPad - 14, r.Y, 14, r.Height), c.Primary, Gfx.Center);
+                if (AllowEdit && IsEditable(col))
+                    using (var eb = new SolidBrush(ColorX.Alpha(c.Primary, 160))) g.FillRectangle(eb, r.X + 8, r.Bottom - 3, r.Width - 16, 2);
+                g.DrawLine(sep, r.Right - 1, r.Y + 12, r.Right - 1, r.Bottom - 12);
+            }
+            i++;
+        }
+        using var line = new Pen(c.Border);
+        g.DrawLine(line, 0, HeaderH - 1, Width, HeaderH - 1);
+    }
+
+    void PaintFilterRow(Graphics g, OndaPalette c)
+    {
+        int top = HeaderH;
+        foreach (var (col, r) in ColumnRects(top, FilterH))
+        {
+            if (r.Right < 0 || r.Left > Width || !col.Filterable) continue;
+            var box = FilterCellBox(r);
+            bool editing = col == _filterCol;
+            bool active = col.FilterText.Length > 0;
+            Gfx.FillRound(g, editing ? c.Surface : ColorX.Blend(c.Surface, c.Background, 0.6f), box, 6);
+            Gfx.DrawRound(g, editing ? c.Primary : active ? ColorX.Alpha(c.Primary, 140) : ColorX.Alpha(c.Border, 200), box, 6);
+            Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(box.X + 4, box.Y, 18, box.Height), active || editing ? c.Primary : c.TextMuted, Gfx.Center);
+            if (!editing)
+            {
+                var tr = new Rectangle(box.X + 24, box.Y, box.Width - 28, box.Height);
+                if (active) Gfx.Text(g, col.FilterText, Font, tr, c.Text);
+                else Gfx.Text(g, col.IsNumeric ? "örn. >1000" : "Filtre", OndaTheme.FontSmall, tr, ColorX.Blend(c.TextMuted, c.Surface, 0.35f));
+            }
+        }
+        using var line = new Pen(c.Border);
+        g.DrawLine(line, 0, DataTop - 1, Width, DataTop - 1);
+    }
+
+    void PaintRows(Graphics g, OndaPalette c)
+    {
+        var dataRect = new Rectangle(0, DataTop, Width, DataHeight);
+        if (_rows.Count == 0)
+        {
+            int cy = DataTop + DataHeight / 2;
+            Gfx.FillRound(g, ColorX.Alpha(c.Primary, 22), new RectangleF(Width / 2f - 26, cy - 44, 52, 52), 26);
+            Gfx.Text(g, _searchWords.Length > 0 || Columns.Any(x => x.FilterText.Length > 0) ? "" : "", OndaTheme.IconFontLarge, new Rectangle(Width / 2 - 26, cy - 44, 52, 52), c.Primary, Gfx.Center);
+            Gfx.Text(g, EmptyText, OndaTheme.FontSemibold, new Rectangle(0, cy + 14, Width, 22), c.TextMuted, Gfx.Center);
+            return;
+        }
+
+        var state = g.Save();
+        g.IntersectClip(dataRect);
+        int first = (int)(_scrollY / RowHeight);
+        int y = DataTop + first * RowHeight - (int)_scrollY;
+        using var rowLine = new Pen(ColorX.Alpha(c.Border, 110));
+        var cols = ColumnRects(0, RowHeight).ToList();
+        var visCols = VisCols;
+        int itemIndex = 0;
+
+        for (int i = first; i < _rows.Count && y < DataBottom; i++, y += RowHeight)
+        {
+            var rr = new Rectangle(0, y, Width, RowHeight);
+            if (_rows[i].Group is { } grp)
+            {
+                PaintGroupRow(g, c, grp, rr, i == _sel, cols);
+                g.DrawLine(rowLine, 0, y + RowHeight - 1, Width, y + RowHeight - 1);
+                itemIndex = 0;
+                continue;
+            }
+            var item = _rows[i].Item!;
+            Color? tint = RowTint?.Invoke(item);
+            if (tint is { } t) using (var tb = new SolidBrush(t)) g.FillRectangle(tb, rr);
+            else if (Striped && itemIndex % 2 == 1) using (var sb = new SolidBrush(ColorX.Alpha(c.Text, OndaTheme.Mode == OndaThemeMode.Light ? 6 : 8))) g.FillRectangle(sb, rr);
+            itemIndex++;
+
+            if (i == _sel)
+            {
+                using (var b = new SolidBrush(ColorX.Alpha(c.Primary, Focused || HoverSelect || _editCol != null ? 38 : 24))) g.FillRectangle(b, rr);
+                using (var bar = new SolidBrush(c.Primary)) g.FillRectangle(bar, 0, y, 3, RowHeight);
+            }
+            else if (i == _hoverRow)
+                using (var b = new SolidBrush(ColorX.Alpha(c.Text, 12))) g.FillRectangle(b, rr);
+
+            for (int ci = 0; ci < cols.Count; ci++)
+            {
+                var (col, cr0) = cols[ci];
+                var cr = new Rectangle(cr0.X, y, cr0.Width, RowHeight);
+                if (cr.Right < 0 || cr.Left > Width) continue;
+                bool editingThis = _editCol == col && ReferenceEquals(_editItem, item);
+                if (editingThis)
+                {
+                    var er = new RectangleF(cr.X + 3, cr.Y + 4, cr.Width - 6, cr.Height - 8);
+                    Gfx.FillRound(g, c.Surface, er, 5);
+                    Gfx.DrawRound(g, _editError ? c.Danger : c.Primary, er, 5, 1.6f);
+                    continue;
+                }
+                PaintCell(g, c, col, item, cr, i == _sel);
+                if (_changed.Contains((item, col)))
+                {
+                    using var tri = new SolidBrush(c.Warning);
+                    g.FillPolygon(tri, new[] { new Point(cr.X + 1, cr.Y + 1), new Point(cr.X + 9, cr.Y + 1), new Point(cr.X + 1, cr.Y + 9) });
+                }
+                if (AllowEdit && i == _sel && ci == _curCol && _editCol == null && Focused)
+                    Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 200), new RectangleF(cr.X + 2, cr.Y + 3, cr.Width - 4, cr.Height - 6), 5, 1.5f);
+            }
+            g.DrawLine(rowLine, 0, y + RowHeight - 1, Width, y + RowHeight - 1);
+        }
+        g.Restore(state);
+    }
+
+    void PaintCell(Graphics g, OndaPalette c, OndaGridColumn col, object item, Rectangle cr, bool selected)
+    {
+        var v = GetValue(col, item);
+        switch (col.Kind)
+        {
+            case OndaColumnKind.Check:
+            {
+                bool on = v is true;
+                var box = new RectangleF(cr.X + (cr.Width - 16) / 2f, cr.Y + (cr.Height - 16) / 2f, 16, 16);
+                if (on)
+                {
+                    Gfx.FillRound(g, c.Primary, box, 4);
+                    using var pen = new Pen(Color.White, 1.8f);
+                    g.DrawLines(pen, new[] { new PointF(box.X + 4, box.Y + 8.5f), new PointF(box.X + 7, box.Y + 11.5f), new PointF(box.X + 12, box.Y + 5.5f) });
+                }
+                else Gfx.DrawRound(g, c.BorderStrong, box, 4, 1.4f);
+                return;
+            }
+            case OndaColumnKind.Badge:
+            {
+                string s = GetText(col, item);
+                if (s.Length == 0) return;
+                var color = col.BadgeColor?.Invoke(v) ?? AutoBadgeColor(s);
+                int w = Gfx.Measure(s, OndaTheme.FontSemiboldSmall).Width + 22;
+                int x = col.EffectiveAlign == HorizontalAlignment.Center ? cr.X + (cr.Width - w) / 2 : col.EffectiveAlign == HorizontalAlignment.Right ? cr.Right - CellPad - w : cr.X + CellPad;
+                var br = new RectangleF(x, cr.Y + (cr.Height - 22) / 2f, Math.Min(w, cr.Width - CellPad * 2), 22);
+                Gfx.FillRound(g, ColorX.Alpha(color, OndaTheme.Mode == OndaThemeMode.Light ? 34 : 50), br, 11);
+                using (var dot = new SolidBrush(ColorX.Readable(color))) g.FillEllipse(dot, br.X + 8, br.Y + 8, 6, 6);
+                Gfx.Text(g, s, OndaTheme.FontSemiboldSmall, new Rectangle((int)br.X + 17, (int)br.Y, (int)br.Width - 19, (int)br.Height), ColorX.Readable(ColorX.Shade(color, -0.15f)), Gfx.Left);
+                return;
+            }
+            case OndaColumnKind.Progress:
+            {
+                double d = ToDouble(v) ?? 0;
+                double ratio = Math.Clamp(d / (col.ProgressMax <= 0 ? 100 : col.ProgressMax), 0, 1);
+                var color = col.ProgressColor?.Invoke(ratio) ?? c.Primary;
+                int textW = 44;
+                var bar = new RectangleF(cr.X + CellPad, cr.Y + cr.Height / 2f - 3, Math.Max(10, cr.Width - CellPad * 2 - textW), 6);
+                Gfx.FillRound(g, ColorX.Alpha(c.Text, 22), bar, 3);
+                if (ratio > 0) Gfx.FillRound(g, color, new RectangleF(bar.X, bar.Y, Math.Max(6, (float)(bar.Width * ratio)), bar.Height), 3);
+                Gfx.Text(g, col.Format != null || col.Formatter != null ? GetText(col, item) : $"%{d:0}", OndaTheme.FontSmall, new Rectangle((int)bar.Right + 6, cr.Y, textW - 6, cr.Height), c.TextMuted, Gfx.Left);
+                return;
+            }
+        }
+
+        string text = FormatValue(col, v);
+        if (text.Length == 0) return;
+        var tr = new Rectangle(cr.X + CellPad, cr.Y, cr.Width - CellPad * 2, cr.Height);
+        var align = col.EffectiveAlign;
+        var font = col.Kind is OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
+
+        // arama vurgusu
+        if (_searchWords.Length > 0)
+        {
+            int full = Gfx.Measure(text, font).Width;
+            if (full <= tr.Width)
+            {
+                int startX = align == HorizontalAlignment.Right ? tr.Right - full : align == HorizontalAlignment.Center ? tr.X + (tr.Width - full) / 2 : tr.X;
+                string folded = Fold(text);
+                foreach (var w in _searchWords)
+                {
+                    int idx = folded.IndexOf(w, StringComparison.Ordinal), len = w.Length;
+                    if (idx < 0 || len == 0) continue;
+                    int pre = idx == 0 ? 0 : Gfx.Measure(text[..idx], font).Width;
+                    int mw = Gfx.Measure(text[..(idx + len)], font).Width - pre; // harf aralığını hesaba kat
+                    Gfx.FillRound(g, ColorX.Alpha(c.Warning, OndaTheme.Mode == OndaThemeMode.Light ? 70 : 90), new RectangleF(startX + pre - 1, cr.Y + cr.Height / 2f - 10, mw + 2, 20), 4);
+                }
+            }
+        }
+
+        var color2 = col.Kind == OndaColumnKind.Money && ToDouble(v) is < 0 ? c.Danger : c.Text;
+        Gfx.Text(g, text, font, tr, color2, AlignFlags(align));
+    }
+
+    static Color AutoBadgeColor(string s)
+    {
+        var c = OndaTheme.Colors;
+        var palette = new[] { c.Primary, c.Success, c.Warning, c.Danger, c.Info, Color.FromArgb(124, 58, 237), Color.FromArgb(13, 148, 136) };
+        int h = 0;
+        foreach (char ch in s) h = h * 31 + ch;
+        return palette[Math.Abs(h % palette.Length)];
+    }
+
+    void PaintFooter(Graphics g, OndaPalette c)
+    {
+        int top = Height - FooterH;
+        using (var b = new SolidBrush(ColorX.Blend(c.Surface, c.SurfaceAlt, 0.7f))) g.FillRectangle(b, 0, top, Width, FooterH);
+        using (var line = new Pen(c.Border)) g.DrawLine(line, 0, top, Width, top);
+
+        string count = _view.Count == _all.Count ? $"{_view.Count:N0} kayıt" : $"{_view.Count:N0} / {_all.Count:N0} kayıt";
+        if (_changed.Count > 0) count += $"  •  {_changed.Count} değişiklik";
+        int countW = Gfx.Measure(count, OndaTheme.FontSemiboldSmall).Width;
+        Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(10, top, 16, FooterH), c.TextMuted, Gfx.Center);
+        Gfx.Text(g, count, OndaTheme.FontSemiboldSmall, new Rectangle(30, top, countW + 4, FooterH), _changed.Count > 0 ? ColorX.Readable(c.Warning) : c.TextMuted);
+
+        foreach (var (col, r) in ColumnRects(top, FooterH))
+        {
+            if (!col.ShowTotal || r.Right < 0 || r.Left > Width) continue;
+            double sum = Sum(col);
+            object boxed = col.Kind == OndaColumnKind.Money || col.Format == "N2" ? (object)(decimal)sum : sum;
+            string s = "Σ " + FormatValue(col, boxed);
+            var tr = new Rectangle(r.X + CellPad, r.Y, r.Width - CellPad * 2, r.Height);
+            Gfx.Text(g, s, OndaTheme.FontSemibold, tr, c.Text, (Gfx.Left & ~TextFormatFlags.Left) | (col.EffectiveAlign == HorizontalAlignment.Left ? TextFormatFlags.Left : TextFormatFlags.Right));
+        }
+    }
+
+    void PaintScrollBars(Graphics g, OndaPalette c)
+    {
+        if (VBar)
+        {
+            var th = VThumb();
+            bool hot = _overVBar || _dragBar == 1;
+            var r = hot ? th : new Rectangle(th.X + 2, th.Y, th.Width - 3, th.Height);
+            Gfx.FillRound(g, ColorX.Alpha(c.Text, hot ? 120 : IsHover ? 70 : 40), r, r.Width / 2f);
+        }
+        if (HBar)
+        {
+            var th = HThumb();
+            bool hot = _overHBar || _dragBar == 2;
+            var r = hot ? th : new Rectangle(th.X, th.Y + 2, th.Width, th.Height - 3);
+            Gfx.FillRound(g, ColorX.Alpha(c.Text, hot ? 120 : IsHover ? 70 : 40), r, r.Height / 2f);
+        }
+    }
+}
+
+/// <summary>Hücre değişikliği bilgisi.</summary>
+public sealed class OndaCellEventArgs(object item, OndaGridColumn column, object? oldValue, object? newValue) : EventArgs
+{
+    public object Item { get; } = item;
+    public OndaGridColumn Column { get; } = column;
+    public object? OldValue { get; } = oldValue;
+    /// <summary>CellValidating içinde değiştirilebilir.</summary>
+    public object? NewValue { get; set; } = newValue;
+    public bool Cancel { get; set; }
+    public string? Error { get; set; }
+}

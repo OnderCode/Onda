@@ -1,0 +1,15 @@
+<span class="o-badge @ToneCss.Of(Tone) @(Dot ? "dot" : "") @(Solid ? "solid" : "") @Class" title="@Title">
+    @if (!string.IsNullOrEmpty(Icon)) { <OndaIcon Name="@Icon" /> }
+    @Text@ChildContent
+</span>
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public OndaTone Tone { get; set; } = OndaTone.Neutral;
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool Dot { get; set; }
+    [Parameter] public bool Solid { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

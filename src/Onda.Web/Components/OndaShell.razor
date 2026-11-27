@@ -1,0 +1,90 @@
+@implements IDisposable
+@inject NavigationManager Nav
+@inject OndaJs Js
+<div class="o-shell @(_collapsed ? "collapsed" : "") @(_mobileOpen ? "mobile-open" : "")">
+    <aside class="o-side">
+        <div class="o-brand">
+            <div class="o-brand-mark">@(string.IsNullOrEmpty(BrandMark) ? (Title.Length > 0 ? Title[..1] : "O") : BrandMark)</div>
+            <div class="o-brand-text">
+                <div class="o-brand-title">@Title</div>
+                <div class="o-brand-sub">@Subtitle</div>
+            </div>
+            <OndaButton Class="o-collapse" Icon="chevron-double-left" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Title="Menüyü daralt" OnClick="() => _collapsed = true" />
+        </div>
+        <nav class="o-menu">
+            @foreach (var item in Items)
+            {
+                if (item.IsGroup)
+                {
+                    <div class="o-group-title">@item.Text</div>
+                    <div class="o-group-sep"></div>
+                    continue;
+                }
+                <a class="o-menu-item @(IsActive(item) ? "active" : "")" href="@item.Href" title="@item.Text" @onclick="() => _mobileOpen = false">
+                    <OndaIcon Name="@item.Icon" />
+                    <span class="o-menu-text">@item.Text</span>
+                    @if (!string.IsNullOrEmpty(item.Badge)) { <span class="o-menu-badge">@item.Badge</span> }
+                </a>
+            }
+            @if (_collapsed)
+            {
+                <a class="o-menu-item" title="Menüyü genişlet" @onclick="() => _collapsed = false"><OndaIcon Name="chevron-double-right" /></a>
+            }
+        </nav>
+        @if (!string.IsNullOrEmpty(UserName))
+        {
+            <div class="o-user">
+                <OndaAvatar Name="@UserName" />
+                <div class="o-user-text">
+                    <div class="o-user-name">@UserName</div>
+                    <div class="o-user-role">@UserRole</div>
+                </div>
+                <OndaButton Icon="theme-light-dark" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Title="Açık / koyu tema" OnClick="ToggleTheme" />
+                @UserActions
+            </div>
+        }
+    </aside>
+    <div class="o-main">
+        <header class="o-topbar">
+            <OndaButton Class="o-mobile-menu" Icon="menu" Kind="OndaButtonKind.Ghost" OnClick="() => _mobileOpen = !_mobileOpen" />
+            <div style="min-width:0">
+                <div class="o-topbar-title">@PageTitle</div>
+                @if (!string.IsNullOrEmpty(PageSubtitle)) { <div class="o-topbar-sub">@PageSubtitle</div> }
+            </div>
+            <div class="o-topbar-actions">@TopActions</div>
+        </header>
+        <main class="o-content">@ChildContent</main>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Onda";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? BrandMark { get; set; }
+    [Parameter] public IReadOnlyList<OndaMenuItem> Items { get; set; } = [];
+    [Parameter] public string? PageTitle { get; set; }
+    [Parameter] public string? PageSubtitle { get; set; }
+    [Parameter] public string? UserName { get; set; }
+    [Parameter] public string? UserRole { get; set; }
+    [Parameter] public RenderFragment? UserActions { get; set; }
+    [Parameter] public RenderFragment? TopActions { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    bool _collapsed, _mobileOpen;
+
+    protected override void OnInitialized() => Nav.LocationChanged += OnLocation;
+
+    void OnLocation(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e) => _ = InvokeAsync(StateHasChanged);
+
+    bool IsActive(OndaMenuItem item)
+    {
+        var path = "/" + Nav.ToBaseRelativePath(Nav.Uri).Split('?', '#')[0].TrimEnd('/');
+        var href = "/" + item.Href.TrimStart('/').TrimEnd('/');
+        if (item.Exact || href == "/") return string.Equals(path, href, StringComparison.OrdinalIgnoreCase);
+        return path.Equals(href, StringComparison.OrdinalIgnoreCase) || path.StartsWith(href + "/", StringComparison.OrdinalIgnoreCase);
+    }
+
+    async Task ToggleTheme() => await Js.ToggleThemeAsync();
+
+    public void Dispose() => Nav.LocationChanged -= OnLocation;
+}

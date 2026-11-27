@@ -1,0 +1,100 @@
+using System.ComponentModel;
+
+namespace Onda;
+
+/// <summary>
+/// Tüm Onda kontrollerinin tabanı: çift tamponlu çizim, saydam arka plan,
+/// yumuşak hover animasyonu ve tema değişikliğini otomatik dinleme.
+/// </summary>
+[ToolboxItem(false)]
+public abstract class OndaControl : Control
+{
+    float _hoverT;
+
+    protected bool IsHover { get; private set; }
+    protected bool IsPressed { get; private set; }
+    /// <summary>0..1 arası yumuşak hover değeri (renk geçişleri için).</summary>
+    protected float HoverT => _hoverT;
+    protected static OndaPalette C => OndaTheme.Colors;
+
+    protected OndaControl()
+    {
+        SetStyle(ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint |
+                 ControlStyles.ResizeRedraw | ControlStyles.SupportsTransparentBackColor, true);
+        BackColor = Color.Transparent;
+        base.Font = OndaTheme.Font;
+        OndaTheme.Changed += HandleThemeChanged;
+    }
+
+    void HandleThemeChanged(object? sender, EventArgs e)
+    {
+        if (IsDisposed) return;
+        OnThemeChanged();
+        Invalidate();
+    }
+
+    /// <summary>Tema değiştiğinde çağrılır.</summary>
+    protected virtual void OnThemeChanged() { }
+
+    // ---------------- Animasyon ----------------
+
+    /// <summary>Animasyonu başlatır; OnAnimate true döndükçe her karede çağrılır.</summary>
+    protected void Animate() => Animator.Run(this);
+
+    /// <summary>Kendi animasyonu olan kontroller ezer. Devam edecekse true döner.</summary>
+    protected virtual bool OnAnimate() => false;
+
+    internal bool StepAnimation()
+    {
+        bool more = false;
+        float target = IsHover && Enabled ? 1f : 0f;
+        if (_hoverT != target)
+        {
+            _hoverT = Animator.Approach(_hoverT, target, 0.16f);
+            more = _hoverT != target;
+        }
+        if (OnAnimate()) more = true;
+        Invalidate();
+        return more;
+    }
+
+    /// <summary>İç çocuk kontrolü olanlar (TextBox vb.) hover durumunu buradan bildirir.</summary>
+    protected void SetHover(bool value)
+    {
+        if (IsHover == value) return;
+        IsHover = value;
+        if (!value) IsPressed = false;
+        Animate();
+    }
+
+    // ---------------- Fare / odak ----------------
+
+    protected override void OnMouseEnter(EventArgs e) { SetHover(true); base.OnMouseEnter(e); }
+    protected override void OnMouseLeave(EventArgs e) { SetHover(false); base.OnMouseLeave(e); }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left)
+        {
+            IsPressed = true;
+            if (TabStop && CanFocus) Focus();
+            Invalidate();
+        }
+        base.OnMouseDown(e);
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e) { IsPressed = false; Invalidate(); base.OnMouseUp(e); }
+    protected override void OnGotFocus(EventArgs e) { Invalidate(); base.OnGotFocus(e); }
+    protected override void OnLostFocus(EventArgs e) { Invalidate(); base.OnLostFocus(e); }
+    protected override void OnEnabledChanged(EventArgs e) { Animate(); base.OnEnabledChanged(e); }
+    protected override void OnTextChanged(EventArgs e) { Invalidate(); base.OnTextChanged(e); }
+
+    /// <summary>Klavyeyle gelindiğinde gösterilecek odak halkası.</summary>
+    protected bool ShowFocusRing => Focused && ShowFocusCues;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) OndaTheme.Changed -= HandleThemeChanged;
+        base.Dispose(disposing);
+    }
+}

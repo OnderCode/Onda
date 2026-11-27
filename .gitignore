@@ -1,0 +1,16 @@
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.log
+TestResults/
+artifacts/
+publish/
+
+# Onda Pro (ticari) — açık kaynak depoya asla girmez
+/pro/
+/Onda.Pro.slnx
+
+# Yerel çalışma notları
+/YOL-HARITASI.md

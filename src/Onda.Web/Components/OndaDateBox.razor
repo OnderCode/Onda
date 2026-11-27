@@ -1,0 +1,25 @@
+<OndaFieldFrame Label="@Label" Required="Required" Error="@Error" Help="@Help" Icon="@Icon" Disabled="Disabled" Class="@Class" Style="@Style">
+    <input class="o-input" type="date" disabled="@Disabled" value="@(Value?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))"
+           min="@(Min?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" max="@(Max?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture))" @onchange="OnChange" />
+</OndaFieldFrame>
+
+@code {
+    [Parameter] public DateOnly? Value { get; set; }
+    [Parameter] public EventCallback<DateOnly?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string? Help { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public DateOnly? Min { get; set; }
+    [Parameter] public DateOnly? Max { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    async Task OnChange(ChangeEventArgs e)
+    {
+        Value = DateOnly.TryParseExact(e.Value?.ToString(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) ? d : null;
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

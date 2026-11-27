@@ -1,0 +1,13 @@
+@* App.razor içindeki <head> bölümüne bir kez konur: Onda CSS/JS ve tema. *@
+<link rel="stylesheet" href="@($"{OndaAssets.BasePath}onda.css?v={OndaAssets.CssHash}")" />
+<style>:root{--o-accent:@Accent;}</style>
+<script>try{var t=new URLSearchParams(location.search).get('onda-theme')||localStorage.getItem('onda-theme')||'@DefaultTheme';document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>
+<script src="@($"{OndaAssets.BasePath}onda.js?v={OndaAssets.JsHash}")" defer></script>
+
+@code {
+    /// <summary>Vurgu rengi (OndaTheme.Accent karşılığı).</summary>
+    [Parameter] public string Accent { get; set; } = "#2563EB";
+
+    /// <summary>Kullanıcı seçim yapmadıysa başlangıç teması: light ya da dark.</summary>
+    [Parameter] public string DefaultTheme { get; set; } = "light";
+}

@@ -1,0 +1,42 @@
+@if (Open)
+{
+    <div class="o-modal-back" @onclick="BackClick">
+        <div class="o-modal @SizeCss" @onclick:stopPropagation="true" @onkeydown="Key" tabindex="-1">
+            <div class="o-modal-head">
+                @if (!string.IsNullOrEmpty(Icon)) { <span class="o-modal-icon"><OndaIcon Name="@Icon" /></span> }
+                <div style="min-width:0;flex:1">
+                    <div class="o-modal-title">@Title</div>
+                    @if (!string.IsNullOrEmpty(Subtitle)) { <div class="o-muted o-small">@Subtitle</div> }
+                </div>
+                <OndaButton Icon="close" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" OnClick="Close" Title="Kapat (Esc)" />
+            </div>
+            <div class="o-modal-body">@ChildContent</div>
+            @if (Footer is not null) { <div class="o-modal-foot">@Footer</div> }
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public EventCallback<bool> OpenChanged { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    /// <summary>sm, md, lg, xl</summary>
+    [Parameter] public string Size { get; set; } = "md";
+    [Parameter] public bool CloseOnBackdrop { get; set; } = true;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+
+    string SizeCss => Size is "sm" or "lg" or "xl" ? Size : "";
+
+    async Task Close()
+    {
+        Open = false;
+        await OpenChanged.InvokeAsync(false);
+    }
+
+    Task BackClick() => CloseOnBackdrop ? Close() : Task.CompletedTask;
+
+    Task Key(KeyboardEventArgs e) => e.Key == "Escape" ? Close() : Task.CompletedTask;
+}

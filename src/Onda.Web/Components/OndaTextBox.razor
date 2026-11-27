@@ -1,0 +1,74 @@
+<OndaFieldFrame Label="@Label" Required="Required" Error="@Error" Help="@Help" Icon="@EffectiveIcon" Disabled="Disabled" Class="@Class" Style="@Style">
+    @if (Kind == OndaInputKind.Multiline)
+    {
+        <textarea class="o-textarea" rows="@Rows" placeholder="@Placeholder" disabled="@Disabled" maxlength="@MaxLength" value="@Value"
+                  @oninput="OnInput" @onchange="OnChange"></textarea>
+    }
+    else
+    {
+        <input class="o-input" type="@InputType" placeholder="@Placeholder" disabled="@Disabled" maxlength="@MaxLength" value="@Value"
+               autocomplete="@(Kind == OndaInputKind.Password ? "new-password" : "off")" @oninput="OnInput" @onchange="OnChange" @onkeydown="Key" />
+        @if (Kind == OndaInputKind.Search && !string.IsNullOrEmpty(Value))
+        {
+            <OndaButton Icon="close" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" OnClick="Clear" Title="Temizle" />
+        }
+        @if (!string.IsNullOrEmpty(Suffix)) { <span class="o-input-suffix">@Suffix</span> }
+    }
+</OndaFieldFrame>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public OndaInputKind Kind { get; set; } = OndaInputKind.Text;
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public string? Help { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Suffix { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public int? MaxLength { get; set; }
+    [Parameter] public int Rows { get; set; } = 3;
+    /// <summary>true ise her tuşta, false ise alan bırakılınca güncellenir.</summary>
+    [Parameter] public bool Immediate { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public EventCallback OnEnter { get; set; }
+
+    string InputType => Kind switch
+    {
+        OndaInputKind.Email => "email",
+        OndaInputKind.Phone => "tel",
+        OndaInputKind.Password => "password",
+        OndaInputKind.Search => "search",
+        _ => "text",
+    };
+
+    string? EffectiveIcon => Icon ?? (Kind == OndaInputKind.Search ? "magnify" : null);
+
+    async Task OnInput(ChangeEventArgs e)
+    {
+        if (!Immediate && Kind != OndaInputKind.Search) return;
+        Value = e.Value?.ToString();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task OnChange(ChangeEventArgs e)
+    {
+        if (Immediate || Kind == OndaInputKind.Search) return;
+        Value = e.Value?.ToString();
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task Clear()
+    {
+        Value = "";
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    async Task Key(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && OnEnter.HasDelegate) await OnEnter.InvokeAsync();
+    }
+}

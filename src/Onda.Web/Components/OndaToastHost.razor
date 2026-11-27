@@ -1,0 +1,33 @@
+@implements IDisposable
+@inject OndaToastService Toasts
+<div class="o-toasts">
+    @foreach (var t in Toasts.Items.ToList())
+    {
+        var toast = t;
+        <div class="o-toast @Css(toast.Kind)" @onclick="() => Toasts.Dismiss(toast.Id)">
+            <OndaIcon Name="@Icon(toast.Kind)" />
+            <div>
+                @if (!string.IsNullOrEmpty(toast.Title)) { <div class="o-toast-title">@toast.Title</div> }
+                <div class="@(string.IsNullOrEmpty(toast.Title) ? "" : "o-toast-text")">@toast.Text</div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    protected override void OnInitialized() => Toasts.Changed += Refresh;
+
+    void Refresh() => _ = InvokeAsync(StateHasChanged);
+
+    public void Dispose() => Toasts.Changed -= Refresh;
+
+    static string Css(OndaToastKind k) => k switch { OndaToastKind.Success => "success", OndaToastKind.Error => "error", OndaToastKind.Warning => "warning", _ => "info" };
+
+    static string Icon(OndaToastKind k) => k switch
+    {
+        OndaToastKind.Success => "check-circle",
+        OndaToastKind.Error => "alert-circle",
+        OndaToastKind.Warning => "alert",
+        _ => "information",
+    };
+}

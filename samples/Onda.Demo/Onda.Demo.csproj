@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>SystemAware</ApplicationHighDpiMode>
+    <RootNamespace>Onda.Demo</RootNamespace>
+    <ApplicationIcon>onda.ico</ApplicationIcon>
+    <Version>0.3.0</Version>
+    <Product>Onda Demo</Product>
+    <AssemblyTitle>Onda Demo</AssemblyTitle>
+    <Company>OnderCode</Company>
+    <Copyright>© 2026 Abdurrahman Önder</Copyright>
+  </PropertyGroup>
+
+  <!-- Pro klasörü varsa (yalnız geliştiricinin bilgisayarında) demo Pro ile derlenir; açık depoda çekirdekle -->
+  <PropertyGroup Condition="Exists('..\..\pro\Onda.WinForms.Pro\Onda.WinForms.Pro.csproj')">
+    <DefineConstants>$(DefineConstants);ONDA_PRO</DefineConstants>
+    <OndaPro>true</OndaPro>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(OndaPro)' == 'true'">
+    <ProjectReference Include="..\..\pro\Onda.WinForms.Pro\Onda.WinForms.Pro.csproj" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(OndaPro)' != 'true'">
+    <ProjectReference Include="..\..\src\Onda.WinForms\Onda.WinForms.csproj" />
+  </ItemGroup>
+
+</Project>

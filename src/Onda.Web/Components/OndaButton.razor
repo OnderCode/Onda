@@ -1,0 +1,67 @@
+@if (!string.IsNullOrEmpty(Href))
+{
+    <a class="@Css" href="@Href" title="@Title" target="@Target">@Inner()</a>
+}
+else
+{
+    <button type="@(Submit ? "submit" : "button")" class="@Css" disabled="@(Disabled || Busy)" title="@Title" @onclick="Click" @onclick:stopPropagation="StopPropagation">@Inner()</button>
+}
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? IconRight { get; set; }
+    [Parameter] public OndaButtonKind Kind { get; set; } = OndaButtonKind.Secondary;
+    [Parameter] public OndaSize Size { get; set; } = OndaSize.Medium;
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Block { get; set; }
+    [Parameter] public bool Pill { get; set; }
+    [Parameter] public bool Gradient { get; set; }
+    [Parameter] public bool Submit { get; set; }
+    [Parameter] public bool StopPropagation { get; set; }
+    [Parameter] public string? Href { get; set; }
+    [Parameter] public string? Target { get; set; }
+    [Parameter] public string? Title { get; set; }
+    /// <summary>Kısayol ipucu (ör. "F2"). Yalnızca gösterim içindir.</summary>
+    [Parameter] public string? Shortcut { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnClick { get; set; }
+
+    bool IconOnly => string.IsNullOrEmpty(Text) && ChildContent is null && !string.IsNullOrEmpty(Icon);
+
+    string Css
+    {
+        get
+        {
+            var kind = Kind switch
+            {
+                OndaButtonKind.Primary => "primary",
+                OndaButtonKind.Outline => "outline",
+                OndaButtonKind.Ghost => "ghost",
+                OndaButtonKind.Soft => "soft",
+                OndaButtonKind.Danger => "danger",
+                OndaButtonKind.Success => "success",
+                _ => "secondary",
+            };
+            var size = Size switch { OndaSize.Small => " sm", OndaSize.Large => " lg", _ => "" };
+            return $"o-btn {kind}{size}{(Block ? " block" : "")}{(Pill ? " pill" : "")}{(Gradient ? " gradient" : "")}{(IconOnly ? " icon-only" : "")} {Class}".Trim();
+        }
+    }
+
+    RenderFragment Inner() => @<text>
+        @if (Busy) { <span class="o-spin"></span> }
+        else if (!string.IsNullOrEmpty(Icon)) { <OndaIcon Name="@Icon" /> }
+        @if (!string.IsNullOrEmpty(Text)) { <span>@Text</span> }
+        @ChildContent
+        @if (!string.IsNullOrEmpty(Shortcut)) { <span class="o-btn-kbd">@Shortcut</span> }
+        @if (!string.IsNullOrEmpty(IconRight)) { <OndaIcon Name="@IconRight" /> }
+    </text>;
+
+    async Task Click(MouseEventArgs e)
+    {
+        if (Disabled || Busy) return;
+        await OnClick.InvokeAsync(e);
+    }
+}

@@ -1,0 +1,257 @@
+@typeparam TItem
+@inject OndaJs Js
+<CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
+<div class="o-card o-gridbox @Class" style="@Style">
+    @if (ShowToolbar)
+    {
+        <div class="o-grid-toolbar">
+            @if (!string.IsNullOrEmpty(Title))
+            {
+                <div>
+                    <div class="o-grid-title">@Title</div>
+                    <div class="o-grid-count">@Count(Filtered.Count)</div>
+                </div>
+            }
+            @Toolbar
+            <div class="o-spacer"></div>
+            @if (Searchable)
+            {
+                <OndaTextBox Kind="OndaInputKind.Search" Class="o-search" Placeholder="@SearchPlaceholder" Value="@_search" ValueChanged="SearchChanged" />
+            }
+            @if (!string.IsNullOrEmpty(ExportName))
+            {
+                <OndaButton Icon="microsoft-excel" Text="Excel" Kind="OndaButtonKind.Outline" OnClick="ExportAsync" Title="Görünen satırları Excel'e aktar" />
+            }
+        </div>
+    }
+    <div class="o-table-wrap" style="@(MaxHeight is null ? "" : $"max-height:{MaxHeight}")">
+        @if (_columns.Count > 0)
+        {
+            <table class="o-table @(Dense ? "dense" : "")">
+                <thead>
+                    <tr>
+                        @foreach (var col in _columns)
+                        {
+                            var c = col;
+                            <th class="@(c.Sortable ? "sortable" : "") @(c.IsNumeric ? "num" : "") @(c.Kind is OndaColumnKind.Check ? "center" : "")" style="@(c.Width is null ? "" : $"width:{c.Width}")" @onclick="() => Sort(c)">
+                                @c.Title
+                                @if (_sortBy == c) { <OndaIcon Name="@(_sortDesc ? "arrow-down" : "arrow-up")" /> }
+                            </th>
+                        }
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Page)
+                    {
+                        var it = item;
+                        <tr class="@(OnRowClick.HasDelegate ? "clickable" : "") @(Selected is not null && EqualityComparer<TItem>.Default.Equals(it, Selected) ? "selected" : "") @RowClass?.Invoke(it)"
+                            @onclick="() => RowClick(it)">
+                            @foreach (var col in _columns)
+                            {
+                                <td class="@(col.IsNumeric ? "num" : "") @(col.Kind is OndaColumnKind.Check ? "center" : "") @col.Class">@Cell(col, it)</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+                @if (_columns.Any(c => c.Total) && Filtered.Count > 0)
+                {
+                    <tfoot>
+                        <tr>
+                            @for (var i = 0; i < _columns.Count; i++)
+                            {
+                                var col = _columns[i];
+                                <td class="@(col.IsNumeric ? "num" : "")">@(col.Total ? col.Format(Sum(col)) : i == 0 ? "Toplam" : "")</td>
+                            }
+                        </tr>
+                    </tfoot>
+                }
+            </table>
+        }
+        @if (Filtered.Count == 0)
+        {
+            <OndaEmpty Icon="@EmptyIcon" Title="@(string.IsNullOrWhiteSpace(_search) ? EmptyText : "Aramaya uyan kayıt yok")" Text="@(string.IsNullOrWhiteSpace(_search) ? null : $"“{_search}” için sonuç bulunamadı.")" />
+        }
+    </div>
+    @if (PageSize > 0 && Filtered.Count > PageSize)
+    {
+        <div class="o-grid-foot">
+            <span>@($"{(_page - 1) * PageSize + 1}–{Math.Min(_page * PageSize, Filtered.Count)} / {Filtered.Count:N0}")</span>
+            <div class="o-pager">
+                <OndaButton Icon="chevron-left" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Disabled="@(_page <= 1)" OnClick="() => _page--" />
+                <span>@_page / @PageCount</span>
+                <OndaButton Icon="chevron-right" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Disabled="@(_page >= PageCount)" OnClick="() => _page++" />
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public RenderFragment? Toolbar { get; set; }
+    [Parameter] public bool Searchable { get; set; } = true;
+    [Parameter] public string SearchPlaceholder { get; set; } = "Ara…";
+    /// <summary>0 ise sayfalama yok.</summary>
+    [Parameter] public int PageSize { get; set; } = 25;
+    [Parameter] public bool Dense { get; set; }
+    [Parameter] public string? MaxHeight { get; set; }
+    /// <summary>Doluysa Excel düğmesi görünür; dosya adı bundan üretilir.</summary>
+    [Parameter] public string? ExportName { get; set; }
+    [Parameter] public string ExportAccent { get; set; } = "2563EB";
+    [Parameter] public string EmptyText { get; set; } = "Kayıt yok";
+    [Parameter] public string EmptyIcon { get; set; } = "inbox-outline";
+    [Parameter] public string CountSuffix { get; set; } = "kayıt";
+    [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
+    [Parameter] public Func<TItem, string>? RowClass { get; set; }
+    [Parameter] public TItem? Selected { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    readonly List<OndaGridColumn<TItem>> _columns = [];
+    OndaGridColumn<TItem>? _sortBy;
+    bool _sortDesc;
+    string? _search;
+    int _page = 1;
+
+    bool ShowToolbar => !string.IsNullOrEmpty(Title) || Toolbar is not null || Searchable || !string.IsNullOrEmpty(ExportName);
+
+    internal void AddColumn(OndaGridColumn<TItem> column)
+    {
+        _columns.Add(column);
+        StateHasChanged();
+    }
+
+    string Count(int n) => $"{n:N0} {CountSuffix}";
+
+    IReadOnlyList<TItem> Filtered
+    {
+        get
+        {
+            IEnumerable<TItem> rows = Items ?? [];
+            var words = Fold(_search).Split(' ', StringSplitOptions.RemoveEmptyEntries);
+            if (words.Length > 0)
+            {
+                var searchCols = _columns.Where(c => c.Searchable).ToList();
+                rows = rows.Where(r =>
+                {
+                    var hay = string.Join(" ", searchCols.Select(c => Fold(c.Text(r))));
+                    return words.All(hay.Contains);
+                });
+            }
+            if (_sortBy is { } s)
+                rows = _sortDesc ? rows.OrderByDescending(s.Raw, Comparer) : rows.OrderBy(s.Raw, Comparer);
+            return rows.ToList();
+        }
+    }
+
+    int PageCount => PageSize <= 0 ? 1 : Math.Max(1, (int)Math.Ceiling(Filtered.Count / (double)PageSize));
+
+    IEnumerable<TItem> Page
+    {
+        get
+        {
+            var all = Filtered;
+            if (PageSize <= 0) return all;
+            _page = Math.Clamp(_page, 1, PageCount);
+            return all.Skip((_page - 1) * PageSize).Take(PageSize);
+        }
+    }
+
+    static readonly IComparer<object?> Comparer = Comparer<object?>.Create((a, b) =>
+    {
+        if (a is null) return b is null ? 0 : -1;
+        if (b is null) return 1;
+        if (a is string sa && b is string sb) return string.Compare(sa, sb, OndaFormat.Tr, CompareOptions.IgnoreCase);
+        if (a is IComparable ca && a.GetType() == b.GetType()) return ca.CompareTo(b);
+        return string.Compare(a.ToString(), b.ToString(), OndaFormat.Tr, CompareOptions.IgnoreCase);
+    });
+
+    decimal Sum(OndaGridColumn<TItem> col) => Filtered.Sum(r => col.Raw(r) is { } v ? Convert.ToDecimal(v, CultureInfo.InvariantCulture) : 0m);
+
+    void Sort(OndaGridColumn<TItem> c)
+    {
+        if (!c.Sortable) return;
+        if (_sortBy == c) _sortDesc = !_sortDesc;
+        else { _sortBy = c; _sortDesc = c.IsNumeric || c.Kind is OndaColumnKind.Date or OndaColumnKind.DateTime; }
+    }
+
+    void SearchChanged(string? text)
+    {
+        _search = text;
+        _page = 1;
+    }
+
+    Task RowClick(TItem item) => OnRowClick.HasDelegate ? OnRowClick.InvokeAsync(item) : Task.CompletedTask;
+
+    RenderFragment Cell(OndaGridColumn<TItem> col, TItem item)
+    {
+        if (col.Template is not null) return col.Template(item);
+        var raw = col.Raw(item);
+        return col.Kind switch
+        {
+            OndaColumnKind.Badge => @<OndaBadge Text="@col.Text(item)" Tone="@(col.Tone?.Invoke(item) ?? OndaTone.Neutral)" />,
+            OndaColumnKind.Progress => @<div class="o-progress-cell"><OndaProgress Value="@(raw is null ? 0 : Convert.ToDouble(raw, CultureInfo.InvariantCulture))" Tone="@(col.Tone?.Invoke(item) ?? OndaTone.Primary)" /><span class="o-small o-muted">@col.Text(item)</span></div>,
+            OndaColumnKind.Check => @<span>@if (raw is true) {<OndaIcon Name="check-circle" Style="color:var(--o-success)" />}</span>,
+            _ => @<span>@Highlight(col.Text(item))</span>,
+        };
+    }
+
+    MarkupString Highlight(string text)
+    {
+        var enc = System.Net.WebUtility.HtmlEncode(text);
+        var words = (_search ?? "").Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length == 0 || text.Length == 0) return new MarkupString(enc);
+        var folded = Fold(text);
+        var marks = new bool[text.Length];
+        foreach (var w in words.Select(Fold))
+        {
+            var i = folded.IndexOf(w, StringComparison.Ordinal);
+            while (i >= 0 && w.Length > 0)
+            {
+                for (var k = i; k < i + w.Length && k < marks.Length; k++) marks[k] = true;
+                i = folded.IndexOf(w, i + w.Length, StringComparison.Ordinal);
+            }
+        }
+        var sb = new System.Text.StringBuilder();
+        var open = false;
+        for (var i = 0; i < text.Length; i++)
+        {
+            if (marks[i] && !open) { sb.Append("<mark>"); open = true; }
+            if (!marks[i] && open) { sb.Append("</mark>"); open = false; }
+            sb.Append(System.Net.WebUtility.HtmlEncode(text[i].ToString()));
+        }
+        if (open) sb.Append("</mark>");
+        return new MarkupString(sb.ToString());
+    }
+
+    /// <summary>Türkçe harf duyarsız karşılaştırma için sadeleştirir (İ→i, ş→s ...). Uzunluk korunur.</summary>
+    internal static string Fold(string? s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        var chars = s.ToLower(OndaFormat.Tr).ToCharArray();
+        if (chars.Length != s.Length) chars = s.ToLowerInvariant().ToCharArray();
+        for (var i = 0; i < chars.Length; i++)
+        {
+            chars[i] = chars[i] switch
+            {
+                'ç' => 'c', 'ğ' => 'g', 'ı' => 'i', 'ö' => 'o', 'ş' => 's', 'ü' => 'u', 'â' => 'a', 'î' => 'i', 'û' => 'u',
+                _ => chars[i],
+            };
+        }
+        return new string(chars);
+    }
+
+    async Task ExportAsync()
+    {
+        var cols = _columns.Where(c => c.Export && c.Value is not null).ToList();
+        var rows = Filtered.Select(r => cols.Select(c =>
+        {
+            var v = c.Raw(r);
+            return c.Kind == OndaColumnKind.Badge || v is bool || v is Enum ? (object?)c.Format(v) : v;
+        }).ToArray()).ToList();
+        var bytes = Xlsx.Build(ExportName!, cols.Select(c => new XlsxColumn(c.Title, c.WidthPx, c.Kind == OndaColumnKind.Money, c.Total)).ToList(), rows, ExportAccent);
+        var name = $"{ExportName} {DateTime.Now:yyyy-MM-dd HHmm}.xlsx";
+        await Js.DownloadAsync(name, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes);
+    }
+}

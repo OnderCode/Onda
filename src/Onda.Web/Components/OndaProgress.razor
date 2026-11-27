@@ -1,0 +1,8 @@
+<div class="o-progress @ToneCss.Of(Tone) @Class" title="@OndaFormat.Percent(Value)"><span style="width:@((Math.Clamp(Value, 0, 1) * 100).ToString("0.#", CultureInfo.InvariantCulture))%"></span></div>
+
+@code {
+    /// <summary>0..1</summary>
+    [Parameter] public double Value { get; set; }
+    [Parameter] public OndaTone Tone { get; set; } = OndaTone.Primary;
+    [Parameter] public string? Class { get; set; }
+}

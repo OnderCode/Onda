@@ -1,0 +1,278 @@
+using System.ComponentModel;
+using System.Globalization;
+
+namespace Onda;
+
+/// <summary>
+/// Türkçe takvimli tarih kutusu. Hızlı yazım: "5" → bu ayın 5'i, "5.3" → bu yılın 5 Mart'ı,
+/// "05032026", "b" → bugün. ↑/↓ ile gün değişir, Alt+↓ / F4 takvimi açar.
+/// </summary>
+[ToolboxItem(true), DefaultEvent("ValueChanged")]
+public class OndaDatePicker : OndaDropDownBase
+{
+    readonly OndaCalendar _cal = new() { TabStop = false };
+    DateTime? _value;
+    bool _syncing;
+
+    public event EventHandler? ValueChanged;
+
+    public OndaDatePicker()
+    {
+        Placeholder = "gg.aa.yyyy";
+        MaxLength = 10;
+        _cal.DateSelected += (_, d) => { Value = d; ClosePopup(); Input.SelectAll(); if (EnterMovesNext) MoveNext(); };
+    }
+
+    [Category("Onda"), DefaultValue(null)]
+    public DateTime? Value
+    {
+        get => _value;
+        set
+        {
+            var v = value?.Date;
+            if (v != null && MinDate != null && v < MinDate) v = MinDate;
+            if (v != null && MaxDate != null && v > MaxDate) v = MaxDate;
+            bool changed = v != _value;
+            _value = v;
+            _syncing = true;
+            Text = v?.ToString("dd.MM.yyyy", CultureInfo.CurrentCulture) ?? "";
+            _syncing = false;
+            SetError(null);
+            if (changed) ValueChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+
+    [Category("Onda"), DefaultValue(null)] public DateTime? MinDate { get; set; }
+    [Category("Onda"), DefaultValue(null)] public DateTime? MaxDate { get; set; }
+
+    protected override string DropGlyph => "";
+    protected override bool OpenOnDownKey => false;
+    protected override Control CreatePopupContent() => _cal;
+    protected override Size PopupSize => new(300, 330);
+    protected override void OnPopupOpening() => _cal.SetDate(_value ?? Parse(Text) ?? DateTime.Today);
+
+    protected override bool OnPopupKey(KeyEventArgs e) => _cal.HandleKey(e.KeyCode);
+
+    protected override void OnInputKeyDown(KeyEventArgs e)
+    {
+        if (!IsOpen && !e.Alt && (e.KeyCode == Keys.Up || e.KeyCode == Keys.Down))
+        {
+            var d = (Parse(Text) ?? DateTime.Today).AddDays(e.KeyCode == Keys.Up ? 1 : -1);
+            Value = d;
+            Input.SelectAll();
+            e.SuppressKeyPress = e.Handled = true;
+            return;
+        }
+        base.OnInputKeyDown(e);
+    }
+
+    protected override void OnInputKeyPress(KeyPressEventArgs e)
+    {
+        char c = e.KeyChar;
+        if (char.IsControl(c) || char.IsDigit(c) || c is '.' or '/' or '-' || c is 'b' or 'B' or 't' or 'T') return;
+        e.Handled = true;
+    }
+
+    protected override void OnInputLeave()
+    {
+        if (!_syncing)
+        {
+            var t = Text.Trim();
+            if (t.Length == 0) { if (_value != null) Value = null; }
+            else if (Parse(t) is { } d) Value = d;
+        }
+        base.OnInputLeave();
+    }
+
+    protected override string? GetError(string text)
+    {
+        var d = Parse(text);
+        if (d == null) return "Geçerli bir tarih girin (gg.aa.yyyy).";
+        if (MinDate != null && d < MinDate) return $"Tarih {MinDate:dd.MM.yyyy} veya sonrası olmalı.";
+        if (MaxDate != null && d > MaxDate) return $"Tarih {MaxDate:dd.MM.yyyy} veya öncesi olmalı.";
+        return null;
+    }
+
+    public override void Clear() { Value = null; base.Clear(); }
+
+    /// <summary>Esnek tarih çözümleyici.</summary>
+    public static DateTime? Parse(string s)
+    {
+        s = s.Trim();
+        if (s.Length == 0) return null;
+        if (s is "b" or "B" or "t" or "T") return DateTime.Today;
+        var today = DateTime.Today;
+        var parts = s.Split('.', '/', '-');
+        try
+        {
+            if (parts.Length == 1 && s.All(char.IsDigit))
+            {
+                if (s.Length <= 2) return new DateTime(today.Year, today.Month, int.Parse(s));
+                if (s.Length == 4) return new DateTime(today.Year, int.Parse(s[2..]), int.Parse(s[..2]));
+                if (s.Length == 6) return new DateTime(2000 + int.Parse(s[4..]), int.Parse(s[2..4]), int.Parse(s[..2]));
+                if (s.Length == 8) return new DateTime(int.Parse(s[4..]), int.Parse(s[2..4]), int.Parse(s[..2]));
+                return null;
+            }
+            if (parts.Length == 2 && parts.All(p => p.Length > 0 && p.All(char.IsDigit)))
+                return new DateTime(today.Year, int.Parse(parts[1]), int.Parse(parts[0]));
+            if (parts.Length == 3 && parts.All(p => p.Length > 0 && p.All(char.IsDigit)))
+            {
+                int y = int.Parse(parts[2]);
+                if (parts[2].Length <= 2) y += 2000;
+                return new DateTime(y, int.Parse(parts[1]), int.Parse(parts[0]));
+            }
+        }
+        catch (Exception) { } // geçersiz gün/ay veya taşma
+        return null;
+    }
+}
+
+/// <summary>Türkçe, pazartesi başlangıçlı ay takvimi.</summary>
+[ToolboxItem(true), DefaultEvent("DateSelected")]
+public class OndaCalendar : OndaControl
+{
+    static readonly string[] Days = { "Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz" };
+    DateTime _month, _focus;
+    DateTime? _selected;
+    int _hoverCell = -1, _hoverBtn = -1; // btn: 0 önceki, 1 sonraki, 2 bugün
+    float _slide;  // ay geçişi animasyonu
+    int _slideDir;
+
+    public event EventHandler<DateTime>? DateSelected;
+
+    public OndaCalendar()
+    {
+        Size = new Size(300, 330);
+        SetDate(DateTime.Today);
+    }
+
+    public void SetDate(DateTime d)
+    {
+        _selected = d.Date;
+        _focus = d.Date;
+        _month = new DateTime(d.Year, d.Month, 1);
+        Invalidate();
+    }
+
+    void ShowMonth(DateTime m, int dir)
+    {
+        _month = new DateTime(m.Year, m.Month, 1);
+        _slideDir = dir; _slide = 1f;
+        Animate();
+        Invalidate();
+    }
+
+    protected override bool OnAnimate()
+    {
+        if (_slide <= 0) return false;
+        _slide = Math.Max(0, _slide - 0.12f);
+        return _slide > 0;
+    }
+
+    const int HeaderH = 52, WeekH = 28, FooterH = 40, Pad = 10;
+    int CellW => (Width - Pad * 2) / 7;
+    int CellH => (Height - HeaderH - WeekH - FooterH) / 6;
+    DateTime GridStart => _month.AddDays(-(((int)_month.DayOfWeek + 6) % 7));
+    Rectangle CellRect(int i) => new(Pad + (i % 7) * CellW, HeaderH + WeekH + (i / 7) * CellH, CellW, CellH);
+    Rectangle PrevRect => new(Width - 84, 10, 34, 32);
+    Rectangle NextRect => new(Width - 46, 10, 34, 32);
+    Rectangle TodayRect => new(Pad, Height - FooterH + 4, Width - Pad * 2, FooterH - 10);
+
+    public bool HandleKey(Keys k)
+    {
+        DateTime f = _focus;
+        switch (k)
+        {
+            case Keys.Left: f = f.AddDays(-1); break;
+            case Keys.Right: f = f.AddDays(1); break;
+            case Keys.Up: f = f.AddDays(-7); break;
+            case Keys.Down: f = f.AddDays(7); break;
+            case Keys.PageUp: f = f.AddMonths(-1); break;
+            case Keys.PageDown: f = f.AddMonths(1); break;
+            case Keys.Home: f = new DateTime(f.Year, f.Month, 1); break;
+            case Keys.End: f = new DateTime(f.Year, f.Month, DateTime.DaysInMonth(f.Year, f.Month)); break;
+            case Keys.Enter: DateSelected?.Invoke(this, _focus); return true;
+            default: return false;
+        }
+        _focus = f;
+        if (f.Year != _month.Year || f.Month != _month.Month) ShowMonth(f, f > _month ? 1 : -1);
+        Invalidate();
+        return true;
+    }
+
+    protected override void OnMouseMove(MouseEventArgs e)
+    {
+        base.OnMouseMove(e);
+        int hc = -1, hb = PrevRect.Contains(e.Location) ? 0 : NextRect.Contains(e.Location) ? 1 : TodayRect.Contains(e.Location) ? 2 : -1;
+        for (int i = 0; i < 42 && hb < 0; i++) if (CellRect(i).Contains(e.Location)) { hc = i; break; }
+        if (hc != _hoverCell || hb != _hoverBtn) { _hoverCell = hc; _hoverBtn = hb; Invalidate(); }
+        Cursor = hc >= 0 || hb >= 0 ? Cursors.Hand : Cursors.Default;
+    }
+
+    protected override void OnMouseLeave(EventArgs e) { _hoverCell = _hoverBtn = -1; Invalidate(); base.OnMouseLeave(e); }
+
+    protected override void OnMouseClick(MouseEventArgs e)
+    {
+        base.OnMouseClick(e);
+        if (PrevRect.Contains(e.Location)) ShowMonth(_month.AddMonths(-1), -1);
+        else if (NextRect.Contains(e.Location)) ShowMonth(_month.AddMonths(1), 1);
+        else if (TodayRect.Contains(e.Location)) DateSelected?.Invoke(this, DateTime.Today);
+        else
+            for (int i = 0; i < 42; i++)
+                if (CellRect(i).Contains(e.Location)) { DateSelected?.Invoke(this, GridStart.AddDays(i)); break; }
+    }
+
+    protected override void OnMouseWheel(MouseEventArgs e)
+    {
+        base.OnMouseWheel(e);
+        ShowMonth(_month.AddMonths(e.Delta > 0 ? -1 : 1), e.Delta > 0 ? -1 : 1);
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.Smooth();
+        var c = C;
+        using (var bg = new SolidBrush(c.Surface)) g.FillRectangle(bg, ClientRectangle);
+
+        string title = _month.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
+        title = char.ToUpper(title[0], CultureInfo.CurrentCulture) + title[1..];
+        Gfx.Text(g, title, OndaTheme.FontTitle, new Rectangle(Pad + 6, 0, Width - 100, HeaderH), c.Text);
+        foreach (var (r, glyph, i) in new[] { (PrevRect, "", 0), (NextRect, "", 1) })
+        {
+            if (_hoverBtn == i) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), r, 8);
+            Gfx.Text(g, glyph, OndaTheme.IconFontSmall, r, c.Text, Gfx.Center);
+        }
+
+        for (int i = 0; i < 7; i++)
+            Gfx.Text(g, Days[i], OndaTheme.FontSemiboldSmall, new Rectangle(Pad + i * CellW, HeaderH, CellW, WeekH), i >= 5 ? ColorX.Alpha(c.Danger, 200) : c.TextMuted, Gfx.Center);
+
+        int offset = (int)(_slideDir * 24 * _slide);
+        var start = GridStart;
+        var state = g.Save();
+        g.TranslateTransform(offset, 0);
+        for (int i = 0; i < 42; i++)
+        {
+            var d = start.AddDays(i);
+            var r = CellRect(i);
+            var circle = new RectangleF(r.X + (r.Width - 34) / 2f, r.Y + (r.Height - 34) / 2f, 34, 34);
+            bool inMonth = d.Month == _month.Month;
+            bool sel = _selected == d, today = d == DateTime.Today, focus = d == _focus;
+
+            if (sel) Gfx.FillRound(g, c.Primary, circle, 17);
+            else if (i == _hoverCell) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), circle, 17);
+            if (focus && !sel) Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 160), circle, 17, 1.5f);
+
+            var color = sel ? Color.White : today ? c.Primary : !inMonth ? ColorX.Blend(c.TextMuted, c.Surface, 0.45f) : c.Text;
+            Gfx.Text(g, d.Day.ToString(), today || sel ? OndaTheme.FontSemibold : OndaTheme.Font, Rectangle.Round(circle), color, Gfx.Center);
+            if (today && !sel)
+                using (var dot = new SolidBrush(c.Primary)) g.FillEllipse(dot, circle.X + 15, circle.Bottom - 7, 4, 4);
+        }
+        g.Restore(state);
+
+        using (var p = new Pen(c.Border)) g.DrawLine(p, Pad, Height - FooterH, Width - Pad, Height - FooterH);
+        var tr = TodayRect;
+        if (_hoverBtn == 2) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 20), tr, 8);
+        Gfx.Text(g, $"Bugün  •  {DateTime.Today:dd MMMM yyyy, dddd}", OndaTheme.FontSemiboldSmall, tr, c.Primary, Gfx.Center);
+    }
+}

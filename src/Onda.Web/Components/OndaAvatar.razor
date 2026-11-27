@@ -1,0 +1,7 @@
+<span class="o-avatar @Class" style="@(Size != 36 ? $"width:{Size}px;height:{Size}px;font-size:{Size / 2.6:0}px" : "")">@OndaFormat.Initials(Name)</span>
+
+@code {
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public int Size { get; set; } = 36;
+    [Parameter] public string? Class { get; set; }
+}

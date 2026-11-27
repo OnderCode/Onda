@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Onda.WinForms/Onda.WinForms.csproj" />
+    <Project Path="src/Onda.Web/Onda.Web.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Onda.Demo/Onda.Demo.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Onda.Tests/Onda.Tests.csproj" />
+  </Folder>
+</Solution>

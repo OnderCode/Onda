@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>Onda</RootNamespace>
+    <AssemblyName>Onda.WinForms</AssemblyName>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+
+  <PropertyGroup Label="NuGet">
+    <PackageId>Onda.WinForms</PackageId>
+    <Description>Modern, themeable, dependency-free component framework for WinForms: virtual grid with filter row and inline editing, smart inputs (TCKN/VKN/IBAN validation), date picker, lookup, side menu, toast, dark/light theme. Write ERP screens without the stock controls.</Description>
+    <PackageTags>winforms;ui;controls;components;theme;dark-mode;grid;erp;turkish</PackageTags>
+  </PropertyGroup>
+
+  <!-- Testler iç yardımcıları (Fold, filtre çözümleyici) doğrudan deneyebilsin -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Onda.Tests" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,327 @@
+using System.ComponentModel;
+using System.Drawing.Drawing2D;
+
+namespace Onda;
+
+public enum OndaButtonKind { Primary, Secondary, Outline, Ghost, Soft, Danger, Success, Warning }
+public enum OndaButtonShape { Rounded, Pill, Sharp }
+public enum OndaButtonSize { Small, Medium, Large }
+
+/// <summary>Hazır işlem tipleri: metni, ikonu ve rengi otomatik ayarlar.</summary>
+public enum OndaAction
+{
+    None, Save, New, Edit, Delete, Cancel, Close, Ok, Search, Refresh, Print,
+    Export, Excel, Filter, Back, Next, Send, Upload, Download, Settings, Copy
+}
+
+public static class OndaActions
+{
+    public static (string Text, string Icon, OndaButtonKind Kind) Get(OndaAction a) => a switch
+    {
+        OndaAction.Save => ("Kaydet", "", OndaButtonKind.Primary),
+        OndaAction.New => ("Yeni", "", OndaButtonKind.Primary),
+        OndaAction.Edit => ("Düzenle", "", OndaButtonKind.Soft),
+        OndaAction.Delete => ("Sil", "", OndaButtonKind.Danger),
+        OndaAction.Cancel => ("Vazgeç", "", OndaButtonKind.Secondary),
+        OndaAction.Close => ("Kapat", "", OndaButtonKind.Secondary),
+        OndaAction.Ok => ("Tamam", "", OndaButtonKind.Primary),
+        OndaAction.Search => ("Ara", "", OndaButtonKind.Soft),
+        OndaAction.Refresh => ("Yenile", "", OndaButtonKind.Secondary),
+        OndaAction.Print => ("Yazdır", "", OndaButtonKind.Secondary),
+        OndaAction.Export => ("Dışa aktar", "", OndaButtonKind.Secondary),
+        OndaAction.Excel => ("Excel", "", OndaButtonKind.Success),
+        OndaAction.Filter => ("Filtrele", "", OndaButtonKind.Secondary),
+        OndaAction.Back => ("Geri", "", OndaButtonKind.Ghost),
+        OndaAction.Next => ("İleri", "", OndaButtonKind.Primary),
+        OndaAction.Send => ("Gönder", "", OndaButtonKind.Primary),
+        OndaAction.Upload => ("Yükle", "", OndaButtonKind.Secondary),
+        OndaAction.Download => ("İndir", "", OndaButtonKind.Secondary),
+        OndaAction.Settings => ("Ayarlar", "", OndaButtonKind.Ghost),
+        OndaAction.Copy => ("Kopyala", "", OndaButtonKind.Secondary),
+        _ => ("", "", OndaButtonKind.Primary),
+    };
+
+    public static string KeyText(Keys k)
+    {
+        if (k == Keys.None) return "";
+        var parts = new List<string>();
+        if ((k & Keys.Control) != 0) parts.Add("Ctrl");
+        if ((k & Keys.Shift) != 0) parts.Add("Shift");
+        if ((k & Keys.Alt) != 0) parts.Add("Alt");
+        var key = k & Keys.KeyCode;
+        parts.Add(key switch
+        {
+            Keys.Delete => "Del",
+            Keys.Insert => "Ins",
+            Keys.Return => "Enter",
+            Keys.Escape => "Esc",
+            >= Keys.D0 and <= Keys.D9 => ((char)('0' + (key - Keys.D0))).ToString(),
+            _ => key.ToString(),
+        });
+        return string.Join("+", parts);
+    }
+}
+
+/// <summary>
+/// Modern buton: 8 görünüm, hazır işlem tipleri (Action), şekil, boyut, degrade,
+/// rozet, klavye kısayolu, dalga (ripple) efekti ve yükleniyor (Busy) durumu.
+/// </summary>
+[DefaultEvent("Click"), ToolboxItem(true)]
+public class OndaButton : OndaControl, IButtonControl
+{
+    OndaButtonKind _kind = OndaButtonKind.Primary;
+    OndaButtonShape _shape = OndaButtonShape.Rounded;
+    OndaButtonSize _size = OndaButtonSize.Medium;
+    OndaAction _action;
+    string _icon = "", _badge = "";
+    bool _busy, _gradient, _showShortcut = true;
+    Color _custom = Color.Empty;
+    Keys _shortcut;
+    float _spin, _rippleT = 1f;
+    Point _ripplePt;
+
+    public OndaButton()
+    {
+        Size = new Size(120, 36);
+        Cursor = Cursors.Hand;
+        TabStop = true;
+    }
+
+    // ---------------- Özellikler ----------------
+
+    [Category("Onda"), DefaultValue(OndaButtonKind.Primary)]
+    public OndaButtonKind Kind { get => _kind; set { _kind = value; Invalidate(); } }
+
+    /// <summary>Kaydet, Sil, Yeni… seçince metin, ikon ve renk kendiliğinden gelir.</summary>
+    [Category("Onda"), DefaultValue(OndaAction.None)]
+    public OndaAction Action
+    {
+        get => _action;
+        set
+        {
+            var old = OndaActions.Get(_action);
+            _action = value;
+            if (value != OndaAction.None)
+            {
+                var a = OndaActions.Get(value);
+                if (string.IsNullOrEmpty(Text) || Text == old.Text || Text == Name) Text = a.Text;
+                _icon = a.Icon;
+                _kind = a.Kind;
+            }
+            Invalidate();
+        }
+    }
+
+    [Category("Onda"), DefaultValue(OndaButtonShape.Rounded)]
+    public OndaButtonShape Shape { get => _shape; set { _shape = value; Invalidate(); } }
+
+    [Category("Onda"), DefaultValue(OndaButtonSize.Medium)]
+    public OndaButtonSize ButtonSize
+    {
+        get => _size;
+        set { _size = value; Height = value switch { OndaButtonSize.Small => 30, OndaButtonSize.Large => 44, _ => 36 }; Invalidate(); }
+    }
+
+    /// <summary>Segoe Fluent Icons glifi. Örn: "" (kaydet).</summary>
+    [Category("Onda"), DefaultValue("")]
+    public string Icon { get => _icon; set { _icon = value ?? ""; Invalidate(); } }
+
+    /// <summary>Temanın yerine kendi rengin. Boşsa türün rengi kullanılır.</summary>
+    [Category("Onda")]
+    public Color CustomColor { get => _custom; set { _custom = value; Invalidate(); } }
+    bool ShouldSerializeCustomColor() => !_custom.IsEmpty;
+    void ResetCustomColor() => _custom = Color.Empty;
+
+    /// <summary>Dolu butonlarda çapraz renk geçişi.</summary>
+    [Category("Onda"), DefaultValue(false)]
+    public bool Gradient { get => _gradient; set { _gradient = value; Invalidate(); } }
+
+    /// <summary>Sağ üstte küçük rozet. Örn: "3", "Yeni".</summary>
+    [Category("Onda"), DefaultValue("")]
+    public string Badge { get => _badge; set { _badge = value ?? ""; Invalidate(); } }
+
+    /// <summary>Formun her yerinden bu tuşla tıklanır (OndaForm içinde). Örn: F2, Ctrl+N.</summary>
+    [Category("Onda"), DefaultValue(Keys.None)]
+    public Keys Shortcut { get => _shortcut; set { _shortcut = value; Invalidate(); } }
+
+    [Category("Onda"), DefaultValue(true)]
+    public bool ShowShortcut { get => _showShortcut; set { _showShortcut = value; Invalidate(); } }
+
+    [Category("Onda"), DefaultValue(false)]
+    public bool Busy
+    {
+        get => _busy;
+        set { _busy = value; Cursor = value ? Cursors.WaitCursor : Cursors.Hand; if (value) Animate(); Invalidate(); }
+    }
+
+    [Category("Behavior"), DefaultValue(DialogResult.None)]
+    public DialogResult DialogResult { get; set; }
+
+    public void NotifyDefault(bool value) { }
+
+    public void PerformClick()
+    {
+        if (CanSelect && !_busy && Enabled) OnClick(EventArgs.Empty);
+    }
+
+    // ---------------- Davranış ----------------
+
+    protected override void OnClick(EventArgs e)
+    {
+        if (_busy) return;
+        if (DialogResult != DialogResult.None && FindForm() is { } f) f.DialogResult = DialogResult;
+        base.OnClick(e);
+    }
+
+    protected override void OnMouseDown(MouseEventArgs e)
+    {
+        if (e.Button == MouseButtons.Left && !_busy) { _ripplePt = e.Location; _rippleT = 0f; Animate(); }
+        base.OnMouseDown(e);
+    }
+
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        if (e.KeyCode == Keys.Space) { _ripplePt = new Point(Width / 2, Height / 2); _rippleT = 0f; Animate(); PerformClick(); }
+        base.OnKeyUp(e);
+    }
+
+    protected override bool OnAnimate()
+    {
+        bool more = false;
+        if (_rippleT < 1f) { _rippleT = Math.Min(1f, _rippleT + 0.045f); more = true; }
+        if (_busy) { _spin = (_spin + 9) % 360; more = true; }
+        return more;
+    }
+
+    // ---------------- Çizim ----------------
+
+    float Radius => _shape switch
+    {
+        OndaButtonShape.Pill => Height / 2f,
+        OndaButtonShape.Sharp => 2f,
+        _ => OndaTheme.Radius,
+    };
+
+    Color BaseColor => !_custom.IsEmpty ? _custom : _kind switch
+    {
+        OndaButtonKind.Danger => C.Danger,
+        OndaButtonKind.Success => C.Success,
+        OndaButtonKind.Warning => C.Warning,
+        _ => C.Primary,
+    };
+
+    bool IsFilled => _kind is OndaButtonKind.Primary or OndaButtonKind.Danger or OndaButtonKind.Success or OndaButtonKind.Warning;
+
+    (Color bg, Color fg, Color border) Colors()
+    {
+        var c = C;
+        var b = BaseColor;
+        float h = HoverT;
+        Color bg, fg, bd = Color.Transparent;
+        switch (_kind)
+        {
+            case OndaButtonKind.Secondary:
+                bg = ColorX.Blend(c.SurfaceAlt, ColorX.Blend(c.SurfaceAlt, c.Text, 0.09f), h);
+                fg = c.Text; bd = c.Border; break;
+            case OndaButtonKind.Outline:
+                bg = ColorX.Alpha(b, (int)(24 * h)); fg = ColorX.Readable(b); bd = ColorX.Readable(b); break;
+            case OndaButtonKind.Ghost:
+                bg = ColorX.Alpha(c.Text, (int)(20 * h)); fg = _custom.IsEmpty ? c.Text : ColorX.Readable(b); break;
+            case OndaButtonKind.Soft:
+                bg = ColorX.Alpha(b, 30 + (int)(22 * h)); fg = ColorX.Readable(b); break;
+            default:
+                bg = ColorX.Blend(b, ColorX.Shade(b, -0.12f), h); fg = Color.White; break;
+        }
+        if (IsPressed) bg = bg.A < 255 ? ColorX.Alpha(bg, bg.A + 30) : ColorX.Shade(bg, -0.1f);
+        if (!Enabled)
+        {
+            bg = ColorX.Alpha(bg, bg.A / 2);
+            fg = ColorX.Blend(fg, c.Background, 0.5f);
+            bd = ColorX.Alpha(bd, bd.A / 2);
+        }
+        return (bg, fg, bd);
+    }
+
+    Font TextFont => _size switch
+    {
+        OndaButtonSize.Small => OndaTheme.FontSemiboldSmall,
+        OndaButtonSize.Large => OndaTheme.FontSemiboldLarge,
+        _ => OndaTheme.FontSemibold,
+    };
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        var g = e.Graphics;
+        g.Smooth();
+        var (bg, fg, border) = Colors();
+        var rect = new RectangleF(0, 0, Width, Height);
+        float rad = Radius;
+        using var path = Gfx.Round(rect, rad);
+
+        // zemin
+        if (_gradient && IsFilled && Enabled)
+        {
+            var b = BaseColor;
+            var c1 = ColorX.Blend(ColorX.Shade(b, 0.08f), ColorX.Shade(b, -0.04f), HoverT);
+            var c2 = ColorX.Blend(ColorX.HueShift(b, 38), ColorX.Shade(ColorX.HueShift(b, 38), -0.12f), HoverT);
+            using var lg = new LinearGradientBrush(rect, c1, c2, LinearGradientMode.ForwardDiagonal);
+            g.FillPath(lg, path);
+        }
+        else if (bg.A > 0)
+        {
+            using var br = new SolidBrush(bg);
+            g.FillPath(br, path);
+        }
+        Gfx.DrawRound(g, border, rect, rad);
+
+        // dalga efekti
+        if (_rippleT < 1f)
+        {
+            float maxR = (float)Math.Sqrt(Width * Width + Height * Height);
+            float r = maxR * Animator.EaseOut(_rippleT);
+            var rc = IsFilled ? Color.White : fg;
+            var state = g.Save();
+            g.SetClip(path);
+            using (var rb = new SolidBrush(ColorX.Alpha(rc, (int)(70 * (1 - _rippleT))))) g.FillEllipse(rb, _ripplePt.X - r, _ripplePt.Y - r, r * 2, r * 2);
+            g.Restore(state);
+        }
+
+        if (ShowFocusRing)
+            Gfx.DrawRound(g, ColorX.Alpha(IsFilled ? Color.White : C.Primary, 170), RectangleF.Inflate(rect, -3, -3), Math.Max(1, rad - 3), 1.5f);
+
+        // içerik: [ikon] metin [kısayol]
+        var font = TextFont;
+        string text = Text;
+        string hint = _showShortcut && _shortcut != Keys.None && text.Length > 0 ? OndaActions.KeyText(_shortcut) : "";
+        bool hasIcon = _busy || _icon.Length > 0;
+        int iconW = hasIcon ? 16 : 0;
+        int textW = text.Length > 0 ? Gfx.Measure(text, font).Width : 0;
+        int hintW = hint.Length > 0 ? Gfx.Measure(hint, OndaTheme.FontSmall).Width + 10 : 0;
+        int gap = hasIcon && textW > 0 ? 8 : 0;
+        int x = (Width - (iconW + gap + textW + hintW)) / 2;
+
+        if (_busy)
+        {
+            using var pen = new Pen(fg, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            g.DrawArc(pen, x + 1, (Height - 14) / 2f, 14, 14, _spin, 270);
+        }
+        else if (hasIcon)
+            Gfx.Text(g, _icon, _size == OndaButtonSize.Large ? OndaTheme.IconFontLarge : OndaTheme.IconFont, new Rectangle(x - 4, 0, iconW + 8, Height), fg, Gfx.Center);
+
+        if (textW > 0)
+            Gfx.Text(g, text, font, new Rectangle(x + iconW + gap, 0, textW + 4, Height), fg, Gfx.Left);
+
+        if (hintW > 0)
+            Gfx.Text(g, hint, OndaTheme.FontSmall, new Rectangle(x + iconW + gap + textW + 10, 1, hintW, Height), ColorX.Blend(fg, bg.A > 200 ? bg : C.Background, 0.4f), Gfx.Left);
+
+        // rozet
+        if (_badge.Length > 0)
+        {
+            var bs = Gfx.Measure(_badge, OndaTheme.FontSemiboldSmall);
+            int bw = Math.Max(18, bs.Width + 10);
+            var br = new RectangleF(Width - bw - 3, 3, bw, 18);
+            Gfx.FillRound(g, C.Danger, br, 9);
+            Gfx.Text(g, _badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), Color.White, Gfx.Center);
+        }
+    }
+}

@@ -1,0 +1,156 @@
+<p align="center"><img src="assets/icon.png" width="96" alt="Onda"></p>
+
+<h1 align="center">Onda</h1>
+
+<p align="center">
+  <b>Modern, themeable, dependency-free components for WinForms and Blazor.</b><br>
+  Write ERP screens that look like 2026 — without the stock WinForms controls.
+</p>
+
+<p align="center">
+  <a href="https://github.com/OnderCode/Onda/actions"><img src="https://github.com/OnderCode/Onda/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://www.nuget.org/packages/Onda.WinForms"><img src="https://img.shields.io/nuget/v/Onda.WinForms.svg?label=Onda.WinForms" alt="NuGet"></a>
+  <a href="https://www.nuget.org/packages/Onda.Web"><img src="https://img.shields.io/nuget/v/Onda.Web.svg?label=Onda.Web" alt="NuGet"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
+</p>
+
+<p align="center"><a href="#türkçe">Türkçe</a> · <a href="https://ondercode.com/projeler/onda">Demo download</a></p>
+
+![Onda grid](assets/screenshots/grid.png)
+
+## Why Onda?
+
+WinForms is still where a huge amount of line-of-business software lives — but the stock controls look like 2005, and the modern alternatives are expensive commercial suites. Onda is a small, focused alternative:
+
+- **One DLL, zero dependencies.** No runtime, no designer packages, no license server.
+- **Dark and light theme in one line**, applied to every open window instantly.
+- **Built for data entry.** Keyboard-first grid, `Enter` moves to the next field, inputs that validate and format Turkish IDs, tax numbers, IBANs and phone numbers.
+- **Same design language on the web.** `Onda.Web` brings the same components to Blazor (Server, WebAssembly, MAUI Hybrid).
+- **Used in real apps** — see [Built with Onda](#built-with-onda).
+
+## Install
+
+```powershell
+dotnet add package Onda.WinForms   # WinForms (.NET 8 / .NET 10)
+dotnet add package Onda.Web        # Blazor
+```
+
+## Quick start
+
+```csharp
+using Onda;
+
+public class CustomerForm : OndaForm
+{
+    readonly OndaTextBox taxId = new() { Label = "Tax ID (VKN)", Kind = OndaInputKind.Vkn, Required = true };
+    readonly OndaTextBox iban  = new() { Label = "IBAN", Kind = OndaInputKind.Iban };
+    readonly OndaButton  save  = new() { Action = OndaAction.Save };
+
+    public CustomerForm()
+    {
+        Text = "Customer";
+        taxId.SetBounds(24, 70, 300, 0);
+        iban.SetBounds(24, 140, 300, 0);
+        save.Location = new Point(24, 220);
+        Controls.AddRange(new Control[] { taxId, iban, save });
+
+        save.Click += (_, _) =>
+        {
+            if (!OndaValidate.All(this)) return;   // validates every field, focuses the first invalid one
+            OndaToast.Success("Saved.");
+        };
+    }
+}
+
+// Anywhere, any time:
+OndaTheme.Apply(OndaThemeMode.Dark, Color.FromArgb(124, 58, 237));
+```
+
+### The grid
+
+```csharp
+var grid = new OndaGrid { Dock = DockStyle.Fill, AllowEdit = true };
+grid.Columns.Add(new OndaGridColumn("Name", "Customer", 260));
+grid.Columns.Add(new OndaGridColumn("City", "City", 120));
+grid.Columns.Add(new OndaGridColumn("Balance", "Balance", 140, OndaColumnKind.Money) { ShowTotal = true });
+grid.DataSource = customers;          // List<T>, BindingList<T> or DataTable
+```
+
+Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several words at once — matching is accent- and Turkish-case-insensitive (`ışık` finds `IŞIK`) and highlighted.
+
+## Components
+
+| WinForms (`Onda.WinForms`) | |
+|---|---|
+| `OndaGrid` | Virtual rendering, filter row with expressions (`>1000`, `<>0`), multi-word highlighted search, sorting, inline editing with change tracking and validation, totals, badge/progress/check cells, smooth scrolling, column resizing |
+| `OndaTextBox` | Text, password (reveal), integer, decimal, money, **TCKN, VKN, IBAN, phone, e-mail** — key filtering, formatting and validation |
+| `OndaLookup`, `OndaComboBox`, `OndaDatePicker` | Searchable multi-column lookup, type-to-jump combo, date picker with quick typing (`5` → 5th of this month) |
+| `OndaButton` | 8 styles, predefined actions (`OndaAction.Save`), shortcuts, badges, `Busy` state |
+| `OndaSwitch`, `OndaCheckBox`, `OndaRadio`, `OndaSegmented` | Animated selection controls |
+| `OndaSideMenu`, `OndaForm`, `OndaCard`, `OndaPanel` | App shell: grouped side menu, borderless Windows 11 window, cards |
+| `OndaToast`, `OndaMessageBox` | Notifications and themed dialogs |
+| `OndaTheme`, `OndaValidate` | Theme engine (mode, accent, corner radius) and form-wide validation |
+
+| Blazor (`Onda.Web`) | |
+|---|---|
+| `OndaShell`, `OndaGrid` | App shell; grid with search, sorting, paging, totals, templates and xlsx export |
+| Inputs | `OndaTextBox`, `OndaNumberBox`, `OndaSelect`, `OndaDateBox`, `OndaTimeBox` |
+| Display | `OndaCard`, `OndaStatCard`, `OndaChart`, `OndaDonut`, `OndaModal`, `OndaToastHost`, `OndaBadge`, `OndaProgress`, `OndaEmpty`, `OndaAvatar` |
+
+```csharp
+// Program.cs
+builder.Services.AddOnda();
+app.MapStaticAssets();
+```
+```razor
+<!-- App.razor <head> -->
+<OndaStyles Accent="#E11D48" />
+```
+
+## Onda Pro
+
+Onda is open core. Everything above is MIT. **Onda Pro** (WinForms) adds grid **grouping with group totals**, **Excel (xlsx) export**, **charts** and **KPI cards** — free for individuals, open-source projects and small companies. See [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda).
+
+| Grouping (Pro) | Dashboard (Pro) |
+|---|---|
+| ![Grouping](assets/screenshots/grouping.png) | ![Dashboard](assets/screenshots/dashboard.png) |
+
+## Built with Onda
+
+- **OnderCode Mesai** — fingerprint attendance and payroll
+- **OnderCode Otel, Otopark, Eczane** — open-source desktop apps in [OnderCode.Suite](https://github.com/OnderCode/OnderCode.Suite)
+- **OnderCode Sinema** — cinema management on the web with `Onda.Web`
+
+## Building from source
+
+```powershell
+dotnet build Onda.slnx
+dotnet test tests/Onda.Tests
+dotnet run --project samples/Onda.Demo
+```
+
+Requires the .NET 10 SDK (the library itself targets .NET 8 and .NET 10). Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+
+---
+
+## Türkçe
+
+**Onda, WinForms ve Blazor için modern, temalı ve bağımlılıksız bir bileşen çatısıdır.** ERP ekranlarınızı standart WinForms kontrollerine dokunmadan, tek satırla koyu temaya geçebilen modern bir görünümle yazın.
+
+- **Tek DLL, sıfır bağımlılık.** Ek çalışma zamanı, tasarımcı paketi ya da lisans sunucusu yok.
+- **Açık/koyu tema tek satır:** `OndaTheme.Apply(OndaThemeMode.Dark, renk)` bütün açık pencerelere anında uygulanır.
+- **Veri girişi için tasarlandı:** klavyeyle hızlı grid, Enter ile sonraki alan; **TCKN, VKN, IBAN, telefon** doğrulama ve biçimlendirme.
+- **Türkçe arama:** `ışık` yazınca `IŞIK` da bulunur; filtre satırında `>1000`, `<>0` gibi ifadeler.
+- **Aynı tasarım web'de:** `Onda.Web` ile Blazor Server, WebAssembly ve MAUI Hybrid.
+
+```powershell
+dotnet add package Onda.WinForms
+```
+
+Onda açık çekirdeklidir: yukarıdaki her şey MIT lisanslıdır. **Onda Pro**; grid'de gruplama ve grup toplamları, Excel'e aktarma, grafikler ve KPI kartları ekler. Bireyler, açık kaynak projeler ve küçük şirketler için ücretsizdir.
+
+Demo indirme ve ayrıntılar: [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda)
+
+---
+
+<p align="center">Abdurrahman Önder · <a href="https://ondercode.com">ondercode.com</a> · MIT</p>

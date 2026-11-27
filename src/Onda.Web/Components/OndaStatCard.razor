@@ -1,0 +1,48 @@
+<div class="o-card o-stat @Class" @onclick="Click" style="@(OnClick.HasDelegate ? "cursor:pointer" : "")">
+    <div class="o-stat-head">
+        <span>@Title</span>
+        @if (!string.IsNullOrEmpty(Icon))
+        {
+            <span class="o-stat-icon" style="background:color-mix(in srgb, @ToneCss.Var(Tone) 14%, transparent);color:@ToneCss.Var(Tone)"><OndaIcon Name="@Icon" /></span>
+        }
+    </div>
+    <div class="o-stat-value">@Value</div>
+    <div class="o-stat-foot">
+        @if (Delta is double d)
+        {
+            <span class="o-delta @(d >= 0 ? "up" : "down")"><OndaIcon Name="@(d >= 0 ? "arrow-up" : "arrow-down")" />@OndaFormat.Percent(Math.Abs(d))</span>
+        }
+        @if (!string.IsNullOrEmpty(Note)) { <span>@Note</span> }
+    </div>
+    @if (Spark is { Count: > 1 })
+    {
+        <svg class="o-spark" viewBox="0 0 100 30" preserveAspectRatio="none">
+            <path d="@SparkPath(true)" fill="color-mix(in srgb, @ToneCss.Var(Tone) 14%, transparent)" />
+            <path d="@SparkPath(false)" fill="none" stroke="@ToneCss.Var(Tone)" stroke-width="1.6" vector-effect="non-scaling-stroke" />
+        </svg>
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public OndaTone Tone { get; set; } = OndaTone.Primary;
+    /// <summary>Önceki döneme göre değişim (0,12 = %12 artış).</summary>
+    [Parameter] public double? Delta { get; set; }
+    [Parameter] public string? Note { get; set; }
+    [Parameter] public IReadOnlyList<double>? Spark { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public EventCallback OnClick { get; set; }
+
+    Task Click() => OnClick.HasDelegate ? OnClick.InvokeAsync() : Task.CompletedTask;
+
+    string SparkPath(bool area)
+    {
+        var s = Spark!;
+        double max = s.Max(), min = Math.Min(0, s.Min()), span = Math.Max(1e-9, max - min);
+        var pts = s.Select((v, i) => $"{(i * 100.0 / (s.Count - 1)).ToString("0.##", CultureInfo.InvariantCulture)},{(28 - (v - min) / span * 26).ToString("0.##", CultureInfo.InvariantCulture)}").ToList();
+        var line = "M" + string.Join(" L", pts);
+        return area ? line + " L100,30 L0,30 Z" : line;
+    }
+}
