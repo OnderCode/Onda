@@ -119,26 +119,33 @@
     internal void AddColumn(OndaGridColumn<TItem> column)
     {
         _columns.Add(column);
+        _dirty = true;
         StateHasChanged();
     }
 
     string Count(int n) => $"{n:N0} {CountSuffix}";
 
+    // Arama, sıralama ve toplam WinForms grid'iyle aynı motorda (Onda.Core OndaDataView).
+    readonly OndaDataView<TItem, OndaGridColumn<TItem>> _data = new((it, c) => c.Raw(it), (it, c) => c.Text(it));
+    bool _dirty = true;
+
+    protected override void OnParametersSet() => _dirty = true;
+
+    // Üst bileşen aynı listeyi değiştirip yeniden çizdirebilir; her çizimde bir kez yeniden hesaplanır.
+    protected override bool ShouldRender() { _dirty = true; return true; }
+
     IReadOnlyList<TItem> Filtered
     {
         get
         {
-            IEnumerable<TItem> rows = Items ?? [];
-            var words = OndaText.Words(_search);
-            if (words.Length > 0)
-            {
-                // Kural WinForms grid'iyle aynı (Onda.Core): her kelime, aranabilir kolonlardan en az birinde geçmeli
-                var searchCols = _columns.Where(c => c.Searchable).ToList();
-                rows = rows.Where(r => OndaText.MatchesAll(words, searchCols.Select(c => c.Text(r))));
-            }
-            if (_sortBy is { } s)
-                rows = _sortDesc ? rows.OrderByDescending(s.Raw, Comparer) : rows.OrderBy(s.Raw, Comparer);
-            return rows.ToList();
+            if (!_dirty) return _data.Items;
+            _data.Culture = OndaFormat.Tr;
+            _data.SetSource(Items);
+            _data.SearchText = _search ?? "";
+            _data.SearchColumns = _columns.Where(c => c.Searchable).ToList();
+            _data.Sort(_sortBy, _sortDesc);
+            _dirty = false;
+            return _data.Refresh();
         }
     }
 
@@ -155,28 +162,21 @@
         }
     }
 
-    static readonly IComparer<object?> Comparer = Comparer<object?>.Create((a, b) =>
-    {
-        if (a is null) return b is null ? 0 : -1;
-        if (b is null) return 1;
-        if (a is string sa && b is string sb) return string.Compare(sa, sb, OndaFormat.Tr, CompareOptions.IgnoreCase);
-        if (a is IComparable ca && a.GetType() == b.GetType()) return ca.CompareTo(b);
-        return string.Compare(a.ToString(), b.ToString(), OndaFormat.Tr, CompareOptions.IgnoreCase);
-    });
-
-    decimal Sum(OndaGridColumn<TItem> col) => Filtered.Sum(r => col.Raw(r) is { } v ? Convert.ToDecimal(v, CultureInfo.InvariantCulture) : 0m);
+    decimal Sum(OndaGridColumn<TItem> col) { _ = Filtered; return _data.SumDecimal(col); }
 
     void Sort(OndaGridColumn<TItem> c)
     {
         if (!c.Sortable) return;
         if (_sortBy == c) _sortDesc = !_sortDesc;
         else { _sortBy = c; _sortDesc = c.IsNumeric || c.Kind is OndaColumnKind.Date or OndaColumnKind.DateTime; }
+        _dirty = true;
     }
 
     void SearchChanged(string? text)
     {
         _search = text;
         _page = 1;
+        _dirty = true;
     }
 
     Task RowClick(TItem item) => OnRowClick.HasDelegate ? OnRowClick.InvokeAsync(item) : Task.CompletedTask;

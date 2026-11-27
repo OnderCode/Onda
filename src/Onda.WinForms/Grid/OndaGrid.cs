@@ -32,7 +32,10 @@ public partial class OndaGrid : OndaControl
     readonly record struct Row(object? Item, GroupInfo? Group);
 
     object? _source;
-    List<object> _all = new(), _view = new();
+    List<object> _all = new();
+    IReadOnlyList<object> _view = Array.Empty<object>();
+    // Filtre, arama, sıralama ve toplamlar Onda.Core'daki ortak motorda; grid yalnız çizer ve girişi yönetir.
+    readonly OndaDataView<object, OndaGridColumn> _data;
     readonly List<Row> _rows = new();
     int _sel = -1, _hoverRow = -1, _hoverHeader = -1, _curCol;
     float _scrollY, _targetY;
@@ -61,6 +64,7 @@ public partial class OndaGrid : OndaControl
 
     public OndaGrid()
     {
+        _data = new OndaDataView<object, OndaGridColumn>((it, c) => GetValue(c, it), (it, c) => GetText(c, it));
         Size = new Size(600, 360);
         TabStop = true;
         Controls.Add(_filterBox);
@@ -135,7 +139,8 @@ public partial class OndaGrid : OndaControl
         set
         {
             _search = value ?? "";
-            _searchWords = _search.Split(' ', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(Fold).ToArray();
+            _data.SearchText = _search;
+            _searchWords = _data.SearchWords.ToArray();
             ApplyView();
         }
     }
@@ -200,6 +205,7 @@ public partial class OndaGrid : OndaControl
             _ => null,
         };
         _all = list?.Cast<object>().ToList() ?? new List<object>();
+        _data.SetSource(_all);
 
         PropertyDescriptorCollection? props = list is ITypedList tl ? tl.GetItemProperties(null) : ElementProps(list);
         if (Columns.Count == 0 && AutoGenerateColumns) Generate(props);
@@ -274,19 +280,7 @@ public partial class OndaGrid : OndaControl
         };
     }
 
-    static double? ToDouble(object? v) => v switch
-    {
-        null or DBNull => null,
-        double d => d,
-        decimal m => (double)m,
-        float f => f,
-        int i => i,
-        long l => l,
-        short s => s,
-        byte b => b,
-        IConvertible c when v is not string and not bool and not DateTime => c.ToDouble(CultureInfo.InvariantCulture),
-        _ => null,
-    };
+    static double? ToDouble(object? v) => OndaValues.ToNumber(v);
 
     /// <summary>
     /// Arama anahtarı: küçük harf + Türkçe karakterleri sadeleştirir (İ/I/ı→i, ş→s, ğ→g, ü→u, ö→o, ç→c).
@@ -294,45 +288,18 @@ public partial class OndaGrid : OndaControl
     /// </summary>
     public static string Fold(string s) => OndaText.Fold(s);
 
-    static bool Contains(string text, string foldedWord) => OndaText.Contains(text, foldedWord);
-
-    /// <summary>Bir kolonun filtre ifadesi, satır satır yeniden çözülmesin diye bir kez hazırlanır.</summary>
-    readonly record struct ColumnFilter(OndaGridColumn Col, OndaNumberFilter? Number, string Folded);
-
-    static ColumnFilter PrepareFilter(OndaGridColumn col)
-    {
-        string f = col.FilterText.Trim();
-        OndaNumberFilter? num = col.IsNumeric && OndaFilter.TryParseNumber(f, CultureInfo.CurrentCulture, out var nf) ? nf : null;
-        return new ColumnFilter(col, num, OndaText.Fold(f));
-    }
-
-    bool MatchFilter(ColumnFilter f, object item) =>
-        f.Number is { } n ? n.Matches(ToDouble(GetValue(f.Col, item))) : Contains(GetText(f.Col, item), f.Folded);
-
     /// <summary>Filtre, arama, sıralama ve gruplamayı yeniden uygular.</summary>
     public void ApplyView()
     {
         if (_editCol != null) CancelEdit();
         var selItem = SelectedItem;
-        var filters = VisibleColumns.Where(c => c.FilterText.Trim().Length > 0).Select(PrepareFilter).ToList();
-        var cols = VisCols;
-        IEnumerable<object> q = _all;
-        if (filters.Count > 0) q = q.Where(it => filters.All(f => MatchFilter(f, it)));
-        if (_searchWords.Length > 0) q = q.Where(it => _searchWords.All(w => cols.Any(c => Contains(GetText(c, it), w))));
-        _view = q.ToList();
-
-        if (_sortCol != null)
-        {
-            var col = _sortCol;
-            var keyed = _view.Select((it, i) => (it, i, k: GetValue(col, it))).ToList();
-            keyed.Sort((a, b) =>
-            {
-                int r = CompareValues(a.k, b.k);
-                if (_sortDesc) r = -r;
-                return r != 0 ? r : a.i.CompareTo(b.i);
-            });
-            _view = keyed.Select(x => x.it).ToList();
-        }
+        _data.Culture = CultureInfo.CurrentCulture;
+        _data.ClearFilters();
+        foreach (var c in VisibleColumns)
+            if (c.FilterText.Trim().Length > 0) _data.SetFilter(c, c.FilterText, c.IsNumeric);
+        _data.SearchColumns = VisCols;
+        _data.Sort(_sortCol, _sortDesc);
+        _view = _data.Refresh();
 
         BuildRows();
 
@@ -359,16 +326,7 @@ public partial class OndaGrid : OndaControl
     partial void ToggleGroup(GroupInfo g);
     partial void PaintGroupRow(Graphics g, OndaPalette c, GroupInfo grp, Rectangle rr, bool selected, List<(OndaGridColumn col, Rectangle r)> cols);
 
-    static int CompareValues(object? a, object? b)
-    {
-        if (a is null or DBNull) return b is null or DBNull ? 0 : -1;
-        if (b is null or DBNull) return 1;
-        if (a is string sa && b is string sb) return string.Compare(sa, sb, CultureInfo.CurrentCulture, CompareOptions.IgnoreCase);
-        if (a.GetType() == b.GetType() && a is IComparable ca) return ca.CompareTo(b);
-        var da = ToDouble(a); var db = ToDouble(b);
-        if (da != null && db != null) return da.Value.CompareTo(db.Value);
-        return string.Compare(a.ToString(), b.ToString(), StringComparison.CurrentCultureIgnoreCase);
-    }
+    static int CompareValues(object? a, object? b) => OndaValues.Compare(a, b, CultureInfo.CurrentCulture);
 
     /// <summary>Kolona göre sıralar (null: sıralamayı kaldırır).</summary>
     public void Sort(OndaGridColumn? col, bool descending = false)
@@ -385,7 +343,7 @@ public partial class OndaGrid : OndaControl
         SearchText = "";
     }
 
-    public double Sum(OndaGridColumn col) => _view.Sum(it => ToDouble(GetValue(col, it)) ?? 0);
+    public double Sum(OndaGridColumn col) => _data.Sum(col);
 
     /// <summary>Değişiklik işaretlerini temizler (kaydettikten sonra çağırın).</summary>
     public void AcceptChanges() { _changed.Clear(); Invalidate(); }

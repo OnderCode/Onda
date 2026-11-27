@@ -111,7 +111,7 @@ app.MapStaticAssets();
 
 | Package | What it contains |
 |---|---|
-| `Onda.Core` | UI-independent logic shared by every UI: TCKN/VKN/IBAN/phone validation (`OndaRules`), Turkish-aware search and highlighting (`OndaText`), filter expressions (`OndaFilter`), Turkish formatting (`OndaFormat`). Targets .NET Standard 2.0 and .NET 8. |
+| `Onda.Core` | UI-independent logic shared by every UI: the grid data engine (`OndaDataView` — filters, search, sorting, totals), TCKN/VKN/IBAN/phone validation (`OndaRules`), Turkish-aware search and highlighting (`OndaText`), filter expressions (`OndaFilter`), Turkish formatting (`OndaFormat`). Targets .NET Standard 2.0 and .NET 8. |
 | `Onda.WinForms` | WinForms controls (rendering and input only). |
 | `Onda.Web` | Blazor components. Same rules as WinForms, because both use `Onda.Core`. |
 
