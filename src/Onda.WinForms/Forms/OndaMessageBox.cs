@@ -5,21 +5,36 @@ public enum OndaMessageKind { Info, Success, Warning, Error, Question }
 /// <summary>Temalı mesaj kutusu. <c>if (OndaMessageBox.Ask(this, "Silinsin mi?")) ...</c></summary>
 public static class OndaMessageBox
 {
-    public static DialogResult Show(IWin32Window? owner, string text, string title = "Bilgi",
+    /// <summary>Mesaj kutusu gösterir. Başlık verilmezse türe göre <see cref="OndaStrings.Current"/>'tan alınır (Bilgi, Uyarı…).</summary>
+    public static DialogResult Show(IWin32Window? owner, string text, string? title = null,
         OndaMessageKind kind = OndaMessageKind.Info, MessageBoxButtons buttons = MessageBoxButtons.OK)
     {
-        using var f = new MessageForm(text, title, kind, buttons);
+        using var f = new MessageForm(text, title ?? DefaultTitle(kind), kind, buttons);
         f.StartPosition = owner is null ? FormStartPosition.CenterScreen : FormStartPosition.CenterParent;
         return owner is null ? f.ShowDialog() : f.ShowDialog(owner);
     }
 
-    public static bool Ask(IWin32Window? owner, string text, string title = "Onay")
-        => Show(owner, text, title, OndaMessageKind.Question, MessageBoxButtons.YesNo) == DialogResult.Yes;
+    public static bool Ask(IWin32Window? owner, string text, string? title = null)
+        => Show(owner, text, title ?? OndaStrings.Current.Confirm, OndaMessageKind.Question, MessageBoxButtons.YesNo) == DialogResult.Yes;
 
-    public static void Info(IWin32Window? owner, string text, string title = "Bilgi") => Show(owner, text, title, OndaMessageKind.Info);
-    public static void Success(IWin32Window? owner, string text, string title = "Başarılı") => Show(owner, text, title, OndaMessageKind.Success);
-    public static void Warning(IWin32Window? owner, string text, string title = "Uyarı") => Show(owner, text, title, OndaMessageKind.Warning);
-    public static void Error(IWin32Window? owner, string text, string title = "Hata") => Show(owner, text, title, OndaMessageKind.Error);
+    public static void Info(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Info);
+    public static void Success(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Success);
+    public static void Warning(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Warning);
+    public static void Error(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Error);
+
+    /// <summary>Mesaj türünün varsayılan başlığı (Bilgi, Başarılı, Uyarı, Hata, Soru).</summary>
+    public static string DefaultTitle(OndaMessageKind kind)
+    {
+        var s = OndaStrings.Current;
+        return kind switch
+        {
+            OndaMessageKind.Success => s.Success,
+            OndaMessageKind.Warning => s.Warning,
+            OndaMessageKind.Error => s.Error,
+            OndaMessageKind.Question => s.Question,
+            _ => s.Info,
+        };
+    }
 
     internal static (string glyph, Color color) Visual(OndaMessageKind k)
     {
@@ -54,13 +69,14 @@ public static class OndaMessageBox
             _textH = Math.Max(IconD, TextRenderer.MeasureText(text, OndaTheme.Font, new Size(textW, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height);
             Size = new Size(W, CaptionHeight + Pad + _textH + Pad + 36 + 18);
 
+            var s = OndaStrings.Current;
             var defs = buttons switch
             {
-                MessageBoxButtons.OKCancel => new[] { ("Tamam", DialogResult.OK), ("Vazgeç", DialogResult.Cancel) },
-                MessageBoxButtons.YesNo => new[] { ("Evet", DialogResult.Yes), ("Hayır", DialogResult.No) },
-                MessageBoxButtons.YesNoCancel => new[] { ("Evet", DialogResult.Yes), ("Hayır", DialogResult.No), ("Vazgeç", DialogResult.Cancel) },
-                MessageBoxButtons.RetryCancel => new[] { ("Tekrar dene", DialogResult.Retry), ("Vazgeç", DialogResult.Cancel) },
-                _ => new[] { ("Tamam", DialogResult.OK) },
+                MessageBoxButtons.OKCancel => new[] { (s.Ok, DialogResult.OK), (s.Cancel, DialogResult.Cancel) },
+                MessageBoxButtons.YesNo => new[] { (s.Yes, DialogResult.Yes), (s.No, DialogResult.No) },
+                MessageBoxButtons.YesNoCancel => new[] { (s.Yes, DialogResult.Yes), (s.No, DialogResult.No), (s.Cancel, DialogResult.Cancel) },
+                MessageBoxButtons.RetryCancel => new[] { (s.Retry, DialogResult.Retry), (s.Cancel, DialogResult.Cancel) },
+                _ => new[] { (s.Ok, DialogResult.OK) },
             };
 
             int x = W - Pad, y = Height - 18 - 36;

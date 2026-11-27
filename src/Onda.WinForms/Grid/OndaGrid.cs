@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.ComponentModel;
 using System.Data;
 using System.Globalization;
@@ -113,7 +113,8 @@ public partial class OndaGrid : OndaControl
     [Category("Onda"), DefaultValue(true)] public bool ShowHeader { get => _showHeader; set { _showHeader = value; Invalidate(); } }
     [Category("Onda"), DefaultValue(38)] public int RowHeight { get => _rowH; set { _rowH = Math.Max(20, value); ClampScroll(); Invalidate(); } }
     [Category("Onda"), DefaultValue(42)] public int HeaderHeight { get => _headerH; set { _headerH = value; Invalidate(); } }
-    [Category("Onda"), DefaultValue("Kayıt bulunamadı")] public string EmptyText { get; set; } = "Kayıt bulunamadı";
+    /// <summary>Boş listede görünen yazı; boş bırakılırsa <see cref="OndaStrings.NoRecords"/>.</summary>
+    [Category("Onda"), DefaultValue("")] public string EmptyText { get; set; } = "";
     [Category("Onda"), DefaultValue("₺")] public string CurrencySymbol { get; set; } = "₺";
     /// <summary>Fare üzerindeki satırı seçer (açılır listeler için).</summary>
     [Category("Onda"), DefaultValue(false)] public bool HoverSelect { get; set; }
@@ -235,7 +236,7 @@ public partial class OndaGrid : OndaControl
     {
         if (props == null)
         {
-            if (_all.Count > 0) Columns.Add(new OndaGridColumn("", "Değer", 200));
+            if (_all.Count > 0) Columns.Add(new OndaGridColumn("", OndaStrings.Current.Value, 200));
             return;
         }
         foreach (PropertyDescriptor p in props)
@@ -270,7 +271,7 @@ public partial class OndaGrid : OndaControl
             OndaColumnKind.Money when v is IFormattable m => m.ToString("N2", cul) + (CurrencySymbol.Length > 0 ? " " + CurrencySymbol : ""),
             OndaColumnKind.Number when v is double or float or decimal => ((IFormattable)v).ToString("#,0.##", cul),
             OndaColumnKind.Number when v is IFormattable n => n.ToString("N0", cul),
-            OndaColumnKind.Check => v is true ? "Evet" : "Hayır",
+            OndaColumnKind.Check => v is true ? OndaStrings.Current.Yes : OndaStrings.Current.No,
             _ => v switch
             {
                 DateTime d => d.TimeOfDay == TimeSpan.Zero ? d.ToString("dd.MM.yyyy", cul) : d.ToString("dd.MM.yyyy HH:mm", cul),
@@ -616,7 +617,7 @@ public partial class OndaGrid : OndaControl
             return false;
         }
         try { col.Prop.SetValue(item, args.NewValue); }
-        catch (Exception ex) { OndaToast.Error(ex.Message, "Değer yazılamadı"); return false; }
+        catch (Exception ex) { OndaToast.Error(ex.Message, OndaStrings.Current.WriteFailed); return false; }
         _changed.Add((item, col));
         CellValueChanged?.Invoke(this, args);
         ApplyView();
@@ -1015,7 +1016,7 @@ public partial class OndaGrid : OndaControl
             {
                 var tr = new Rectangle(box.X + 24, box.Y, box.Width - 28, box.Height);
                 if (active) Gfx.Text(g, col.FilterText, Font, tr, c.Text);
-                else Gfx.Text(g, col.IsNumeric ? "örn. >1000" : "Filtre", OndaTheme.FontSmall, tr, ColorX.Blend(c.TextMuted, c.Surface, 0.35f));
+                else Gfx.Text(g, col.IsNumeric ? OndaStrings.Current.NumericFilterHint : OndaStrings.Current.FilterHint, OndaTheme.FontSmall, tr, ColorX.Blend(c.TextMuted, c.Surface, 0.35f));
             }
         }
         using var line = new Pen(c.Border);
@@ -1030,7 +1031,7 @@ public partial class OndaGrid : OndaControl
             int cy = DataTop + DataHeight / 2;
             Gfx.FillRound(g, ColorX.Alpha(c.Primary, 22), new RectangleF(Width / 2f - 26, cy - 44, 52, 52), 26);
             Gfx.Text(g, _searchWords.Length > 0 || Columns.Any(x => x.FilterText.Length > 0) ? "" : "", OndaTheme.IconFontLarge, new Rectangle(Width / 2 - 26, cy - 44, 52, 52), c.Primary, Gfx.Center);
-            Gfx.Text(g, EmptyText, OndaTheme.FontSemibold, new Rectangle(0, cy + 14, Width, 22), c.TextMuted, Gfx.Center);
+            Gfx.Text(g, EmptyText.Length > 0 ? EmptyText : OndaStrings.Current.NoRecords, OndaTheme.FontSemibold, new Rectangle(0, cy + 14, Width, 22), c.TextMuted, Gfx.Center);
             return;
         }
 
@@ -1183,8 +1184,9 @@ public partial class OndaGrid : OndaControl
         using (var b = new SolidBrush(ColorX.Blend(c.Surface, c.SurfaceAlt, 0.7f))) g.FillRectangle(b, 0, top, Width, FooterH);
         using (var line = new Pen(c.Border)) g.DrawLine(line, 0, top, Width, top);
 
-        string count = _view.Count == _all.Count ? $"{_view.Count:N0} kayıt" : $"{_view.Count:N0} / {_all.Count:N0} kayıt";
-        if (_changed.Count > 0) count += $"  •  {_changed.Count} değişiklik";
+        var str = OndaStrings.Current;
+        string count = _view.Count == _all.Count ? OndaStrings.Format(str.RecordsFormat, _view.Count) : OndaStrings.Format(str.FilteredRecordsFormat, _view.Count, _all.Count);
+        if (_changed.Count > 0) count += "  •  " + OndaStrings.Format(str.ChangesFormat, _changed.Count);
         int countW = Gfx.Measure(count, OndaTheme.FontSemiboldSmall).Width;
         Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(10, top, 16, FooterH), c.TextMuted, Gfx.Center);
         Gfx.Text(g, count, OndaTheme.FontSemiboldSmall, new Rectangle(30, top, countW + 4, FooterH), _changed.Count > 0 ? ColorX.Readable(c.Warning) : c.TextMuted);

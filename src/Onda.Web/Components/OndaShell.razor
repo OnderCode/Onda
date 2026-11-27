@@ -1,4 +1,4 @@
-@implements IDisposable
+﻿@implements IDisposable
 @inject NavigationManager Nav
 @inject OndaJs Js
 <div class="o-shell @(_collapsed ? "collapsed" : "") @(_mobileOpen ? "mobile-open" : "")">
@@ -9,7 +9,7 @@
                 <div class="o-brand-title">@Title</div>
                 <div class="o-brand-sub">@Subtitle</div>
             </div>
-            <OndaButton Class="o-collapse" Icon="chevron-double-left" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Title="Menüyü daralt" OnClick="() => _collapsed = true" />
+            <OndaButton Class="o-collapse" Icon="chevron-double-left" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Title="@OndaStrings.Current.CollapseMenu" OnClick="() => _collapsed = true" />
         </div>
         <nav class="o-menu">
             @foreach (var item in Items)
@@ -28,7 +28,7 @@
             }
             @if (_collapsed)
             {
-                <a class="o-menu-item" title="Menüyü genişlet" @onclick="() => _collapsed = false"><OndaIcon Name="chevron-double-right" /></a>
+                <a class="o-menu-item" title="@OndaStrings.Current.ExpandMenu" @onclick="() => _collapsed = false"><OndaIcon Name="chevron-double-right" /></a>
             }
         </nav>
         @if (!string.IsNullOrEmpty(UserName))
@@ -39,7 +39,7 @@
                     <div class="o-user-name">@UserName</div>
                     <div class="o-user-role">@UserRole</div>
                 </div>
-                <OndaButton Icon="theme-light-dark" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Title="Açık / koyu tema" OnClick="ToggleTheme" />
+                <OndaButton Icon="theme-light-dark" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" Title="@OndaStrings.Current.ToggleTheme" OnClick="ToggleTheme" />
                 @UserActions
             </div>
         }

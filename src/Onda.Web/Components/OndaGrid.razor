@@ -1,4 +1,4 @@
-@typeparam TItem
+﻿@typeparam TItem
 @inject OndaJs Js
 <CascadingValue Value="this" IsFixed="true">@ChildContent</CascadingValue>
 <div class="o-card o-gridbox @Class" style="@Style">
@@ -16,11 +16,11 @@
             <div class="o-spacer"></div>
             @if (Searchable)
             {
-                <OndaTextBox Kind="OndaInputKind.Search" Class="o-search" Placeholder="@SearchPlaceholder" Value="@_search" ValueChanged="SearchChanged" />
+                <OndaTextBox Kind="OndaInputKind.Search" Class="o-search" Placeholder="@(SearchPlaceholder ?? OndaStrings.Current.SearchPlaceholder)" Value="@_search" ValueChanged="SearchChanged" />
             }
             @if (!string.IsNullOrEmpty(ExportName))
             {
-                <OndaButton Icon="microsoft-excel" Text="Excel" Kind="OndaButtonKind.Outline" OnClick="ExportAsync" Title="Görünen satırları Excel'e aktar" />
+                <OndaButton Icon="microsoft-excel" Text="Excel" Kind="OndaButtonKind.Outline" OnClick="ExportAsync" Title="@OndaStrings.Current.ExportVisibleRows" />
             }
         </div>
     }
@@ -60,7 +60,7 @@
                             @for (var i = 0; i < _columns.Count; i++)
                             {
                                 var col = _columns[i];
-                                <td class="@(col.IsNumeric ? "num" : "")">@(col.Total ? col.Format(Sum(col)) : i == 0 ? "Toplam" : "")</td>
+                                <td class="@(col.IsNumeric ? "num" : "")">@(col.Total ? col.Format(Sum(col)) : i == 0 ? OndaStrings.Current.Total : "")</td>
                             }
                         </tr>
                     </tfoot>
@@ -69,7 +69,7 @@
         }
         @if (Filtered.Count == 0)
         {
-            <OndaEmpty Icon="@EmptyIcon" Title="@(string.IsNullOrWhiteSpace(_search) ? EmptyText : "Aramaya uyan kayıt yok")" Text="@(string.IsNullOrWhiteSpace(_search) ? null : $"“{_search}” için sonuç bulunamadı.")" />
+            <OndaEmpty Icon="@EmptyIcon" Title="@(string.IsNullOrWhiteSpace(_search) ? EmptyText ?? OndaStrings.Current.NoRecords : OndaStrings.Current.NoMatches)" Text="@(string.IsNullOrWhiteSpace(_search) ? null : OndaStrings.Format(OndaStrings.Current.NoMatchesForFormat, _search))" />
         }
     </div>
     @if (PageSize > 0 && Filtered.Count > PageSize)
@@ -91,7 +91,8 @@
     [Parameter] public string? Title { get; set; }
     [Parameter] public RenderFragment? Toolbar { get; set; }
     [Parameter] public bool Searchable { get; set; } = true;
-    [Parameter] public string SearchPlaceholder { get; set; } = "Ara…";
+    /// <summary>Boşsa <see cref="OndaStrings.SearchPlaceholder"/>.</summary>
+    [Parameter] public string? SearchPlaceholder { get; set; }
     /// <summary>0 ise sayfalama yok.</summary>
     [Parameter] public int PageSize { get; set; } = 25;
     [Parameter] public bool Dense { get; set; }
@@ -99,9 +100,11 @@
     /// <summary>Doluysa Excel düğmesi görünür; dosya adı bundan üretilir.</summary>
     [Parameter] public string? ExportName { get; set; }
     [Parameter] public string ExportAccent { get; set; } = "2563EB";
-    [Parameter] public string EmptyText { get; set; } = "Kayıt yok";
+    /// <summary>Boşsa <see cref="OndaStrings.NoRecords"/>.</summary>
+    [Parameter] public string? EmptyText { get; set; }
     [Parameter] public string EmptyIcon { get; set; } = "inbox-outline";
-    [Parameter] public string CountSuffix { get; set; } = "kayıt";
+    /// <summary>Boşsa <see cref="OndaStrings.RecordsSuffix"/>.</summary>
+    [Parameter] public string? CountSuffix { get; set; }
     [Parameter] public EventCallback<TItem> OnRowClick { get; set; }
     [Parameter] public Func<TItem, string>? RowClass { get; set; }
     [Parameter] public TItem? Selected { get; set; }
@@ -123,7 +126,7 @@
         StateHasChanged();
     }
 
-    string Count(int n) => $"{n:N0} {CountSuffix}";
+    string Count(int n) => CountSuffix is null ? OndaStrings.Format(OndaStrings.Current.RecordsFormat, n) : $"{n:N0} {CountSuffix}";
 
     // Arama, sıralama ve toplam WinForms grid'iyle aynı motorda (Onda.Core OndaDataView).
     readonly OndaDataView<TItem, OndaGridColumn<TItem>> _data = new((it, c) => c.Raw(it), (it, c) => c.Text(it));

@@ -7,7 +7,8 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 ### Added
 - **Onda.Core** (.NET Standard 2.0 + .NET 8): UI-independent rules shared by WinForms and Blazor — `OndaRules` (TCKN, VKN, IBAN, phone, e-mail), `OndaText` (Turkish folding, multi-word search, highlight ranges), `OndaFilter` (`>1000`, `<>0` …), `OndaFormat`.
 - **`OndaDataView<TItem, TColumn>`** in Onda.Core: the grid data engine (column filters, multi-word search, stable sorting, totals) with no UI dependency. `OndaValues` holds the shared compare/number rules.
-- 48 new tests (102 in total), including UI-free data engine tests.
+- **`OndaStrings`** in Onda.Core: every user-visible text of the WinForms and Blazor components (action buttons, message boxes, toasts, validation messages, grid footer and filter hints, date picker, lookup, shell tooltips, Excel total row). Turkish by default, `OndaStrings.English()` built in, `With(...)` to override single texts.
+- 53 new tests (107 in total), including UI-free data engine tests.
 
 ### Changed
 - `OndaValidate` (WinForms) and `Onda.Web.Core.OndaFormat` now delegate to Onda.Core; public API unchanged.
@@ -15,6 +16,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - WinForms grid parses each column filter once per view refresh instead of once per row.
 - WinForms and Blazor grids run on `OndaDataView`: same filtering, sorting (nulls first, mixed numeric types compared as numbers) and totals.
 - Blazor grid computes its view once per render instead of once per access (count, page, totals).
+- `OndaMessageBox` title parameters, `OndaGrid.EmptyText` (WinForms) and Blazor `EmptyText`, `SearchPlaceholder`, `CountSuffix`, `OndaEmpty.Title` default to `null`/empty and fall back to `OndaStrings.Current`. Code that passes its own text is unaffected.
 
 ### Fixed
 - Sorting or summing a `char` column no longer throws.

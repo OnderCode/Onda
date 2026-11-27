@@ -1,4 +1,4 @@
-<OndaFieldFrame Label="@Label" Required="Required" Error="@Error" Help="@Help" Icon="@EffectiveIcon" Disabled="Disabled" Class="@Class" Style="@Style">
+﻿<OndaFieldFrame Label="@Label" Required="Required" Error="@Error" Help="@Help" Icon="@EffectiveIcon" Disabled="Disabled" Class="@Class" Style="@Style">
     @if (Kind == OndaInputKind.Multiline)
     {
         <textarea class="o-textarea" rows="@Rows" placeholder="@Placeholder" disabled="@Disabled" maxlength="@MaxLength" value="@Value"
@@ -10,7 +10,7 @@
                autocomplete="@(Kind == OndaInputKind.Password ? "new-password" : "off")" @oninput="OnInput" @onchange="OnChange" @onkeydown="Key" />
         @if (Kind == OndaInputKind.Search && !string.IsNullOrEmpty(Value))
         {
-            <OndaButton Icon="close" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" OnClick="Clear" Title="Temizle" />
+            <OndaButton Icon="close" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" OnClick="Clear" Title="@OndaStrings.Current.Clear" />
         }
         @if (!string.IsNullOrEmpty(Suffix)) { <span class="o-input-suffix">@Suffix</span> }
     }

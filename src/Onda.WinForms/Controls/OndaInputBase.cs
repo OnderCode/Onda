@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Onda;
@@ -97,7 +97,7 @@ public abstract class OndaInputBase : OndaControl
     public bool ValidateInput()
     {
         string t = Text.Trim();
-        string err = IsEmpty ? (_required ? "Bu alan zorunludur." : "") : (GetError(t) ?? "");
+        string err = IsEmpty ? (_required ? OndaStrings.Current.Required : "") : (GetError(t) ?? "");
         if (err.Length == 0 && ValidateValue != null)
         {
             var args = new OndaValidateEventArgs(t);

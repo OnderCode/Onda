@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.ComponentModel;
 using System.Data;
 using System.Globalization;
@@ -28,7 +28,7 @@ public class OndaLookup : OndaDropDownBase
         Grid.AutoGenerateColumns = false;
         Grid.RowActivated += (_, e) => { Commit(e.Item); MoveNext(); };
         Grid.ViewChanged += (_, _) => RefreshPopupBounds();
-        Placeholder = "Seçin veya yazıp arayın…";
+        Placeholder = OndaStrings.Current.LookupPlaceholder;
     }
 
     // ---------------- Özellikler ----------------
@@ -200,7 +200,7 @@ public class OndaComboBox : OndaLookup
     public OndaComboBox()
     {
         ReadOnly = true;
-        Placeholder = "Seçin";
+        Placeholder = OndaStrings.Current.SelectPlaceholder;
         DataSource = Items;
         Input.Cursor = Cursors.Hand;
         Input.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) TogglePopup(); };

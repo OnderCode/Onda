@@ -1,4 +1,4 @@
-@typeparam TItem
+﻿@typeparam TItem
 @code {
     [CascadingParameter] public OndaGrid<TItem>? Grid { get; set; }
 
@@ -33,7 +33,7 @@
     internal string Format(object? v) => v switch
     {
         null => "",
-        bool b => b ? "Evet" : "Hayır",
+        bool b => b ? OndaStrings.Current.Yes : OndaStrings.Current.No,
         _ when Kind == OndaColumnKind.Money => OndaFormat.Money(Convert.ToDecimal(v, CultureInfo.InvariantCulture)),
         _ when Kind == OndaColumnKind.Number => Convert.ToDecimal(v, CultureInfo.InvariantCulture).ToString(v is int or long ? "N0" : "N2", OndaFormat.Tr),
         _ when Kind is OndaColumnKind.Percent or OndaColumnKind.Progress => OndaFormat.Percent(Convert.ToDouble(v, CultureInfo.InvariantCulture)),

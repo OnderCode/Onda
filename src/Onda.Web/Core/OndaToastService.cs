@@ -1,4 +1,4 @@
-namespace Onda.Web.Core;
+﻿namespace Onda.Web.Core;
 
 public enum OndaToastKind { Info, Success, Warning, Error }
 
@@ -26,7 +26,7 @@ public sealed class OndaToastService
     public void Success(string text, string? title = null) => Show(OndaToastKind.Success, text, title);
     public void Info(string text, string? title = null) => Show(OndaToastKind.Info, text, title);
     public void Warning(string text, string? title = null) => Show(OndaToastKind.Warning, text, title, 5000);
-    public void Error(string text, string? title = null) => Show(OndaToastKind.Error, text, title ?? "İşlem yapılamadı", 6500);
+    public void Error(string text, string? title = null) => Show(OndaToastKind.Error, text, title ?? OndaStrings.Current.OperationFailed, 6500);
 
     public void Dismiss(Guid id)
     {

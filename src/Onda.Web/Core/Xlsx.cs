@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.IO.Compression;
 using System.Text;
 
@@ -118,7 +118,7 @@ public static class Xlsx
                 {
                     string cn = ColName(i + 1);
                     if (cols[i].ShowTotal) sb.Append($"<c r=\"{cn}{tr}\" s=\"6\"><f>SUBTOTAL(9,{cn}2:{cn}{tr - 1})</f></c>");
-                    else if (i == 0) Str(sb, $"{cn}{tr}", "Toplam", 5);
+                    else if (i == 0) Str(sb, $"{cn}{tr}", OndaStrings.Current.Total, 5);
                     else sb.Append($"<c r=\"{cn}{tr}\" s=\"7\"/>");
                 }
                 sb.Append("</row>");

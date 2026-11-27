@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 
 namespace Onda;
@@ -87,9 +87,9 @@ public class OndaDatePicker : OndaDropDownBase
     protected override string? GetError(string text)
     {
         var d = Parse(text);
-        if (d == null) return "Geçerli bir tarih girin (gg.aa.yyyy).";
-        if (MinDate != null && d < MinDate) return $"Tarih {MinDate:dd.MM.yyyy} veya sonrası olmalı.";
-        if (MaxDate != null && d > MaxDate) return $"Tarih {MaxDate:dd.MM.yyyy} veya öncesi olmalı.";
+        if (d == null) return OndaStrings.Current.InvalidDate;
+        if (MinDate != null && d < MinDate) return OndaStrings.Format(OndaStrings.Current.DateMinFormat, MinDate);
+        if (MaxDate != null && d > MaxDate) return OndaStrings.Format(OndaStrings.Current.DateMaxFormat, MaxDate);
         return null;
     }
 
@@ -131,7 +131,7 @@ public class OndaDatePicker : OndaDropDownBase
 [ToolboxItem(true), DefaultEvent("DateSelected")]
 public class OndaCalendar : OndaControl
 {
-    static readonly string[] Days = { "Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz" };
+    static string[] Days => OndaStrings.Current.DayNamesShort;
     DateTime _month, _focus;
     DateTime? _selected;
     int _hoverCell = -1, _hoverBtn = -1; // btn: 0 önceki, 1 sonraki, 2 bugün
@@ -273,6 +273,6 @@ public class OndaCalendar : OndaControl
         using (var p = new Pen(c.Border)) g.DrawLine(p, Pad, Height - FooterH, Width - Pad, Height - FooterH);
         var tr = TodayRect;
         if (_hoverBtn == 2) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 20), tr, 8);
-        Gfx.Text(g, $"Bugün  •  {DateTime.Today:dd MMMM yyyy, dddd}", OndaTheme.FontSemiboldSmall, tr, c.Primary, Gfx.Center);
+        Gfx.Text(g, $"{OndaStrings.Current.Today}  •  {DateTime.Today:dd MMMM yyyy, dddd}", OndaTheme.FontSemiboldSmall, tr, c.Primary, Gfx.Center);
     }
 }

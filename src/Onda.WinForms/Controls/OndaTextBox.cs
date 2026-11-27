@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 
 namespace Onda;
@@ -37,13 +37,13 @@ public class OndaTextBox : OndaInputBase
 
     protected override string? GetError(string t) => _kind switch
     {
-        OndaInputKind.Tckn => OndaValidate.Tckn(t) ? null : "Geçerli bir T.C. kimlik numarası girin.",
-        OndaInputKind.Vkn => OndaValidate.Vkn(t) ? null : "Geçerli bir vergi numarası girin.",
-        OndaInputKind.Iban => OndaValidate.Iban(t) ? null : "Geçerli bir IBAN girin.",
-        OndaInputKind.Phone => OndaValidate.Phone(t) ? null : "Geçerli bir telefon numarası girin.",
-        OndaInputKind.Email => OndaValidate.Email(t) ? null : "Geçerli bir e-posta adresi girin.",
-        OndaInputKind.Integer => long.TryParse(t, out _) ? null : "Tam sayı girin.",
-        OndaInputKind.Decimal or OndaInputKind.Money => Number is null ? "Geçerli bir sayı girin." : null,
+        OndaInputKind.Tckn => OndaValidate.Tckn(t) ? null : OndaStrings.Current.InvalidTckn,
+        OndaInputKind.Vkn => OndaValidate.Vkn(t) ? null : OndaStrings.Current.InvalidVkn,
+        OndaInputKind.Iban => OndaValidate.Iban(t) ? null : OndaStrings.Current.InvalidIban,
+        OndaInputKind.Phone => OndaValidate.Phone(t) ? null : OndaStrings.Current.InvalidPhone,
+        OndaInputKind.Email => OndaValidate.Email(t) ? null : OndaStrings.Current.InvalidEmail,
+        OndaInputKind.Integer => long.TryParse(t, out _) ? null : OndaStrings.Current.InvalidInteger,
+        OndaInputKind.Decimal or OndaInputKind.Money => Number is null ? OndaStrings.Current.InvalidNumber : null,
         _ => null,
     };
 

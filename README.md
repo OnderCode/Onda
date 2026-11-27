@@ -107,6 +107,15 @@ app.MapStaticAssets();
 <OndaStyles Accent="#E11D48" />
 ```
 
+### Language
+
+Every text the components show (buttons, dialogs, validation messages, grid footer, date picker) comes from `OndaStrings`. Turkish is the default; switch once at startup:
+
+```csharp
+OndaStrings.Current = OndaStrings.English();
+OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat");   // change a single text
+```
+
 ## Architecture
 
 | Package | What it contains |
@@ -150,6 +159,7 @@ Requires the .NET 10 SDK (the library itself targets .NET 8 and .NET 10). Contri
 - **Veri girişi için tasarlandı:** klavyeyle hızlı grid, Enter ile sonraki alan; **TCKN, VKN, IBAN, telefon** doğrulama ve biçimlendirme.
 - **Türkçe arama:** `ışık` yazınca `IŞIK` da bulunur; filtre satırında `>1000`, `<>0` gibi ifadeler.
 - **Aynı tasarım web'de:** `Onda.Web` ile Blazor Server, WebAssembly ve MAUI Hybrid.
+- **Dil:** bütün metinler `OndaStrings`'te; varsayılan Türkçe, `OndaStrings.Current = OndaStrings.English();` ile İngilizce.
 
 ```powershell
 dotnet add package Onda.WinForms

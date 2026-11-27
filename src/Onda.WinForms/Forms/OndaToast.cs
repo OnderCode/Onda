@@ -11,14 +11,7 @@ public static class OndaToast
 
     public static void Show(string message, OndaMessageKind kind = OndaMessageKind.Info, string? title = null, int durationMs = 3200)
     {
-        title ??= kind switch
-        {
-            OndaMessageKind.Success => "Başarılı",
-            OndaMessageKind.Warning => "Uyarı",
-            OndaMessageKind.Error => "Hata",
-            OndaMessageKind.Question => "Soru",
-            _ => "Bilgi",
-        };
+        title ??= OndaMessageBox.DefaultTitle(kind);
         var t = new ToastForm(title, message, kind, durationMs);
         t.FormClosed += (_, _) => { Open.Remove(t); Reflow(); };
         Open.Add(t);

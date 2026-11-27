@@ -1,0 +1,173 @@
+using System;
+
+namespace Onda;
+
+/// <summary>
+/// Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçedir; uygulama başında tek satırla değiştirilir:
+/// <code>
+/// OndaStrings.Current = OndaStrings.English();                       // hazır İngilizce
+/// OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat");   // tek metni değiştir
+/// </code>
+/// WinForms ve Blazor bileşenleri aynı metinleri kullanır.
+/// </summary>
+public sealed class OndaStrings
+{
+    static OndaStrings _current = new OndaStrings();
+
+    /// <summary>Bileşenlerin kullandığı metinler. null verilirse Türkçeye döner.</summary>
+    public static OndaStrings Current
+    {
+        get => _current;
+        set => _current = value ?? new OndaStrings();
+    }
+
+    /// <summary>Türkçe metinlerin yeni bir kopyası (varsayılan).</summary>
+    public static OndaStrings Turkish() => new OndaStrings();
+
+    /// <summary>İngilizce metinlerin yeni bir kopyası.</summary>
+    public static OndaStrings English() => new OndaStrings
+    {
+        Save = "Save", New = "New", Edit = "Edit", Delete = "Delete", Cancel = "Cancel", Close = "Close", Ok = "OK",
+        Search = "Search", Refresh = "Refresh", Print = "Print", Export = "Export", Excel = "Excel", Filter = "Filter",
+        Back = "Back", Next = "Next", Send = "Send", Upload = "Upload", Download = "Download", Settings = "Settings", Copy = "Copy",
+        Yes = "Yes", No = "No", Retry = "Retry", Clear = "Clear", CloseWithEsc = "Close (Esc)",
+
+        Info = "Information", Confirm = "Confirm", Success = "Success", Warning = "Warning", Error = "Error", Question = "Question",
+        OperationFailed = "Something went wrong",
+
+        Required = "This field is required.",
+        InvalidTckn = "Enter a valid Turkish ID number.",
+        InvalidVkn = "Enter a valid tax number.",
+        InvalidIban = "Enter a valid IBAN.",
+        InvalidPhone = "Enter a valid phone number.",
+        InvalidEmail = "Enter a valid e-mail address.",
+        InvalidInteger = "Enter a whole number.",
+        InvalidNumber = "Enter a valid number.",
+        InvalidDate = "Enter a valid date (dd.mm.yyyy).",
+        DateMinFormat = "Date must be {0:dd.MM.yyyy} or later.",
+        DateMaxFormat = "Date must be {0:dd.MM.yyyy} or earlier.",
+
+        Today = "Today",
+        DayNamesShort = new[] { "Mo", "Tu", "We", "Th", "Fr", "Sa", "Su" },
+        LookupPlaceholder = "Select or type to search…",
+        SelectPlaceholder = "Select",
+
+        Total = "Total",
+        NoRecords = "No records",
+        NoMatches = "No records match your search",
+        NoMatchesForFormat = "No results for “{0}”.",
+        RecordsFormat = "{0:N0} records",
+        FilteredRecordsFormat = "{0:N0} / {1:N0} records",
+        RecordsSuffix = "records",
+        ChangesFormat = "{0:N0} changes",
+        FilterHint = "Filter",
+        NumericFilterHint = "e.g. >1000",
+        Value = "Value",
+        EmptyGroup = "(Empty)",
+        WriteFailed = "Could not write the value",
+        SearchPlaceholder = "Search…",
+        ExportVisibleRows = "Export visible rows to Excel",
+        SheetName = "Sheet1",
+
+        CollapseMenu = "Collapse menu",
+        ExpandMenu = "Expand menu",
+        ToggleTheme = "Light / dark theme",
+    };
+
+    /// <summary>Kopyayı değiştirip döner: <c>OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat")</c>.</summary>
+    public OndaStrings With(Action<OndaStrings> change)
+    {
+        var copy = (OndaStrings)MemberwiseClone();
+        copy.DayNamesShort = (string[])DayNamesShort.Clone();
+        change?.Invoke(copy);
+        return copy;
+    }
+
+    // ---------------- Düğmeler (OndaAction) ----------------
+    public string Save { get; set; } = "Kaydet";
+    public string New { get; set; } = "Yeni";
+    public string Edit { get; set; } = "Düzenle";
+    public string Delete { get; set; } = "Sil";
+    public string Cancel { get; set; } = "Vazgeç";
+    public string Close { get; set; } = "Kapat";
+    public string Ok { get; set; } = "Tamam";
+    public string Search { get; set; } = "Ara";
+    public string Refresh { get; set; } = "Yenile";
+    public string Print { get; set; } = "Yazdır";
+    public string Export { get; set; } = "Dışa aktar";
+    public string Excel { get; set; } = "Excel";
+    public string Filter { get; set; } = "Filtrele";
+    public string Back { get; set; } = "Geri";
+    public string Next { get; set; } = "İleri";
+    public string Send { get; set; } = "Gönder";
+    public string Upload { get; set; } = "Yükle";
+    public string Download { get; set; } = "İndir";
+    public string Settings { get; set; } = "Ayarlar";
+    public string Copy { get; set; } = "Kopyala";
+    public string Yes { get; set; } = "Evet";
+    public string No { get; set; } = "Hayır";
+    public string Retry { get; set; } = "Tekrar dene";
+    public string Clear { get; set; } = "Temizle";
+    public string CloseWithEsc { get; set; } = "Kapat (Esc)";
+
+    // ---------------- Mesaj başlıkları ----------------
+    public string Info { get; set; } = "Bilgi";
+    public string Confirm { get; set; } = "Onay";
+    public string Success { get; set; } = "Başarılı";
+    public string Warning { get; set; } = "Uyarı";
+    public string Error { get; set; } = "Hata";
+    public string Question { get; set; } = "Soru";
+    public string OperationFailed { get; set; } = "İşlem yapılamadı";
+
+    // ---------------- Doğrulama ----------------
+    public string Required { get; set; } = "Bu alan zorunludur.";
+    public string InvalidTckn { get; set; } = "Geçerli bir T.C. kimlik numarası girin.";
+    public string InvalidVkn { get; set; } = "Geçerli bir vergi numarası girin.";
+    public string InvalidIban { get; set; } = "Geçerli bir IBAN girin.";
+    public string InvalidPhone { get; set; } = "Geçerli bir telefon numarası girin.";
+    public string InvalidEmail { get; set; } = "Geçerli bir e-posta adresi girin.";
+    public string InvalidInteger { get; set; } = "Tam sayı girin.";
+    public string InvalidNumber { get; set; } = "Geçerli bir sayı girin.";
+    public string InvalidDate { get; set; } = "Geçerli bir tarih girin (gg.aa.yyyy).";
+    /// <summary>{0}: en erken tarih.</summary>
+    public string DateMinFormat { get; set; } = "Tarih {0:dd.MM.yyyy} veya sonrası olmalı.";
+    /// <summary>{0}: en geç tarih.</summary>
+    public string DateMaxFormat { get; set; } = "Tarih {0:dd.MM.yyyy} veya öncesi olmalı.";
+
+    // ---------------- Tarih ve seçim ----------------
+    public string Today { get; set; } = "Bugün";
+    /// <summary>Pazartesiden başlayarak 7 kısa gün adı.</summary>
+    public string[] DayNamesShort { get; set; } = { "Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz" };
+    public string LookupPlaceholder { get; set; } = "Seçin veya yazıp arayın…";
+    public string SelectPlaceholder { get; set; } = "Seçin";
+
+    // ---------------- Grid ----------------
+    public string Total { get; set; } = "Toplam";
+    public string NoRecords { get; set; } = "Kayıt bulunamadı";
+    public string NoMatches { get; set; } = "Aramaya uyan kayıt yok";
+    /// <summary>{0}: arama metni.</summary>
+    public string NoMatchesForFormat { get; set; } = "“{0}” için sonuç bulunamadı.";
+    /// <summary>{0}: kayıt sayısı.</summary>
+    public string RecordsFormat { get; set; } = "{0:N0} kayıt";
+    /// <summary>{0}: görünen, {1}: toplam kayıt.</summary>
+    public string FilteredRecordsFormat { get; set; } = "{0:N0} / {1:N0} kayıt";
+    public string RecordsSuffix { get; set; } = "kayıt";
+    /// <summary>{0}: kaydedilmemiş değişiklik sayısı.</summary>
+    public string ChangesFormat { get; set; } = "{0:N0} değişiklik";
+    public string FilterHint { get; set; } = "Filtre";
+    public string NumericFilterHint { get; set; } = "örn. >1000";
+    public string Value { get; set; } = "Değer";
+    public string EmptyGroup { get; set; } = "(Boş)";
+    public string WriteFailed { get; set; } = "Değer yazılamadı";
+    public string SearchPlaceholder { get; set; } = "Ara…";
+    public string ExportVisibleRows { get; set; } = "Görünen satırları Excel'e aktar";
+    public string SheetName { get; set; } = "Sayfa1";
+
+    // ---------------- Uygulama kabuğu ----------------
+    public string CollapseMenu { get; set; } = "Menüyü daralt";
+    public string ExpandMenu { get; set; } = "Menüyü genişlet";
+    public string ToggleTheme { get; set; } = "Açık / koyu tema";
+
+    /// <summary>Biçim metnini o anki kültürle doldurur.</summary>
+    public static string Format(string format, params object?[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args);
+}

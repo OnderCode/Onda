@@ -1,4 +1,4 @@
-@if (Open)
+﻿@if (Open)
 {
     <div class="o-modal-back" @onclick="BackClick">
         <div class="o-modal @SizeCss" @onclick:stopPropagation="true" @onkeydown="Key" tabindex="-1">
@@ -8,7 +8,7 @@
                     <div class="o-modal-title">@Title</div>
                     @if (!string.IsNullOrEmpty(Subtitle)) { <div class="o-muted o-small">@Subtitle</div> }
                 </div>
-                <OndaButton Icon="close" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" OnClick="Close" Title="Kapat (Esc)" />
+                <OndaButton Icon="close" Kind="OndaButtonKind.Ghost" Size="OndaSize.Small" OnClick="Close" Title="@OndaStrings.Current.CloseWithEsc" />
             </div>
             <div class="o-modal-body">@ChildContent</div>
             @if (Footer is not null) { <div class="o-modal-foot">@Footer</div> }

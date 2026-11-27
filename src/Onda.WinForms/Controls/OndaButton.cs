@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
 namespace Onda;
@@ -16,28 +16,31 @@ public enum OndaAction
 
 public static class OndaActions
 {
-    public static (string Text, string Icon, OndaButtonKind Kind) Get(OndaAction a) => a switch
+    /// <summary>Eylemin metni (<see cref="OndaStrings.Current"/>), ikonu ve stili.</summary>
+    public static (string Text, string Icon, OndaButtonKind Kind) Get(OndaAction a) => Get(a, OndaStrings.Current);
+
+    static (string Text, string Icon, OndaButtonKind Kind) Get(OndaAction a, OndaStrings S) => a switch
     {
-        OndaAction.Save => ("Kaydet", "", OndaButtonKind.Primary),
-        OndaAction.New => ("Yeni", "", OndaButtonKind.Primary),
-        OndaAction.Edit => ("Düzenle", "", OndaButtonKind.Soft),
-        OndaAction.Delete => ("Sil", "", OndaButtonKind.Danger),
-        OndaAction.Cancel => ("Vazgeç", "", OndaButtonKind.Secondary),
-        OndaAction.Close => ("Kapat", "", OndaButtonKind.Secondary),
-        OndaAction.Ok => ("Tamam", "", OndaButtonKind.Primary),
-        OndaAction.Search => ("Ara", "", OndaButtonKind.Soft),
-        OndaAction.Refresh => ("Yenile", "", OndaButtonKind.Secondary),
-        OndaAction.Print => ("Yazdır", "", OndaButtonKind.Secondary),
-        OndaAction.Export => ("Dışa aktar", "", OndaButtonKind.Secondary),
-        OndaAction.Excel => ("Excel", "", OndaButtonKind.Success),
-        OndaAction.Filter => ("Filtrele", "", OndaButtonKind.Secondary),
-        OndaAction.Back => ("Geri", "", OndaButtonKind.Ghost),
-        OndaAction.Next => ("İleri", "", OndaButtonKind.Primary),
-        OndaAction.Send => ("Gönder", "", OndaButtonKind.Primary),
-        OndaAction.Upload => ("Yükle", "", OndaButtonKind.Secondary),
-        OndaAction.Download => ("İndir", "", OndaButtonKind.Secondary),
-        OndaAction.Settings => ("Ayarlar", "", OndaButtonKind.Ghost),
-        OndaAction.Copy => ("Kopyala", "", OndaButtonKind.Secondary),
+        OndaAction.Save => (S.Save, "", OndaButtonKind.Primary),
+        OndaAction.New => (S.New, "", OndaButtonKind.Primary),
+        OndaAction.Edit => (S.Edit, "", OndaButtonKind.Soft),
+        OndaAction.Delete => (S.Delete, "", OndaButtonKind.Danger),
+        OndaAction.Cancel => (S.Cancel, "", OndaButtonKind.Secondary),
+        OndaAction.Close => (S.Close, "", OndaButtonKind.Secondary),
+        OndaAction.Ok => (S.Ok, "", OndaButtonKind.Primary),
+        OndaAction.Search => (S.Search, "", OndaButtonKind.Soft),
+        OndaAction.Refresh => (S.Refresh, "", OndaButtonKind.Secondary),
+        OndaAction.Print => (S.Print, "", OndaButtonKind.Secondary),
+        OndaAction.Export => (S.Export, "", OndaButtonKind.Secondary),
+        OndaAction.Excel => (S.Excel, "", OndaButtonKind.Success),
+        OndaAction.Filter => (S.Filter, "", OndaButtonKind.Secondary),
+        OndaAction.Back => (S.Back, "", OndaButtonKind.Ghost),
+        OndaAction.Next => (S.Next, "", OndaButtonKind.Primary),
+        OndaAction.Send => (S.Send, "", OndaButtonKind.Primary),
+        OndaAction.Upload => (S.Upload, "", OndaButtonKind.Secondary),
+        OndaAction.Download => (S.Download, "", OndaButtonKind.Secondary),
+        OndaAction.Settings => (S.Settings, "", OndaButtonKind.Ghost),
+        OndaAction.Copy => (S.Copy, "", OndaButtonKind.Secondary),
         _ => ("", "", OndaButtonKind.Primary),
     };
 
