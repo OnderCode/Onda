@@ -62,6 +62,13 @@ public partial class OndaGrid : OndaControl
     float _dragStartScroll;
     bool _overVBar, _overHBar;
 
+    // başlık sürükleyerek kolon sıralama
+    OndaGridColumn? _hdrCol;
+    int _hdrDownX, _hdrGrab, _dragX, _dropIdx = -1;
+    bool _reordering;
+    int _frozenCount;
+    bool _allowReorder = true;
+
     public OndaGrid()
     {
         _data = new OndaDataView<object, OndaGridColumn>((it, c) => GetValue(c, it), (it, c) => GetText(c, it));
@@ -93,6 +100,8 @@ public partial class OndaGrid : OndaControl
     public event EventHandler<OndaCellEventArgs>? CellValidating;
     /// <summary>Hücre değeri değiştikten sonra.</summary>
     public event EventHandler<OndaCellEventArgs>? CellValueChanged;
+    /// <summary>Kolon başlığı sürüklenerek yeri değiştirilince.</summary>
+    public event EventHandler? ColumnsReordered;
 
     // ---------------- Özellikler ----------------
 
@@ -113,6 +122,15 @@ public partial class OndaGrid : OndaControl
     [Category("Onda"), DefaultValue(true)] public bool ShowHeader { get => _showHeader; set { _showHeader = value; Invalidate(); } }
     [Category("Onda"), DefaultValue(38)] public int RowHeight { get => _rowH; set { _rowH = Math.Max(20, value); ClampScroll(); Invalidate(); } }
     [Category("Onda"), DefaultValue(42)] public int HeaderHeight { get => _headerH; set { _headerH = value; Invalidate(); } }
+    /// <summary>
+    /// Soldaki ilk N görünür kolon yatay kaydırmada yerinde kalır (çok geniş kullanılırsa
+    /// gridin yarısından fazlasını kaplayanlar sabitlenmez).
+    /// </summary>
+    [Category("Onda"), DefaultValue(0)]
+    public int FrozenColumnCount { get => _frozenCount; set { _frozenCount = Math.Max(0, value); EndFilterEdit(); EndEdit(); ClampScroll(); Invalidate(); } }
+    /// <summary>Başlığı sürükleyerek kolon sırasını değiştirmeye izin verir.</summary>
+    [Category("Onda"), DefaultValue(true)]
+    public bool AllowColumnReorder { get => _allowReorder; set => _allowReorder = value; }
     /// <summary>Boş listede görünen yazı; boş bırakılırsa <see cref="OndaStrings.NoRecords"/>.</summary>
     [Category("Onda"), DefaultValue("")] public string EmptyText { get; set; } = "";
     [Category("Onda"), DefaultValue("₺")] public string CurrencySymbol { get; set; } = "₺";
@@ -410,14 +428,55 @@ public partial class OndaGrid : OndaControl
 
     // ---------------- Hücre geometrisi ----------------
 
-    IEnumerable<(OndaGridColumn col, Rectangle r)> ColumnRects(int top, int height)
+    /// <summary>Gerçekten sabitlenen kolon sayısı ve toplam genişliği (gridin yarısını aşmaz).</summary>
+    (int count, int width) Frozen()
     {
-        int x = -_scrollX;
+        if (_frozenCount <= 0) return (0, 0);
+        int n = 0, w = 0, limit = Width / 2;
         foreach (var c in VisibleColumns)
         {
-            yield return (c, new Rectangle(x, top, c.Width, height));
-            x += c.Width;
+            if (n >= _frozenCount || w + c.Width > limit) break;
+            w += c.Width; n++;
         }
+        return (n, w);
+    }
+
+    internal int FrozenCount => Frozen().count;
+    internal int FrozenWidth => Frozen().width;
+    internal void SetScrollX(int x) { _scrollX = Math.Clamp(x, 0, MaxScrollX); Invalidate(); }
+
+    // Kolon x konumlarının tek kaynağı: sabit kolonlar 0'dan dizilir, kayanlar sabit alanın sağından başlayıp _scrollX kadar kayar.
+    IEnumerable<(OndaGridColumn col, Rectangle r, bool frozen)> ColumnRectsEx(int top, int height)
+    {
+        var (fn, fw) = Frozen();
+        int fx = 0, sx = fw - _scrollX, i = 0;
+        foreach (var c in VisibleColumns)
+        {
+            bool frozen = i++ < fn;
+            if (frozen) { yield return (c, new Rectangle(fx, top, c.Width, height), true); fx += c.Width; }
+            else { yield return (c, new Rectangle(sx, top, c.Width, height), false); sx += c.Width; }
+        }
+    }
+
+    IEnumerable<(OndaGridColumn col, Rectangle r)> ColumnRects(int top, int height)
+    {
+        foreach (var (c, r, _) in ColumnRectsEx(top, height)) yield return (c, r);
+    }
+
+    /// <summary>Kolonun ekrandaki dikdörtgeni (kaydırma ve sabitleme uygulanmış; kırpma yapılmaz).</summary>
+    internal Rectangle ColumnRect(OndaGridColumn col, int top = 0, int height = 1)
+    {
+        foreach (var (c, r) in ColumnRects(top, height)) if (c == col) return r;
+        return Rectangle.Empty;
+    }
+
+    // Kayan kolon sabit alanın altına girmişse o kısım tıklanamaz; üstünde kalan kısmını kırp.
+    System.Drawing.Drawing2D.GraphicsState? ClipScrolling(Graphics g, bool frozen, Rectangle r, int fw, int top, int h)
+    {
+        if (frozen || r.Left >= fw) return null;
+        var st = g.Save();
+        g.IntersectClip(new Rectangle(fw, top, Math.Max(0, Width - fw), h));
+        return st;
     }
 
     int RowAt(int y)
@@ -427,26 +486,42 @@ public partial class OndaGrid : OndaControl
         return i >= 0 && i < _rows.Count ? i : -1;
     }
 
-    OndaGridColumn? ColumnAt(int x) => ColumnRects(0, 1).FirstOrDefault(t => x >= t.r.Left && x < t.r.Right).col;
+    internal OndaGridColumn? ColumnAt(int x)
+    {
+        int fw = FrozenWidth;
+        foreach (var (c, r, frozen) in ColumnRectsEx(0, 1))
+        {
+            if (!frozen && x < fw) continue; // sabit alanın altında kalan kısım
+            if (x >= r.Left && x < r.Right) return c;
+        }
+        return null;
+    }
 
     OndaGridColumn? ResizeEdgeAt(Point p)
     {
         if (p.Y >= HeaderH) return null;
-        foreach (var (c, r) in ColumnRects(0, HeaderH))
+        int fw = FrozenWidth;
+        foreach (var (c, r, frozen) in ColumnRectsEx(0, HeaderH))
+        {
+            if (!frozen && r.Right < fw) continue;
+            if (!frozen && p.X < fw) continue;
             if (Math.Abs(p.X - r.Right) <= ResizeGrip) return c;
+        }
         return null;
     }
 
     Rectangle CellRect(int row, OndaGridColumn col)
     {
-        var r = ColumnRects(0, RowHeight).First(t => t.col == col).r;
+        var r = ColumnRect(col, 0, RowHeight);
         return new Rectangle(r.X, DataTop + row * RowHeight - (int)_scrollY, r.Width, RowHeight);
     }
 
     void EnsureColumnVisible(OndaGridColumn col)
     {
-        var r = ColumnRects(0, 1).First(t => t.col == col).r;
-        if (r.Left < 0) _scrollX = Math.Max(0, _scrollX + r.Left);
+        var (fn, fw) = Frozen();
+        if (VisibleColumns.Take(fn).Contains(col)) return; // sabit kolon hep görünür
+        var r = ColumnRect(col);
+        if (r.Left < fw) _scrollX = Math.Max(0, _scrollX + r.Left - fw);
         else if (r.Right > Width - ScrollW) _scrollX = Math.Min(MaxScrollX, _scrollX + r.Right - Width + ScrollW);
         Invalidate();
     }
@@ -476,7 +551,7 @@ public partial class OndaGrid : OndaControl
         if (!col.Filterable) return;
         EndEdit();
         EnsureColumnVisible(col);
-        var cell = ColumnRects(HeaderH, FilterH).First(t => t.col == col).r;
+        var cell = ColumnRect(col, HeaderH, FilterH);
         _filterCol = col;
         var box = FilterCellBox(cell);
         _filterBox.Font = Font;
@@ -729,9 +804,56 @@ public partial class OndaGrid : OndaControl
 
     // ---------------- Fare ----------------
 
+    /// <summary>
+    /// Görünür kolon <paramref name="from"/>'u görünür sıra <paramref name="to"/>'ya taşır (Columns listesinde).
+    /// Sabit/kayan sınırını geçen taşıma reddedilir.
+    /// </summary>
+    internal bool MoveColumn(int from, int to)
+    {
+        var vis = VisCols;
+        if (from == to || from < 0 || to < 0 || from >= vis.Count || to >= vis.Count) return false;
+        int fn = FrozenCount;
+        if ((from < fn) != (to < fn)) return false;
+        var col = vis[from]; var target = vis[to];
+        Columns.Remove(col);
+        int ti = Columns.IndexOf(target);
+        Columns.Insert(to > from ? ti + 1 : ti, col);
+        _hoverHeader = -1;
+        Invalidate();
+        ColumnsReordered?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>Sürüklenen kolonun (görünür sıra <paramref name="from"/>) fare x'ine göre bırakılacağı görünür sıra.</summary>
+    internal int DropIndexAt(int x, int from)
+    {
+        var vis = VisCols;
+        int fn = FrozenCount;
+        int lo = from < fn ? 0 : fn, hi = from < fn ? fn - 1 : vis.Count - 1;
+        var col = ColumnAt(x);
+        int t = col == null ? (x < 0 ? lo : hi) : vis.IndexOf(col);
+        return Math.Clamp(t, lo, Math.Max(lo, hi));
+    }
+
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_hdrCol != null && e.Button == MouseButtons.Left)
+        {
+            if (!_reordering && AllowColumnReorder && Math.Abs(e.X - _hdrDownX) > 5 && VisCols.Count > 1)
+            {
+                _reordering = true;
+                _hdrGrab = _hdrDownX - ColumnRect(_hdrCol).X;
+            }
+            if (_reordering)
+            {
+                _dragX = e.X;
+                _dropIdx = DropIndexAt(e.X, VisCols.IndexOf(_hdrCol));
+                Cursor = Cursors.SizeAll;
+                Invalidate();
+                return;
+            }
+        }
         if (_resizeCol != null)
         {
             _resizeCol.Width = Math.Max(_resizeCol.MinWidth, _resizeStartW + e.X - _resizeStartX);
@@ -798,13 +920,8 @@ public partial class OndaGrid : OndaControl
         {
             var edge = ResizeEdgeAt(e.Location);
             if (edge != null) { _resizeCol = edge; _resizeStartX = e.X; _resizeStartW = edge.Width; return; }
-            var col = ColumnAt(e.X);
-            if (col != null && col.Sortable)
-            {
-                if (_sortCol != col) Sort(col, false);
-                else if (!_sortDesc) Sort(col, true);
-                else Sort(null);
-            }
+            // sıralama fare bırakılınca (sürükleme değilse) yapılır
+            _hdrCol = ColumnAt(e.X); _hdrDownX = e.X; _reordering = false;
             return;
         }
         if (e.Y < DataTop)
@@ -828,6 +945,24 @@ public partial class OndaGrid : OndaControl
     protected override void OnMouseUp(MouseEventArgs e)
     {
         _resizeCol = null; _dragBar = 0;
+        var hc = _hdrCol; bool reorder = _reordering;
+        _hdrCol = null; _reordering = false;
+        if (hc != null && e.Button == MouseButtons.Left)
+        {
+            if (reorder)
+            {
+                MoveColumn(VisCols.IndexOf(hc), _dropIdx);
+                _dropIdx = -1;
+                Cursor = Cursors.Default;
+                Invalidate();
+            }
+            else if (e.Y < HeaderH && ColumnAt(e.X) == hc && hc.Sortable)
+            {
+                if (_sortCol != hc) Sort(hc, false);
+                else if (!_sortDesc) Sort(hc, true);
+                else Sort(null);
+            }
+        }
         base.OnMouseUp(e);
     }
 
@@ -955,7 +1090,9 @@ public partial class OndaGrid : OndaControl
         if (FilterH > 0) PaintFilterRow(g, c);
         PaintRows(g, c);
         if (ShowFooter) PaintFooter(g, c);
+        PaintFrozenEdge(g, c);
         PaintScrollBars(g, c);
+        if (_reordering) PaintReorder(g, c);
 
         g.Restore(state);
         if (ShowBorder) Gfx.DrawRound(g, c.Border, all, rad);
@@ -973,10 +1110,14 @@ public partial class OndaGrid : OndaControl
         using (var b = new SolidBrush(ColorX.Blend(c.Surface, c.SurfaceAlt, 0.7f))) g.FillRectangle(b, 0, 0, Width, HeaderH);
         int i = 0;
         using var sep = new Pen(ColorX.Alpha(c.Border, 160));
-        foreach (var (col, r) in ColumnRects(0, HeaderH))
+        int fw = FrozenWidth;
+        foreach (var (col, r, frozen) in ColumnRectsEx(0, HeaderH))
         {
-            if (r.Right >= 0 && r.Left <= Width)
+            if (r.Right >= 0 && r.Left <= Width && (frozen || r.Right > fw))
             {
+                var clipSt = ClipScrolling(g, frozen, r, fw, 0, HeaderH);
+                if (col == _hdrCol && _reordering) // sürüklenen kolonun yeri soluk
+                    using (var gb = new SolidBrush(ColorX.Alpha(c.Text, 14))) g.FillRectangle(gb, r);
                 if (i == _hoverHeader && col.Sortable)
                     using (var hb = new SolidBrush(ColorX.Alpha(c.Text, 10))) g.FillRectangle(hb, r);
 
@@ -993,6 +1134,7 @@ public partial class OndaGrid : OndaControl
                 if (AllowEdit && IsEditable(col))
                     using (var eb = new SolidBrush(ColorX.Alpha(c.Primary, 160))) g.FillRectangle(eb, r.X + 8, r.Bottom - 3, r.Width - 16, 2);
                 g.DrawLine(sep, r.Right - 1, r.Y + 12, r.Right - 1, r.Bottom - 12);
+                if (clipSt != null) g.Restore(clipSt);
             }
             i++;
         }
@@ -1003,9 +1145,11 @@ public partial class OndaGrid : OndaControl
     void PaintFilterRow(Graphics g, OndaPalette c)
     {
         int top = HeaderH;
-        foreach (var (col, r) in ColumnRects(top, FilterH))
+        int fw = FrozenWidth;
+        foreach (var (col, r, frozen) in ColumnRectsEx(top, FilterH))
         {
-            if (r.Right < 0 || r.Left > Width || !col.Filterable) continue;
+            if (r.Right < 0 || r.Left > Width || !col.Filterable || (!frozen && r.Right <= fw)) continue;
+            var clipSt = ClipScrolling(g, frozen, r, fw, top, FilterH);
             var box = FilterCellBox(r);
             bool editing = col == _filterCol;
             bool active = col.FilterText.Length > 0;
@@ -1018,6 +1162,7 @@ public partial class OndaGrid : OndaControl
                 if (active) Gfx.Text(g, col.FilterText, Font, tr, c.Text);
                 else Gfx.Text(g, col.IsNumeric ? OndaStrings.Current.NumericFilterHint : OndaStrings.Current.FilterHint, OndaTheme.FontSmall, tr, ColorX.Blend(c.TextMuted, c.Surface, 0.35f));
             }
+            if (clipSt != null) g.Restore(clipSt);
         }
         using var line = new Pen(c.Border);
         g.DrawLine(line, 0, DataTop - 1, Width, DataTop - 1);
@@ -1041,7 +1186,7 @@ public partial class OndaGrid : OndaControl
         int y = DataTop + first * RowHeight - (int)_scrollY;
         using var rowLine = new Pen(ColorX.Alpha(c.Border, 110));
         var cols = ColumnRects(0, RowHeight).ToList();
-        var visCols = VisCols;
+        var (fn, fw) = Frozen();
         int itemIndex = 0;
 
         for (int i = first; i < _rows.Count && y < DataBottom; i++, y += RowHeight)
@@ -1072,13 +1217,16 @@ public partial class OndaGrid : OndaControl
             {
                 var (col, cr0) = cols[ci];
                 var cr = new Rectangle(cr0.X, y, cr0.Width, RowHeight);
-                if (cr.Right < 0 || cr.Left > Width) continue;
+                bool frozen = ci < fn;
+                if (cr.Right < 0 || cr.Left > Width || (!frozen && cr.Right <= fw)) continue;
+                var clipSt = ClipScrolling(g, frozen, cr, fw, y, RowHeight);
                 bool editingThis = _editCol == col && ReferenceEquals(_editItem, item);
                 if (editingThis)
                 {
                     var er = new RectangleF(cr.X + 3, cr.Y + 4, cr.Width - 6, cr.Height - 8);
                     Gfx.FillRound(g, c.Surface, er, 5);
                     Gfx.DrawRound(g, _editError ? c.Danger : c.Primary, er, 5, 1.6f);
+                    if (clipSt != null) g.Restore(clipSt);
                     continue;
                 }
                 PaintCell(g, c, col, item, cr, i == _sel);
@@ -1089,6 +1237,7 @@ public partial class OndaGrid : OndaControl
                 }
                 if (AllowEdit && i == _sel && ci == _curCol && _editCol == null && Focused)
                     Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 200), new RectangleF(cr.X + 2, cr.Y + 3, cr.Width - 4, cr.Height - 6), 5, 1.5f);
+                if (clipSt != null) g.Restore(clipSt);
             }
             g.DrawLine(rowLine, 0, y + RowHeight - 1, Width, y + RowHeight - 1);
         }
@@ -1191,15 +1340,59 @@ public partial class OndaGrid : OndaControl
         Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(10, top, 16, FooterH), c.TextMuted, Gfx.Center);
         Gfx.Text(g, count, OndaTheme.FontSemiboldSmall, new Rectangle(30, top, countW + 4, FooterH), _changed.Count > 0 ? ColorX.Readable(c.Warning) : c.TextMuted);
 
-        foreach (var (col, r) in ColumnRects(top, FooterH))
+        int fw = FrozenWidth;
+        foreach (var (col, r, frozen) in ColumnRectsEx(top, FooterH))
         {
-            if (!col.ShowTotal || r.Right < 0 || r.Left > Width) continue;
+            if (!col.ShowTotal || r.Right < 0 || r.Left > Width || (!frozen && r.Right <= fw)) continue;
+            var clipSt = ClipScrolling(g, frozen, r, fw, top, FooterH);
             double sum = Sum(col);
             object boxed = col.Kind == OndaColumnKind.Money || col.Format == "N2" ? (object)(decimal)sum : sum;
             string s = "Σ " + FormatValue(col, boxed);
             var tr = new Rectangle(r.X + CellPad, r.Y, r.Width - CellPad * 2, r.Height);
             Gfx.Text(g, s, OndaTheme.FontSemibold, tr, c.Text, (Gfx.Left & ~TextFormatFlags.Left) | (col.EffectiveAlign == HorizontalAlignment.Left ? TextFormatFlags.Left : TextFormatFlags.Right));
+            if (clipSt != null) g.Restore(clipSt);
         }
+    }
+
+    // Sabit alanın sağ kenarı: ince çizgi, kaydırılmışsa yumuşak gölge
+    void PaintFrozenEdge(Graphics g, OndaPalette c)
+    {
+        var (fn, fw) = Frozen();
+        if (fn == 0 || fw <= 0) return;
+        int bottom = ShowFooter ? Height : DataBottom;
+        using (var line = new Pen(ColorX.Alpha(c.Border, 230))) g.DrawLine(line, fw - 1, 0, fw - 1, bottom);
+        if (_scrollX > 0 && Width - fw > 6)
+        {
+            var sh = new Rectangle(fw, 0, 6, Math.Max(1, bottom));
+            using var br = new System.Drawing.Drawing2D.LinearGradientBrush(sh, ColorX.Alpha(Color.Black, OndaTheme.Mode == OndaThemeMode.Light ? 36 : 90), Color.Transparent, System.Drawing.Drawing2D.LinearGradientMode.Horizontal);
+            g.FillRectangle(br, sh);
+        }
+    }
+
+    // Kolon sürüklenirken: fareyi izleyen yarı saydam hayalet ve hedef çizgisi
+    void PaintReorder(Graphics g, OndaPalette c)
+    {
+        if (_hdrCol == null) return;
+        var vis = VisCols;
+        int from = vis.IndexOf(_hdrCol);
+        if (from < 0) return;
+        int fw = FrozenWidth;
+
+        if (_dropIdx >= 0 && _dropIdx < vis.Count)
+        {
+            var tr = ColumnRect(vis[_dropIdx]);
+            int lx = _dropIdx > from ? tr.Right : tr.Left;
+            if (from >= FrozenCount) lx = Math.Max(lx, fw);
+            lx = Math.Clamp(lx, 1, Width - 2);
+            using var pen = new Pen(c.Primary, 2);
+            g.DrawLine(pen, lx, 2, lx, DataBottom);
+        }
+
+        var gr = new RectangleF(_dragX - _hdrGrab, 2, _hdrCol.Width, Math.Max(20, HeaderH - 4));
+        Gfx.FillRound(g, ColorX.Alpha(c.Primary, 46), gr, 6);
+        Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 160), gr, 6);
+        var rect = Rectangle.Round(gr);
+        Gfx.Text(g, _hdrCol.Caption, OndaTheme.FontSemibold, new Rectangle(rect.X + CellPad, rect.Y, rect.Width - CellPad * 2, rect.Height), c.Primary, AlignFlags(_hdrCol.EffectiveAlign));
     }
 
     void PaintScrollBars(Graphics g, OndaPalette c)

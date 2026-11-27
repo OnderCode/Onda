@@ -13,7 +13,7 @@ sealed class ProductsPage : PageBase
         Style = OndaLabelStyle.Caption,
         Text = "Düzenlemek için hücreye çift tıklayın ya da yazmaya başlayın  •  Enter: kaydet  •  Tab: sonraki hücre  •  Esc: vazgeç  •  Değişen hücreler köşesinden işaretlenir",
     };
-    readonly OndaGrid _grid = new() { AllowEdit = true };
+    readonly OndaGrid _grid = new() { AllowEdit = true, FrozenColumnCount = 1 };
     readonly OndaGridColumn _cat, _depot, _state;
 
     public ProductsPage() : base("Ürünler", "")
