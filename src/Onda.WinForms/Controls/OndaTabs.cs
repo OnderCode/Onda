@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace Onda;
@@ -87,9 +87,12 @@ public sealed class OndaTabPageCollection : Collection<OndaTabPage>
 /// altında seçili sayfa. Ctrl+Tab / Ctrl+Shift+Tab ile gezilir; şerit odaktayken ←/→.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SelectedIndexChanged")]
-public class OndaTabs : OndaControl
+public class OndaTabs : OndaControl, IOndaAccessible
 {
-    const int StripH = 42, ArrowW = 26, TabPad = 14, Gap = 2;
+    int StripH => Dpi(42);
+    int ArrowW => Dpi(26);
+    int TabPad => Dpi(14);
+    int Gap => Dpi(2);
 
     readonly OndaTabPageCollection _pages = null!;
     int _sel = -1, _hover = -1, _hoverClose = -1;
@@ -110,7 +113,7 @@ public class OndaTabs : OndaControl
     public OndaTabs()
     {
         _pages = new OndaTabPageCollection(this);
-        Size = new Size(480, 300);
+        Size = new Size(Dpi(480), Dpi(300));
         TabStop = true;
     }
 
@@ -132,6 +135,8 @@ public class OndaTabs : OndaControl
             if (IsHandleCreated && Visible) Animate(); else SnapUnderline();
             Invalidate();
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            A11yNotify(AccessibleEvents.SelectionAdd, value);
+            A11yNotify(AccessibleEvents.Focus, value);
         }
     }
 
@@ -223,8 +228,8 @@ public class OndaTabs : OndaControl
 
     // ---------------- Şerit yerleşimi ----------------
 
-    bool Overflows => TotalWidth() > Width - 8;
-    int ViewW => Overflows ? Width - ArrowW * 2 - 4 : Width;
+    bool Overflows => TotalWidth() > Width - Dpi(8);
+    int ViewW => Overflows ? Width - ArrowW * 2 - Dpi(4) : Width;
 
     int TotalWidth() { Rects(); return _total; }
 
@@ -232,25 +237,25 @@ public class OndaTabs : OndaControl
     {
         if (_rects != null) return _rects;
         var res = new Rectangle[_pages.Count];
-        int x = 4;
+        int x = Dpi(4);
         for (int i = 0; i < res.Length; i++)
         {
             var p = _pages[i];
             int w = TabPad * 2;
             bool hasIcon = p.Icon.Length > 0;
-            if (hasIcon) w += 16 + 6;
+            if (hasIcon) w += Dpi(16) + Dpi(6);
             w += Gfx.Measure(p.Text, OndaTheme.FontSemibold).Width;
-            if (p.Badge.Length > 0) w += 8 + BadgeWidth(p.Badge);
-            if (p.Closable) w += 8 + 18;
+            if (p.Badge.Length > 0) w += Dpi(8) + BadgeWidth(p.Badge);
+            if (p.Closable) w += Dpi(8) + Dpi(18);
             res[i] = new Rectangle(x, 0, w, StripH);
             x += w + Gap;
         }
-        _total = x + 2;
+        _total = x + Dpi(2);
         _rects = res;
         return res;
     }
 
-    static int BadgeWidth(string s) => Math.Max(20, Gfx.Measure(s, OndaTheme.FontSemiboldSmall).Width + 12);
+    int BadgeWidth(string s) => Math.Max(Dpi(20), Gfx.Measure(s, OndaTheme.FontSemiboldSmall).Width + Dpi(12));
 
     void ClampScroll() => _scroll = Math.Clamp(_scroll, 0, Math.Max(0, TotalWidth() - ViewW));
 
@@ -259,15 +264,15 @@ public class OndaTabs : OndaControl
         if (_sel < 0 || _sel >= _pages.Count) return;
         var r = Rects()[_sel];
         int view = ViewW;
-        if (r.Left - _scroll < 0) _scroll = Math.Max(0, r.Left - 4);
-        else if (r.Right - _scroll > view) _scroll = r.Right - view + 4;
+        if (r.Left - _scroll < 0) _scroll = Math.Max(0, r.Left - Dpi(4));
+        else if (r.Right - _scroll > view) _scroll = r.Right - view + Dpi(4);
         ClampScroll();
     }
 
-    Rectangle LeftArrow => new(Width - ArrowW * 2 - 2, 0, ArrowW, StripH - 2);
-    Rectangle RightArrow => new(Width - ArrowW, 0, ArrowW, StripH - 2);
+    Rectangle LeftArrow => new(Width - ArrowW * 2 - Dpi(2), 0, ArrowW, StripH - Dpi(2));
+    Rectangle RightArrow => new(Width - ArrowW, 0, ArrowW, StripH - Dpi(2));
 
-    Rectangle CloseRect(Rectangle tab) => new(tab.Right - TabPad + 2 - 18 + 0, (StripH - 18) / 2, 18, 18);
+    Rectangle CloseRect(Rectangle tab) => new(tab.Right - TabPad + Dpi(2) - Dpi(18), (StripH - Dpi(18)) / 2, Dpi(18), Dpi(18));
 
     void SnapUnderline()
     {
@@ -337,8 +342,8 @@ public class OndaTabs : OndaControl
         base.OnMouseDown(e);
         if (e.Button == MouseButtons.Left && Overflows)
         {
-            if (LeftArrow.Contains(e.Location)) { ScrollBy(-140); return; }
-            if (RightArrow.Contains(e.Location)) { ScrollBy(140); return; }
+            if (LeftArrow.Contains(e.Location)) { ScrollBy(-Dpi(140)); return; }
+            if (RightArrow.Contains(e.Location)) { ScrollBy(Dpi(140)); return; }
         }
         int i = HitTab(e.Location, out bool oc);
         if (i < 0) return;
@@ -351,7 +356,7 @@ public class OndaTabs : OndaControl
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
-        if (Overflows && e.Y < StripH) ScrollBy(e.Delta > 0 ? -100 : 100);
+        if (Overflows && e.Y < StripH) ScrollBy(e.Delta > 0 ? -Dpi(100) : Dpi(100));
     }
 
     void ScrollBy(int d) { _scroll += d; ClampScroll(); Invalidate(); }
@@ -399,29 +404,29 @@ public class OndaTabs : OndaControl
             if (r.Right < 0 || r.Left > view) continue;
             bool sel = i == _sel, hov = i == _hover;
             if (hov && !sel)
-                Gfx.FillRound(g, ColorX.Alpha(c.Text, 14), new RectangleF(r.X, 6, r.Width, StripH - 12), OndaTheme.Radius);
+                Gfx.FillRound(g, ColorX.Alpha(c.Text, 14), new RectangleF(r.X, Dpi(6), r.Width, StripH - Dpi(12)), Dpi((float)OndaTheme.Radius));
             var col = sel ? c.Primary : hov ? c.Text : c.TextMuted;
             int x = r.X + TabPad;
             if (p.Icon.Length > 0)
             {
-                Gfx.Text(g, p.Icon, OndaTheme.IconFont, new Rectangle(x, 0, 16, StripH - 2), col, Gfx.Center);
-                x += 22;
+                Gfx.Text(g, p.Icon, OndaTheme.IconFont, new Rectangle(x, 0, Dpi(16), StripH - Dpi(2)), col, Gfx.Center);
+                x += Dpi(22);
             }
             int tw = Gfx.Measure(p.Text, OndaTheme.FontSemibold).Width;
-            Gfx.Text(g, p.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(x, 0, tw + 2, StripH - 2),
+            Gfx.Text(g, p.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(x, 0, tw + Dpi(2), StripH - Dpi(2)),
                 sel ? c.Text : col, Gfx.Left);
-            x += tw + 8;
+            x += tw + Dpi(8);
             if (p.Badge.Length > 0)
             {
                 int bw = BadgeWidth(p.Badge);
-                var br = new RectangleF(x, (StripH - 2 - 18) / 2f, bw, 18);
-                Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), br, 9);
+                var br = new RectangleF(x, (StripH - Dpi(2) - Dpi(18)) / 2f, bw, Dpi(18));
+                Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), br, Dpi(9f));
                 Gfx.Text(g, p.Badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), sel ? Color.White : c.Text, Gfx.Center);
             }
             if (p.Closable)
             {
                 var cr = CloseRect(r);
-                if (i == _hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), cr, 5);
+                if (i == _hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), cr, Dpi(5f));
                 Gfx.Text(g, "", OndaTheme.IconFontSmall, cr, i == _hoverClose ? c.Danger : c.TextMuted, Gfx.Center);
             }
         }
@@ -429,7 +434,7 @@ public class OndaTabs : OndaControl
         if (_sel >= 0 && _sel < _pages.Count && _ulInit)
         {
             float ux = _ulX - _scroll;
-            Gfx.FillRound(g, c.Primary, new RectangleF(ux + 6, StripH - 3, Math.Max(4, _ulW - 12), 3), 1.5f);
+            Gfx.FillRound(g, c.Primary, new RectangleF(ux + Dpi(6), StripH - Dpi(3), Math.Max(Dpi(4), _ulW - Dpi(12)), Dpi(3)), Dpi(1.5f));
         }
         g.Restore(state);
 
@@ -443,7 +448,7 @@ public class OndaTabs : OndaControl
             var r = rs[_sel]; r.Offset(-_scroll, 0);
             var state2 = g.Save();
             g.SetClip(new Rectangle(0, 0, view, StripH));
-            Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 140), new RectangleF(r.X + 1, 5, r.Width - 2, StripH - 10), OndaTheme.Radius, 1.5f);
+            Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 140), new RectangleF(r.X + Dpi(1), Dpi(5), r.Width - Dpi(2), StripH - Dpi(10)), Dpi((float)OndaTheme.Radius), Dpi(1.5f));
             g.Restore(state2);
         }
     }
@@ -451,9 +456,32 @@ public class OndaTabs : OndaControl
     void DrawArrow(Graphics g, Rectangle r, string glyph, bool enabled, bool hover)
     {
         var c = C;
-        if (hover && enabled) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), new RectangleF(r.X + 2, 8, r.Width - 4, StripH - 18), 6);
+        if (hover && enabled) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), new RectangleF(r.X + Dpi(2), Dpi(8), r.Width - Dpi(4), StripH - Dpi(18)), Dpi(6f));
         Gfx.Text(g, glyph, OndaTheme.IconFontSmall, r, enabled ? c.Text : ColorX.Alpha(c.TextMuted, 90), Gfx.Center);
     }
+
+    protected override void OnDpiScaleChanged() { _rects = null; _ulInit = false; SnapUnderline(); }
+
+    // ---------------- Erişilebilirlik ----------------
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
+
+    AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.PageTabList;
+    string IOndaAccessible.A11yName => "Sekmeler";
+    string? IOndaAccessible.A11yValue => SelectedTab?.Text;
+    int IOndaAccessible.A11yChildCount => _pages.Count;
+
+    OndaA11yChild IOndaAccessible.A11yChild(int i)
+    {
+        var p = _pages[i];
+        var r = Rects()[i]; r.Offset(-_scroll, 0);
+        string name = p.Badge.Length > 0 ? p.Text + ", " + p.Badge : p.Text;
+        return new(name, AccessibleRole.PageTab,
+            AccessibleStates.Selectable | AccessibleStates.Focusable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
+            r, null, "Seç");
+    }
+
+    void IOndaAccessible.A11yChildAction(int i) => SelectedIndex = i;
 
     protected override void Dispose(bool disposing)
     {

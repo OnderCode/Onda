@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace Onda;
@@ -108,9 +108,13 @@ public sealed class OndaToolbarItemCollection : Collection<OndaToolbarItem>
 /// Sığmayan öğeler sağdaki "…" menüsüne gider.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ItemClicked")]
-public class OndaToolbar : OndaControl, IMessageFilter
+public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
 {
-    const int BarH = 44, BtnH = 32, PadX = 12, SepW = 13;
+    int BarH => Dpi(44);
+    int BtnH => Dpi(32);
+    int PadX => Dpi(12);
+    int SepW => Dpi(13);
+    int Gap => Dpi(2);
 
     readonly OndaToolbarItemCollection _items;
     readonly ToolTip _tip = new();
@@ -137,14 +141,14 @@ public class OndaToolbar : OndaControl, IMessageFilter
     {
         _items = new OndaToolbarItemCollection(this);
         Height = BarH;
-        Width = 480;
+        Width = Dpi(480);
         TabStop = false;
     }
 
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public OndaToolbarItemCollection Items => _items;
 
-    protected override Size DefaultSize => new(480, BarH);
+    protected override Size DefaultSize => new(Dpi(480), BarH);
 
     protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
         => base.SetBoundsCore(x, y, width, BarH, specified); // yükseklik sabit
@@ -192,10 +196,10 @@ public class OndaToolbar : OndaControl, IMessageFilter
     {
         int w = PadX * 2;
         bool hasIcon = b.Icon.Length > 0, hasText = b.Text.Length > 0;
-        if (hasIcon) w += 16;
-        if (hasIcon && hasText) w += 7;
+        if (hasIcon) w += Dpi(16);
+        if (hasIcon && hasText) w += Dpi(7);
         if (hasText) w += Gfx.Measure(b.Text, OndaTheme.FontSemibold).Width;
-        if (b.DropDownItems.Count > 0) w += 6 + 10;
+        if (b.DropDownItems.Count > 0) w += Dpi(6) + Dpi(10);
         return Math.Max(w, BtnH);
     }
 
@@ -212,8 +216,8 @@ public class OndaToolbar : OndaControl, IMessageFilter
         var slots = new List<Slot>();
         _overflow = new List<OndaToolbarItem>();
         _moreRect = Rectangle.Empty;
-        int avail = Width - 8;
-        int gap = 2;
+        int avail = Width - Dpi(8);
+        int gap = Gap;
         int total = 0;
         foreach (var i in _items) total += ItemWidth(i) + gap;
         int count = _items.Count;
@@ -235,7 +239,7 @@ public class OndaToolbar : OndaControl, IMessageFilter
         }
 
         int y = (BarH - BtnH) / 2;
-        int x = 4;
+        int x = Dpi(4);
         int fixedW = 0, spacers = 0;
         for (int k = 0; k < fit; k++)
         {
@@ -253,7 +257,7 @@ public class OndaToolbar : OndaControl, IMessageFilter
         // taşma menüsünde yalnız düğme/ayırıcı kalsın (boşluklar atılır)
         _overflow.RemoveAll(i => i is OndaToolbarSpacer);
         while (_overflow.Count > 0 && _overflow[0] is OndaToolbarSeparator) _overflow.RemoveAt(0);
-        if (_overflow.Count > 0) _moreRect = new Rectangle(Width - BtnH - 4, y, BtnH, BtnH);
+        if (_overflow.Count > 0) _moreRect = new Rectangle(Width - BtnH - Dpi(4), y, BtnH, BtnH);
         _slots = slots;
         return slots;
     }
@@ -270,6 +274,7 @@ public class OndaToolbar : OndaControl, IMessageFilter
     [Browsable(false)] public int OverflowCount { get { Slots(); return _overflow.Count; } }
 
     protected override void OnResize(EventArgs e) { _slots = null; CloseMenu(); base.OnResize(e); }
+    protected override void OnDpiScaleChanged() { _slots = null; CloseMenu(); }
 
     // ---------------- Fare ----------------
 
@@ -325,7 +330,7 @@ public class OndaToolbar : OndaControl, IMessageFilter
         CloseMenu();
         var list = new OndaMenuList(entries, Fire);
         _popup = new OndaPopup(list);
-        _popup.ShowAt(this, new Rectangle(anchor.X, anchor.Y, anchor.Width, anchor.Height + 4), list.MenuSize);
+        _popup.ShowAt(this, new Rectangle(anchor.X, anchor.Y, anchor.Width, anchor.Height + Dpi(4)), list.MenuSizeFor(DeviceDpi));
         Application.AddMessageFilter(this);
         _anchorForm = FindForm();
         if (_anchorForm != null) { _anchorForm.Deactivate += OwnerChanged; _anchorForm.Move += OwnerChanged; }
@@ -374,7 +379,7 @@ public class OndaToolbar : OndaControl, IMessageFilter
             {
                 using var pen = new Pen(c.Border);
                 int x = s.Rect.X + s.Rect.Width / 2;
-                g.DrawLine(pen, x, 10, x, Height - 11);
+                g.DrawLine(pen, x, Dpi(10), x, Height - Dpi(11));
             }
             else if (s.Item is OndaToolbarButton btn)
                 DrawButton(g, btn, s.Rect, i == _hover, btn == _pressed);
@@ -390,7 +395,7 @@ public class OndaToolbar : OndaControl, IMessageFilter
     {
         if (!enabled) return;
         int a = pressed ? 40 : hover ? 20 : 0; // OndaButton Ghost: hover 20, basılı +30
-        if (a > 0) Gfx.FillRound(g, ColorX.Alpha(C.Text, a), r, OndaTheme.Radius);
+        if (a > 0) Gfx.FillRound(g, ColorX.Alpha(C.Text, a), r, Dpi((float)OndaTheme.Radius));
     }
 
     void DrawButton(Graphics g, OndaToolbarButton b, Rectangle r, bool hover, bool pressed)
@@ -402,18 +407,41 @@ public class OndaToolbar : OndaControl, IMessageFilter
         int x = r.X + PadX;
         if (b.Icon.Length > 0)
         {
-            Gfx.Text(g, b.Icon, OndaTheme.IconFont, new Rectangle(x, r.Y, 16, r.Height), iconCol, Gfx.Center);
-            x += 16 + 7;
+            Gfx.Text(g, b.Icon, OndaTheme.IconFont, new Rectangle(x, r.Y, Dpi(16), r.Height), iconCol, Gfx.Center);
+            x += Dpi(16) + Dpi(7);
         }
         if (b.Text.Length > 0)
         {
             int tw = Gfx.Measure(b.Text, OndaTheme.FontSemibold).Width;
-            Gfx.Text(g, b.Text, OndaTheme.FontSemibold, new Rectangle(x, r.Y, tw + 2, r.Height), fg, Gfx.Left);
-            x += tw + 6;
+            Gfx.Text(g, b.Text, OndaTheme.FontSemibold, new Rectangle(x, r.Y, tw + Dpi(2), r.Height), fg, Gfx.Left);
+            x += tw + Dpi(6);
         }
         if (b.DropDownItems.Count > 0)
-            Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(x, r.Y, 10, r.Height), fg, Gfx.Center);
+            Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(x, r.Y, Dpi(10), r.Height), fg, Gfx.Center);
     }
+
+    // ---------------- Erişilebilirlik ----------------
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
+
+    IEnumerable<OndaToolbarButton> Buttons => _items.OfType<OndaToolbarButton>();
+
+    AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.ToolBar;
+    string IOndaAccessible.A11yName => "Araç çubuğu";
+    int IOndaAccessible.A11yChildCount => Buttons.Count();
+
+    OndaA11yChild IOndaAccessible.A11yChild(int i)
+    {
+        var b = Buttons.ElementAt(i);
+        Slots();
+        var rect = SlotRect(b);
+        string name = b.Text.Length > 0 ? b.Text : b.Hint;
+        var st = b.Enabled ? AccessibleStates.Focusable : AccessibleStates.Unavailable;
+        if (b.DropDownItems.Count > 0) st |= AccessibleStates.HasPopup;
+        return new(name, AccessibleRole.PushButton, st, rect, null, b.Enabled ? "Tıkla" : null);
+    }
+
+    void IOndaAccessible.A11yChildAction(int i) => PerformClick(Buttons.ElementAt(i));
 
     protected override void Dispose(bool disposing)
     {
@@ -425,23 +453,28 @@ public class OndaToolbar : OndaControl, IMessageFilter
 /// <summary>Açılır menü listesi (araç çubuğu için iç kullanım).</summary>
 internal sealed class OndaMenuList : OndaControl
 {
-    const int RowH = 32, SepH = 9, PadY = 4;
+    int RowH => Dpi(32);
+    int SepH => Dpi(9);
+    int PadY => Dpi(4);
     readonly List<OndaToolbarItem> _entries;
     readonly Action<OndaToolbarButton> _pick;
     int _hover = -1;
-    readonly int _width;
 
     public OndaMenuList(IList<OndaToolbarItem> entries, Action<OndaToolbarButton> pick)
     {
         _entries = entries.ToList();
         _pick = pick;
-        int w = 160;
-        foreach (var b in _entries.OfType<OndaToolbarButton>())
-            w = Math.Max(w, 12 + 16 + 8 + Gfx.Measure(b.Text, OndaTheme.Font).Width + 24);
-        _width = w;
     }
 
-    public Size MenuSize => new(_width, PadY * 2 + _entries.Sum(e => e is OndaToolbarSeparator ? SepH : RowH));
+    /// <summary>Menü boyutu; sahibin DPI'ına göre (pencere henüz o ekranda değildir).</summary>
+    public Size MenuSizeFor(int dpi)
+    {
+        int S(int px) => OndaDpi.ScaleFor(px, dpi);
+        int w = S(160);
+        foreach (var b in _entries.OfType<OndaToolbarButton>())
+            w = Math.Max(w, S(12 + 16 + 8 + 24) + Gfx.Measure(b.Text, OndaTheme.Font).Width);
+        return new Size(w, S(4) * 2 + _entries.Sum(e => e is OndaToolbarSeparator ? S(9) : S(32)));
+    }
 
     int RowTop(int idx)
     {
@@ -488,17 +521,17 @@ internal sealed class OndaMenuList : OndaControl
             if (_entries[i] is OndaToolbarSeparator)
             {
                 using var pen = new Pen(c.Border);
-                g.DrawLine(pen, 10, t + SepH / 2, Width - 10, t + SepH / 2);
+                g.DrawLine(pen, Dpi(10), t + SepH / 2, Width - Dpi(10), t + SepH / 2);
                 continue;
             }
             if (_entries[i] is not OndaToolbarButton btn) continue;
-            var r = new Rectangle(4, t, Width - 8, RowH);
-            if (i == _hover) Gfx.FillRound(g, ColorX.Alpha(c.Text, 18), r, OndaTheme.Radius - 2);
+            var r = new Rectangle(Dpi(4), t, Width - Dpi(8), RowH);
+            if (i == _hover) Gfx.FillRound(g, ColorX.Alpha(c.Text, 18), r, Dpi((float)OndaTheme.Radius - 2));
             var fg = btn.Enabled ? c.Text : ColorX.Blend(c.Text, c.Background, 0.5f);
-            int x = 12;
-            if (btn.Icon.Length > 0) Gfx.Text(g, btn.Icon, OndaTheme.IconFont, new Rectangle(x, t, 16, RowH), btn.Enabled ? c.Primary : fg, Gfx.Center);
-            x += 16 + 8;
-            Gfx.Text(g, btn.Text, OndaTheme.Font, new Rectangle(x, t, Width - x - 8, RowH), fg, Gfx.Left);
+            int x = Dpi(12);
+            if (btn.Icon.Length > 0) Gfx.Text(g, btn.Icon, OndaTheme.IconFont, new Rectangle(x, t, Dpi(16), RowH), btn.Enabled ? c.Primary : fg, Gfx.Center);
+            x += Dpi(16) + Dpi(8);
+            Gfx.Text(g, btn.Text, OndaTheme.Font, new Rectangle(x, t, Width - x - Dpi(8), RowH), fg, Gfx.Left);
         }
     }
 }

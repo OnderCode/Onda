@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
@@ -177,16 +177,23 @@ public sealed class OndaTreeNodeCollection : Collection<OndaTreeNode>
 /// ve vurgulama, ince kaydırma çubuğu, tam klavye desteği. Hesap planı, klasör, yetki ağacı için.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SelectedNodeChanged")]
-public class OndaTreeView : OndaControl
+public class OndaTreeView : OndaControl, IOndaAccessible
 {
-    const int ScrollW = 10, Pad = 8, ArrowW = 20, CheckW = 24, IconW = 26;
+    int ScrollW => Dpi(10);
+    int Pad => Dpi(8);
+    int ArrowW => Dpi(20);
+    int CheckW => Dpi(24);
+    int IconW => Dpi(26);
+    // Satır yüksekliği ve girinti mantıksal tutulur, kullanırken ölçeklenir
+    int _rowH => Dpi(_rowHL);
+    int _indent => Dpi(_indentL);
 
     readonly List<(OndaTreeNode Node, int Depth)> _rows = new();
     HashSet<OndaTreeNode>? _visibleSet;
     string[] _words = Array.Empty<string>();
     string _filter = "";
     bool _dirty = true, _checkBoxes;
-    int _update, _hoverRow = -1, _rowH = 32, _indent = 20;
+    int _update, _hoverRow = -1, _rowHL = 32, _indentL = 20;
     float _scrollY, _targetY, _dragStartScroll;
     int _dragStart;
     bool _dragBar, _overBar;
@@ -201,7 +208,7 @@ public class OndaTreeView : OndaControl
     public OndaTreeView()
     {
         Nodes = new OndaTreeNodeCollection(null, this);
-        Size = new Size(280, 320);
+        Size = new Size(Dpi(280), Dpi(320));
         TabStop = true;
     }
 
@@ -220,6 +227,7 @@ public class OndaTreeView : OndaControl
             if (value != null) EnsureVisible(value);
             Invalidate();
             SelectedNodeChanged?.Invoke(this, EventArgs.Empty);
+            NotifySelection();
         }
     }
 
@@ -227,10 +235,10 @@ public class OndaTreeView : OndaControl
     public bool CheckBoxes { get => _checkBoxes; set { _checkBoxes = value; Invalidate(); } }
 
     [Category("Onda"), DefaultValue(32)]
-    public int RowHeight { get => _rowH; set { _rowH = Math.Max(20, value); ClampScroll(); Invalidate(); } }
+    public int RowHeight { get => _rowHL; set { _rowHL = Math.Max(20, value); ClampScroll(); Invalidate(); } }
 
     [Category("Onda"), DefaultValue(20), Description("Her düzeyin sağa girinti miktarı (px).")]
-    public int Indent { get => _indent; set { _indent = Math.Max(8, value); Invalidate(); } }
+    public int Indent { get => _indentL; set { _indentL = Math.Max(8, value); Invalidate(); } }
 
     /// <summary>Aramada sonuç çıkmazsa gösterilen metin.</summary>
     [Category("Onda"), DefaultValue("Eşleşen kayıt yok")]
@@ -440,12 +448,22 @@ public class OndaTreeView : OndaControl
         {
             _selected = n;
             SelectedNodeChanged?.Invoke(this, EventArgs.Empty);
+            NotifySelection();
         }
         ScrollIntoView(index, true);
         Invalidate();
     }
 
     static void ToggleCheck(OndaTreeNode n) => n.Checked = n.CheckState != OndaCheckState.Checked;
+
+    void NotifySelection()
+    {
+        if (_selected == null) return;
+        int i = IndexOf(_selected);
+        if (i < 0) return;
+        A11yNotify(AccessibleEvents.SelectionAdd, i);
+        A11yNotify(AccessibleEvents.Focus, i);
+    }
 
     protected override bool IsInputKey(Keys k) =>
         (k & ~Keys.Shift) is Keys.Up or Keys.Down or Keys.Left or Keys.Right or Keys.Home or Keys.End or Keys.PageUp or Keys.PageDown or Keys.Return
@@ -461,6 +479,7 @@ public class OndaTreeView : OndaControl
 
     int DataHeight => Height;
     float ContentH => _rows.Count * _rowH + Pad;
+    protected override void OnDpiScaleChanged() { ClampScroll(); }
     float MaxScrollY => Math.Max(0, ContentH - DataHeight);
     bool VBar { get { Rebuild(); return MaxScrollY > 0; } }
     int ViewW => Width - (VBar ? ScrollW : 0);
@@ -496,10 +515,10 @@ public class OndaTreeView : OndaControl
 
     Rectangle Thumb()
     {
-        int track = DataHeight - 8;
-        int th = Math.Max(30, (int)(track * (DataHeight / ContentH)));
-        int ty = 4 + (MaxScrollY <= 0 ? 0 : (int)((track - th) * (_scrollY / MaxScrollY)));
-        return new Rectangle(Width - ScrollW - 1, ty, ScrollW - 2, th);
+        int track = DataHeight - Dpi(8);
+        int th = Math.Max(Dpi(30), (int)(track * (DataHeight / ContentH)));
+        int ty = Dpi(4) + (MaxScrollY <= 0 ? 0 : (int)((track - th) * (_scrollY / MaxScrollY)));
+        return new Rectangle(Width - ScrollW - Dpi(1), ty, ScrollW - Dpi(2), th);
     }
 
     // ---------------- Satır yerleşimi ----------------
@@ -513,7 +532,7 @@ public class OndaTreeView : OndaControl
         if (_checkBoxes) { check = new Rectangle(x, y, CheckW, _rowH); x += CheckW; }
         var icon = Rectangle.Empty;
         if (n.Icon.Length > 0) { icon = new Rectangle(x, y, IconW, _rowH); x += IconW; }
-        return (arrow, check, icon, x + 2);
+        return (arrow, check, icon, x + Dpi(2));
     }
 
     int RowAt(int y)
@@ -530,11 +549,11 @@ public class OndaTreeView : OndaControl
         base.OnMouseMove(e);
         if (_dragBar)
         {
-            int track = DataHeight - 8 - Thumb().Height;
+            int track = DataHeight - Dpi(8) - Thumb().Height;
             if (track > 0) ScrollTo(_dragStartScroll + (e.Y - _dragStart) * MaxScrollY / track, false);
             return;
         }
-        bool ob = VBar && e.X >= Width - ScrollW - 4;
+        bool ob = VBar && e.X >= Width - ScrollW - Dpi(4);
         int h = ob ? -1 : RowAt(e.Y);
         if (ob != _overBar || h != _hoverRow) { _overBar = ob; _hoverRow = h; Invalidate(); }
     }
@@ -545,7 +564,7 @@ public class OndaTreeView : OndaControl
     {
         base.OnMouseDown(e);
         if (e.Button != MouseButtons.Left) return;
-        if (VBar && e.X >= Width - ScrollW - 4)
+        if (VBar && e.X >= Width - ScrollW - Dpi(4))
         {
             var th = Thumb();
             if (th.Contains(new Point(th.X, e.Y))) { _dragBar = true; _dragStart = e.Y; _dragStartScroll = _scrollY; }
@@ -566,7 +585,7 @@ public class OndaTreeView : OndaControl
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
         base.OnMouseDoubleClick(e);
-        if (e.Button != MouseButtons.Left || (VBar && e.X >= Width - ScrollW - 4)) return;
+        if (e.Button != MouseButtons.Left || (VBar && e.X >= Width - ScrollW - Dpi(4))) return;
         int i = RowAt(e.Y);
         if (i < 0) return;
         var n = _rows[i].Node;
@@ -597,7 +616,7 @@ public class OndaTreeView : OndaControl
 
         if (_rows.Count == 0)
         {
-            if (Filtering) Gfx.Text(g, EmptyText, OndaTheme.Font, new Rectangle(0, 0, Width, 64), c.TextMuted, Gfx.Center);
+            if (Filtering) Gfx.Text(g, EmptyText, OndaTheme.Font, new Rectangle(0, 0, Width, Dpi(64)), c.TextMuted, Gfx.Center);
             return;
         }
 
@@ -615,7 +634,7 @@ public class OndaTreeView : OndaControl
             if (sel)
             {
                 using (var b = new SolidBrush(ColorX.Alpha(c.Primary, Focused ? 38 : 24))) g.FillRectangle(b, rr);
-                using (var bar = new SolidBrush(c.Primary)) g.FillRectangle(bar, 0, y, 3, _rowH);
+                using (var bar = new SolidBrush(c.Primary)) g.FillRectangle(bar, 0, y, Dpi(3), _rowH);
             }
             else if (i == _hoverRow)
                 using (var b = new SolidBrush(ColorX.Alpha(c.Text, 12))) g.FillRectangle(b, rr);
@@ -626,14 +645,14 @@ public class OndaTreeView : OndaControl
             if (n.Icon.Length > 0)
                 Gfx.Text(g, n.Icon, OndaTheme.IconFontSmall, p.Icon, sel ? c.Primary : c.TextMuted, Gfx.Center);
 
-            int right = w - 10;
+            int right = w - Dpi(10);
             if (n.Badge.Length > 0)
             {
-                int bw = Gfx.Measure(n.Badge, OndaTheme.FontSmall).Width + 14;
-                var br = new RectangleF(right - bw, y + (_rowH - 18) / 2f, bw, 18);
-                Gfx.FillRound(g, ColorX.Alpha(c.Primary, 28), br, 9);
+                int bw = Gfx.Measure(n.Badge, OndaTheme.FontSmall).Width + Dpi(14);
+                var br = new RectangleF(right - bw, y + (_rowH - Dpi(18)) / 2f, bw, Dpi(18));
+                Gfx.FillRound(g, ColorX.Alpha(c.Primary, 28), br, Dpi(9f));
                 Gfx.Text(g, n.Badge, OndaTheme.FontSmall, Rectangle.Round(br), c.Primary, Gfx.Center);
-                right -= bw + 8;
+                right -= bw + Dpi(8);
             }
 
             var tr = new Rectangle(p.TextX, y, Math.Max(0, right - p.TextX), _rowH);
@@ -646,9 +665,10 @@ public class OndaTreeView : OndaControl
         if (VBar)
         {
             var th = Thumb();
-            var r = _overBar || _dragBar ? th : new Rectangle(th.X + 2, th.Y, th.Width - 3, th.Height);
+            var r = _overBar || _dragBar ? th : new Rectangle(th.X + Dpi(2), th.Y, th.Width - Dpi(3), th.Height);
             Gfx.FillRound(g, ColorX.Alpha(c.Text, _overBar || _dragBar ? 120 : IsHover ? 70 : 40), r, r.Width / 2f);
         }
+        if (ShowFocusRing) Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 150), new RectangleF(0, 0, Width, Height), 0, Dpi(1.5f));
     }
 
     void PaintHighlights(Graphics g, OndaPalette c, string text, Font font, Rectangle tr)
@@ -662,32 +682,69 @@ public class OndaTreeView : OndaControl
             int x2 = tr.X + Width_(text[..(start + len)]);
             x2 = Math.Min(x2, tr.Right);
             if (x2 <= x1) continue;
-            Gfx.FillRound(g, ColorX.Alpha(c.Warning, 90), new RectangleF(x1 - 1, tr.Y + (tr.Height - 20) / 2f, x2 - x1 + 2, 20), 4);
+            Gfx.FillRound(g, ColorX.Alpha(c.Warning, 90), new RectangleF(x1 - Dpi(1), tr.Y + (tr.Height - Dpi(20)) / 2f, x2 - x1 + Dpi(2), Dpi(20)), Dpi(4f));
         }
     }
 
-    static void PaintArrow(Graphics g, OndaPalette c, Rectangle r, bool open, bool strong)
+    void PaintArrow(Graphics g, OndaPalette c, Rectangle r, bool open, bool strong)
     {
+        float k = DpiScale;
         float cx = r.X + r.Width / 2f, cy = r.Y + r.Height / 2f;
-        using var pen = new Pen(strong ? c.Text : c.TextMuted, 1.7f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
-        if (open) g.DrawLines(pen, new[] { new PointF(cx - 3.5f, cy - 1.5f), new PointF(cx, cy + 2f), new PointF(cx + 3.5f, cy - 1.5f) });
-        else g.DrawLines(pen, new[] { new PointF(cx - 1.5f, cy - 3.5f), new PointF(cx + 2f, cy), new PointF(cx - 1.5f, cy + 3.5f) });
+        using var pen = new Pen(strong ? c.Text : c.TextMuted, 1.7f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        if (open) g.DrawLines(pen, new[] { new PointF(cx - 3.5f * k, cy - 1.5f * k), new PointF(cx, cy + 2f * k), new PointF(cx + 3.5f * k, cy - 1.5f * k) });
+        else g.DrawLines(pen, new[] { new PointF(cx - 1.5f * k, cy - 3.5f * k), new PointF(cx + 2f * k, cy), new PointF(cx - 1.5f * k, cy + 3.5f * k) });
     }
 
-    static void PaintCheck(Graphics g, OndaPalette c, Rectangle cell, OndaCheckState s)
+    void PaintCheck(Graphics g, OndaPalette c, Rectangle cell, OndaCheckState s)
     {
-        var box = new RectangleF(cell.X + 2, cell.Y + (cell.Height - 16) / 2f, 16, 16);
+        float k = DpiScale;
+        var box = new RectangleF(cell.X + Dpi(2), cell.Y + (cell.Height - Dpi(16)) / 2f, Dpi(16), Dpi(16));
         if (s == OndaCheckState.Unchecked)
         {
-            Gfx.FillRound(g, c.Surface, box, 4);
-            Gfx.DrawRound(g, ColorX.Blend(c.Border, c.TextMuted, 0.5f), box, 4, 1.5f);
+            Gfx.FillRound(g, c.Surface, box, Dpi(4f));
+            Gfx.DrawRound(g, ColorX.Blend(c.Border, c.TextMuted, 0.5f), box, Dpi(4f), Dpi(1.5f));
             return;
         }
-        Gfx.FillRound(g, c.Primary, box, 4);
-        using var pen = new Pen(Color.White, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+        Gfx.FillRound(g, c.Primary, box, Dpi(4f));
+        using var pen = new Pen(Color.White, Dpi(2f)) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
         if (s == OndaCheckState.Checked)
-            g.DrawLines(pen, new[] { new PointF(box.X + 4f, box.Y + 8.3f), new PointF(box.X + 7f, box.Y + 11.3f), new PointF(box.X + 12f, box.Y + 5f) });
+            g.DrawLines(pen, new[] { new PointF(box.X + 4f * k, box.Y + 8.3f * k), new PointF(box.X + 7f * k, box.Y + 11.3f * k), new PointF(box.X + 12f * k, box.Y + 5f * k) });
         else
-            g.DrawLine(pen, box.X + 4, box.Y + 8, box.X + 12, box.Y + 8);
+            g.DrawLine(pen, box.X + 4 * k, box.Y + 8 * k, box.X + 12 * k, box.Y + 8 * k);
+    }
+
+    // ---------------- Erişilebilirlik ----------------
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
+
+    AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.Outline;
+    string IOndaAccessible.A11yName => "Ağaç";
+    string? IOndaAccessible.A11yValue => _selected?.Text;
+    int IOndaAccessible.A11yChildCount { get { Rebuild(); return _rows.Count; } }
+
+    OndaA11yChild IOndaAccessible.A11yChild(int i)
+    {
+        Rebuild();
+        var (n, depth) = _rows[i];
+        var st = AccessibleStates.Selectable | AccessibleStates.Focusable;
+        if (ReferenceEquals(n, _selected)) st |= AccessibleStates.Selected | AccessibleStates.Focused;
+        bool parent = HasVisibleChildren(n);
+        if (parent) st |= IsOpen(n) ? AccessibleStates.Expanded : AccessibleStates.Collapsed;
+        if (_checkBoxes)
+            st |= n.CheckState switch { OndaCheckState.Checked => AccessibleStates.Checked, OndaCheckState.Indeterminate => AccessibleStates.Mixed, _ => AccessibleStates.None };
+        string name = n.Badge.Length > 0 ? n.Text + ", " + n.Badge : n.Text;
+        var rect = new Rectangle(0, (int)(i * _rowH - _scrollY), ViewW, _rowH);
+        // MSAA: Outline öğesinin Value'su düzeyidir (1 tabanlı)
+        string action = parent && _visibleSet == null ? (n.Expanded ? "Daralt" : "Genişlet") : "Seç";
+        return new(name, AccessibleRole.OutlineItem, st, rect, (depth + 1).ToString(), action);
+    }
+
+    void IOndaAccessible.A11yChildAction(int i)
+    {
+        Rebuild();
+        if (i < 0 || i >= _rows.Count) return;
+        var n = _rows[i].Node;
+        if (HasVisibleChildren(n) && _visibleSet == null) n.Expanded = !n.Expanded;
+        else SelectedNode = n;
     }
 }

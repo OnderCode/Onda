@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace Onda;
 
@@ -9,14 +9,14 @@ namespace Onda;
 [ToolboxItem(true), DefaultEvent("EditRequested")]
 public class OndaListView : OndaPanel
 {
-    const int Gap = 12;
+    int Gap => Dpi(12);
 
     readonly OndaLabel _title = new() { Style = OndaLabelStyle.Header };
     readonly OndaTextBox _search = new() { Compact = true, Icon = "", ShowClearButton = true };
-    readonly OndaButton _new = new() { Action = OndaAction.New, Shortcut = Keys.Control | Keys.N, Width = 120 };
-    readonly OndaButton _edit = new() { Action = OndaAction.Edit, Width = 120, Enabled = false };
-    readonly OndaButton _delete = new() { Action = OndaAction.Delete, Kind = OndaButtonKind.Ghost, CustomColor = Color.FromArgb(220, 38, 38), Width = 100, Enabled = false };
-    readonly OndaButton _excel = new() { Action = OndaAction.Excel, Kind = OndaButtonKind.Soft, Shortcut = Keys.Control | Keys.E, Width = 130 };
+    readonly OndaButton _new = new() { Action = OndaAction.New, Shortcut = Keys.Control | Keys.N };
+    readonly OndaButton _edit = new() { Action = OndaAction.Edit, Enabled = false };
+    readonly OndaButton _delete = new() { Action = OndaAction.Delete, Kind = OndaButtonKind.Ghost, CustomColor = Color.FromArgb(220, 38, 38), Enabled = false };
+    readonly OndaButton _excel = new() { Action = OndaAction.Excel, Kind = OndaButtonKind.Soft, Shortcut = Keys.Control | Keys.E };
     readonly OndaGrid _grid = new() { Dock = DockStyle.None };
 
 #if ONDA_PRO
@@ -36,6 +36,7 @@ public class OndaListView : OndaPanel
 
     public OndaListView()
     {
+        _new.Width = Dpi(120); _edit.Width = Dpi(120); _delete.Width = Dpi(100); _excel.Width = Dpi(130);
         _search.Placeholder = OndaStrings.Current.SearchPlaceholder;
         _excel.Visible = HasExcel; // Excel'e aktarma Onda Pro'da
 
@@ -59,7 +60,7 @@ public class OndaListView : OndaPanel
 #endif
 
         Controls.AddRange(new Control[] { _title, _search, _new, _edit, _delete, _excel, _grid });
-        Size = new Size(800, 480);
+        Size = new Size(Dpi(800), Dpi(480));
         DoLayout();
     }
 
@@ -163,7 +164,7 @@ public class OndaListView : OndaPanel
         {
             x -= btns[i].Width;
             btns[i].Location = new Point(x, btnY);
-            x -= 10;
+            x -= Dpi(10);
         }
         int rowH = _new.Height;
 
@@ -171,17 +172,19 @@ public class OndaListView : OndaPanel
         {
             _title.Location = new Point(0, Math.Max(0, (rowH - _title.Height) / 2));
             y = rowH + Gap;
-            _search.SetBounds(0, y, Math.Clamp(w / 2, 180, 420), 0);
+            _search.SetBounds(0, y, Math.Clamp(w / 2, Dpi(180), Dpi(420)), 0);
             y += _search.Height + Gap;
         }
         else
         {
-            int sw = Math.Clamp(x - Gap, 140, 420);
+            int sw = Math.Clamp(x - Gap, Dpi(140), Dpi(420));
             _search.SetBounds(0, Math.Max(0, (rowH - _search.Height) / 2), sw, 0);
             y = rowH + Gap;
         }
         _grid.SetBounds(0, y, w, Math.Max(0, ClientSize.Height - y));
     }
+
+    protected override void OnDpiScaleChanged() => DoLayout();
 
     protected override void OnGotFocus(EventArgs e)
     {

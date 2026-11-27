@@ -4,7 +4,7 @@ namespace Onda;
 
 /// <summary>Switch, CheckBox ve Radio için ortak taban.</summary>
 [DefaultEvent("CheckedChanged"), DefaultProperty("Checked"), ToolboxItem(false)]
-public abstract class OndaCheckableControl : OndaControl
+public abstract class OndaCheckableControl : OndaControl, IOndaAccessible
 {
     bool _checked;
 
@@ -12,7 +12,7 @@ public abstract class OndaCheckableControl : OndaControl
 
     protected OndaCheckableControl()
     {
-        Size = new Size(160, 28);
+        Size = new Size(Dpi(160), Dpi(28));
         Cursor = Cursors.Hand;
         TabStop = true;
     }
@@ -30,7 +30,25 @@ public abstract class OndaCheckableControl : OndaControl
         }
     }
 
-    protected virtual void OnCheckedChanged(EventArgs e) => CheckedChanged?.Invoke(this, e);
+    protected virtual void OnCheckedChanged(EventArgs e)
+    {
+        CheckedChanged?.Invoke(this, e);
+        A11yNotify(AccessibleEvents.StateChange);
+        A11yNotify(AccessibleEvents.NameChange);
+    }
+
+    // ---------------- Erişilebilirlik ----------------
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
+
+    /// <summary>Ekran okuyucudaki rol (CheckBox/Switch: CheckButton, Radio: RadioButton).</summary>
+    protected virtual AccessibleRole A11yRole => AccessibleRole.CheckButton;
+
+    AccessibleRole IOndaAccessible.A11yRole => A11yRole;
+    string IOndaAccessible.A11yName => Text;
+    AccessibleStates IOndaAccessible.A11yState => _checked ? AccessibleStates.Checked : AccessibleStates.None;
+    string? IOndaAccessible.A11yDefaultAction => _checked && A11yRole == AccessibleRole.CheckButton ? "Kapat" : "Seç";
+    void IOndaAccessible.A11yDoDefaultAction() { if (Enabled) Toggle(); }
 
     /// <summary>Tıklamada ne olacağı (varsayılan: tersine çevir).</summary>
     protected virtual void Toggle() => Checked = !Checked;
@@ -53,6 +71,6 @@ public abstract class OndaCheckableControl : OndaControl
 
     protected void DrawFocus(Graphics g, RectangleF around, float radius)
     {
-        if (ShowFocusRing) Gfx.DrawRound(g, ColorX.Alpha(C.Primary, 110), RectangleF.Inflate(around, 3, 3), radius + 3, 2f);
+        if (ShowFocusRing) Gfx.DrawRound(g, ColorX.Alpha(C.Primary, 110), RectangleF.Inflate(around, Dpi(3), Dpi(3)), radius + Dpi(3), Dpi(2f));
     }
 }

@@ -9,8 +9,13 @@ namespace Onda;
 /// </summary>
 public class OndaForm : Form
 {
-    const int Grip = 6, BtnW = 46;
-    int _cap = 42, _hover = -1, _down = -1;
+    int Grip => Dpi(6);
+    int BtnW => Dpi(46);
+    int _capL = 42, _hover = -1, _down = -1;
+    int Dpi(int px) => OndaDpi.ScaleFor(px, DeviceDpi);
+
+    /// <summary>Başlık çubuğu yüksekliği, cihaz pikseli (CaptionHeight mantıksaldır).</summary>
+    internal int CaptionPx => Dpi(_capL);
     bool _showMin = true, _showMax = true, _resizable = true;
     string _titleIcon = "";
 
@@ -29,7 +34,7 @@ public class OndaForm : Form
     // ---------------- Özellikler ----------------
 
     [Category("Onda"), DefaultValue(42)]
-    public int CaptionHeight { get => _cap; set { _cap = Math.Max(28, value); PerformLayout(); Invalidate(); } }
+    public int CaptionHeight { get => _capL; set { _capL = Math.Max(28, value); PerformLayout(); Invalidate(); } }
 
     [Category("Onda"), DefaultValue(true)]
     public bool ShowMinimizeButton { get => _showMin; set { _showMin = value; Invalidate(); } }
@@ -49,7 +54,7 @@ public class OndaForm : Form
 
     // ---------------- Yerleşim ----------------
 
-    int Edge => _resizable && WindowState == FormWindowState.Normal ? 4 : 0;
+    int Edge => _resizable && WindowState == FormWindowState.Normal ? Dpi(4) : 0;
 
     /// <summary>Dock/Anchor için kullanılabilir alan: başlık çubuğu ve kenar tutamakları hariç.</summary>
     public override Rectangle DisplayRectangle
@@ -58,7 +63,7 @@ public class OndaForm : Form
         {
             var r = base.DisplayRectangle;
             int e = Edge;
-            return new Rectangle(r.X + e, r.Y + _cap, Math.Max(0, r.Width - e * 2), Math.Max(0, r.Height - _cap - e));
+            return new Rectangle(r.X + e, r.Y + CaptionPx, Math.Max(0, r.Width - e * 2), Math.Max(0, r.Height - CaptionPx - e));
         }
     }
 
@@ -74,7 +79,14 @@ public class OndaForm : Form
     }
 
     protected override void OnResize(EventArgs e) { base.OnResize(e); PerformLayout(); Invalidate(); }
-    protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(new Rectangle(0, 0, Width, _cap)); }
+
+    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    {
+        base.OnDpiChanged(e);
+        PerformLayout();
+        Invalidate();
+    }
+    protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Invalidate(new Rectangle(0, 0, Width, CaptionPx)); }
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
@@ -99,7 +111,7 @@ public class OndaForm : Form
     {
         var list = new List<(int, Rectangle)>(3);
         int x = Width;
-        void Add(int id) { x -= BtnW; list.Add((id, new Rectangle(x, 0, BtnW, _cap))); }
+        void Add(int id) { x -= BtnW; list.Add((id, new Rectangle(x, 0, BtnW, CaptionPx))); }
         Add(0);
         if (_showMax && _resizable) Add(1);
         if (_showMin) Add(2);
@@ -115,13 +127,13 @@ public class OndaForm : Form
     protected override void OnMouseMove(MouseEventArgs e)
     {
         int h = ButtonAt(e.Location);
-        if (h != _hover) { _hover = h; Invalidate(new Rectangle(0, 0, Width, _cap)); }
+        if (h != _hover) { _hover = h; Invalidate(new Rectangle(0, 0, Width, CaptionPx)); }
         base.OnMouseMove(e);
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
-        if (_hover != -1) { _hover = -1; Invalidate(new Rectangle(0, 0, Width, _cap)); }
+        if (_hover != -1) { _hover = -1; Invalidate(new Rectangle(0, 0, Width, CaptionPx)); }
         base.OnMouseLeave(e);
     }
 
@@ -160,7 +172,7 @@ public class OndaForm : Form
                 int ht = t && l ? 13 : t && r ? 14 : b && l ? 16 : b && r ? 17 : l ? 10 : r ? 11 : t ? 12 : b ? 15 : 0;
                 if (ht != 0) { m.Result = ht; return; }
             }
-            if (p.Y >= 0 && p.Y < _cap && ButtonAt(p) < 0) m.Result = HTCAPTION;
+            if (p.Y >= 0 && p.Y < CaptionPx && ButtonAt(p) < 0) m.Result = HTCAPTION;
             return;
         }
         if (m.Msg == WM_GETMINMAXINFO)
@@ -199,20 +211,20 @@ public class OndaForm : Form
         var g = e.Graphics;
         var c = OndaTheme.Colors;
 
-        using (var b = new SolidBrush(c.Surface)) g.FillRectangle(b, 0, 0, Width, _cap);
+        using (var b = new SolidBrush(c.Surface)) g.FillRectangle(b, 0, 0, Width, CaptionPx);
         using (var p = new Pen(c.Border))
         {
-            g.DrawLine(p, 0, _cap - 1, Width, _cap - 1);
+            g.DrawLine(p, 0, CaptionPx - 1, Width, CaptionPx - 1);
             if (WindowState == FormWindowState.Normal) g.DrawRectangle(p, 0, 0, Width - 1, Height - 1);
         }
 
-        int x = 14;
+        int x = Dpi(14);
         if (_titleIcon.Length > 0)
         {
-            Gfx.Text(g, _titleIcon, OndaTheme.IconFont, new Rectangle(x, 0, 20, _cap), c.Primary, Gfx.Center);
-            x += 30;
+            Gfx.Text(g, _titleIcon, OndaTheme.IconFont, new Rectangle(x, 0, Dpi(20), CaptionPx), c.Primary, Gfx.Center);
+            x += Dpi(30);
         }
-        Gfx.Text(g, Text, OndaTheme.FontSemibold, new Rectangle(x, 0, Math.Max(0, Width - x - BtnW * 3 - 8), _cap), c.Text);
+        Gfx.Text(g, Text, OndaTheme.FontSemibold, new Rectangle(x, 0, Math.Max(0, Width - x - BtnW * 3 - Dpi(8)), CaptionPx), c.Text);
 
         foreach (var (id, r) in Buttons())
         {

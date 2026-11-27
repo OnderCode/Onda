@@ -1,4 +1,4 @@
-﻿using System.Collections;
+using System.Collections;
 using System.ComponentModel;
 using System.Data;
 using System.Globalization;
@@ -120,7 +120,7 @@ public class OndaLookup : OndaDropDownBase
     protected override void OnPopupOpening()
     {
         if (Grid.Columns.Count == 0 && DisplayMember.Length > 0)
-            Grid.Columns.Add(new OndaGridColumn(DisplayMember, DisplayMember, Math.Max(Width, 200)));
+            Grid.Columns.Add(new OndaGridColumn(DisplayMember, DisplayMember, Math.Max(OndaDpi.Unscale(Width, DeviceDpi), 200)));
         Grid.AutoGenerateColumns = Grid.Columns.Count == 0;
         Grid.ShowHeader = Grid.Columns.Count > 1;
         Grid.RefreshData();
@@ -135,11 +135,12 @@ public class OndaLookup : OndaDropDownBase
     {
         get
         {
-            int cols = Grid.Columns.Where(c => c.Visible).Sum(c => c.Width) + 16;
-            int w = Math.Max(PopupWidth > 0 ? PopupWidth : Width, Grid.Columns.Count > 1 ? cols : Width);
-            if (Grid.Columns.Count == 1) Grid.Columns[0].Width = w - 16; // tek kolon: tam genişlik
-            int h = Grid.RowCount == 0 ? 130 : Grid.PreferredHeightFor(MaxVisibleRows) + 4;
-            return new Size(w, h + 2);
+            // Sütun genişlikleri mantıksal; açılır pencere sahibinin DPI'ına göre ölçeklenir
+            int cols = Dpi(Grid.Columns.Where(c => c.Visible).Sum(c => c.Width) + 16);
+            int w = Math.Max(PopupWidth > 0 ? Dpi(PopupWidth) : Width, Grid.Columns.Count > 1 ? cols : Width);
+            if (Grid.Columns.Count == 1) Grid.Columns[0].Width = OndaDpi.Unscale(w, DeviceDpi) - 16; // tek kolon: tam genişlik
+            int h = Grid.RowCount == 0 ? Dpi(130) : Grid.PreferredHeightFor(MaxVisibleRows, DeviceDpi) + Dpi(4);
+            return new Size(w, h + Dpi(2));
         }
     }
 

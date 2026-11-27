@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Onda;
@@ -11,10 +11,13 @@ namespace Onda;
 [ToolboxItem(false), DefaultEvent("TextChanged"), DefaultProperty("Text")]
 public abstract class OndaInputBase : OndaControl
 {
-    protected const int PadX = 12;
-    const int LabelH = 24, HelpH = 20, IconW = 26, ClearW = 26;
+    protected int PadX => Dpi(12);
+    int LabelH => Dpi(24);
+    int HelpH => Dpi(20);
+    int IconW => Dpi(26);
+    int ClearW => Dpi(26);
 
-    protected readonly TextBox Input = new() { BorderStyle = BorderStyle.None };
+    protected readonly TextBox Input = new InputTextBox { BorderStyle = BorderStyle.None };
     string _label = "", _helper = "", _error = "", _suffix = "", _icon = "";
     bool _required, _compact, _showClear, _clearHover, _dropHover;
 
@@ -23,11 +26,13 @@ public abstract class OndaInputBase : OndaControl
 
     protected OndaInputBase()
     {
+        ((InputTextBox)Input).ExtraState = () => A11yExtraState;
+        Input.AccessibleRole = A11yInputRole;
         TabStop = false;
         Controls.Add(Input);
         Input.TextChanged += (_, _) =>
         {
-            if (_error.Length > 0) { _error = ""; Invalidate(); }
+            if (_error.Length > 0) { _error = ""; SyncA11y(); Invalidate(); }
             OnInputTextChanged();
             OnTextChanged(EventArgs.Empty);
             if (_showClear) { LayoutInput(); Invalidate(); }
@@ -39,20 +44,45 @@ public abstract class OndaInputBase : OndaControl
         Input.MouseWheel += (_, e) => OnInputMouseWheel(e);
         Input.MouseEnter += (_, _) => SetHover(true);
         Input.MouseLeave += (_, _) => SetHover(ClientRectangle.Contains(PointToClient(Cursor.Position)));
-        Size = new Size(240, PreferredH);
+        Size = new Size(Dpi(240), PreferredH);
         ApplyColors();
+    }
+
+    // ---------------- Erişilebilirlik ----------------
+
+    /// <summary>İç metin kutusunun ekran okuyucu rolü (açılır kutularda ComboBox).</summary>
+    protected virtual AccessibleRole A11yInputRole => AccessibleRole.Default;
+    /// <summary>İç metin kutusunun ek durumu (örn. Expanded/Collapsed).</summary>
+    protected virtual AccessibleStates A11yExtraState => AccessibleStates.None;
+
+    /// <summary>İç TextBox: Name = başlık, Description = hata ya da ipucu.</summary>
+    void SyncA11y()
+    {
+        Input.AccessibleName = _label.Length > 0 ? _label : Input.PlaceholderText;
+        Input.AccessibleDescription = _error.Length > 0 ? _error : _helper;
+    }
+
+    sealed class InputTextBox : TextBox
+    {
+        public Func<AccessibleStates>? ExtraState;
+        protected override AccessibleObject CreateAccessibilityInstance() => new Acc(this);
+
+        sealed class Acc(InputTextBox owner) : ControlAccessibleObject(owner)
+        {
+            public override AccessibleStates State => base.State | (owner.ExtraState?.Invoke() ?? AccessibleStates.None);
+        }
     }
 
     // ---------------- Özellikler ----------------
 
     [Category("Onda"), DefaultValue(""), Description("Kutunun üstündeki başlık.")]
-    public string Label { get => _label; set { _label = value ?? ""; Height = PreferredH; LayoutInput(); Invalidate(); } }
+    public string Label { get => _label; set { _label = value ?? ""; Height = PreferredH; SyncA11y(); LayoutInput(); Invalidate(); } }
 
     [Category("Onda"), DefaultValue(""), Description("Kutu boşken görünen silik yazı.")]
-    public string Placeholder { get => Input.PlaceholderText; set => Input.PlaceholderText = value ?? ""; }
+    public string Placeholder { get => Input.PlaceholderText; set { Input.PlaceholderText = value ?? ""; SyncA11y(); } }
 
     [Category("Onda"), DefaultValue(""), Description("Kutunun altındaki açıklama (hata yoksa görünür).")]
-    public string HelperText { get => _helper; set { _helper = value ?? ""; Invalidate(); } }
+    public string HelperText { get => _helper; set { _helper = value ?? ""; SyncA11y(); Invalidate(); } }
 
     [Category("Onda"), DefaultValue(""), Description("Kutunun sağındaki sabit yazı. Örn: ₺, kg, gün")]
     public string Suffix { get => _suffix; set { _suffix = value ?? ""; LayoutInput(); Invalidate(); } }
@@ -88,9 +118,9 @@ public abstract class OndaInputBase : OndaControl
     public void FocusInput() { Input.Focus(); Input.SelectAll(); }
 
     /// <summary>Hata mesajını elle göstermek için (örn. sunucudan gelen hata).</summary>
-    public void SetError(string? message) { _error = message ?? ""; Invalidate(); }
+    public void SetError(string? message) { _error = message ?? ""; SyncA11y(); Invalidate(); }
 
-    public virtual void Clear() { Input.Text = ""; _error = ""; Invalidate(); }
+    public virtual void Clear() { Input.Text = ""; _error = ""; SyncA11y(); Invalidate(); }
 
     // ---------------- Doğrulama ----------------
 
@@ -105,6 +135,7 @@ public abstract class OndaInputBase : OndaControl
             err = args.Error ?? "";
         }
         _error = err;
+        SyncA11y();
         Invalidate();
         return err.Length == 0;
     }
@@ -147,11 +178,11 @@ public abstract class OndaInputBase : OndaControl
     // ---------------- Yerleşim ----------------
 
     protected int BoxTop => _label.Length > 0 ? LabelH : 0;
-    protected int BoxH => _compact ? 34 : 36;
+    protected int BoxH => Dpi(_compact ? 34 : 36);
     int PreferredH => BoxTop + BoxH + (_compact ? 0 : HelpH);
     protected Rectangle BoxRect => new(0, BoxTop, Width, BoxH);
     Rectangle DropRect => new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH);
-    int SuffixW => _suffix.Length > 0 ? Gfx.Measure(_suffix, Font).Width + 12 : 0;
+    int SuffixW => _suffix.Length > 0 ? Gfx.Measure(_suffix, Font).Width + Dpi(12) : 0;
     bool ClearVisible => _showClear && Input.Text.Length > 0 && !Input.ReadOnly && Enabled;
     Rectangle ClearRect => new(Width - DropButtonWidth - SuffixW - ClearW, BoxTop, ClearW, BoxH);
 
@@ -162,13 +193,14 @@ public abstract class OndaInputBase : OndaControl
     protected override void OnResize(EventArgs e) { LayoutInput(); base.OnResize(e); }
     protected override void OnEnabledChanged(EventArgs e) { Input.Enabled = Enabled; ApplyColors(); base.OnEnabledChanged(e); }
     protected override void OnThemeChanged() => ApplyColors();
+    protected override void OnDpiScaleChanged() { Height = PreferredH; LayoutInput(); }
 
     protected void LayoutInput()
     {
-        int left = PadX + (_icon.Length > 0 ? IconW - 2 : 0);
+        int left = PadX + (_icon.Length > 0 ? IconW - Dpi(2) : 0);
         int right = DropButtonWidth + SuffixW + (ClearVisible ? ClearW : 0);
         if (right == 0) right = PadX;
-        Input.SetBounds(left, BoxTop + (BoxH - Input.Height) / 2 + 1, Math.Max(10, Width - left - right), Input.Height);
+        Input.SetBounds(left, BoxTop + (BoxH - Input.Height) / 2 + Dpi(1), Math.Max(Dpi(10), Width - left - right), Input.Height);
     }
 
     protected void ApplyColors()
@@ -220,40 +252,40 @@ public abstract class OndaInputBase : OndaControl
 
         if (_label.Length > 0)
         {
-            var lr = new Rectangle(0, 0, Width, LabelH - 4);
+            var lr = new Rectangle(0, 0, Width, LabelH - Dpi(4));
             Gfx.Text(g, _label, OndaTheme.FontSemibold, lr, c.Text);
             if (_required)
             {
                 int w = Gfx.Measure(_label, OndaTheme.FontSemibold).Width;
-                Gfx.Text(g, " *", OndaTheme.FontSemibold, new Rectangle(w, 0, 20, LabelH - 4), c.Danger);
+                Gfx.Text(g, " *", OndaTheme.FontSemibold, new Rectangle(w, 0, Dpi(20), LabelH - Dpi(4)), c.Danger);
             }
         }
 
         var box = new RectangleF(0, BoxTop, Width, BoxH);
-        float rad = OndaTheme.Radius;
+        float rad = Dpi((float)OndaTheme.Radius);
         Gfx.FillRound(g, BoxFill, box, rad);
         var border = HasError ? c.Danger : active ? c.Primary : ColorX.Blend(c.Border, c.BorderStrong, HoverT);
-        Gfx.DrawRound(g, border, box, rad, active || HasError ? 1.6f : 1f);
+        Gfx.DrawRound(g, border, box, rad, Dpi(active || HasError ? 1.6f : 1f));
 
         if (_icon.Length > 0)
-            Gfx.Text(g, _icon, OndaTheme.IconFont, new Rectangle(PadX - 4, BoxTop, IconW, BoxH), active ? c.Primary : c.TextMuted, Gfx.Center);
+            Gfx.Text(g, _icon, OndaTheme.IconFont, new Rectangle(PadX - Dpi(4), BoxTop, IconW, BoxH), active ? c.Primary : c.TextMuted, Gfx.Center);
 
         int sw = SuffixW;
         if (sw > 0)
-            Gfx.Text(g, _suffix, Font, new Rectangle(Width - DropButtonWidth - sw, BoxTop, sw - 6, BoxH), c.TextMuted, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Gfx.Text(g, _suffix, Font, new Rectangle(Width - DropButtonWidth - sw, BoxTop, sw - Dpi(6), BoxH), c.TextMuted, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
         if (ClearVisible)
         {
             var cr = ClearRect;
-            if (_clearHover) Gfx.FillRound(g, ColorX.Alpha(c.Text, 18), new RectangleF(cr.X + 3, cr.Y + 7, cr.Width - 6, cr.Height - 14), 5);
+            if (_clearHover) Gfx.FillRound(g, ColorX.Alpha(c.Text, 18), new RectangleF(cr.X + Dpi(3), cr.Y + Dpi(7), cr.Width - Dpi(6), cr.Height - Dpi(14)), Dpi(5f));
             Gfx.Text(g, "", OndaTheme.IconFontSmall, cr, _clearHover ? c.Text : c.TextMuted, Gfx.Center);
         }
 
         if (DropButtonWidth > 0)
         {
             var dr = DropRect;
-            using (var p = new Pen(ColorX.Alpha(c.Border, 200))) g.DrawLine(p, dr.X, dr.Y + 8, dr.X, dr.Bottom - 8);
-            if (_dropHover) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 22), new RectangleF(dr.X + 3, dr.Y + 4, dr.Width - 7, dr.Height - 8), rad - 2);
+            using (var p = new Pen(ColorX.Alpha(c.Border, 200))) g.DrawLine(p, dr.X, dr.Y + Dpi(8), dr.X, dr.Bottom - Dpi(8));
+            if (_dropHover) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 22), new RectangleF(dr.X + Dpi(3), dr.Y + Dpi(4), dr.Width - Dpi(7), dr.Height - Dpi(8)), rad - Dpi(2f));
             Gfx.Text(g, DropGlyph, OndaTheme.IconFontSmall, dr, active || _dropHover ? c.Primary : c.TextMuted, Gfx.Center);
         }
 
@@ -264,10 +296,10 @@ public abstract class OndaInputBase : OndaControl
             {
                 if (HasError)
                 {
-                    Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(1, BoxTop + BoxH, 14, HelpH), c.Danger, Gfx.Center);
-                    Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(18, BoxTop + BoxH, Width - 18, HelpH), c.Danger);
+                    Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(1), BoxTop + BoxH, Dpi(14), HelpH), c.Danger, Gfx.Center);
+                    Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(18), BoxTop + BoxH, Width - Dpi(18), HelpH), c.Danger);
                 }
-                else Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(2, BoxTop + BoxH, Width - 2, HelpH), c.TextMuted);
+                else Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(2), BoxTop + BoxH, Width - Dpi(2), HelpH), c.TextMuted);
             }
         }
     }

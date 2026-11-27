@@ -20,6 +20,22 @@ public class OndaPanel : Panel
     [Category("Onda"), DefaultValue(false)]
     public bool UseSurface { get => _surface; set { _surface = value; Apply(); } }
 
+    /// <summary>Mantıksal (96 DPI) pikseli bu kapsayıcının DPI'ına göre ölçekler.</summary>
+    protected int Dpi(int px) => OndaDpi.ScaleFor(px, DeviceDpi);
+    protected float Dpi(float px) => OndaDpi.ScaleFor(px, DeviceDpi);
+    protected float DpiScale => DeviceDpi / 96f;
+
+    /// <summary>DPI değişince çağrılır (alt sınıflar önbellek sıfırlar).</summary>
+    protected virtual void OnDpiScaleChanged() { }
+
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        OnDpiScaleChanged();
+        PerformLayout();
+        Invalidate();
+    }
+
     void ThemeChanged(object? s, EventArgs e) { if (!IsDisposed) { Apply(); Invalidate(true); } }
     void Apply() => BackColor = _surface ? OndaTheme.Colors.Surface : OndaTheme.Colors.Background;
 

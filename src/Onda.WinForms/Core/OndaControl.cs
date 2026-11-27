@@ -92,6 +92,34 @@ public abstract class OndaControl : Control
     /// <summary>Klavyeyle gelindiğinde gösterilecek odak halkası.</summary>
     protected bool ShowFocusRing => Focused && ShowFocusCues;
 
+    // ---------------- Yüksek DPI ----------------
+
+    /// <summary>Geçerli ölçek (1.0 = 96 DPI, 1.5 = 144 DPI).</summary>
+    protected float DpiScale => DeviceDpi / 96f;
+
+    /// <summary>Mantıksal (96 DPI) pikseli bu kontrolün DPI'ına göre ölçekler.</summary>
+    protected int Dpi(int px) => OndaDpi.ScaleFor(px, DeviceDpi);
+
+    /// <summary>Kesirli mantıksal değeri ölçekler (köşe yarıçapı, çizgi kalınlığı).</summary>
+    protected float Dpi(float px) => OndaDpi.ScaleFor(px, DeviceDpi);
+
+    /// <summary>DPI değişince çağrılır: DPI'a bağlı önbellekleri burada sıfırlayın.</summary>
+    protected virtual void OnDpiScaleChanged() { }
+
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        OnDpiScaleChanged();
+        PerformLayout();
+        Invalidate();
+    }
+
+    /// <summary>Ekran okuyucuya olay bildirir (child: 0 tabanlı çocuk sırası, -1 = kontrolün kendisi).</summary>
+    protected void A11yNotify(AccessibleEvents ev, int child = -1)
+    {
+        if (IsHandleCreated) AccessibilityNotifyClients(ev, child + 1);
+    }
+
     protected override void Dispose(bool disposing)
     {
         if (disposing) OndaTheme.Changed -= HandleThemeChanged;

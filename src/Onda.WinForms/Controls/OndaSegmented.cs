@@ -1,10 +1,10 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace Onda;
 
 /// <summary>Kayan göstergeli sekme/segment seçici. Örn: Tümü | Aktif | Pasif.</summary>
 [ToolboxItem(true), DefaultEvent("SelectedIndexChanged")]
-public class OndaSegmented : OndaControl
+public class OndaSegmented : OndaControl, IOndaAccessible
 {
     string[] _items = { "Bir", "İki", "Üç" };
     int _sel, _hover = -1;
@@ -14,7 +14,7 @@ public class OndaSegmented : OndaControl
 
     public OndaSegmented()
     {
-        Size = new Size(300, 38);
+        Size = new Size(Dpi(300), Dpi(38));
         TabStop = true;
         Cursor = Cursors.Hand;
     }
@@ -38,6 +38,8 @@ public class OndaSegmented : OndaControl
             if (IsHandleCreated && Visible) Animate(); else _pos = v;
             Invalidate();
             SelectedIndexChanged?.Invoke(this, EventArgs.Empty);
+            A11yNotify(AccessibleEvents.SelectionAdd, v);
+            A11yNotify(AccessibleEvents.Focus, v);
         }
     }
 
@@ -50,9 +52,9 @@ public class OndaSegmented : OndaControl
         return true;
     }
 
-    float SegW => _items.Length == 0 ? Width : (Width - 8f) / _items.Length;
+    float SegW => _items.Length == 0 ? Width : (Width - Dpi(8f)) / _items.Length;
 
-    int IndexAt(int x) => _items.Length == 0 ? -1 : Math.Clamp((int)((x - 4) / SegW), 0, _items.Length - 1);
+    int IndexAt(int x) => _items.Length == 0 ? -1 : Math.Clamp((int)((x - Dpi(4)) / SegW), 0, _items.Length - 1);
 
     protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int h = IndexAt(e.X); if (h != _hover) { _hover = h; Invalidate(); } }
     protected override void OnMouseLeave(EventArgs e) { _hover = -1; base.OnMouseLeave(e); }
@@ -71,26 +73,42 @@ public class OndaSegmented : OndaControl
         var g = e.Graphics;
         g.Smooth();
         var c = C;
-        float rad = OndaTheme.Radius;
+        float rad = Dpi((float)OndaTheme.Radius);
         var track = new RectangleF(0, 0, Width, Height);
-        Gfx.FillRound(g, ColorX.Blend(c.SurfaceAlt, c.Background, 0.3f), track, rad + 1);
-        Gfx.DrawRound(g, c.Border, track, rad + 1);
+        Gfx.FillRound(g, ColorX.Blend(c.SurfaceAlt, c.Background, 0.3f), track, rad + Dpi(1f));
+        Gfx.DrawRound(g, c.Border, track, rad + Dpi(1f));
         if (_items.Length == 0) return;
 
         float w = SegW;
-        var thumb = new RectangleF(4 + _pos * w, 4, w, Height - 8);
+        int pad = Dpi(4);
+        var thumb = new RectangleF(pad + _pos * w, pad, w, Height - pad * 2);
         using (var sh = new SolidBrush(Color.FromArgb(OndaTheme.Mode == OndaThemeMode.Light ? 22 : 60, 0, 0, 0)))
-        using (var sp = Gfx.Round(new RectangleF(thumb.X, thumb.Y + 1.5f, thumb.Width, thumb.Height), rad - 1))
+        using (var sp = Gfx.Round(new RectangleF(thumb.X, thumb.Y + Dpi(1.5f), thumb.Width, thumb.Height), rad - Dpi(1f)))
             g.FillPath(sh, sp);
         Gfx.FillRound(g, OndaTheme.Mode == OndaThemeMode.Light ? c.Surface : ColorX.Shade(c.SurfaceAlt, 0.08f), thumb, rad - 1);
         if (ShowFocusRing) Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 140), thumb, rad - 1, 1.5f);
 
         for (int i = 0; i < _items.Length; i++)
         {
-            var r = new Rectangle((int)(4 + i * w), 0, (int)w, Height);
+            var r = new Rectangle((int)(pad + i * w), 0, (int)w, Height);
             bool sel = i == _sel;
             var col = sel ? c.Text : i == _hover ? ColorX.Blend(c.TextMuted, c.Text, 0.6f) : c.TextMuted;
             Gfx.Text(g, _items[i], sel ? OndaTheme.FontSemibold : OndaTheme.Font, r, col, Gfx.Center);
         }
     }
+
+    // ---------------- Erişilebilirlik ----------------
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
+
+    Rectangle SegRect(int i) { float w = SegW; return new Rectangle((int)(Dpi(4) + i * w), 0, (int)w, Height); }
+
+    AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.PageTabList;
+    string IOndaAccessible.A11yName => AccessibleName ?? "";
+    string? IOndaAccessible.A11yValue => SelectedText;
+    int IOndaAccessible.A11yChildCount => _items.Length;
+    OndaA11yChild IOndaAccessible.A11yChild(int i) => new(_items[i], AccessibleRole.PageTab,
+        AccessibleStates.Selectable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
+        SegRect(i), null, "Seç");
+    void IOndaAccessible.A11yChildAction(int i) => SelectedIndex = i;
 }

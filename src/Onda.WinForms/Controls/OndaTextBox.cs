@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Globalization;
 
 namespace Onda;
@@ -48,7 +48,7 @@ public class OndaTextBox : OndaInputBase
     };
 
     // Parolada göz düğmesi
-    protected override int DropButtonWidth => _kind == OndaInputKind.Password ? 36 : 0;
+    protected override int DropButtonWidth => _kind == OndaInputKind.Password ? Dpi(36) : 0;
     protected override string DropGlyph => _reveal ? "" : "";
     protected override void OnDropButtonClick()
     {

@@ -6,7 +6,9 @@ namespace Onda;
 [ToolboxItem(true)]
 public class OndaSwitch : OndaCheckableControl
 {
-    const int TrackW = 42, TrackH = 24, Knob = 18;
+    int TrackW => Dpi(42);
+    int TrackH => Dpi(24);
+    int Knob => Dpi(18);
     float _pos;
 
     protected override void OnCheckedChanged(EventArgs e)
@@ -29,7 +31,7 @@ public class OndaSwitch : OndaCheckableControl
         var g = e.Graphics;
         g.Smooth();
         var c = C;
-        var track = new RectangleF(1, (Height - TrackH) / 2f, TrackW, TrackH);
+        var track = new RectangleF(Dpi(1), (Height - TrackH) / 2f, TrackW, TrackH);
         float p = Animator.EaseOut(_pos);
 
         var off = ColorX.Blend(c.BorderStrong, ColorX.Shade(c.BorderStrong, OndaTheme.Mode == OndaThemeMode.Light ? -0.1f : 0.1f), HoverT);
@@ -38,14 +40,14 @@ public class OndaSwitch : OndaCheckableControl
         if (!Enabled) fill = ColorX.Alpha(fill, 100);
 
         Gfx.FillRound(g, fill, track, TrackH / 2f);
-        float grow = IsPressed ? 4 : 0;
-        float kx = track.X + 3 + p * (TrackW - 6 - Knob - grow);
+        float grow = IsPressed ? Dpi(4f) : 0;
+        float kx = track.X + Dpi(3) + p * (TrackW - Dpi(6) - Knob - grow);
         float ky = track.Y + (TrackH - Knob) / 2f;
-        using (var shadow = new SolidBrush(Color.FromArgb(45, 0, 0, 0))) g.FillEllipse(shadow, kx, ky + 1.2f, Knob + grow, Knob);
+        using (var shadow = new SolidBrush(Color.FromArgb(45, 0, 0, 0))) g.FillEllipse(shadow, kx, ky + Dpi(1.2f), Knob + grow, Knob);
         g.FillRoundedRectangleSafe(kx, ky, Knob + grow, Knob);
 
         DrawFocus(g, track, TrackH / 2f);
-        DrawLabel(g, TrackW + 10);
+        DrawLabel(g, TrackW + Dpi(10));
     }
 }
 

@@ -70,7 +70,7 @@ public static class OndaActions
 /// rozet, klavye kısayolu, dalga (ripple) efekti ve yükleniyor (Busy) durumu.
 /// </summary>
 [DefaultEvent("Click"), ToolboxItem(true)]
-public class OndaButton : OndaControl, IButtonControl
+public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
 {
     OndaButtonKind _kind = OndaButtonKind.Primary;
     OndaButtonShape _shape = OndaButtonShape.Rounded;
@@ -85,7 +85,7 @@ public class OndaButton : OndaControl, IButtonControl
 
     public OndaButton()
     {
-        Size = new Size(120, 36);
+        Size = new Size(Dpi(120), Dpi(36));
         Cursor = Cursors.Hand;
         TabStop = true;
     }
@@ -122,7 +122,7 @@ public class OndaButton : OndaControl, IButtonControl
     public OndaButtonSize ButtonSize
     {
         get => _size;
-        set { _size = value; Height = value switch { OndaButtonSize.Small => 30, OndaButtonSize.Large => 44, _ => 36 }; Invalidate(); }
+        set { _size = value; Height = Dpi(value switch { OndaButtonSize.Small => 30, OndaButtonSize.Large => 44, _ => 36 }); Invalidate(); }
     }
 
     /// <summary>Segoe Fluent Icons glifi. Örn: "" (kaydet).</summary>
@@ -201,8 +201,8 @@ public class OndaButton : OndaControl, IButtonControl
     float Radius => _shape switch
     {
         OndaButtonShape.Pill => Height / 2f,
-        OndaButtonShape.Sharp => 2f,
-        _ => OndaTheme.Radius,
+        OndaButtonShape.Sharp => Dpi(2f),
+        _ => Dpi((float)OndaTheme.Radius),
     };
 
     Color BaseColor => !_custom.IsEmpty ? _custom : _kind switch
@@ -290,41 +290,53 @@ public class OndaButton : OndaControl, IButtonControl
         }
 
         if (ShowFocusRing)
-            Gfx.DrawRound(g, ColorX.Alpha(IsFilled ? Color.White : C.Primary, 170), RectangleF.Inflate(rect, -3, -3), Math.Max(1, rad - 3), 1.5f);
+            Gfx.DrawRound(g, ColorX.Alpha(IsFilled ? Color.White : C.Primary, 170), RectangleF.Inflate(rect, -Dpi(3), -Dpi(3)), Math.Max(1, rad - Dpi(3)), Dpi(1.5f));
 
         // içerik: [ikon] metin [kısayol]
         var font = TextFont;
         string text = Text;
         string hint = _showShortcut && _shortcut != Keys.None && text.Length > 0 ? OndaActions.KeyText(_shortcut) : "";
         bool hasIcon = _busy || _icon.Length > 0;
-        int iconW = hasIcon ? 16 : 0;
+        int iconW = hasIcon ? Dpi(16) : 0;
         int textW = text.Length > 0 ? Gfx.Measure(text, font).Width : 0;
-        int hintW = hint.Length > 0 ? Gfx.Measure(hint, OndaTheme.FontSmall).Width + 10 : 0;
-        int gap = hasIcon && textW > 0 ? 8 : 0;
+        int hintW = hint.Length > 0 ? Gfx.Measure(hint, OndaTheme.FontSmall).Width + Dpi(10) : 0;
+        int gap = hasIcon && textW > 0 ? Dpi(8) : 0;
         int x = (Width - (iconW + gap + textW + hintW)) / 2;
 
         if (_busy)
         {
-            using var pen = new Pen(fg, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
-            g.DrawArc(pen, x + 1, (Height - 14) / 2f, 14, 14, _spin, 270);
+            using var pen = new Pen(fg, Dpi(2f)) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+            int sp = Dpi(14);
+            g.DrawArc(pen, x + Dpi(1), (Height - sp) / 2f, sp, sp, _spin, 270);
         }
         else if (hasIcon)
-            Gfx.Text(g, _icon, _size == OndaButtonSize.Large ? OndaTheme.IconFontLarge : OndaTheme.IconFont, new Rectangle(x - 4, 0, iconW + 8, Height), fg, Gfx.Center);
+            Gfx.Text(g, _icon, _size == OndaButtonSize.Large ? OndaTheme.IconFontLarge : OndaTheme.IconFont, new Rectangle(x - Dpi(4), 0, iconW + Dpi(8), Height), fg, Gfx.Center);
 
         if (textW > 0)
-            Gfx.Text(g, text, font, new Rectangle(x + iconW + gap, 0, textW + 4, Height), fg, Gfx.Left);
+            Gfx.Text(g, text, font, new Rectangle(x + iconW + gap, 0, textW + Dpi(4), Height), fg, Gfx.Left);
 
         if (hintW > 0)
-            Gfx.Text(g, hint, OndaTheme.FontSmall, new Rectangle(x + iconW + gap + textW + 10, 1, hintW, Height), ColorX.Blend(fg, bg.A > 200 ? bg : C.Background, 0.4f), Gfx.Left);
+            Gfx.Text(g, hint, OndaTheme.FontSmall, new Rectangle(x + iconW + gap + textW + Dpi(10), 1, hintW, Height), ColorX.Blend(fg, bg.A > 200 ? bg : C.Background, 0.4f), Gfx.Left);
 
         // rozet
         if (_badge.Length > 0)
         {
             var bs = Gfx.Measure(_badge, OndaTheme.FontSemiboldSmall);
-            int bw = Math.Max(18, bs.Width + 10);
-            var br = new RectangleF(Width - bw - 3, 3, bw, 18);
-            Gfx.FillRound(g, C.Danger, br, 9);
+            int bw = Math.Max(Dpi(18), bs.Width + Dpi(10));
+            var br = new RectangleF(Width - bw - Dpi(3), Dpi(3), bw, Dpi(18));
+            Gfx.FillRound(g, C.Danger, br, Dpi(9f));
             Gfx.Text(g, _badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), Color.White, Gfx.Center);
         }
     }
+
+    // ---------------- Erişilebilirlik ----------------
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
+
+    AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.PushButton;
+    string IOndaAccessible.A11yName => Text.Length > 0 ? Text : _action != OndaAction.None ? OndaActions.Get(_action).Text : "";
+    string? IOndaAccessible.A11yValue => _badge.Length > 0 ? _badge : null;
+    AccessibleStates IOndaAccessible.A11yState => _busy ? AccessibleStates.Busy : AccessibleStates.None;
+    string? IOndaAccessible.A11yDefaultAction => "Tıkla";
+    void IOndaAccessible.A11yDoDefaultAction() => PerformClick();
 }

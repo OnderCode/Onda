@@ -42,15 +42,19 @@ internal sealed class OndaPopup : Form
     {
         var scr = anchor.RectangleToScreen(anchorRect);
         var wa = Screen.FromControl(anchor).WorkingArea;
-        int y = scr.Bottom + 4;
-        if (y + size.Height > wa.Bottom && scr.Top - 4 - size.Height >= wa.Top) y = scr.Top - 4 - size.Height;
+        int gap = OndaDpi.ScaleFor(4, anchor.DeviceDpi);
+        int y = scr.Bottom + gap;
+        if (y + size.Height > wa.Bottom && scr.Top - gap - size.Height >= wa.Top) y = scr.Top - gap - size.Height;
         int x = Math.Max(wa.Left, Math.Min(scr.Left, wa.Right - size.Width));
         BackColor = OndaTheme.Colors.Border;
-        Bounds = new Rectangle(x, y, size.Width, size.Height);
+        var target = new Rectangle(x, y, size.Width, size.Height);
+        Bounds = target;
         if (!Visible)
         {
             var owner = anchor.FindForm();
             if (owner != null) Show(owner); else Show();
+            // Farklı DPI'lı ekranda gösterimde pencere yeniden ölçeklenebilir; hedef boyutu geri ver
+            if (Bounds != target) Bounds = target;
         }
     }
 }
@@ -63,7 +67,9 @@ public abstract class OndaDropDownBase : OndaInputBase, IMessageFilter
     Form? _hookedForm;
 
     protected bool IsOpen => _popup is { Visible: true };
-    protected override int DropButtonWidth => 36;
+    protected override int DropButtonWidth => Dpi(36);
+    protected override AccessibleRole A11yInputRole => AccessibleRole.ComboBox;
+    protected override AccessibleStates A11yExtraState => IsOpen ? AccessibleStates.Expanded : AccessibleStates.Collapsed;
     protected override bool IsActive => base.IsActive || IsOpen;
 
     /// <summary>Kapalıyken aşağı ok tuşu listeyi açsın mı.</summary>

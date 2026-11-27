@@ -6,7 +6,9 @@ namespace Onda;
 [ToolboxItem(true)]
 public class OndaRadio : OndaCheckableControl
 {
-    const int Size_ = 18;
+    int Size_ => Dpi(18);
+
+    protected override AccessibleRole A11yRole => AccessibleRole.RadioButton;
 
     [Category("Onda"), DefaultValue("")]
     public string GroupName { get; set; } = "";
@@ -26,24 +28,25 @@ public class OndaRadio : OndaCheckableControl
         var g = e.Graphics;
         g.Smooth();
         var c = C;
-        var r = new RectangleF(1, (Height - Size_) / 2f, Size_, Size_);
+        float k = DpiScale;
+        var r = new RectangleF(Dpi(1), (Height - Size_) / 2f, Size_, Size_);
 
         if (Checked)
         {
             using var b = new SolidBrush(Enabled ? c.Primary : ColorX.Alpha(c.Primary, 100));
             g.FillEllipse(b, r);
             using var dot = new SolidBrush(Color.White);
-            g.FillEllipse(dot, RectangleF.Inflate(r, -5.5f, -5.5f));
+            g.FillEllipse(dot, RectangleF.Inflate(r, -5.5f * k, -5.5f * k));
         }
         else
         {
             using var b = new SolidBrush(c.Surface);
             g.FillEllipse(b, r);
-            using var p = new Pen(IsHover && Enabled ? c.Primary : c.BorderStrong, 1.5f);
-            g.DrawEllipse(p, RectangleF.Inflate(r, -0.75f, -0.75f));
+            using var p = new Pen(IsHover && Enabled ? c.Primary : c.BorderStrong, Dpi(1.5f));
+            g.DrawEllipse(p, RectangleF.Inflate(r, -0.75f * k, -0.75f * k));
         }
 
         DrawFocus(g, r, Size_ / 2f);
-        DrawLabel(g, Size_ + 10);
+        DrawLabel(g, Size_ + Dpi(10));
     }
 }

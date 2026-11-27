@@ -10,6 +10,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - **Onda.Core** (.NET Standard 2.0 + .NET 8): UI-independent rules shared by WinForms and Blazor — `OndaRules` (TCKN, VKN, IBAN, phone, e-mail), `OndaText` (Turkish folding, multi-word search, highlight ranges), `OndaFilter` (`>1000`, `<>0` …), `OndaFormat`.
 - **`OndaDataView<TItem, TColumn>`** in Onda.Core: the grid data engine (column filters, multi-word search, stable sorting, totals) with no UI dependency. `OndaValues` holds the shared compare/number rules.
 - **`OndaStrings`** in Onda.Core: every user-visible text of the WinForms and Blazor components (action buttons, message boxes, toasts, validation messages, grid footer and filter hints, date picker, lookup, shell tooltips, Excel total row). Turkish by default, `OndaStrings.English()` built in, `With(...)` to override single texts.
+- **High DPI (Per-Monitor V2) and accessibility:** every WinForms component scales its layout, drawing and popups with the monitor DPI (public sizes such as `RowHeight` and column `Width` stay logical 96-DPI values). Interactive controls expose UI Automation / MSAA objects (role, name, value, state, default action and child items for tabs, menu, tree, grid rows, toolbar, command palette); the demo runs as `PerMonitorV2`.
 - 102 new tests (156 in total), including UI-free data engine tests.
 
 ### Changed

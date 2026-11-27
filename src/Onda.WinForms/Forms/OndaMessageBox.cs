@@ -51,7 +51,10 @@ public static class OndaMessageBox
 
     sealed class MessageForm : OndaForm
     {
-        const int W = 460, Pad = 24, IconD = 44;
+        int W => Dpi(460);
+        int Pad => Dpi(24);
+        int IconD => Dpi(44);
+        int Dpi(int px) => OndaDpi.ScaleFor(px, DeviceDpi);
         readonly string _text;
         readonly OndaMessageKind _kind;
         readonly int _textH;
@@ -64,10 +67,12 @@ public static class OndaMessageBox
             ShowMinimizeButton = ShowMaximizeButton = false;
             Resizable = false;
             CloseOnEscape = true;
+            AccessibleName = title;
+            AccessibleDescription = text;
 
-            int textW = W - Pad * 2 - IconD - 16;
+            int textW = W - Pad * 2 - IconD - Dpi(16);
             _textH = Math.Max(IconD, TextRenderer.MeasureText(text, OndaTheme.Font, new Size(textW, int.MaxValue), TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix).Height);
-            Size = new Size(W, CaptionHeight + Pad + _textH + Pad + 36 + 18);
+            Size = new Size(W, CaptionPx + Pad + _textH + Pad + Dpi(36) + Dpi(18));
 
             var s = OndaStrings.Current;
             var defs = buttons switch
@@ -79,7 +84,7 @@ public static class OndaMessageBox
                 _ => new[] { (s.Ok, DialogResult.OK) },
             };
 
-            int x = W - Pad, y = Height - 18 - 36;
+            int x = W - Pad, y = Height - Dpi(18) - Dpi(36);
             for (int i = defs.Length - 1; i >= 0; i--)
             {
                 var (caption, result) = defs[i];
@@ -88,11 +93,11 @@ public static class OndaMessageBox
                     Text = caption,
                     DialogResult = result,
                     Kind = i == 0 ? (kind == OndaMessageKind.Error ? OndaButtonKind.Danger : OndaButtonKind.Primary) : OndaButtonKind.Secondary,
-                    Size = new Size(Math.Max(96, Gfx.Measure(caption, OndaTheme.Font).Width + 36), 36),
+                    Size = new Size(Math.Max(Dpi(96), Gfx.Measure(caption, OndaTheme.Font).Width + Dpi(36)), Dpi(36)),
                 };
                 x -= b.Width;
                 b.Location = new Point(x, y);
-                x -= 8;
+                x -= Dpi(8);
                 Controls.Add(b);
                 if (i == 0) { AcceptButton = b; b.TabIndex = 0; }
                 if (result is DialogResult.Cancel or DialogResult.No || defs.Length == 1) CancelButton = b;
@@ -112,11 +117,11 @@ public static class OndaMessageBox
             var g = e.Graphics;
             g.Smooth();
             var (glyph, color) = Visual(_kind);
-            int top = CaptionHeight + Pad;
+            int top = CaptionPx + Pad;
             using (var b = new SolidBrush(ColorX.Alpha(color, 36))) g.FillEllipse(b, Pad, top, IconD, IconD);
             Gfx.Text(g, glyph, OndaTheme.IconFontLarge, new Rectangle(Pad, top, IconD, IconD), color, Gfx.Center);
 
-            int tx = Pad + IconD + 16;
+            int tx = Pad + IconD + Dpi(16);
             var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | (_textH <= IconD ? TextFormatFlags.VerticalCenter : 0);
             TextRenderer.DrawText(g, _text, OndaTheme.Font, new Rectangle(tx, top, W - tx - Pad, _textH), OndaTheme.Colors.Text, flags);
         }

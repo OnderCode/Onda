@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 
 namespace Onda;
 
@@ -15,7 +15,9 @@ namespace Onda;
 /// </summary>
 public class OndaEditForm<T> : OndaForm where T : class
 {
-    const int M = 28, ButtonH = 36;
+    int M => Dpi(28);
+    int ButtonH => Dpi(36);
+    int Dpi(int px) => OndaDpi.ScaleFor(px, DeviceDpi);
 
     /// <summary>Bağlı bir alan: değeri nesneden yükler, nesneye yazar, ilk değerinden farkını bilir.</summary>
     sealed class Field(Control control, Action<T> load, Action<T> apply, Func<object?> current)
@@ -30,8 +32,8 @@ public class OndaEditForm<T> : OndaForm where T : class
     readonly List<Field> _fields = new();
     readonly List<Control[]> _rows = new();
     readonly OndaCard _card = new();
-    readonly OndaButton _cancel = new() { Action = OndaAction.Cancel, Width = 120 };
-    readonly OndaButton _save = new() { Action = OndaAction.Save, Shortcut = Keys.Control | Keys.S, Width = 150 };
+    readonly OndaButton _cancel = new() { Action = OndaAction.Cancel };
+    readonly OndaButton _save = new() { Action = OndaAction.Save, Shortcut = Keys.Control | Keys.S };
     string _title = "";
     bool _autoHeight = true, _closing;
 
@@ -58,7 +60,8 @@ public class OndaEditForm<T> : OndaForm where T : class
         CloseOnEscape = true;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.CenterParent;
-        Size = new Size(580, 260);
+        Size = new Size(Dpi(580), Dpi(260));
+        _cancel.Width = Dpi(120); _save.Width = Dpi(150);
         TitleIcon = "";
 
         Controls.AddRange(new Control[] { _card, _cancel, _save });
@@ -164,39 +167,39 @@ public class OndaEditForm<T> : OndaForm where T : class
 
     int LayoutRows()
     {
-        int inner = _card.Width - 36, y = _card.ContentTop;
+        int inner = _card.Width - Dpi(36), y = _card.ContentTop;
         foreach (var row in _rows)
         {
-            int cw = (inner - 14 * (row.Length - 1)) / row.Length, x = 18, rowH = 0;
+            int cw = (inner - Dpi(14) * (row.Length - 1)) / row.Length, x = Dpi(18), rowH = 0;
             foreach (var c in row)
             {
                 c.SetBounds(x, y, cw, c.Height);
-                x += cw + 14;
+                x += cw + Dpi(14);
                 rowH = Math.Max(rowH, c.Height);
             }
-            y += rowH + 8;
+            y += rowH + Dpi(8);
         }
-        return y + 8;
+        return y + Dpi(8);
     }
 
     void FitHeight()
     {
         if (!_autoHeight || _rows.Count == 0) return;
-        int top = CaptionHeight + 18;
-        int need = top + LayoutRows() + 18 + ButtonH + 22;
+        int top = CaptionPx + Dpi(18);
+        int need = top + LayoutRows() + Dpi(18) + ButtonH + Dpi(22);
         int max = Screen.PrimaryScreen?.WorkingArea.Height ?? 900;
         ClientSize = new Size(ClientSize.Width, Math.Min(need, max));
     }
 
     void DoLayout()
     {
-        int top = CaptionHeight + 18;
-        int bottom = ClientSize.Height - ButtonH - 22;
-        _card.SetBounds(M, top, Math.Max(0, ClientSize.Width - M * 2), Math.Max(0, bottom - 18 - top));
+        int top = CaptionPx + Dpi(18);
+        int bottom = ClientSize.Height - ButtonH - Dpi(22);
+        _card.SetBounds(M, top, Math.Max(0, ClientSize.Width - M * 2), Math.Max(0, bottom - Dpi(18) - top));
         LayoutRows();
-        int x = ClientSize.Width - M, y = ClientSize.Height - ButtonH - 22;
+        int x = ClientSize.Width - M, y = ClientSize.Height - ButtonH - Dpi(22);
         _save.Location = new Point(x -= _save.Width, y);
-        _cancel.Location = new Point(x - 10 - _cancel.Width, y);
+        _cancel.Location = new Point(x - Dpi(10) - _cancel.Width, y);
     }
 
     protected override void OnShown(EventArgs e)

@@ -1,4 +1,4 @@
-﻿using System.Collections.ObjectModel;
+using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
@@ -69,11 +69,14 @@ public sealed class OndaWizardStepCollection : Collection<OndaWizardStep>
 [ToolboxItem(true), DefaultEvent("Finished")]
 public class OndaWizard : OndaPanel
 {
-    const int IndicatorH = 64, HeadH = 72, FooterH = 64, OuterPad = 24;
+    int IndicatorH => Dpi(64);
+    int HeadH => Dpi(72);
+    int FooterH => Dpi(64);
+    int OuterPad => Dpi(24);
 
-    readonly OndaButton _back = new() { Action = OndaAction.Back, Width = 110 };
-    readonly OndaButton _next = new() { Action = OndaAction.Next, Width = 130 };
-    readonly OndaButton _cancel = new() { Action = OndaAction.Cancel, Width = 110, Visible = false };
+    readonly OndaButton _back = new() { Action = OndaAction.Back };
+    readonly OndaButton _next = new() { Action = OndaAction.Next };
+    readonly OndaButton _cancel = new() { Action = OndaAction.Cancel, Visible = false };
     int _index, _hoverStep = -1;
     string? _finishText;
     bool _showCancel;
@@ -89,7 +92,8 @@ public class OndaWizard : OndaPanel
     {
         Steps = new OndaWizardStepCollection(this);
         UseSurface = true;
-        Size = new Size(640, 460);
+        Size = new Size(Dpi(640), Dpi(460));
+        _back.Width = Dpi(110); _next.Width = Dpi(130); _cancel.Width = Dpi(110);
         Controls.Add(_back);
         Controls.Add(_next);
         Controls.Add(_cancel);
@@ -109,6 +113,24 @@ public class OndaWizard : OndaPanel
     [Category("Onda"), DefaultValue(false)]
     public bool ShowCancel { get => _showCancel; set { _showCancel = value; _cancel.Visible = value; } }
 
+    /// <summary>Ekran okuyucunun okuduğu adım metni: {0} sıra, {1} toplam, {2} adım adı.</summary>
+    [Category("Onda"), DefaultValue("Adım {0} / {1}: {2}")]
+    public string StepAnnouncementFormat { get; set; } = "Adım {0} / {1}: {2}";
+
+    /// <summary>"Adım 2 / 3: İletişim" biçiminde geçerli adım metni.</summary>
+    internal string StepAnnouncement => CurrentStep is { } s
+        ? string.Format(StepAnnouncementFormat, _index + 1, Steps.Count, s.Title)
+        : "";
+
+    protected override AccessibleObject CreateAccessibilityInstance() => new WizardAccessible(this);
+
+    sealed class WizardAccessible(OndaWizard owner) : ControlAccessibleObject(owner)
+    {
+        public override AccessibleRole Role => AccessibleRole.Pane;
+        public override string? Name => string.IsNullOrEmpty(owner.AccessibleName) ? owner.StepAnnouncement : owner.AccessibleName;
+        public override string? Value => owner.CurrentStep?.Title;
+    }
+
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public bool IsLast => _index >= Steps.Count - 1;
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public OndaWizardStep? CurrentStep => _index >= 0 && _index < Steps.Count ? Steps[_index] : null;
@@ -127,6 +149,8 @@ public class OndaWizard : OndaPanel
             ShowCurrent();
             if (IsHandleCreated) CurrentStep?.Focus();
             StepChanged?.Invoke(this, new OndaWizardStepEventArgs(old, v));
+            AccessibilityNotifyClients(AccessibleEvents.NameChange, -1);
+            AccessibilityNotifyClients(AccessibleEvents.ValueChange, -1);
         }
     }
 
@@ -202,7 +226,7 @@ public class OndaWizard : OndaPanel
         if (Width <= 0 || Height <= 0) return;
         int fy = Height - FooterH + (FooterH - _next.Height) / 2;
         _next.Location = new Point(Width - OuterPad - _next.Width, fy);
-        _back.Location = new Point(_next.Left - 10 - _back.Width, fy);
+        _back.Location = new Point(_next.Left - Dpi(10) - _back.Width, fy);
         _cancel.Location = new Point(OuterPad, fy);
         int top = IndicatorH + HeadH;
         var body = new Rectangle(OuterPad, top, Math.Max(0, Width - OuterPad * 2), Math.Max(0, Height - top - FooterH));
@@ -210,6 +234,7 @@ public class OndaWizard : OndaPanel
     }
 
     protected override void OnResize(EventArgs eventargs) { base.OnResize(eventargs); LayoutAll(); }
+    protected override void OnDpiScaleChanged() => LayoutAll();
     protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); LayoutAll(); }
 
     // ---------------- Fare ----------------
@@ -250,8 +275,9 @@ public class OndaWizard : OndaPanel
         g.Smooth();
         var c = OndaTheme.Colors;
         float sw = SlotW;
-        const int D = 30;
-        float cy = IndicatorH / 2f + 4;
+        int D = Dpi(30);
+        float k = DpiScale;
+        float cy = IndicatorH / 2f + Dpi(4);
 
         for (int i = 0; i < Steps.Count; i++)
         {
@@ -260,35 +286,35 @@ public class OndaWizard : OndaPanel
             var circle = new RectangleF(x0, cy - D / 2f, D, D);
             Color accent = done ? c.Success : active ? c.Primary : c.TextMuted;
 
-            if (active) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 40), RectangleF.Inflate(circle, 4, 4), (D + 8) / 2f);
+            if (active) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 40), RectangleF.Inflate(circle, Dpi(4), Dpi(4)), (D + Dpi(8)) / 2f);
             if (done || active) Gfx.FillRound(g, accent, circle, D / 2f);
-            else Gfx.DrawRound(g, ColorX.Blend(c.Border, c.TextMuted, 0.5f), circle, D / 2f, 1.6f);
+            else Gfx.DrawRound(g, ColorX.Blend(c.Border, c.TextMuted, 0.5f), circle, D / 2f, Dpi(1.6f));
 
             var ci = Rectangle.Round(circle);
             if (done)
             {
-                using var pen = new Pen(Color.White, 2.2f) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
+                using var pen = new Pen(Color.White, 2.2f * k) { StartCap = LineCap.Round, EndCap = LineCap.Round, LineJoin = LineJoin.Round };
                 float px = circle.X, py = circle.Y;
-                g.DrawLines(pen, new[] { new PointF(px + 9f, py + 15.5f), new PointF(px + 13f, py + 19.5f), new PointF(px + 21f, py + 10.5f) });
+                g.DrawLines(pen, new[] { new PointF(px + 9f * k, py + 15.5f * k), new PointF(px + 13f * k, py + 19.5f * k), new PointF(px + 21f * k, py + 10.5f * k) });
             }
             else
                 Gfx.Text(g, (i + 1).ToString(), OndaTheme.FontSemibold, ci, active ? Color.White : c.TextMuted, Gfx.Center);
 
             string title = Steps[i].Title;
-            int tx = (int)(x0 + D + 10);
+            int tx = (int)(x0 + D + Dpi(10));
             int tw = Gfx.Measure(title, active ? OndaTheme.FontSemibold : OndaTheme.Font).Width;
-            tw = Math.Min(tw, (int)(sw - D - 10 - 36));
+            tw = Math.Min(tw, (int)(sw - D - Dpi(10) - Dpi(36)));
             var tcol = active ? c.Text : done ? (i == _hoverStep ? c.Primary : c.Text) : c.TextMuted;
             if (tw > 0)
-                Gfx.Text(g, title, active ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(tx, (int)cy - 14, tw + 2, 28), tcol);
+                Gfx.Text(g, title, active ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(tx, (int)cy - Dpi(14), tw + Dpi(2), Dpi(28)), tcol);
 
             // bir sonraki adıma uzanan çizgi
             if (i < Steps.Count - 1)
             {
-                float lx0 = tx + tw + 12, lx1 = x0 + sw - 12;
+                float lx0 = tx + tw + Dpi(12), lx1 = x0 + sw - Dpi(12);
                 if (lx1 > lx0)
                 {
-                    using var pen = new Pen(done ? ColorX.Alpha(c.Success, 200) : c.Border, 2f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
+                    using var pen = new Pen(done ? ColorX.Alpha(c.Success, 200) : c.Border, Dpi(2f)) { StartCap = LineCap.Round, EndCap = LineCap.Round };
                     g.DrawLine(pen, lx0, cy, lx1, cy);
                 }
             }
@@ -298,9 +324,9 @@ public class OndaWizard : OndaPanel
         if (CurrentStep is { } s)
         {
             using (var p = new Pen(c.Border)) g.DrawLine(p, OuterPad, IndicatorH, Width - OuterPad, IndicatorH);
-            Gfx.Text(g, s.Title, OndaTheme.FontTitle, new Rectangle(OuterPad, IndicatorH + 8, Width - OuterPad * 2, 30), c.Text);
+            Gfx.Text(g, s.Title, OndaTheme.FontTitle, new Rectangle(OuterPad, IndicatorH + Dpi(8), Width - OuterPad * 2, Dpi(30)), c.Text);
             if (s.Description.Length > 0)
-                Gfx.Text(g, s.Description, OndaTheme.Font, new Rectangle(OuterPad, IndicatorH + 38, Width - OuterPad * 2, 24), c.TextMuted);
+                Gfx.Text(g, s.Description, OndaTheme.Font, new Rectangle(OuterPad, IndicatorH + Dpi(38), Width - OuterPad * 2, Dpi(24)), c.TextMuted);
         }
         using (var p = new Pen(c.Border)) g.DrawLine(p, 0, Height - FooterH, Width, Height - FooterH);
     }

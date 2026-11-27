@@ -1,4 +1,4 @@
-﻿using System.Runtime.InteropServices;
+using System.Runtime.InteropServices;
 
 namespace Onda;
 
@@ -199,7 +199,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             _view.Chosen += c => owner.Run(c);
             _view.HeightWanted += h => { if (IsHandleCreated) Height = h + 2; };
             Controls.Add(_view);
-            ClientSize = new Size(PaletteView.WidthPx + 2, _view.WantedHeight + 2);
+            ClientSize = new Size(_view.WidthPx + 2, _view.WantedHeight + 2);
         }
 
         protected override CreateParams CreateParams
@@ -244,10 +244,15 @@ public sealed class OndaCommandPalette : IMessageFilter
 
     // ================= Çizen kontrol =================
 
-    sealed class PaletteView : OndaControl
+    sealed class PaletteView : OndaControl, IOndaAccessible
     {
-        public const int WidthPx = 620;
-        const int HeaderH = 56, ItemH = 40, GroupH = 28, FooterH = 30, MaxListH = 400, EmptyH = 84;
+        public int WidthPx => Dpi(620);
+        int HeaderH => Dpi(56);
+        int ItemH => Dpi(40);
+        int GroupH => Dpi(28);
+        int FooterH => Dpi(30);
+        int MaxListH => Dpi(400);
+        int EmptyH => Dpi(84);
 
         readonly OndaCommandPalette _palette;
         readonly TextBox _box = new() { BorderStyle = BorderStyle.None };
@@ -268,6 +273,8 @@ public sealed class OndaCommandPalette : IMessageFilter
         {
             _palette = palette;
             _box.Font = BoxFont;
+            _box.AccessibleName = palette.Placeholder;
+            _box.AccessibleRole = AccessibleRole.Text;
             _box.TextChanged += (_, _) => Refill(true);
             _box.KeyDown += BoxKeyDown;
             _box.HandleCreated += (_, _) => SendMessage(_box.Handle, 0x1501, (IntPtr)1, _palette.Placeholder);
@@ -280,7 +287,7 @@ public sealed class OndaCommandPalette : IMessageFilter
         static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
 
         public int WantedHeight => HeaderH + 1 + ListH + FooterH;
-        int ListH => _itemRows.Count == 0 ? EmptyH : Math.Min(_contentH + 8, MaxListH);
+        int ListH => _itemRows.Count == 0 ? EmptyH : Math.Min(_contentH + Dpi(8), MaxListH);
         Rectangle ListRect => new(0, HeaderH + 1, Width, ListH);
 
         public void FocusInput() => _box.Focus();
@@ -297,7 +304,7 @@ public sealed class OndaCommandPalette : IMessageFilter
         {
             base.OnLayout(e);
             int bh = _box.Height;
-            _box.SetBounds(54, (HeaderH - bh) / 2, Math.Max(10, Width - 54 - 20), bh);
+            _box.SetBounds(Dpi(54), (HeaderH - bh) / 2, Math.Max(Dpi(10), Width - Dpi(54) - Dpi(20)), bh);
         }
 
         // ---- veri ----
@@ -308,7 +315,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             _words = OndaText.Words(_box.Text);
             _rows = new List<Row>();
             _itemRows = new List<int>();
-            int y = 4;
+            int y = Dpi(4);
             string? last = null;
             _anyIcon = false;
             foreach (var it in items)
@@ -324,18 +331,19 @@ public sealed class OndaCommandPalette : IMessageFilter
                 _rows.Add(new Row(null, it, y, ItemH));
                 y += ItemH;
             }
-            _contentH = y - 4;
+            _contentH = y - Dpi(4);
             if (resetSelection) { _sel = 0; _scroll = 0; }
             _sel = Math.Clamp(_sel, 0, Math.Max(0, _itemRows.Count - 1));
             _hover = -1;
             ClampScroll();
             EnsureVisible();
+            NotifyA11y();
             int h = WantedHeight;
             if (h != _lastHeight) { _lastHeight = h; HeightWanted?.Invoke(h); }
             Invalidate();
         }
 
-        void ClampScroll() => _scroll = Math.Clamp(_scroll, 0, Math.Max(0, _contentH + 8 - ListH));
+        void ClampScroll() => _scroll = Math.Clamp(_scroll, 0, Math.Max(0, _contentH + Dpi(8) - ListH));
 
         void EnsureVisible()
         {
@@ -344,8 +352,8 @@ public sealed class OndaCommandPalette : IMessageFilter
             int top = r.Y, bottom = r.Y + r.H;
             // seçili ilk öğeyse üstündeki grup başlığı da görünsün
             if (_itemRows[_sel] > 0 && _rows[_itemRows[_sel] - 1].Header != null) top = _rows[_itemRows[_sel] - 1].Y;
-            if (top - _scroll < 0) _scroll = top - 4;
-            else if (bottom - _scroll > ListH - 4) _scroll = bottom - ListH + 4;
+            if (top - _scroll < 0) _scroll = top - Dpi(4);
+            else if (bottom - _scroll > ListH - Dpi(4)) _scroll = bottom - ListH + Dpi(4);
             ClampScroll();
         }
 
@@ -355,6 +363,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             _sel = (_sel + delta % _itemRows.Count + _itemRows.Count) % _itemRows.Count;
             EnsureVisible();
             Invalidate();
+            NotifyA11y();
         }
 
         void Choose()
@@ -399,7 +408,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             if (i != _hover)
             {
                 _hover = i;
-                if (i >= 0) _sel = i;
+                if (i >= 0) { _sel = i; NotifyA11y(); }
                 Cursor = i >= 0 ? Cursors.Hand : Cursors.Default;
                 Invalidate();
             }
@@ -431,7 +440,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             g.Smooth();
 
             // arama simgesi
-            Gfx.Text(g, "", OndaTheme.IconFont, new Rectangle(18, 0, 24, HeaderH), C.TextMuted, Gfx.Center);
+            Gfx.Text(g, "", OndaTheme.IconFont, new Rectangle(Dpi(18), 0, Dpi(24), HeaderH), C.TextMuted, Gfx.Center);
 
             using (var pen = new Pen(C.Border)) g.DrawLine(pen, 0, HeaderH, Width, HeaderH);
 
@@ -448,16 +457,16 @@ public sealed class OndaCommandPalette : IMessageFilter
                     int y = lr.Top + r.Y - _scroll;
                     if (y + r.H < lr.Top || y > lr.Bottom) continue;
                     if (r.Header != null)
-                        Gfx.Text(g, r.Header.ToUpper(OndaFormat.Tr), OndaTheme.FontSemiboldSmall, new Rectangle(20, y, Width - 40, r.H), C.TextMuted);
+                        Gfx.Text(g, r.Header.ToUpper(OndaFormat.Tr), OndaTheme.FontSemiboldSmall, new Rectangle(Dpi(20), y, Width - Dpi(40), r.H), C.TextMuted);
                     else
-                        PaintItem(g, r.Item!, new Rectangle(8, y, Width - 16 - (_contentH + 8 > ListH ? 6 : 0), r.H), k == _itemRows[_sel]);
+                        PaintItem(g, r.Item!, new Rectangle(Dpi(8), y, Width - Dpi(16) - (_contentH + Dpi(8) > ListH ? Dpi(6) : 0), r.H), k == _itemRows[_sel]);
                 }
             // kaydırma çubuğu
-            if (_itemRows.Count > 0 && _contentH + 8 > ListH)
+            if (_itemRows.Count > 0 && _contentH + Dpi(8) > ListH)
             {
-                float total = _contentH + 8, th = Math.Max(24f, ListH * ListH / total);
+                float total = _contentH + Dpi(8), th = Math.Max(Dpi(24f), ListH * ListH / total);
                 float ty = lr.Top + (ListH - th) * _scroll / (total - ListH);
-                Gfx.FillRound(g, ColorX.Alpha(C.TextMuted, 90), new RectangleF(Width - 7, ty, 3, th), 1.5f);
+                Gfx.FillRound(g, ColorX.Alpha(C.TextMuted, 90), new RectangleF(Width - Dpi(7), ty, Dpi(3), th), Dpi(1.5f));
             }
             g.Restore(saved);
 
@@ -465,20 +474,20 @@ public sealed class OndaCommandPalette : IMessageFilter
             int fy = lr.Bottom;
             using (var pen = new Pen(C.Border)) g.DrawLine(pen, 0, fy, Width, fy);
             using (var b = new SolidBrush(C.SurfaceAlt)) g.FillRectangle(b, 0, fy + 1, Width, Height - fy - 1);
-            Gfx.Text(g, _palette.FooterText, OndaTheme.FontSmall, new Rectangle(20, fy + 1, Width - 40, FooterH - 1), C.TextMuted);
+            Gfx.Text(g, _palette.FooterText, OndaTheme.FontSmall, new Rectangle(Dpi(20), fy + 1, Width - Dpi(40), FooterH - 1), C.TextMuted);
         }
 
         void PaintItem(Graphics g, OndaPaletteItem it, Rectangle r, bool selected)
         {
             var cmd = it.Command;
-            if (selected) Gfx.FillRound(g, ColorX.Blend(C.Surface, C.Primary, 0.13f), r, Math.Max(4, OndaTheme.Radius - 2));
+            if (selected) Gfx.FillRound(g, ColorX.Blend(C.Surface, C.Primary, 0.13f), r, Dpi((float)Math.Max(4, OndaTheme.Radius - 2)));
 
-            int x = r.Left + 12, right = r.Right - 12;
+            int x = r.Left + Dpi(12), right = r.Right - Dpi(12);
             if (_anyIcon)
             {
                 if (cmd.Icon.Length > 0)
-                    Gfx.Text(g, cmd.Icon, OndaTheme.IconFont, new Rectangle(x, r.Top, 22, r.Height), selected ? C.Primary : C.TextMuted, Gfx.Center);
-                x += 34;
+                    Gfx.Text(g, cmd.Icon, OndaTheme.IconFont, new Rectangle(x, r.Top, Dpi(22), r.Height), selected ? C.Primary : C.TextMuted, Gfx.Center);
+                x += Dpi(34);
             }
 
             // sağ taraf: kısayol çipi ve ipucu
@@ -486,21 +495,52 @@ public sealed class OndaCommandPalette : IMessageFilter
             {
                 var kt = OndaActions.KeyText(cmd.Shortcut);
                 var sz = Gfx.Measure(kt, OndaTheme.FontSmall);
-                var chip = new Rectangle(right - sz.Width - 14, r.Top + (r.Height - 22) / 2, sz.Width + 14, 22);
-                Gfx.FillRound(g, selected ? ColorX.Blend(C.Surface, C.Primary, 0.12f) : C.SurfaceAlt, chip, 5);
-                Gfx.DrawRound(g, C.Border, chip, 5);
+                var chip = new Rectangle(right - sz.Width - Dpi(14), r.Top + (r.Height - Dpi(22)) / 2, sz.Width + Dpi(14), Dpi(22));
+                Gfx.FillRound(g, selected ? ColorX.Blend(C.Surface, C.Primary, 0.12f) : C.SurfaceAlt, chip, Dpi(5f));
+                Gfx.DrawRound(g, C.Border, chip, Dpi(5f));
                 Gfx.Text(g, kt, OndaTheme.FontSmall, chip, C.TextMuted, Gfx.Center);
-                right = chip.Left - 10;
+                right = chip.Left - Dpi(10);
             }
             if (cmd.Hint.Length > 0)
             {
                 int w = Math.Min(Gfx.Measure(cmd.Hint, OndaTheme.FontSmall).Width + 2, (right - x) / 2);
                 Gfx.Text(g, cmd.Hint, OndaTheme.FontSmall, new Rectangle(right - w, r.Top, w, r.Height), C.TextMuted, Gfx.Left | TextFormatFlags.Right);
-                right -= w + 12;
+                right -= w + Dpi(12);
             }
 
             PaintHighlighted(g, cmd.Text, new Rectangle(x, r.Top, Math.Max(0, right - x), r.Height), selected);
         }
+
+        protected override void OnDpiScaleChanged() => Refill(false);
+
+        // ---- erişilebilirlik ----
+
+        protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
+
+        void NotifyA11y()
+        {
+            if (_itemRows.Count == 0) return;
+            A11yNotify(AccessibleEvents.SelectionAdd, _sel);
+            A11yNotify(AccessibleEvents.Focus, _sel);
+        }
+
+        AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.List;
+        string IOndaAccessible.A11yName => _palette.Placeholder;
+        string? IOndaAccessible.A11yValue => _itemRows.Count > 0 ? _rows[_itemRows[_sel]].Item!.Command.Text : null;
+        int IOndaAccessible.A11yChildCount => _itemRows.Count;
+
+        OndaA11yChild IOndaAccessible.A11yChild(int i)
+        {
+            var r = _rows[_itemRows[i]];
+            var cmd = r.Item!.Command;
+            string name = cmd.Hint.Length > 0 ? cmd.Text + ", " + cmd.Hint : cmd.Text;
+            var bounds = new Rectangle(Dpi(8), ListRect.Top + r.Y - _scroll, Width - Dpi(16), r.H);
+            return new(name, AccessibleRole.ListItem,
+                AccessibleStates.Selectable | AccessibleStates.Focusable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
+                bounds, null, "Çalıştır");
+        }
+
+        void IOndaAccessible.A11yChildAction(int i) { if (i >= 0 && i < _itemRows.Count) { _sel = i; Choose(); } }
 
         /// <summary>Metni parça parça çizer; eşleşen harfler Primary renkte ve kalın.</summary>
         void PaintHighlighted(Graphics g, string text, Rectangle r, bool selected)

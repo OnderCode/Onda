@@ -1,4 +1,4 @@
-﻿using System.ComponentModel;
+using System.ComponentModel;
 using System.Globalization;
 
 namespace Onda;
@@ -48,7 +48,7 @@ public class OndaDatePicker : OndaDropDownBase
     protected override string DropGlyph => "";
     protected override bool OpenOnDownKey => false;
     protected override Control CreatePopupContent() => _cal;
-    protected override Size PopupSize => new(300, 330);
+    protected override Size PopupSize => new(Dpi(300), Dpi(330));
     protected override void OnPopupOpening() => _cal.SetDate(_value ?? Parse(Text) ?? DateTime.Today);
 
     protected override bool OnPopupKey(KeyEventArgs e) => _cal.HandleKey(e.KeyCode);
@@ -142,7 +142,7 @@ public class OndaCalendar : OndaControl
 
     public OndaCalendar()
     {
-        Size = new Size(300, 330);
+        Size = new Size(Dpi(300), Dpi(330));
         SetDate(DateTime.Today);
     }
 
@@ -169,14 +169,18 @@ public class OndaCalendar : OndaControl
         return _slide > 0;
     }
 
-    const int HeaderH = 52, WeekH = 28, FooterH = 40, Pad = 10;
+    int HeaderH => Dpi(52);
+    int WeekH => Dpi(28);
+    int FooterH => Dpi(40);
+    int Pad => Dpi(10);
+    int Circle => Dpi(34);
     int CellW => (Width - Pad * 2) / 7;
     int CellH => (Height - HeaderH - WeekH - FooterH) / 6;
     DateTime GridStart => _month.AddDays(-(((int)_month.DayOfWeek + 6) % 7));
     Rectangle CellRect(int i) => new(Pad + (i % 7) * CellW, HeaderH + WeekH + (i / 7) * CellH, CellW, CellH);
-    Rectangle PrevRect => new(Width - 84, 10, 34, 32);
-    Rectangle NextRect => new(Width - 46, 10, 34, 32);
-    Rectangle TodayRect => new(Pad, Height - FooterH + 4, Width - Pad * 2, FooterH - 10);
+    Rectangle PrevRect => new(Width - Dpi(84), Dpi(10), Dpi(34), Dpi(32));
+    Rectangle NextRect => new(Width - Dpi(46), Dpi(10), Dpi(34), Dpi(32));
+    Rectangle TodayRect => new(Pad, Height - FooterH + Dpi(4), Width - Pad * 2, FooterH - Dpi(10));
 
     public bool HandleKey(Keys k)
     {
@@ -237,17 +241,17 @@ public class OndaCalendar : OndaControl
 
         string title = _month.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
         title = char.ToUpper(title[0], CultureInfo.CurrentCulture) + title[1..];
-        Gfx.Text(g, title, OndaTheme.FontTitle, new Rectangle(Pad + 6, 0, Width - 100, HeaderH), c.Text);
+        Gfx.Text(g, title, OndaTheme.FontTitle, new Rectangle(Pad + Dpi(6), 0, Width - Dpi(100), HeaderH), c.Text);
         foreach (var (r, glyph, i) in new[] { (PrevRect, "", 0), (NextRect, "", 1) })
         {
-            if (_hoverBtn == i) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), r, 8);
+            if (_hoverBtn == i) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), r, Dpi(8f));
             Gfx.Text(g, glyph, OndaTheme.IconFontSmall, r, c.Text, Gfx.Center);
         }
 
         for (int i = 0; i < 7; i++)
             Gfx.Text(g, Days[i], OndaTheme.FontSemiboldSmall, new Rectangle(Pad + i * CellW, HeaderH, CellW, WeekH), i >= 5 ? ColorX.Alpha(c.Danger, 200) : c.TextMuted, Gfx.Center);
 
-        int offset = (int)(_slideDir * 24 * _slide);
+        int offset = (int)(_slideDir * Dpi(24) * _slide);
         var start = GridStart;
         var state = g.Save();
         g.TranslateTransform(offset, 0);
@@ -255,24 +259,24 @@ public class OndaCalendar : OndaControl
         {
             var d = start.AddDays(i);
             var r = CellRect(i);
-            var circle = new RectangleF(r.X + (r.Width - 34) / 2f, r.Y + (r.Height - 34) / 2f, 34, 34);
+            var circle = new RectangleF(r.X + (r.Width - Circle) / 2f, r.Y + (r.Height - Circle) / 2f, Circle, Circle);
             bool inMonth = d.Month == _month.Month;
             bool sel = _selected == d, today = d == DateTime.Today, focus = d == _focus;
 
-            if (sel) Gfx.FillRound(g, c.Primary, circle, 17);
-            else if (i == _hoverCell) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), circle, 17);
-            if (focus && !sel) Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 160), circle, 17, 1.5f);
+            if (sel) Gfx.FillRound(g, c.Primary, circle, Circle / 2f);
+            else if (i == _hoverCell) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), circle, Circle / 2f);
+            if (focus && !sel) Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 160), circle, Circle / 2f, Dpi(1.5f));
 
             var color = sel ? Color.White : today ? c.Primary : !inMonth ? ColorX.Blend(c.TextMuted, c.Surface, 0.45f) : c.Text;
             Gfx.Text(g, d.Day.ToString(), today || sel ? OndaTheme.FontSemibold : OndaTheme.Font, Rectangle.Round(circle), color, Gfx.Center);
             if (today && !sel)
-                using (var dot = new SolidBrush(c.Primary)) g.FillEllipse(dot, circle.X + 15, circle.Bottom - 7, 4, 4);
+                using (var dot = new SolidBrush(c.Primary)) g.FillEllipse(dot, circle.X + Dpi(15), circle.Bottom - Dpi(7), Dpi(4), Dpi(4));
         }
         g.Restore(state);
 
         using (var p = new Pen(c.Border)) g.DrawLine(p, Pad, Height - FooterH, Width - Pad, Height - FooterH);
         var tr = TodayRect;
-        if (_hoverBtn == 2) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 20), tr, 8);
+        if (_hoverBtn == 2) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 20), tr, Dpi(8f));
         Gfx.Text(g, $"{OndaStrings.Current.Today}  •  {DateTime.Today:dd MMMM yyyy, dddd}", OndaTheme.FontSemiboldSmall, tr, c.Primary, Gfx.Center);
     }
 }
