@@ -68,3 +68,15 @@ override Onda.OndaTimePicker.OnPopupOpening() -> void
 override Onda.OndaTimePicker.OpenOnDownKey.get -> bool
 override Onda.OndaTimePicker.PopupSize.get -> System.Drawing.Size
 static Onda.OndaTimePicker.TryParse(string? text, out System.TimeSpan value) -> bool
+Onda.OndaGrid.CollapseAllDetails() -> void
+Onda.OndaGrid.CollapseRow(object! item) -> void
+Onda.OndaGrid.DetailCollapsed -> System.EventHandler<Onda.OndaRowEventArgs!>?
+Onda.OndaGrid.DetailExpanded -> System.EventHandler<Onda.OndaRowEventArgs!>?
+Onda.OndaGrid.DetailGridSetup.get -> System.Action<Onda.OndaGrid!>?
+Onda.OndaGrid.DetailGridSetup.set -> void
+Onda.OndaGrid.DetailSource.get -> System.Func<object!, object?>?
+Onda.OndaGrid.DetailSource.set -> void
+Onda.OndaGrid.ExpandRow(object! item) -> void
+Onda.OndaGrid.HasDetails.get -> bool
+Onda.OndaGrid.IsExpanded(object! item) -> bool
+Onda.OndaGrid.ToggleRow(object! item) -> void
