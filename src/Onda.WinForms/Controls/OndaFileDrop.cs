@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Drawing.Drawing2D;
 using System.Globalization;
 
@@ -197,33 +197,33 @@ public class OndaFileDrop : OndaControl, IOndaAccessible
     // ---------------- Metinler (OndaStrings'e taşınacak) ----------------
 
     /// <summary>Boş alandaki ana metin (bağlantıdan önceki kısım).</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string DropText { get => _tDrop ?? "Dosyaları buraya sürükleyin ya da "; set => _tDrop = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string DropText { get => _tDrop ?? OndaStrings.Current.FileDropText; set => _tDrop = value; }
     /// <summary>Bağlantı gibi görünen "seçin" metni.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string PickText { get => _tPick ?? "seçin"; set => _tPick = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string PickText { get => _tPick ?? OndaStrings.Current.FileDropPick; set => _tPick = value; }
     /// <summary>Altta soluk ipucu: türler.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string SupportedText { get => _tSupported ?? "{0}"; set => _tSupported = value; }
     /// <summary>İpucunda tür ile boyut arasındaki bölüm: "en fazla {0}".</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string MaxSizeText { get => _tMax ?? "en fazla {0}"; set => _tMax = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string MaxSizeText { get => _tMax ?? OndaStrings.Current.FileDropMaxSize; set => _tMax = value; }
     /// <summary>Dosya iletişim kutusu başlığı.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string DialogTitle { get => _tDialog ?? "Dosya seç"; set => _tDialog = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string DialogTitle { get => _tDialog ?? OndaStrings.Current.SelectFiles; set => _tDialog = value; }
     /// <summary>Dosya iletişim kutusunda "desteklenen dosyalar" süzgeci.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string FilterSupportedText { get => _tAllowed ?? "Desteklenen dosyalar"; set => _tAllowed = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string FilterSupportedText { get => _tAllowed ?? OndaStrings.Current.SupportedFiles; set => _tAllowed = value; }
     /// <summary>Dosya iletişim kutusunda "tüm dosyalar" süzgeci.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string FilterAllText { get => _tAll ?? "Tüm dosyalar"; set => _tAll = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string FilterAllText { get => _tAll ?? OndaStrings.Current.AllFiles; set => _tAll = value; }
     /// <summary>Kaldır düğmesinin erişilebilirlik adı.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string RemoveText { get => _tRemove ?? "Kaldır"; set => _tRemove = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string RemoveText { get => _tRemove ?? OndaStrings.Current.Remove; set => _tRemove = value; }
     /// <summary>Kontrolün ekran okuyucudaki adı (AccessibleName verilmemişse).</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string BrowseText { get => _aName ?? "Dosya seç"; set => _aName = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string BrowseText { get => _aName ?? OndaStrings.Current.SelectFiles; set => _aName = value; }
     /// <summary>İzin verilmeyen tür.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string TypeRejectedText { get => _mType ?? "Bu dosya türü desteklenmiyor"; set => _mType = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string TypeRejectedText { get => _mType ?? OndaStrings.Current.FileTypeRejected; set => _mType = value; }
     /// <summary>Çok büyük dosya ({0} = sınır).</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string TooLargeText { get => _mSize ?? "Dosya çok büyük (en fazla {0})"; set => _mSize = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string TooLargeText { get => _mSize ?? OndaStrings.Current.FileTooLarge; set => _mSize = value; }
     /// <summary>Çok fazla dosya ({0} = sınır).</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string TooManyText { get => _mCount ?? "En fazla {0} dosya eklenebilir"; set => _mCount = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string TooManyText { get => _mCount ?? OndaStrings.Current.FileTooMany; set => _mCount = value; }
     /// <summary>Klasör bırakıldı.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string FolderRejectedText { get => _mFolder ?? "Klasörler eklenemez"; set => _mFolder = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string FolderRejectedText { get => _mFolder ?? OndaStrings.Current.FolderRejected; set => _mFolder = value; }
     /// <summary>Dosya bulunamadı.</summary>
-    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string NotFoundText { get => _mNotFound ?? "Dosya bulunamadı"; set => _mNotFound = value; }
+    [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)] public string NotFoundText { get => _mNotFound ?? OndaStrings.Current.FileNotFound; set => _mNotFound = value; }
 
     string HintText
     {

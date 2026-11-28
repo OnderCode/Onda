@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 
 namespace Onda;
 
@@ -26,7 +26,7 @@ public class OndaTimePicker : OndaDropDownBase
 
     public OndaTimePicker()
     {
-        Placeholder = "ss:dd";
+        Placeholder = OndaStrings.Current.TimePlaceholder;
         MaxLength = 8;
         _list.Picked += (_, t) => { Value = t; ClosePopup(); Input.SelectAll(); if (EnterMovesNext) MoveNext(); };
     }
@@ -74,15 +74,15 @@ public class OndaTimePicker : OndaDropDownBase
 
     /// <summary>Geçersiz saat yazılınca hata metni.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string InvalidTimeText { get => _invalidText ?? "Geçerli bir saat girin (örn. 09:30)"; set => _invalidText = value; }
+    public string InvalidTimeText { get => _invalidText ?? OndaStrings.Current.InvalidTime; set => _invalidText = value; }
 
     /// <summary>Aralık dışı saat hatası; {0} en erken, {1} en geç saat.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string TimeRangeFormat { get => _rangeText ?? "Saat {0} ile {1} arasında olmalı"; set => _rangeText = value; }
+    public string TimeRangeFormat { get => _rangeText ?? OndaStrings.Current.TimeRangeFormat; set => _rangeText = value; }
 
     /// <summary>Yazılan metne uyan saat yokken listede görünen yazı.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public string NoMatchText { get => _noMatchText ?? "Eşleşen saat yok"; set => _noMatchText = value; }
+    public string NoMatchText { get => _noMatchText ?? OndaStrings.Current.NoMatchingTime; set => _noMatchText = value; }
 
     // ---------------- Saf mantık (test edilebilir) ----------------
 

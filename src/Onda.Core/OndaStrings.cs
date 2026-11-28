@@ -92,6 +92,40 @@ public sealed class OndaStrings
         ActionClick = "Click", ActionSelect = "Select", ActionOpen = "Open", ActionExpand = "Expand",
         ActionCollapse = "Collapse", ActionRun = "Run", ActionToggle = "Expand/collapse",
         A11yMenu = "Menu", A11yTabs = "Tabs", A11yToolbar = "Toolbar", A11yTree = "Tree", A11yTable = "Table",
+
+        InvalidTime = "Enter a valid time (e.g. 09:30)",
+        TimeRangeFormat = "Time must be between {0} and {1}",
+        NoMatchingTime = "No matching time",
+        TimePlaceholder = "hh:mm",
+
+        Apply = "Apply",
+        RangePresets = "Presets",
+        RangeCalendar = "Date range calendar",
+        RangeStart = "start",
+        RangeEnd = "end",
+        InvalidRange = "Enter a valid date range (dd.mm.yyyy – dd.mm.yyyy).",
+        RangePlaceholder = "dd.mm.yyyy – dd.mm.yyyy",
+        RangeYesterday = "Yesterday", RangeThisWeek = "This week", RangeLastWeek = "Last week",
+        RangeThisMonth = "This month", RangeLastMonth = "Last month", RangeLast7Days = "Last 7 days",
+        RangeLast30Days = "Last 30 days", RangeThisQuarter = "This quarter", RangeThisYear = "This year",
+        RangeLastYear = "Last year", RangeCustom = "Custom",
+
+        FileDropText = "Drag files here or ",
+        FileDropPick = "browse",
+        FileDropMaxSize = "up to {0}",
+        SelectFiles = "Select files",
+        SupportedFiles = "Supported files",
+        AllFiles = "All files",
+        Remove = "Remove",
+        FileTypeRejected = "This file type is not supported",
+        FileTooLarge = "File is too large (max {0})",
+        FileTooMany = "At most {0} files can be added",
+        FolderRejected = "Folders cannot be added",
+        FileNotFound = "File not found",
+
+        Splitter = "Splitter",
+        CollapsePanel = "Collapse panel",
+        ExpandPanel = "Expand panel",
     };
 
     /// <summary>Kopyayı değiştirip döner: <c>OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat")</c>.</summary>
@@ -233,6 +267,55 @@ public sealed class OndaStrings
     public string A11yTree { get; set; } = "Ağaç";
     /// <summary>Adı verilmemiş tablonun erişilebilirlik adı.</summary>
     public string A11yTable { get; set; } = "Tablo";
+
+    // ---------------- Saat seçici ----------------
+    public string InvalidTime { get; set; } = "Geçerli bir saat girin (örn. 09:30)";
+    /// <summary>{0}: en erken, {1}: en geç saat.</summary>
+    public string TimeRangeFormat { get; set; } = "Saat {0} ile {1} arasında olmalı";
+    public string NoMatchingTime { get; set; } = "Eşleşen saat yok";
+    public string TimePlaceholder { get; set; } = "ss:dd";
+
+    // ---------------- Tarih aralığı seçici ----------------
+    public string Apply { get; set; } = "Uygula";
+    public string RangePresets { get; set; } = "Hazır aralıklar";
+    public string RangeCalendar { get; set; } = "Tarih aralığı takvimi";
+    public string RangeStart { get; set; } = "başlangıç";
+    public string RangeEnd { get; set; } = "bitiş";
+    public string InvalidRange { get; set; } = "Geçerli bir tarih aralığı girin (gg.aa.yyyy – gg.aa.yyyy).";
+    public string RangePlaceholder { get; set; } = "gg.aa.yyyy – gg.aa.yyyy";
+    public string RangeYesterday { get; set; } = "Dün";
+    public string RangeThisWeek { get; set; } = "Bu hafta";
+    public string RangeLastWeek { get; set; } = "Geçen hafta";
+    public string RangeThisMonth { get; set; } = "Bu ay";
+    public string RangeLastMonth { get; set; } = "Geçen ay";
+    public string RangeLast7Days { get; set; } = "Son 7 gün";
+    public string RangeLast30Days { get; set; } = "Son 30 gün";
+    public string RangeThisQuarter { get; set; } = "Bu çeyrek";
+    public string RangeThisYear { get; set; } = "Bu yıl";
+    public string RangeLastYear { get; set; } = "Geçen yıl";
+    public string RangeCustom { get; set; } = "Özel";
+
+    // ---------------- Dosya bırakma alanı ----------------
+    public string FileDropText { get; set; } = "Dosyaları buraya sürükleyin ya da ";
+    public string FileDropPick { get; set; } = "seçin";
+    /// <summary>{0}: en büyük dosya boyutu.</summary>
+    public string FileDropMaxSize { get; set; } = "en fazla {0}";
+    public string SelectFiles { get; set; } = "Dosya seç";
+    public string SupportedFiles { get; set; } = "Desteklenen dosyalar";
+    public string AllFiles { get; set; } = "Tüm dosyalar";
+    public string Remove { get; set; } = "Kaldır";
+    public string FileTypeRejected { get; set; } = "Bu dosya türü desteklenmiyor";
+    /// <summary>{0}: en büyük dosya boyutu.</summary>
+    public string FileTooLarge { get; set; } = "Dosya çok büyük (en fazla {0})";
+    /// <summary>{0}: en fazla dosya sayısı.</summary>
+    public string FileTooMany { get; set; } = "En fazla {0} dosya eklenebilir";
+    public string FolderRejected { get; set; } = "Klasörler eklenemez";
+    public string FileNotFound { get; set; } = "Dosya bulunamadı";
+
+    // ---------------- Bölmeli kapsayıcı ----------------
+    public string Splitter { get; set; } = "Ayraç";
+    public string CollapsePanel { get; set; } = "Paneli daralt";
+    public string ExpandPanel { get; set; } = "Paneli genişlet";
 
     /// <summary>Biçim metnini o anki kültürle doldurur.</summary>
     public static string Format(string format, params object?[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args);

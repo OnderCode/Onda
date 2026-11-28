@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Globalization;
 
 namespace Onda;
@@ -126,17 +126,17 @@ public class OndaSplitContainer : OndaControl
 
     /// <summary>Ayracın ekran okuyucudaki adı.</summary>
     [Category("Onda")]
-    public string SplitterText { get => _txSplitter ?? "Ayraç"; set => _txSplitter = value; }
+    public string SplitterText { get => _txSplitter ?? OndaStrings.Current.Splitter; set => _txSplitter = value; }
     bool ShouldSerializeSplitterText() => _txSplitter != null;
 
     /// <summary>Daraltma düğmesi adı.</summary>
     [Category("Onda")]
-    public string CollapseText { get => _txCollapse ?? "Paneli daralt"; set => _txCollapse = value; }
+    public string CollapseText { get => _txCollapse ?? OndaStrings.Current.CollapsePanel; set => _txCollapse = value; }
     bool ShouldSerializeCollapseText() => _txCollapse != null;
 
     /// <summary>Açma düğmesi adı.</summary>
     [Category("Onda")]
-    public string ExpandText { get => _txExpand ?? "Paneli genişlet"; set => _txExpand = value; }
+    public string ExpandText { get => _txExpand ?? OndaStrings.Current.ExpandPanel; set => _txExpand = value; }
     bool ShouldSerializeExpandText() => _txExpand != null;
 
     /// <summary>Ayracı varsayılan konuma (yoksa ortaya) döndürür.</summary>

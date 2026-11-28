@@ -33,7 +33,7 @@ public class OndaDateRangePicker : OndaDropDownBase
 
     public OndaDateRangePicker()
     {
-        Placeholder = "gg.aa.yyyy " + Dash + " gg.aa.yyyy";
+        Placeholder = OndaStrings.Current.RangePlaceholder;
         MaxLength = 40;
     }
 
@@ -151,34 +151,34 @@ public class OndaDateRangePicker : OndaDropDownBase
     /// <summary>Hazır aralığın listede görünen adı.</summary>
     public static string PresetText(OndaDateRangePreset preset) => preset switch
     {
-        OndaDateRangePreset.Today => "Bugün",
-        OndaDateRangePreset.Yesterday => "Dün",
-        OndaDateRangePreset.ThisWeek => "Bu hafta",
-        OndaDateRangePreset.LastWeek => "Geçen hafta",
-        OndaDateRangePreset.ThisMonth => "Bu ay",
-        OndaDateRangePreset.LastMonth => "Geçen ay",
-        OndaDateRangePreset.Last7Days => "Son 7 gün",
-        OndaDateRangePreset.Last30Days => "Son 30 gün",
-        OndaDateRangePreset.ThisQuarter => "Bu çeyrek",
-        OndaDateRangePreset.ThisYear => "Bu yıl",
-        OndaDateRangePreset.LastYear => "Geçen yıl",
-        _ => "Özel",
+        OndaDateRangePreset.Today => OndaStrings.Current.Today,
+        OndaDateRangePreset.Yesterday => OndaStrings.Current.RangeYesterday,
+        OndaDateRangePreset.ThisWeek => OndaStrings.Current.RangeThisWeek,
+        OndaDateRangePreset.LastWeek => OndaStrings.Current.RangeLastWeek,
+        OndaDateRangePreset.ThisMonth => OndaStrings.Current.RangeThisMonth,
+        OndaDateRangePreset.LastMonth => OndaStrings.Current.RangeLastMonth,
+        OndaDateRangePreset.Last7Days => OndaStrings.Current.RangeLast7Days,
+        OndaDateRangePreset.Last30Days => OndaStrings.Current.RangeLast30Days,
+        OndaDateRangePreset.ThisQuarter => OndaStrings.Current.RangeThisQuarter,
+        OndaDateRangePreset.ThisYear => OndaStrings.Current.RangeThisYear,
+        OndaDateRangePreset.LastYear => OndaStrings.Current.RangeLastYear,
+        _ => OndaStrings.Current.RangeCustom,
     };
 
     // ---------------- Metinler (sonra OndaStrings'e taşınacak) ----------------
 
     [Category("Onda"), Description("Açılır penceredeki onay düğmesi."), DefaultValue("Uygula")]
-    public string ApplyText { get => _applyText ?? "Uygula"; set => _applyText = value; }
+    public string ApplyText { get => _applyText ?? OndaStrings.Current.Apply; set => _applyText = value; }
     [Category("Onda"), Description("Hazır aralık listesinin erişilebilirlik adı."), DefaultValue("Hazır aralıklar")]
-    public string PresetsLabel { get => _presetsLabel ?? "Hazır aralıklar"; set => _presetsLabel = value; }
+    public string PresetsLabel { get => _presetsLabel ?? OndaStrings.Current.RangePresets; set => _presetsLabel = value; }
     [Category("Onda"), Description("Takvimin erişilebilirlik adı."), DefaultValue("Tarih aralığı takvimi")]
-    public string CalendarLabel { get => _calendarLabel ?? "Tarih aralığı takvimi"; set => _calendarLabel = value; }
+    public string CalendarLabel { get => _calendarLabel ?? OndaStrings.Current.RangeCalendar; set => _calendarLabel = value; }
     [Category("Onda"), Description("Başlangıç gününün erişilebilirlik eki."), DefaultValue("başlangıç")]
-    public string StartLabel { get => _startLabel ?? "başlangıç"; set => _startLabel = value; }
+    public string StartLabel { get => _startLabel ?? OndaStrings.Current.RangeStart; set => _startLabel = value; }
     [Category("Onda"), Description("Bitiş gününün erişilebilirlik eki."), DefaultValue("bitiş")]
-    public string EndLabel { get => _endLabel ?? "bitiş"; set => _endLabel = value; }
+    public string EndLabel { get => _endLabel ?? OndaStrings.Current.RangeEnd; set => _endLabel = value; }
     [Category("Onda"), Description("Geçersiz aralık yazılınca hata mesajı."), DefaultValue("Geçerli bir tarih aralığı girin (gg.aa.yyyy – gg.aa.yyyy).")]
-    public string InvalidRangeText { get => _invalidRange ?? "Geçerli bir tarih aralığı girin (gg.aa.yyyy " + Dash + " gg.aa.yyyy)."; set => _invalidRange = value; }
+    public string InvalidRangeText { get => _invalidRange ?? OndaStrings.Current.InvalidRange; set => _invalidRange = value; }
 
     // ---------------- Açılır pencere ----------------
 
@@ -512,8 +512,8 @@ internal sealed class RangeCalendar : OndaControl, IOndaAccessible
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public DateTime? MinDate { get; set; }
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public DateTime? MaxDate { get; set; }
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public string StartLabel { get; set; } = "başlangıç";
-    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public string EndLabel { get; set; } = "bitiş";
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public string StartLabel { get; set; } = OndaStrings.Current.RangeStart;
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public string EndLabel { get; set; } = OndaStrings.Current.RangeEnd;
 
     public DateTime? Start => _start;
     public DateTime? End => _end;
