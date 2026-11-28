@@ -4,6 +4,20 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-11-28
+
+Web-style interactions everywhere: things lift, slide and settle like in a modern web app.
+
+### Added
+- **Drag to reorder** with animated gaps, an opaque lifted ghost, Esc to cancel and edge auto-scroll: `OndaGrid.AllowRowReorder` (rows), `OndaTabs.AllowTabReorder` (Chrome-style tabs), `OndaTreeView.AllowNodeDrag` (before/after/inside, auto-expand on hover, no dropping into its own subtree). Each has a keyboard alternative.
+- **`OndaContextMenu`:** right-click menu with icons, shortcuts, check marks, danger items and submenus; fade-in, full keyboard support. `OndaToolbar` menus now use it and can be driven from the keyboard.
+- **`OndaTooltip`:** modern tooltips with delay and fade; used by toolbar hints, collapsed side menu, truncated tab titles and truncated grid cells.
+- **Loading states:** `OndaGrid.IsLoading` (shimmering skeleton rows) and the new `OndaSkeleton` control.
+- **Motion:** toasts slide in, pause on hover, show a progress bar, can be swiped away, stack with a "+N" card and support an action (`OndaToast.Undo`); dialogs can dim their owner and scale in (`OndaForm.DimOwner`, `AnimateOpen`; message boxes by default); `OndaCard.Hoverable`/`Clickable`; springy switches, drawn check marks, smooth focus rings, sliding error text and `OndaInputBase.Shake()`. `OndaTheme.Animations` turns all of it off (also off automatically when Windows UI effects are disabled).
+
+### Changed
+- `OndaTabs` truncates titles longer than 220 px with "…" (full title in the tooltip).
+
 ## [1.2.0] — 2026-11-28
 
 ### Onda Pro
