@@ -134,7 +134,7 @@ OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat"
 
 ## Onda Pro
 
-Onda is open core. Everything above is MIT. **Onda Pro** (WinForms) adds grid **grouping with group totals**, **Excel (xlsx) export**, **charts** and **KPI cards** — free for individuals, open-source projects and small companies. See [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda).
+Onda is open core. Everything above is MIT. **Onda Pro** (WinForms) adds grid **grouping with group totals**, **Excel (xlsx) export**, **charts** and **KPI cards**, plus a **scheduler** (day/week/month/resource timeline with drag-to-reschedule), a **Kanban board** (Trello-style drag and drop, WIP limits) and a **pivot grid** (field panel, heat map, drill-down) — free for individuals, open-source projects and small companies. See [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda).
 
 | Grouping (Pro) | Dashboard (Pro) |
 |---|---|
@@ -174,7 +174,7 @@ Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 
 dotnet add package Onda.WinForms
 ```
 
-Onda açık çekirdeklidir: yukarıdaki her şey MIT lisanslıdır. **Onda Pro**; grid'de gruplama ve grup toplamları, Excel'e aktarma, grafikler ve KPI kartları ekler. Bireyler, açık kaynak projeler ve küçük şirketler için ücretsizdir.
+Onda açık çekirdeklidir: yukarıdaki her şey MIT lisanslıdır. **Onda Pro**; grid'de gruplama ve grup toplamları, Excel'e aktarma, grafikler, KPI kartları, randevu takvimi, iş panosu (kanban) ve pivot tablo ekler. Bireyler, açık kaynak projeler ve küçük şirketler için ücretsizdir.
 
 Demo indirme ve ayrıntılar: [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda)
 

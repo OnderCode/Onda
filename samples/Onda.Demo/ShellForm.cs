@@ -36,6 +36,11 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Tarih aralığı", "", "range"));
         _menu.Items.Add(new OndaMenuItem("Sayı ve saat girişi", "", "numtime"));
         _menu.Items.Add(new OndaMenuItem("Belgeler", "", "docs"));
+#if ONDA_PRO
+        _menu.Items.Add(new OndaMenuItem("Randevu takvimi", "", "sched"));
+        _menu.Items.Add(new OndaMenuItem("İş panosu", "", "kanban"));
+        _menu.Items.Add(new OndaMenuItem("Satış analizi", "", "pivot"));
+#endif
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
@@ -89,6 +94,9 @@ sealed class ShellForm : OndaForm
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),
 #if ONDA_PRO
+                "sched" => new SchedulerPage(),
+                "kanban" => new KanbanPage(),
+                "pivot" => new PivotPage(),
                 _ => new DashboardPage(),
 #else
                 _ => new CustomersPage(),

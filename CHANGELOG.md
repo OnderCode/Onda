@@ -4,6 +4,16 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-28
+
+### Onda Pro
+- **Scheduler:** day, week, month and resource-timeline views; overlapping appointments laid out side by side, now indicator, all-day lane, drag to create, move and resize with cancellable change events.
+- **Kanban board:** Trello-style drag and drop with animated gaps, WIP limits, collapsible columns, tags, avatars, due dates and Turkish-aware search.
+- **Pivot grid:** rows × columns with subtotals and grand totals, drag-and-drop field panel, filters, % of row/column/total, heat map and drill-down; 100,000 rows in about half a second.
+
+### Added
+- `OndaStrings`: Turkish and English texts for the Pro scheduler, Kanban board and pivot grid.
+
 ## [1.1.0] — 2026-11-28
 
 Six new components for everyday ERP screens, all MIT.
