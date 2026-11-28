@@ -5,6 +5,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 ## [Unreleased]
 
 ### Added
+- **.NET Framework 4.8 support:** `Onda.WinForms` now also targets `net48` (with `Onda.Core` on .NET Standard 2.0), so existing .NET Framework ERP applications can use it from NuGet. Behavior on .NET 8 / .NET 10 is unchanged; the test suite runs on net48 as well.
 - **New WinForms components:** `OndaListView` + `OndaEditForm<T>` (ready-made CRUD screens), `OndaTabs`, `OndaToolbar`, `OndaTreeView`, `OndaWizard`, `OndaCommandPalette` (Ctrl+K). Each has a demo page and tests.
 - `OndaGrid`: `FrozenColumnCount` (frozen columns) and drag-to-reorder column headers (`AllowColumnReorder`, `ColumnsReordered`).
 - **Onda.Core** (.NET Standard 2.0 + .NET 8): UI-independent rules shared by WinForms and Blazor — `OndaRules` (TCKN, VKN, IBAN, phone, e-mail), `OndaText` (Turkish folding, multi-word search, highlight ranges), `OndaFilter` (`>1000`, `<>0` …), `OndaFormat`.
