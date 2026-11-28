@@ -32,7 +32,7 @@ public static class OndaTheme
     public static int Radius
     {
         get => _radius;
-        set { _radius = Math.Clamp(value, 0, 20); Changed?.Invoke(null, EventArgs.Empty); }
+        set { _radius = MathX.Clamp(value, 0, 20); Changed?.Invoke(null, EventArgs.Empty); }
     }
 
     public static Font Font { get; } = new("Segoe UI", 9.75f);
@@ -90,7 +90,7 @@ public static class ColorX
         ? Blend(c, Color.FromArgb(c.A, 255, 255, 255), t)
         : Blend(c, Color.FromArgb(c.A, 0, 0, 0), -t);
 
-    public static Color Alpha(Color c, int alpha) => Color.FromArgb(Math.Clamp(alpha, 0, 255), c);
+    public static Color Alpha(Color c, int alpha) => Color.FromArgb(MathX.Clamp(alpha, 0, 255), c);
 
     /// <summary>Rengin tonunu derece cinsinden kaydırır (degrade uçları için).</summary>
     public static Color HueShift(Color c, float degrees)

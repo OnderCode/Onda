@@ -172,12 +172,12 @@ public class OndaListView : OndaPanel
         {
             _title.Location = new Point(0, Math.Max(0, (rowH - _title.Height) / 2));
             y = rowH + Gap;
-            _search.SetBounds(0, y, Math.Clamp(w / 2, Dpi(180), Dpi(420)), 0);
+            _search.SetBounds(0, y, MathX.Clamp(w / 2, Dpi(180), Dpi(420)), 0);
             y += _search.Height + Gap;
         }
         else
         {
-            int sw = Math.Clamp(x - Gap, Dpi(140), Dpi(420));
+            int sw = MathX.Clamp(x - Gap, Dpi(140), Dpi(420));
             _search.SetBounds(0, Math.Max(0, (rowH - _search.Height) / 2), sw, 0);
             y = rowH + Gap;
         }

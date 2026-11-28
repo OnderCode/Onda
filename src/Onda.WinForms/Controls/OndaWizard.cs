@@ -142,7 +142,7 @@ public class OndaWizard : OndaPanel
         get => _index;
         set
         {
-            int v = Math.Clamp(value, 0, Math.Max(0, Steps.Count - 1));
+            int v = MathX.Clamp(value, 0, Math.Max(0, Steps.Count - 1));
             if (v == _index) return;
             int old = _index;
             _index = v;
@@ -188,7 +188,7 @@ public class OndaWizard : OndaPanel
             Controls.Add(step);
         }
         else Controls.Remove(step);
-        _index = Math.Clamp(_index, 0, Math.Max(0, Steps.Count - 1));
+        _index = MathX.Clamp(_index, 0, Math.Max(0, Steps.Count - 1));
         ShowCurrent();
     }
 

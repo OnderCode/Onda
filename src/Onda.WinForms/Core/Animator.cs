@@ -28,7 +28,7 @@ internal static class Animator
     public static float Approach(float v, float target, float step)
         => v < target ? Math.Min(target, v + step) : Math.Max(target, v - step);
 
-    public static float EaseOut(float t) { t = Math.Clamp(t, 0f, 1f); return 1 - (1 - t) * (1 - t) * (1 - t); }
+    public static float EaseOut(float t) { t = MathX.Clamp(t, 0f, 1f); return 1 - (1 - t) * (1 - t) * (1 - t); }
 }
 
 internal static class Native

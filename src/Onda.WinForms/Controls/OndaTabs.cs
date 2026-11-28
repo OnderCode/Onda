@@ -57,7 +57,7 @@ public sealed class OndaTabPageCollection : Collection<OndaTabPage>
 
     protected override void InsertItem(int index, OndaTabPage item)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        if (item is null) throw new ArgumentNullException(nameof(item));
         if (Contains(item)) throw new ArgumentException("Sayfa zaten ekli.", nameof(item));
         base.InsertItem(index, item);
         _owner.PageInserted(index, item);
@@ -127,7 +127,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
         set
         {
             if (_pages.Count == 0) value = -1;
-            else value = Math.Clamp(value, 0, _pages.Count - 1);
+            else value = MathX.Clamp(value, 0, _pages.Count - 1);
             if (value == _sel) return;
             _sel = value;
             ApplyVisibility();
@@ -257,7 +257,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
 
     int BadgeWidth(string s) => Math.Max(Dpi(20), Gfx.Measure(s, OndaTheme.FontSemiboldSmall).Width + Dpi(12));
 
-    void ClampScroll() => _scroll = Math.Clamp(_scroll, 0, Math.Max(0, TotalWidth() - ViewW));
+    void ClampScroll() => _scroll = MathX.Clamp(_scroll, 0, Math.Max(0, TotalWidth() - ViewW));
 
     void EnsureSelectedVisible()
     {
@@ -466,6 +466,12 @@ public class OndaTabs : OndaControl, IOndaAccessible
 
     protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
 
+#if NETFRAMEWORK
+    string? IOndaAccessible.A11yDescription => null;
+    AccessibleStates IOndaAccessible.A11yState => AccessibleStates.None;
+    string? IOndaAccessible.A11yDefaultAction => null;
+    void IOndaAccessible.A11yDoDefaultAction() { }
+#endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.PageTabList;
     string IOndaAccessible.A11yName => "Sekmeler";
     string? IOndaAccessible.A11yValue => SelectedTab?.Text;

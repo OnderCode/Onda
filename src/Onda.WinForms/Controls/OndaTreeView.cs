@@ -442,7 +442,7 @@ public class OndaTreeView : OndaControl, IOndaAccessible
     void GoTo(int index)
     {
         if (_rows.Count == 0) return;
-        index = Math.Clamp(index, 0, _rows.Count - 1);
+        index = MathX.Clamp(index, 0, _rows.Count - 1);
         var n = _rows[index].Node;
         if (!ReferenceEquals(_selected, n))
         {
@@ -487,14 +487,14 @@ public class OndaTreeView : OndaControl, IOndaAccessible
     void ClampScroll()
     {
         Rebuild();
-        _targetY = Math.Clamp(_targetY, 0, MaxScrollY);
-        _scrollY = Math.Clamp(_scrollY, 0, MaxScrollY);
+        _targetY = MathX.Clamp(_targetY, 0, MaxScrollY);
+        _scrollY = MathX.Clamp(_scrollY, 0, MaxScrollY);
     }
 
     void ScrollTo(float y, bool smooth)
     {
         Rebuild();
-        _targetY = Math.Clamp(y, 0, MaxScrollY);
+        _targetY = MathX.Clamp(y, 0, MaxScrollY);
         if (!smooth || !IsHandleCreated) _scrollY = _targetY; else Animate();
         Invalidate();
     }
@@ -678,8 +678,8 @@ public class OndaTreeView : OndaControl, IOndaAccessible
         int Width_(string s) => s.Length == 0 ? 0 : Gfx.Measure(s + ".", font).Width - dot;
         foreach (var (start, len) in OndaText.Highlights(text, _words))
         {
-            int x1 = tr.X + Width_(text[..start]);
-            int x2 = tr.X + Width_(text[..(start + len)]);
+            int x1 = tr.X + Width_(text.Substring(0, start));
+            int x2 = tr.X + Width_(text.Substring(0, start + len));
             x2 = Math.Min(x2, tr.Right);
             if (x2 <= x1) continue;
             Gfx.FillRound(g, ColorX.Alpha(c.Warning, 90), new RectangleF(x1 - Dpi(1), tr.Y + (tr.Height - Dpi(20)) / 2f, x2 - x1 + Dpi(2), Dpi(20)), Dpi(4f));
@@ -717,6 +717,12 @@ public class OndaTreeView : OndaControl, IOndaAccessible
 
     protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
 
+#if NETFRAMEWORK
+    string? IOndaAccessible.A11yDescription => null;
+    AccessibleStates IOndaAccessible.A11yState => AccessibleStates.None;
+    string? IOndaAccessible.A11yDefaultAction => null;
+    void IOndaAccessible.A11yDoDefaultAction() { }
+#endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.Outline;
     string IOndaAccessible.A11yName => "Ağaç";
     string? IOndaAccessible.A11yValue => _selected?.Text;

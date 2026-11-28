@@ -170,9 +170,9 @@ public class OndaForm : Form
             {
                 bool l = p.X < Grip, r = p.X >= Width - Grip, t = p.Y < Grip, b = p.Y >= Height - Grip;
                 int ht = t && l ? 13 : t && r ? 14 : b && l ? 16 : b && r ? 17 : l ? 10 : r ? 11 : t ? 12 : b ? 15 : 0;
-                if (ht != 0) { m.Result = ht; return; }
+                if (ht != 0) { m.Result = (IntPtr)ht; return; }
             }
-            if (p.Y >= 0 && p.Y < CaptionPx && ButtonAt(p) < 0) m.Result = HTCAPTION;
+            if (p.Y >= 0 && p.Y < CaptionPx && ButtonAt(p) < 0) m.Result = (IntPtr)HTCAPTION;
             return;
         }
         if (m.Msg == WM_GETMINMAXINFO)

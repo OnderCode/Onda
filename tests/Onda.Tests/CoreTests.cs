@@ -108,7 +108,9 @@ public class FormatTests
     [Fact] public void MoneyShort_Small() => Assert.Equal("9.500 ₺", OndaFormat.MoneyShort(9_500m));
     [Fact] public void Percent() => Assert.Equal("%16", OndaFormat.Percent(0.162));
     [Fact] public void Date() => Assert.Equal("05.03.2026", OndaFormat.Date(new DateTime(2026, 3, 5)));
+#if NET6_0_OR_GREATER
     [Fact] public void DayLong() => Assert.Equal("5 Mart Perşembe", OndaFormat.DayLong(new DateOnly(2026, 3, 5)));
+#endif
 
     [Theory]
     [InlineData("Abdurrahman Önder", "AÖ")]

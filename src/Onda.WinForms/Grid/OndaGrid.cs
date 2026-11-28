@@ -192,7 +192,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         get => _sel;
         set
         {
-            int v = _rows.Count == 0 ? -1 : Math.Clamp(value, -1, _rows.Count - 1);
+            int v = _rows.Count == 0 ? -1 : MathX.Clamp(value, -1, _rows.Count - 1);
             if (v == _sel) return;
             EndEdit();
             _sel = v;
@@ -259,7 +259,11 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     static bool IsSimple(Type t)
     {
         t = Nullable.GetUnderlyingType(t) ?? t;
-        return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) || t == typeof(DateTime) || t == typeof(Guid) || t == typeof(DateOnly) || t == typeof(TimeSpan);
+        return t.IsPrimitive || t.IsEnum || t == typeof(string) || t == typeof(decimal) || t == typeof(DateTime) || t == typeof(Guid) ||
+#if NET6_0_OR_GREATER
+            t == typeof(DateOnly) ||
+#endif
+             t == typeof(TimeSpan);
     }
 
     void Generate(PropertyDescriptorCollection? props)
@@ -409,14 +413,14 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     void ClampScroll()
     {
-        _targetY = Math.Clamp(_targetY, 0, MaxScrollY);
-        _scrollY = Math.Clamp(_scrollY, 0, MaxScrollY);
-        _scrollX = Math.Clamp(_scrollX, 0, MaxScrollX);
+        _targetY = MathX.Clamp(_targetY, 0, MaxScrollY);
+        _scrollY = MathX.Clamp(_scrollY, 0, MaxScrollY);
+        _scrollX = MathX.Clamp(_scrollX, 0, MaxScrollX);
     }
 
     void ScrollTo(float y, bool smooth = true)
     {
-        _targetY = Math.Clamp(y, 0, MaxScrollY);
+        _targetY = MathX.Clamp(y, 0, MaxScrollY);
         if (!smooth) _scrollY = _targetY;
         Animate();
         Invalidate();
@@ -443,7 +447,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     public void MoveSelection(int delta)
     {
         if (_rows.Count == 0) return;
-        SelectedIndex = _sel < 0 ? (delta > 0 ? 0 : _rows.Count - 1) : Math.Clamp(_sel + delta, 0, _rows.Count - 1);
+        SelectedIndex = _sel < 0 ? (delta > 0 ? 0 : _rows.Count - 1) : MathX.Clamp(_sel + delta, 0, _rows.Count - 1);
     }
 
     int PageRows => Math.Max(1, DataHeight / RowPx - 1);
@@ -465,7 +469,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     internal int FrozenCount => Frozen().count;
     internal int FrozenWidth => Frozen().width;
-    internal void SetScrollX(int x) { _scrollX = Math.Clamp(x, 0, MaxScrollX); Invalidate(); }
+    internal void SetScrollX(int x) { _scrollX = MathX.Clamp(x, 0, MaxScrollX); Invalidate(); }
 
     // Kolon x konumlarının tek kaynağı: sabit kolonlar 0'dan dizilir, kayanlar sabit alanın sağından başlayıp _scrollX kadar kayar.
     IEnumerable<(OndaGridColumn col, Rectangle r, bool frozen)> ColumnRectsEx(int top, int height)
@@ -632,7 +636,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (!AllowEdit || SelectedItem is not { } item) return false;
         var cols = VisCols;
         if (cols.Count == 0) return false;
-        _curCol = Math.Clamp(_curCol, 0, cols.Count - 1);
+        _curCol = MathX.Clamp(_curCol, 0, cols.Count - 1);
         var col = cols[_curCol];
         if (!IsEditable(col)) { System.Media.SystemSounds.Beep.Play(); return false; }
         if (col.Kind == OndaColumnKind.Check) { SetCellValue(item, col, !(GetValue(col, item) is true)); return true; }
@@ -713,7 +717,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         CellValidating?.Invoke(this, args);
         if (args.Cancel)
         {
-            if (!string.IsNullOrEmpty(args.Error)) OndaToast.Warning(args.Error);
+            if (!string.IsNullOrEmpty(args.Error)) OndaToast.Warning(args.Error!);
             return false;
         }
         try { col.Prop.SetValue(item, args.NewValue); }
@@ -750,7 +754,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         else if (t == typeof(short)) { ok = short.TryParse(num, ns, cul, out var v); value = v; }
         else if (t == typeof(DateTime)) { var d = OndaDatePicker.Parse(text); ok = d != null; value = d; }
         else if (t == typeof(bool)) value = Fold(text) is "evet" or "e" or "1" or "true" or "x";
-        else if (t.IsEnum) { ok = Enum.TryParse(t, text, true, out var v); value = v; }
+        else if (t.IsEnum) { ok = Compat.TryParseEnum(t, text, out var v); value = v; }
         else
         {
             try { value = col.Prop.Converter.ConvertFromString(null, cul, text); }
@@ -823,7 +827,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             }
             if (!wrap || IsEditable(cols[c])) break;
         }
-        _curCol = Math.Clamp(c, 0, cols.Count - 1);
+        _curCol = MathX.Clamp(c, 0, cols.Count - 1);
         EnsureColumnVisible(cols[_curCol]);
     }
 
@@ -857,7 +861,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         int lo = from < fn ? 0 : fn, hi = from < fn ? fn - 1 : vis.Count - 1;
         var col = ColumnAt(x);
         int t = col == null ? (x < 0 ? lo : hi) : vis.IndexOf(col);
-        return Math.Clamp(t, lo, Math.Max(lo, hi));
+        return MathX.Clamp(t, lo, Math.Max(lo, hi));
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
@@ -893,7 +897,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (_dragBar == 2)
         {
             var th = HThumb(); int track = Width - Dpi(8) - (VBar ? ScrollW : 0) - th.Width;
-            if (track > 0) { _scrollX = (int)Math.Clamp(_dragStartScroll + (e.X - _dragStart) * MaxScrollX / (float)track, 0, MaxScrollX); Invalidate(); }
+            if (track > 0) { _scrollX = (int)MathX.Clamp(_dragStartScroll + (e.X - _dragStart) * MaxScrollX / (float)track, 0, MaxScrollX); Invalidate(); }
             return;
         }
 
@@ -937,7 +941,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         {
             var th = HThumb();
             if (th.Contains(new Point(e.X, th.Y))) { _dragBar = 2; _dragStart = e.X; _dragStartScroll = _scrollX; }
-            else { _scrollX = Math.Clamp(_scrollX + (e.X < th.X ? -Width / 2 : Width / 2), 0, MaxScrollX); Invalidate(); }
+            else { _scrollX = MathX.Clamp(_scrollX + (e.X < th.X ? -Width / 2 : Width / 2), 0, MaxScrollX); Invalidate(); }
             return;
         }
 
@@ -1019,7 +1023,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         base.OnMouseWheel(e);
         EndFilterEdit();
         EndEdit();
-        if (ModifierKeys.HasFlag(Keys.Shift) && HBar) { _scrollX = Math.Clamp(_scrollX - e.Delta / 2, 0, MaxScrollX); Invalidate(); }
+        if (ModifierKeys.HasFlag(Keys.Shift) && HBar) { _scrollX = MathX.Clamp(_scrollX - e.Delta / 2, 0, MaxScrollX); Invalidate(); }
         else ScrollTo(_targetY - e.Delta / 120f * RowPx * 3);
     }
 
@@ -1306,7 +1310,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             case OndaColumnKind.Progress:
             {
                 double d = ToDouble(v) ?? 0;
-                double ratio = Math.Clamp(d / (col.ProgressMax <= 0 ? 100 : col.ProgressMax), 0, 1);
+                double ratio = MathX.Clamp(d / (col.ProgressMax <= 0 ? 100 : col.ProgressMax), 0, 1);
                 var color = col.ProgressColor?.Invoke(ratio) ?? c.Primary;
                 int textW = Dpi(44);
                 var bar = new RectangleF(cr.X + CellPad, cr.Y + cr.Height / 2f - Dpi(3), Math.Max(Dpi(10), cr.Width - CellPad * 2 - textW), Dpi(6));
@@ -1335,8 +1339,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 {
                     int idx = folded.IndexOf(w, StringComparison.Ordinal), len = w.Length;
                     if (idx < 0 || len == 0) continue;
-                    int pre = idx == 0 ? 0 : Gfx.Measure(text[..idx], font).Width;
-                    int mw = Gfx.Measure(text[..(idx + len)], font).Width - pre; // harf aralığını hesaba kat
+                    int pre = idx == 0 ? 0 : Gfx.Measure(text.Substring(0, idx), font).Width;
+                    int mw = Gfx.Measure(text.Substring(0, idx + len), font).Width - pre; // harf aralığını hesaba kat
                     Gfx.FillRound(g, ColorX.Alpha(c.Warning, OndaTheme.Mode == OndaThemeMode.Light ? 70 : 90), new RectangleF(startX + pre - Dpi(1), cr.Y + cr.Height / 2f - Dpi(10), mw + Dpi(2), Dpi(20)), Dpi(4f));
                 }
             }
@@ -1411,7 +1415,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             var tr = ColumnRect(vis[_dropIdx]);
             int lx = _dropIdx > from ? tr.Right : tr.Left;
             if (from >= FrozenCount) lx = Math.Max(lx, fw);
-            lx = Math.Clamp(lx, 1, Width - 2);
+            lx = MathX.Clamp(lx, 1, Width - 2);
             using var pen = new Pen(c.Primary, Dpi(2f));
             g.DrawLine(pen, lx, Dpi(2), lx, DataBottom);
         }
@@ -1454,6 +1458,12 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         return string.Join(", ", VisibleColumns.Select(c => GetText(c, row.Item!)).Where(s => s.Length > 0));
     }
 
+#if NETFRAMEWORK
+    string? IOndaAccessible.A11yDescription => null;
+    AccessibleStates IOndaAccessible.A11yState => AccessibleStates.None;
+    string? IOndaAccessible.A11yDefaultAction => null;
+    void IOndaAccessible.A11yDoDefaultAction() { }
+#endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.Table;
     string IOndaAccessible.A11yName => string.IsNullOrEmpty(AccessibleName) ? "Tablo" : AccessibleName;
     string? IOndaAccessible.A11yValue => OndaStrings.Format(OndaStrings.Current.RecordsFormat, _view.Count);

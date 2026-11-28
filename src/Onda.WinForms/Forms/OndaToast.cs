@@ -28,7 +28,7 @@ public static class OndaToast
     {
         var host = Form.ActiveForm;
         var wa = (host != null ? Screen.FromControl(host) : Screen.PrimaryScreen!).WorkingArea;
-        int y = wa.Bottom - OndaDpi.ScaleFor(16, Open.Count > 0 ? Open[^1].DeviceDpi : 96);
+        int y = wa.Bottom - OndaDpi.ScaleFor(16, Open.Count > 0 ? Open[Open.Count - 1].DeviceDpi : 96);
         for (int i = Open.Count - 1; i >= 0; i--)
         {
             var t = Open[i];

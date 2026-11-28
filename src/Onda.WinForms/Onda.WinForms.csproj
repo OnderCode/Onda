@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFrameworks>net8.0-windows;net10.0-windows</TargetFrameworks>
+    <TargetFrameworks>net48;net8.0-windows;net10.0-windows</TargetFrameworks>
     <UseWindowsForms>true</UseWindowsForms>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -17,6 +17,21 @@
     <Description>Modern, themeable, dependency-free component framework for WinForms: virtual grid with filter row and inline editing, smart inputs (TCKN/VKN/IBAN validation), date picker, lookup, side menu, toast, dark/light theme. Write ERP screens without the stock controls.</Description>
     <PackageTags>winforms;ui;controls;components;theme;dark-mode;grid;erp;turkish</PackageTags>
   </PropertyGroup>
+
+  <!-- .NET Framework 4.8: başvuru derlemeleri NuGet'ten gelir (makinede targeting pack gerekmez); örtük using'ler elle -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net48'">
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Using Include="System" />
+    <Using Include="System.Collections.Generic" />
+    <Using Include="System.Drawing" />
+    <Using Include="System.IO" />
+    <Using Include="System.Linq" />
+    <Using Include="System.Threading" />
+    <Using Include="System.Threading.Tasks" />
+    <Using Include="System.Windows.Forms" />
+  </ItemGroup>
 
   <!-- Testler iç yardımcıları (Fold, filtre çözümleyici) doğrudan deneyebilsin -->
   <ItemGroup>

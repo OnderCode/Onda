@@ -17,6 +17,17 @@ internal interface IOndaAccessible
 {
     AccessibleRole A11yRole { get; }
     string A11yName { get; }
+#if NETFRAMEWORK
+    // .NET Framework varsayılan arabirim üyelerini desteklemez: uygulayanlar hepsini yazar (bkz. #if NETFRAMEWORK blokları)
+    string? A11yValue { get; }
+    string? A11yDescription { get; }
+    AccessibleStates A11yState { get; }
+    string? A11yDefaultAction { get; }
+    void A11yDoDefaultAction();
+    int A11yChildCount { get; }
+    OndaA11yChild A11yChild(int index);
+    void A11yChildAction(int index);
+#else
     string? A11yValue => null;
     string? A11yDescription => null;
     AccessibleStates A11yState => AccessibleStates.None;
@@ -25,6 +36,7 @@ internal interface IOndaAccessible
     int A11yChildCount => 0;
     OndaA11yChild A11yChild(int index) => default;
     void A11yChildAction(int index) { }
+#endif
 }
 
 /// <summary>Kontrolün kendisi için genel erişilebilirlik nesnesi.</summary>

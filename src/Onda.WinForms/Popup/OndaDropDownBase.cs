@@ -32,7 +32,7 @@ internal sealed class OndaPopup : Form
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == 0x21) { m.Result = 3; return; } // WM_MOUSEACTIVATE → MA_NOACTIVATE
+        if (m.Msg == 0x21) { m.Result = (IntPtr)3; return; } // WM_MOUSEACTIVATE → MA_NOACTIVATE
         base.WndProc(ref m);
     }
 

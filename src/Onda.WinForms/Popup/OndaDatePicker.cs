@@ -108,9 +108,9 @@ public class OndaDatePicker : OndaDropDownBase
             if (parts.Length == 1 && s.All(char.IsDigit))
             {
                 if (s.Length <= 2) return new DateTime(today.Year, today.Month, int.Parse(s));
-                if (s.Length == 4) return new DateTime(today.Year, int.Parse(s[2..]), int.Parse(s[..2]));
-                if (s.Length == 6) return new DateTime(2000 + int.Parse(s[4..]), int.Parse(s[2..4]), int.Parse(s[..2]));
-                if (s.Length == 8) return new DateTime(int.Parse(s[4..]), int.Parse(s[2..4]), int.Parse(s[..2]));
+                if (s.Length == 4) return new DateTime(today.Year, int.Parse(s.Substring(2)), int.Parse(s.Substring(0, 2)));
+                if (s.Length == 6) return new DateTime(2000 + int.Parse(s.Substring(4)), int.Parse(s.Substring(2, 2)), int.Parse(s.Substring(0, 2)));
+                if (s.Length == 8) return new DateTime(int.Parse(s.Substring(4)), int.Parse(s.Substring(2, 2)), int.Parse(s.Substring(0, 2)));
                 return null;
             }
             if (parts.Length == 2 && parts.All(p => p.Length > 0 && p.All(char.IsDigit)))
@@ -240,7 +240,7 @@ public class OndaCalendar : OndaControl
         using (var bg = new SolidBrush(c.Surface)) g.FillRectangle(bg, ClientRectangle);
 
         string title = _month.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
-        title = char.ToUpper(title[0], CultureInfo.CurrentCulture) + title[1..];
+        title = char.ToUpper(title[0], CultureInfo.CurrentCulture) + title.Substring(1);
         Gfx.Text(g, title, OndaTheme.FontTitle, new Rectangle(Pad + Dpi(6), 0, Width - Dpi(100), HeaderH), c.Text);
         foreach (var (r, glyph, i) in new[] { (PrevRect, "", 0), (NextRect, "", 1) })
         {

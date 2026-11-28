@@ -333,6 +333,12 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
 
     protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
 
+#if NETFRAMEWORK
+    string? IOndaAccessible.A11yDescription => null;
+    int IOndaAccessible.A11yChildCount => 0;
+    OndaA11yChild IOndaAccessible.A11yChild(int i) => default;
+    void IOndaAccessible.A11yChildAction(int i) { }
+#endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.PushButton;
     string IOndaAccessible.A11yName => Text.Length > 0 ? Text : _action != OndaAction.None ? OndaActions.Get(_action).Text : "";
     string? IOndaAccessible.A11yValue => _badge.Length > 0 ? _badge : null;

@@ -58,12 +58,38 @@ public abstract class OndaInputBase : OndaControl
     /// <summary>İç TextBox: Name = başlık, Description = hata ya da ipucu.</summary>
     void SyncA11y()
     {
-        Input.AccessibleName = _label.Length > 0 ? _label : Input.PlaceholderText;
+        Input.AccessibleName = _label.Length > 0 ? _label : GetPlaceholder(Input);
         Input.AccessibleDescription = _error.Length > 0 ? _error : _helper;
+    }
+
+    static string GetPlaceholder(TextBox t)
+#if NETFRAMEWORK
+        => ((InputTextBox)t).Cue;
+#else
+        => t.PlaceholderText;
+#endif
+
+    static void SetPlaceholder(TextBox t, string value)
+    {
+#if NETFRAMEWORK
+        ((InputTextBox)t).SetCue(value);
+#else
+        t.PlaceholderText = value;
+#endif
     }
 
     sealed class InputTextBox : TextBox
     {
+#if NETFRAMEWORK
+        // .NET Framework'te PlaceholderText yok: Windows'un EM_SETCUEBANNER ipucu kullanılır
+        public string Cue { get; private set; } = "";
+        public void SetCue(string value) { Cue = value; ApplyCue(); }
+        void ApplyCue() { if (IsHandleCreated) SendMessage(Handle, 0x1501, (IntPtr)1, Cue); }
+        protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); ApplyCue(); }
+
+        [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+        static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
+#endif
         public Func<AccessibleStates>? ExtraState;
         protected override AccessibleObject CreateAccessibilityInstance() => new Acc(this);
 
@@ -79,7 +105,7 @@ public abstract class OndaInputBase : OndaControl
     public string Label { get => _label; set { _label = value ?? ""; Height = PreferredH; SyncA11y(); LayoutInput(); Invalidate(); } }
 
     [Category("Onda"), DefaultValue(""), Description("Kutu boşken görünen silik yazı.")]
-    public string Placeholder { get => Input.PlaceholderText; set { Input.PlaceholderText = value ?? ""; SyncA11y(); } }
+    public string Placeholder { get => GetPlaceholder(Input); set { SetPlaceholder(Input, value ?? ""); SyncA11y(); } }
 
     [Category("Onda"), DefaultValue(""), Description("Kutunun altındaki açıklama (hata yoksa görünür).")]
     public string HelperText { get => _helper; set { _helper = value ?? ""; SyncA11y(); Invalidate(); } }

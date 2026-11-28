@@ -74,7 +74,7 @@ public sealed class OndaToolbarItemCollection : Collection<OndaToolbarItem>
 
     protected override void InsertItem(int index, OndaToolbarItem item)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        if (item is null) throw new ArgumentNullException(nameof(item));
         base.InsertItem(index, item);
         item.Changed = _owner.ItemsChanged;
         _owner.ItemsChanged();
@@ -426,6 +426,13 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
 
     IEnumerable<OndaToolbarButton> Buttons => _items.OfType<OndaToolbarButton>();
 
+#if NETFRAMEWORK
+    string? IOndaAccessible.A11yValue => null;
+    string? IOndaAccessible.A11yDescription => null;
+    AccessibleStates IOndaAccessible.A11yState => AccessibleStates.None;
+    string? IOndaAccessible.A11yDefaultAction => null;
+    void IOndaAccessible.A11yDoDefaultAction() { }
+#endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.ToolBar;
     string IOndaAccessible.A11yName => "Araç çubuğu";
     int IOndaAccessible.A11yChildCount => Buttons.Count();

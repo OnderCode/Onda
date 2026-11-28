@@ -23,7 +23,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
     public string[] Items
     {
         get => _items;
-        set { _items = value ?? Array.Empty<string>(); _sel = Math.Clamp(_sel, 0, Math.Max(0, _items.Length - 1)); _pos = _sel; Invalidate(); }
+        set { _items = value ?? Array.Empty<string>(); _sel = MathX.Clamp(_sel, 0, Math.Max(0, _items.Length - 1)); _pos = _sel; Invalidate(); }
     }
 
     [Category("Onda"), DefaultValue(0)]
@@ -32,7 +32,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
         get => _sel;
         set
         {
-            int v = Math.Clamp(value, 0, Math.Max(0, _items.Length - 1));
+            int v = MathX.Clamp(value, 0, Math.Max(0, _items.Length - 1));
             if (v == _sel) return;
             _sel = v;
             if (IsHandleCreated && Visible) Animate(); else _pos = v;
@@ -54,7 +54,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
 
     float SegW => _items.Length == 0 ? Width : (Width - Dpi(8f)) / _items.Length;
 
-    int IndexAt(int x) => _items.Length == 0 ? -1 : Math.Clamp((int)((x - Dpi(4)) / SegW), 0, _items.Length - 1);
+    int IndexAt(int x) => _items.Length == 0 ? -1 : MathX.Clamp((int)((x - Dpi(4)) / SegW), 0, _items.Length - 1);
 
     protected override void OnMouseMove(MouseEventArgs e) { base.OnMouseMove(e); int h = IndexAt(e.X); if (h != _hover) { _hover = h; Invalidate(); } }
     protected override void OnMouseLeave(EventArgs e) { _hover = -1; base.OnMouseLeave(e); }
@@ -103,6 +103,12 @@ public class OndaSegmented : OndaControl, IOndaAccessible
 
     Rectangle SegRect(int i) { float w = SegW; return new Rectangle((int)(Dpi(4) + i * w), 0, (int)w, Height); }
 
+#if NETFRAMEWORK
+    string? IOndaAccessible.A11yDescription => null;
+    AccessibleStates IOndaAccessible.A11yState => AccessibleStates.None;
+    string? IOndaAccessible.A11yDefaultAction => null;
+    void IOndaAccessible.A11yDoDefaultAction() { }
+#endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.PageTabList;
     string IOndaAccessible.A11yName => AccessibleName ?? "";
     string? IOndaAccessible.A11yValue => SelectedText;

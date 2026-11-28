@@ -103,7 +103,7 @@ public sealed class OndaCommandPalette : IMessageFilter
                 .Select(x =>
                 {
                     var f = OndaText.Fold(x.c.Text);
-                    int rank = f.StartsWith(words[0], StringComparison.Ordinal) ? 0 : f.Contains(words[0], StringComparison.Ordinal) ? 1 : 2;
+                    int rank = f.StartsWith(words[0], StringComparison.Ordinal) ? 0 : f.IndexOf(words[0], StringComparison.Ordinal) >= 0 ? 1 : 2;
                     return (x.c, x.i, rank);
                 })
                 .OrderBy(x => groupOrder[x.c.Group ?? ""]).ThenBy(x => x.rank).ThenBy(x => x.i);
@@ -333,7 +333,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             }
             _contentH = y - Dpi(4);
             if (resetSelection) { _sel = 0; _scroll = 0; }
-            _sel = Math.Clamp(_sel, 0, Math.Max(0, _itemRows.Count - 1));
+            _sel = MathX.Clamp(_sel, 0, Math.Max(0, _itemRows.Count - 1));
             _hover = -1;
             ClampScroll();
             EnsureVisible();
@@ -343,7 +343,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             Invalidate();
         }
 
-        void ClampScroll() => _scroll = Math.Clamp(_scroll, 0, Math.Max(0, _contentH + Dpi(8) - ListH));
+        void ClampScroll() => _scroll = MathX.Clamp(_scroll, 0, Math.Max(0, _contentH + Dpi(8) - ListH));
 
         void EnsureVisible()
         {
@@ -524,6 +524,12 @@ public sealed class OndaCommandPalette : IMessageFilter
             A11yNotify(AccessibleEvents.Focus, _sel);
         }
 
+#if NETFRAMEWORK
+        string? IOndaAccessible.A11yDescription => null;
+        AccessibleStates IOndaAccessible.A11yState => AccessibleStates.None;
+        string? IOndaAccessible.A11yDefaultAction => null;
+        void IOndaAccessible.A11yDoDefaultAction() { }
+#endif
         AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.List;
         string IOndaAccessible.A11yName => _palette.Placeholder;
         string? IOndaAccessible.A11yValue => _itemRows.Count > 0 ? _rows[_itemRows[_sel]].Item!.Command.Text : null;

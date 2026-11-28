@@ -44,6 +44,13 @@ public abstract class OndaCheckableControl : OndaControl, IOndaAccessible
     /// <summary>Ekran okuyucudaki rol (CheckBox/Switch: CheckButton, Radio: RadioButton).</summary>
     protected virtual AccessibleRole A11yRole => AccessibleRole.CheckButton;
 
+#if NETFRAMEWORK
+    string? IOndaAccessible.A11yValue => null;
+    string? IOndaAccessible.A11yDescription => null;
+    int IOndaAccessible.A11yChildCount => 0;
+    OndaA11yChild IOndaAccessible.A11yChild(int i) => default;
+    void IOndaAccessible.A11yChildAction(int i) { }
+#endif
     AccessibleRole IOndaAccessible.A11yRole => A11yRole;
     string IOndaAccessible.A11yName => Text;
     AccessibleStates IOndaAccessible.A11yState => _checked ? AccessibleStates.Checked : AccessibleStates.None;

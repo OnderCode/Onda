@@ -31,7 +31,7 @@ WinForms is still where a huge amount of line-of-business software lives — but
 ## Install
 
 ```powershell
-dotnet add package Onda.WinForms   # WinForms (.NET 8 / .NET 10)
+dotnet add package Onda.WinForms   # WinForms (.NET Framework 4.8 / .NET 8 / .NET 10)
 dotnet add package Onda.Web        # Blazor
 ```
 
@@ -151,7 +151,7 @@ dotnet test tests/Onda.Tests
 dotnet run --project samples/Onda.Demo
 ```
 
-Requires the .NET 10 SDK (the library itself targets .NET 8 and .NET 10). Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
+Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 and .NET 10). Contributions are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
