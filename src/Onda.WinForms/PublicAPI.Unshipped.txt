@@ -1,1 +1,70 @@
 #nullable enable
+Onda.OndaNumericUpDown
+Onda.OndaNumericUpDown.AllowEmpty.get -> bool
+Onda.OndaNumericUpDown.AllowEmpty.set -> void
+Onda.OndaNumericUpDown.DecimalPlaces.get -> int
+Onda.OndaNumericUpDown.DecimalPlaces.set -> void
+Onda.OndaNumericUpDown.Increment.get -> decimal
+Onda.OndaNumericUpDown.Increment.set -> void
+Onda.OndaNumericUpDown.Maximum.get -> decimal
+Onda.OndaNumericUpDown.Maximum.set -> void
+Onda.OndaNumericUpDown.Minimum.get -> decimal
+Onda.OndaNumericUpDown.Minimum.set -> void
+Onda.OndaNumericUpDown.OndaNumericUpDown() -> void
+Onda.OndaNumericUpDown.ThousandsSeparator.get -> bool
+Onda.OndaNumericUpDown.ThousandsSeparator.set -> void
+Onda.OndaNumericUpDown.Value.get -> decimal?
+Onda.OndaNumericUpDown.Value.set -> void
+Onda.OndaNumericUpDown.ValueChanged -> System.EventHandler?
+Onda.OndaTimePicker
+Onda.OndaTimePicker.InvalidTimeText.get -> string!
+Onda.OndaTimePicker.InvalidTimeText.set -> void
+Onda.OndaTimePicker.ListStep.get -> int
+Onda.OndaTimePicker.ListStep.set -> void
+Onda.OndaTimePicker.MaxTime.get -> System.TimeSpan
+Onda.OndaTimePicker.MaxTime.set -> void
+Onda.OndaTimePicker.MinTime.get -> System.TimeSpan
+Onda.OndaTimePicker.MinTime.set -> void
+Onda.OndaTimePicker.MinuteStep.get -> int
+Onda.OndaTimePicker.MinuteStep.set -> void
+Onda.OndaTimePicker.NoMatchText.get -> string!
+Onda.OndaTimePicker.NoMatchText.set -> void
+Onda.OndaTimePicker.OndaTimePicker() -> void
+Onda.OndaTimePicker.ShowSeconds.get -> bool
+Onda.OndaTimePicker.ShowSeconds.set -> void
+Onda.OndaTimePicker.TimeRangeFormat.get -> string!
+Onda.OndaTimePicker.TimeRangeFormat.set -> void
+Onda.OndaTimePicker.Value.get -> System.TimeSpan?
+Onda.OndaTimePicker.Value.set -> void
+Onda.OndaTimePicker.ValueChanged -> System.EventHandler?
+override Onda.OndaNumericUpDown.A11yInputRole.get -> System.Windows.Forms.AccessibleRole
+override Onda.OndaNumericUpDown.Clear() -> void
+override Onda.OndaNumericUpDown.Dispose(bool disposing) -> void
+override Onda.OndaNumericUpDown.DropButtonWidth.get -> int
+override Onda.OndaNumericUpDown.OnEnabledChanged(System.EventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnInputEnter() -> void
+override Onda.OndaNumericUpDown.OnInputKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnInputKeyPress(System.Windows.Forms.KeyPressEventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnInputLeave() -> void
+override Onda.OndaNumericUpDown.OnInputMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnInputTextChanged() -> void
+override Onda.OndaNumericUpDown.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaNumericUpDown.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaTimePicker.Clear() -> void
+override Onda.OndaTimePicker.CreatePopupContent() -> System.Windows.Forms.Control!
+override Onda.OndaTimePicker.DropGlyph.get -> string!
+override Onda.OndaTimePicker.GetError(string! text) -> string?
+override Onda.OndaTimePicker.OnInputKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaTimePicker.OnInputKeyPress(System.Windows.Forms.KeyPressEventArgs! e) -> void
+override Onda.OndaTimePicker.OnInputLeave() -> void
+override Onda.OndaTimePicker.OnInputMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaTimePicker.OnInputTextChanged() -> void
+override Onda.OndaTimePicker.OnPopupKey(System.Windows.Forms.KeyEventArgs! e) -> bool
+override Onda.OndaTimePicker.OnPopupOpening() -> void
+override Onda.OndaTimePicker.OpenOnDownKey.get -> bool
+override Onda.OndaTimePicker.PopupSize.get -> System.Drawing.Size
+static Onda.OndaTimePicker.TryParse(string? text, out System.TimeSpan value) -> bool
