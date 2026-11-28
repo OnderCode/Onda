@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Onda;
@@ -21,6 +21,80 @@ public abstract class OndaInputBase : OndaControl
     string _label = "", _helper = "", _error = "", _suffix = "", _icon = "";
     bool _required, _compact, _showClear, _clearHover, _dropHover;
 
+    // Hareket: odak halkası, hata satırı girişi, "sallanma" (kendi zamanlayıcısı: türeyenlerin OnAnimate'ine bağlı değil)
+    readonly Tween _focusT = new(), _errT = new(), _shakeT = new();
+    System.Windows.Forms.Timer? _motionClock;
+    bool _hadError;
+
+    /// <summary>0..1 odak halkası değeri.</summary>
+    internal float FocusValue => _focusT.Value;
+    internal float ErrorValue => _errT.Value;
+    internal float ShakeOffset => _shakeT.Done ? 0f : OndaMotion.Shake(_shakeT.Value, Dpi(5f));
+
+    /// <summary>Kutuyu kısa süre yatay sallar (hatalı gönderimde dikkat çekmek için).</summary>
+    public void Shake()
+    {
+        if (!OndaMotion.On || !IsHandleCreated || !Visible) return;
+        _shakeT.Snap(0f);
+        _shakeT.To(1f, 300, OndaMotion.Linear);
+        StartMotion();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { _motionClock?.Dispose(); _motionClock = null; }
+        base.Dispose(disposing);
+    }
+
+    void StartMotion()
+    {
+        if (!IsHandleCreated) return;
+        _motionClock ??= NewClock();
+        if (!_motionClock.Enabled) _motionClock.Start();
+    }
+
+    System.Windows.Forms.Timer NewClock()
+    {
+        var t = new System.Windows.Forms.Timer { Interval = 15 };
+        t.Tick += (_, _) => StepMotion(OndaMotion.FrameMs);
+        return t;
+    }
+
+    /// <summary>Bir hareket karesi (zamanlayıcı çağırır; testler doğrudan çağırabilir).</summary>
+    internal void StepMotion(int ms)
+    {
+        if (IsDisposed) { _motionClock?.Stop(); return; }
+        SyncMotionTargets();
+        bool more = _focusT.Advance(ms);
+        more |= _errT.Advance(ms);
+        more |= _shakeT.Advance(ms);
+        Invalidate();
+        if (!more) _motionClock?.Stop();
+    }
+
+    /// <summary>Odak ve hata durumuna göre geçişlerin hedeflerini günceller.</summary>
+    internal void SyncMotionTargets()
+    {
+        float ft = IsActive ? 1f : 0f;
+        if (_focusT.Target != ft) _focusT.To(ft, 170, OndaMotion.EaseOut);
+        if (HasError != _hadError)
+        {
+            _hadError = HasError;
+            if (_hadError) { _errT.Snap(0f); _errT.To(1f, 190, OndaMotion.EaseOut); }
+            else _errT.Snap(0f);
+        }
+    }
+
+    Color Backdrop()
+    {
+        for (Control? p = Parent; p != null; p = p.Parent)
+        {
+            if (p is OndaCard) return C.Surface;
+            if (p.BackColor.A == 255) return p.BackColor;
+        }
+        return C.Background;
+    }
+
     /// <summary>Özel doğrulama. Hata varsa e.Error'a mesaj yazın.</summary>
     public event EventHandler<OndaValidateEventArgs>? ValidateValue;
 
@@ -37,8 +111,8 @@ public abstract class OndaInputBase : OndaControl
             OnTextChanged(EventArgs.Empty);
             if (_showClear) { LayoutInput(); Invalidate(); }
         };
-        Input.GotFocus += (_, _) => { OnInputEnter(); Invalidate(); };
-        Input.LostFocus += (_, _) => { OnInputLeave(); Invalidate(); };
+        Input.GotFocus += (_, _) => { OnInputEnter(); SyncMotionTargets(); StartMotion(); Invalidate(); };
+        Input.LostFocus += (_, _) => { OnInputLeave(); SyncMotionTargets(); StartMotion(); Invalidate(); };
         Input.KeyDown += (_, e) => { OnInputKeyDown(e); if (!e.Handled) OnKeyDown(e); };
         Input.KeyPress += (_, e) => OnInputKeyPress(e);
         Input.MouseWheel += (_, e) => OnInputMouseWheel(e);
@@ -144,7 +218,7 @@ public abstract class OndaInputBase : OndaControl
     public void FocusInput() { Input.Focus(); Input.SelectAll(); }
 
     /// <summary>Hata mesajını elle göstermek için (örn. sunucudan gelen hata).</summary>
-    public void SetError(string? message) { _error = message ?? ""; SyncA11y(); Invalidate(); }
+    public void SetError(string? message) { _error = message ?? ""; SyncA11y(); SyncMotionTargets(); StartMotion(); Invalidate(); }
 
     public virtual void Clear() { Input.Text = ""; _error = ""; SyncA11y(); Invalidate(); }
 
@@ -162,7 +236,10 @@ public abstract class OndaInputBase : OndaControl
         }
         _error = err;
         SyncA11y();
+        SyncMotionTargets();
+        StartMotion();
         Invalidate();
+        if (err.Length > 0 && _required && IsEmpty) Shake();
         return err.Length == 0;
     }
 
@@ -271,10 +348,22 @@ public abstract class OndaInputBase : OndaControl
 
     protected override void OnPaint(PaintEventArgs e)
     {
-        var g = e.Graphics;
+        SyncMotionTargets();
+        if (!_focusT.Done || !_errT.Done || !_shakeT.Done) StartMotion();
+        float dx = ShakeOffset;
+        if (Math.Abs(dx) < 0.01f) { PaintBody(e.Graphics); return; }
+        var st = e.Graphics.Save();
+        e.Graphics.TranslateTransform(dx, 0);
+        PaintBody(e.Graphics);
+        e.Graphics.Restore(st);
+    }
+
+    void PaintBody(Graphics g)
+    {
         g.Smooth();
         var c = C;
         bool active = IsActive;
+        float ft = _focusT.Value;
 
         if (_label.Length > 0)
         {
@@ -290,8 +379,14 @@ public abstract class OndaInputBase : OndaControl
         var box = new RectangleF(0, BoxTop, Width, BoxH);
         float rad = Dpi((float)OndaTheme.Radius);
         Gfx.FillRound(g, BoxFill, box, rad);
-        var border = HasError ? c.Danger : active ? c.Primary : ColorX.Blend(c.Border, c.BorderStrong, HoverT);
-        Gfx.DrawRound(g, border, box, rad, Dpi(active || HasError ? 1.6f : 1f));
+        var border = HasError ? c.Danger : ColorX.Blend(ColorX.Blend(c.Border, c.BorderStrong, HoverT), c.Primary, ft);
+        Gfx.DrawRound(g, border, box, rad, Dpi(HasError ? 1.6f : 1f + 0.6f * ft));
+        if (ft > 0.01f)
+        {
+            // odak halkası: kenarlığın hemen içinde yumuşakça büyüyen yarı saydam bant
+            var halo = RectangleF.Inflate(box, -Dpi(1.2f), -Dpi(1.2f));
+            Gfx.DrawRound(g, ColorX.Alpha(HasError ? c.Danger : c.Primary, (int)(60 * ft)), halo, Math.Max(1f, rad - Dpi(1.2f)), Dpi(3f * ft));
+        }
 
         if (_icon.Length > 0)
             Gfx.Text(g, _icon, OndaTheme.IconFont, new Rectangle(PadX - Dpi(4), BoxTop, IconW, BoxH), active ? c.Primary : c.TextMuted, Gfx.Center);
@@ -322,8 +417,15 @@ public abstract class OndaInputBase : OndaControl
             {
                 if (HasError)
                 {
-                    Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(1), BoxTop + BoxH, Dpi(14), HelpH), c.Danger, Gfx.Center);
-                    Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(18), BoxTop + BoxH, Width - Dpi(18), HelpH), c.Danger);
+                    // hata satırı aşağı kayarak + belirerek girer (kutunun altından çıkıyormuş gibi kırpılır)
+                    float et = _errT.Value;
+                    int ey = (int)Math.Round(-(1f - et) * Dpi(8f));
+                    var errColor = ColorX.Blend(Backdrop(), c.Danger, et);
+                    var saved = g.Save();
+                    g.SetClip(new Rectangle(0, BoxTop + BoxH, Width, HelpH));
+                    Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(1), BoxTop + BoxH + ey, Dpi(14), HelpH), errColor, Gfx.Center);
+                    Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(18), BoxTop + BoxH + ey, Width - Dpi(18), HelpH), errColor);
+                    g.Restore(saved);
                 }
                 else Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(2), BoxTop + BoxH, Width - Dpi(2), HelpH), c.TextMuted);
             }

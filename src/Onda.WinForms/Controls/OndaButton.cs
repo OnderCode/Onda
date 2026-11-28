@@ -176,11 +176,16 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         base.OnClick(e);
     }
 
+    readonly Tween _press = new();
+
     protected override void OnMouseDown(MouseEventArgs e)
     {
         if (e.Button == MouseButtons.Left && !_busy) { _ripplePt = e.Location; _rippleT = 0f; Animate(); }
         base.OnMouseDown(e);
+        Animate();
     }
+
+    protected override void OnMouseUp(MouseEventArgs e) { base.OnMouseUp(e); Animate(); }
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
@@ -191,6 +196,9 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
     protected override bool OnAnimate()
     {
         bool more = false;
+        float pt = IsPressed && Enabled ? 1f : 0f;
+        if (_press.Target != pt) _press.To(pt, pt > 0 ? 80 : 160, OndaMotion.EaseOut);
+        if (_press.Advance()) more = true;
         if (_rippleT < 1f) { _rippleT = Math.Min(1f, _rippleT + 0.045f); more = true; }
         if (_busy) { _spin = (_spin + 9) % 360; more = true; }
         return more;
@@ -258,6 +266,8 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         g.Smooth();
         var (bg, fg, border) = Colors();
         var rect = new RectangleF(0, 0, Width, Height);
+        // basılıyken zemin hafifçe içeri çekilir (içe basma hissi)
+        if (_press.Value > 0.01f) rect = RectangleF.Inflate(rect, -Dpi(1.25f) * _press.Value, -Dpi(1.25f) * _press.Value);
         float rad = Radius;
         using var path = Gfx.Round(rect, rad);
 
