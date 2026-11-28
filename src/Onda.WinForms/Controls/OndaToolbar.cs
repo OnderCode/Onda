@@ -434,7 +434,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
     void IOndaAccessible.A11yDoDefaultAction() { }
 #endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.ToolBar;
-    string IOndaAccessible.A11yName => "Araç çubuğu";
+    string IOndaAccessible.A11yName => OndaStrings.Current.A11yToolbar;
     int IOndaAccessible.A11yChildCount => Buttons.Count();
 
     OndaA11yChild IOndaAccessible.A11yChild(int i)
@@ -445,7 +445,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         string name = b.Text.Length > 0 ? b.Text : b.Hint;
         var st = b.Enabled ? AccessibleStates.Focusable : AccessibleStates.Unavailable;
         if (b.DropDownItems.Count > 0) st |= AccessibleStates.HasPopup;
-        return new(name, AccessibleRole.PushButton, st, rect, null, b.Enabled ? "Tıkla" : null);
+        return new(name, AccessibleRole.PushButton, st, rect, null, b.Enabled ? OndaStrings.Current.ActionClick : null);
     }
 
     void IOndaAccessible.A11yChildAction(int i) => PerformClick(Buttons.ElementAt(i));

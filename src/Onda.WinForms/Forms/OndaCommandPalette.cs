@@ -543,7 +543,7 @@ public sealed class OndaCommandPalette : IMessageFilter
             var bounds = new Rectangle(Dpi(8), ListRect.Top + r.Y - _scroll, Width - Dpi(16), r.H);
             return new(name, AccessibleRole.ListItem,
                 AccessibleStates.Selectable | AccessibleStates.Focusable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
-                bounds, null, "Çalıştır");
+                bounds, null, OndaStrings.Current.ActionRun);
         }
 
         void IOndaAccessible.A11yChildAction(int i) { if (i >= 0 && i < _itemRows.Count) { _sel = i; Choose(); } }

@@ -724,7 +724,7 @@ public class OndaTreeView : OndaControl, IOndaAccessible
     void IOndaAccessible.A11yDoDefaultAction() { }
 #endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.Outline;
-    string IOndaAccessible.A11yName => "Ağaç";
+    string IOndaAccessible.A11yName => OndaStrings.Current.A11yTree;
     string? IOndaAccessible.A11yValue => _selected?.Text;
     int IOndaAccessible.A11yChildCount { get { Rebuild(); return _rows.Count; } }
 
@@ -741,7 +741,7 @@ public class OndaTreeView : OndaControl, IOndaAccessible
         string name = n.Badge.Length > 0 ? n.Text + ", " + n.Badge : n.Text;
         var rect = new Rectangle(0, (int)(i * _rowH - _scrollY), ViewW, _rowH);
         // MSAA: Outline öğesinin Value'su düzeyidir (1 tabanlı)
-        string action = parent && _visibleSet == null ? (n.Expanded ? "Daralt" : "Genişlet") : "Seç";
+        string action = parent && _visibleSet == null ? (n.Expanded ? OndaStrings.Current.ActionCollapse : OndaStrings.Current.ActionExpand) : OndaStrings.Current.ActionSelect;
         return new(name, AccessibleRole.OutlineItem, st, rect, (depth + 1).ToString(), action);
     }
 

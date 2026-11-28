@@ -115,6 +115,6 @@ public class OndaSegmented : OndaControl, IOndaAccessible
     int IOndaAccessible.A11yChildCount => _items.Length;
     OndaA11yChild IOndaAccessible.A11yChild(int i) => new(_items[i], AccessibleRole.PageTab,
         AccessibleStates.Selectable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
-        SegRect(i), null, "Seç");
+        SegRect(i), null, OndaStrings.Current.ActionSelect);
     void IOndaAccessible.A11yChildAction(int i) => SelectedIndex = i;
 }

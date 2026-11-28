@@ -243,7 +243,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
     void IOndaAccessible.A11yDoDefaultAction() { }
 #endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.List;
-    string IOndaAccessible.A11yName => string.IsNullOrEmpty(Title) ? "Menü" : Title;
+    string IOndaAccessible.A11yName => string.IsNullOrEmpty(Title) ? OndaStrings.Current.A11yMenu : Title;
     string? IOndaAccessible.A11yValue => _selected?.Text;
     AccessibleStates IOndaAccessible.A11yState => _collapsed ? AccessibleStates.Collapsed : AccessibleStates.Expanded;
     int IOndaAccessible.A11yChildCount => Items.Count;
@@ -257,7 +257,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         string name = string.IsNullOrEmpty(it.Badge) ? it.Text : it.Text + ", " + it.Badge;
         return new(name, AccessibleRole.ListItem,
             AccessibleStates.Selectable | AccessibleStates.Focusable | (sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
-            bounds, null, "Aç");
+            bounds, null, OndaStrings.Current.ActionOpen);
     }
 
     void IOndaAccessible.A11yChildAction(int i) { if (i >= 0 && i < Items.Count) SelectedItem = Items[i]; }

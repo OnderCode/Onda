@@ -1465,7 +1465,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     void IOndaAccessible.A11yDoDefaultAction() { }
 #endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.Table;
-    string IOndaAccessible.A11yName => string.IsNullOrEmpty(AccessibleName) ? "Tablo" : AccessibleName;
+    string IOndaAccessible.A11yName => string.IsNullOrEmpty(AccessibleName) ? OndaStrings.Current.A11yTable : AccessibleName;
     string? IOndaAccessible.A11yValue => OndaStrings.Format(OndaStrings.Current.RecordsFormat, _view.Count);
     int IOndaAccessible.A11yChildCount => _rows.Count;
 
@@ -1476,7 +1476,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         var bounds = new Rectangle(0, DataTop + i * RowPx - (int)_scrollY, Width, RowPx);
         bool group = _rows[i].Group != null;
         if (group) st |= _rows[i].Group!.Collapsed ? AccessibleStates.Collapsed : AccessibleStates.Expanded;
-        return new(RowAccessibleName(i), AccessibleRole.Row, st, bounds, null, group ? "Aç/kapat" : "Seç");
+        return new(RowAccessibleName(i), AccessibleRole.Row, st, bounds, null, group ? OndaStrings.Current.ActionToggle : OndaStrings.Current.ActionSelect);
     }
 
     void IOndaAccessible.A11yChildAction(int i)

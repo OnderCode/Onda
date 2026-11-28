@@ -87,6 +87,11 @@ public sealed class OndaStrings
         CollapseMenu = "Collapse menu",
         ExpandMenu = "Expand menu",
         ToggleTheme = "Light / dark theme",
+
+        StepAnnouncementFormat = "Step {0} of {1}: {2}",
+        ActionClick = "Click", ActionSelect = "Select", ActionOpen = "Open", ActionExpand = "Expand",
+        ActionCollapse = "Collapse", ActionRun = "Run", ActionToggle = "Expand/collapse",
+        A11yMenu = "Menu", A11yTabs = "Tabs", A11yToolbar = "Toolbar", A11yTree = "Tree", A11yTable = "Table",
     };
 
     /// <summary>Kopyayı değiştirip döner: <c>OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat")</c>.</summary>
@@ -200,6 +205,34 @@ public sealed class OndaStrings
     public string CollapseMenu { get; set; } = "Menüyü daralt";
     public string ExpandMenu { get; set; } = "Menüyü genişlet";
     public string ToggleTheme { get; set; } = "Açık / koyu tema";
+
+    // ---------------- Sihirbaz ve erişilebilirlik ----------------
+    /// <summary>Ekran okuyucunun okuduğu adım metni: {0} sıra, {1} toplam, {2} adım adı.</summary>
+    public string StepAnnouncementFormat { get; set; } = "Adım {0} / {1}: {2}";
+    /// <summary>Erişilebilirlik varsayılan eylem adı: tıklama.</summary>
+    public string ActionClick { get; set; } = "Tıkla";
+    /// <summary>Erişilebilirlik varsayılan eylem adı: seçme.</summary>
+    public string ActionSelect { get; set; } = "Seç";
+    /// <summary>Erişilebilirlik varsayılan eylem adı: açma.</summary>
+    public string ActionOpen { get; set; } = "Aç";
+    /// <summary>Erişilebilirlik varsayılan eylem adı: genişletme.</summary>
+    public string ActionExpand { get; set; } = "Genişlet";
+    /// <summary>Erişilebilirlik varsayılan eylem adı: daraltma.</summary>
+    public string ActionCollapse { get; set; } = "Daralt";
+    /// <summary>Erişilebilirlik varsayılan eylem adı: çalıştırma.</summary>
+    public string ActionRun { get; set; } = "Çalıştır";
+    /// <summary>Erişilebilirlik varsayılan eylem adı: grubu aç/kapat.</summary>
+    public string ActionToggle { get; set; } = "Aç/kapat";
+    /// <summary>Başlığı olmayan menünün erişilebilirlik adı.</summary>
+    public string A11yMenu { get; set; } = "Menü";
+    /// <summary>Sekme kontrolünün erişilebilirlik adı.</summary>
+    public string A11yTabs { get; set; } = "Sekmeler";
+    /// <summary>Araç çubuğunun erişilebilirlik adı.</summary>
+    public string A11yToolbar { get; set; } = "Araç çubuğu";
+    /// <summary>Ağaç görünümünün erişilebilirlik adı.</summary>
+    public string A11yTree { get; set; } = "Ağaç";
+    /// <summary>Adı verilmemiş tablonun erişilebilirlik adı.</summary>
+    public string A11yTable { get; set; } = "Tablo";
 
     /// <summary>Biçim metnini o anki kültürle doldurur.</summary>
     public static string Format(string format, params object?[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args);

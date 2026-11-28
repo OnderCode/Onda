@@ -115,7 +115,8 @@ public class OndaWizard : OndaPanel
 
     /// <summary>Ekran okuyucunun okuduğu adım metni: {0} sıra, {1} toplam, {2} adım adı.</summary>
     [Category("Onda"), DefaultValue("Adım {0} / {1}: {2}")]
-    public string StepAnnouncementFormat { get; set; } = "Adım {0} / {1}: {2}";
+    public string StepAnnouncementFormat { get => _stepFormat ?? OndaStrings.Current.StepAnnouncementFormat; set => _stepFormat = value; }
+    string? _stepFormat;
 
     /// <summary>"Adım 2 / 3: İletişim" biçiminde geçerli adım metni.</summary>
     internal string StepAnnouncement => CurrentStep is { } s

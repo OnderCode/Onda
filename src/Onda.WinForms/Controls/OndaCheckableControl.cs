@@ -54,7 +54,7 @@ public abstract class OndaCheckableControl : OndaControl, IOndaAccessible
     AccessibleRole IOndaAccessible.A11yRole => A11yRole;
     string IOndaAccessible.A11yName => Text;
     AccessibleStates IOndaAccessible.A11yState => _checked ? AccessibleStates.Checked : AccessibleStates.None;
-    string? IOndaAccessible.A11yDefaultAction => _checked && A11yRole == AccessibleRole.CheckButton ? "Kapat" : "Seç";
+    string? IOndaAccessible.A11yDefaultAction => _checked && A11yRole == AccessibleRole.CheckButton ? OndaStrings.Current.Close : OndaStrings.Current.ActionSelect;
     void IOndaAccessible.A11yDoDefaultAction() { if (Enabled) Toggle(); }
 
     /// <summary>Tıklamada ne olacağı (varsayılan: tersine çevir).</summary>

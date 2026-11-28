@@ -343,6 +343,6 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
     string IOndaAccessible.A11yName => Text.Length > 0 ? Text : _action != OndaAction.None ? OndaActions.Get(_action).Text : "";
     string? IOndaAccessible.A11yValue => _badge.Length > 0 ? _badge : null;
     AccessibleStates IOndaAccessible.A11yState => _busy ? AccessibleStates.Busy : AccessibleStates.None;
-    string? IOndaAccessible.A11yDefaultAction => "Tıkla";
+    string? IOndaAccessible.A11yDefaultAction => OndaStrings.Current.ActionClick;
     void IOndaAccessible.A11yDoDefaultAction() => PerformClick();
 }

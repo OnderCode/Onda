@@ -473,7 +473,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
     void IOndaAccessible.A11yDoDefaultAction() { }
 #endif
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.PageTabList;
-    string IOndaAccessible.A11yName => "Sekmeler";
+    string IOndaAccessible.A11yName => OndaStrings.Current.A11yTabs;
     string? IOndaAccessible.A11yValue => SelectedTab?.Text;
     int IOndaAccessible.A11yChildCount => _pages.Count;
 
@@ -484,7 +484,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
         string name = p.Badge.Length > 0 ? p.Text + ", " + p.Badge : p.Text;
         return new(name, AccessibleRole.PageTab,
             AccessibleStates.Selectable | AccessibleStates.Focusable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
-            r, null, "Seç");
+            r, null, OndaStrings.Current.ActionSelect);
     }
 
     void IOndaAccessible.A11yChildAction(int i) => SelectedIndex = i;
