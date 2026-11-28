@@ -58,3 +58,43 @@ static Onda.OndaTooltip.Hide() -> void
 static Onda.OndaTooltip.Remove(System.Windows.Forms.Control! control) -> void
 static Onda.OndaTooltip.Set(System.Windows.Forms.Control! control, string! text, string? title = null, string? shortcut = null) -> void
 static Onda.OndaTooltip.Show(System.Windows.Forms.Control! owner, System.Drawing.Rectangle area, string! text, string? title = null, int delayMs = 500, string? shortcut = null, Onda.OndaTooltipPlacement placement = Onda.OndaTooltipPlacement.Auto) -> void
+Onda.OndaTabs.AllowTabReorder.get -> bool
+Onda.OndaTabs.AllowTabReorder.set -> void
+Onda.OndaTabs.TabsReordered -> System.EventHandler<Onda.OndaTabsReorderedEventArgs!>?
+Onda.OndaTabs.MoveTab(int oldIndex, int newIndex) -> bool
+override Onda.OndaTabs.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaTabs.OnLostFocus(System.EventArgs! e) -> void
+Onda.OndaTabsReorderedEventArgs
+Onda.OndaTabsReorderedEventArgs.OndaTabsReorderedEventArgs(int oldIndex, int newIndex, Onda.OndaTabPage! page) -> void
+Onda.OndaTabsReorderedEventArgs.OldIndex.get -> int
+Onda.OndaTabsReorderedEventArgs.NewIndex.get -> int
+Onda.OndaTabsReorderedEventArgs.Page.get -> Onda.OndaTabPage!
+Onda.OndaTreeDropPosition
+Onda.OndaTreeDropPosition.After = 1 -> Onda.OndaTreeDropPosition
+Onda.OndaTreeDropPosition.Before = 0 -> Onda.OndaTreeDropPosition
+Onda.OndaTreeDropPosition.Inside = 2 -> Onda.OndaTreeDropPosition
+Onda.OndaTreeNode.AllowDrag.get -> bool
+Onda.OndaTreeNode.AllowDrag.set -> void
+Onda.OndaTreeNode.AllowDrop.get -> bool
+Onda.OndaTreeNode.AllowDrop.set -> void
+Onda.OndaTreeNodeDragEventArgs
+Onda.OndaTreeNodeDragEventArgs.Node.get -> Onda.OndaTreeNode!
+Onda.OndaTreeNodeDragEventArgs.OndaTreeNodeDragEventArgs(Onda.OndaTreeNode! node, Onda.OndaTreeNode! target, Onda.OndaTreeDropPosition position) -> void
+Onda.OndaTreeNodeDragEventArgs.Position.get -> Onda.OndaTreeDropPosition
+Onda.OndaTreeNodeDragEventArgs.Target.get -> Onda.OndaTreeNode!
+Onda.OndaTreeNodeDropEventArgs
+Onda.OndaTreeNodeDropEventArgs.NewIndex.get -> int
+Onda.OndaTreeNodeDropEventArgs.NewParent.get -> Onda.OndaTreeNode?
+Onda.OndaTreeNodeDropEventArgs.Node.get -> Onda.OndaTreeNode!
+Onda.OndaTreeNodeDropEventArgs.OldIndex.get -> int
+Onda.OndaTreeNodeDropEventArgs.OldParent.get -> Onda.OndaTreeNode?
+Onda.OndaTreeNodeDropEventArgs.OndaTreeNodeDropEventArgs(Onda.OndaTreeNode! node, Onda.OndaTreeNode! target, Onda.OndaTreeDropPosition position, Onda.OndaTreeNode? oldParent, int oldIndex, Onda.OndaTreeNode? newParent, int newIndex) -> void
+Onda.OndaTreeNodeDropEventArgs.Position.get -> Onda.OndaTreeDropPosition
+Onda.OndaTreeNodeDropEventArgs.Target.get -> Onda.OndaTreeNode!
+Onda.OndaTreeView.AllowNodeDrag.get -> bool
+Onda.OndaTreeView.AllowNodeDrag.set -> void
+Onda.OndaTreeView.NodeDragging -> System.EventHandler<Onda.OndaTreeNodeDragEventArgs!>?
+Onda.OndaTreeView.NodeDropped -> System.EventHandler<Onda.OndaTreeNodeDropEventArgs!>?
+override Onda.OndaTreeView.Dispose(bool disposing) -> void
+override Onda.OndaTreeView.OnLostFocus(System.EventArgs! e) -> void
+override Onda.OndaTreeView.ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData) -> bool

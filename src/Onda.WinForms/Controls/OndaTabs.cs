@@ -80,6 +80,23 @@ public sealed class OndaTabPageCollection : Collection<OndaTabPage>
         RemoveAt(index);
         Insert(index, item);
     }
+
+    /// <summary>Sayfayı denetimden çıkarmadan listede taşır (yalnız sıra değişir).</summary>
+    internal void Move(int from, int to)
+    {
+        var p = Items[from];
+        Items.RemoveAt(from);
+        Items.Insert(to, p);
+    }
+}
+
+/// <summary>Sekme sırası değişince: eski/yeni indeks ve taşınan sayfa.</summary>
+public class OndaTabsReorderedEventArgs : EventArgs
+{
+    public OndaTabsReorderedEventArgs(int oldIndex, int newIndex, OndaTabPage page) { OldIndex = oldIndex; NewIndex = newIndex; Page = page; }
+    public int OldIndex { get; }
+    public int NewIndex { get; }
+    public OndaTabPage Page { get; }
 }
 
 /// <summary>
@@ -102,6 +119,33 @@ public class OndaTabs : OndaControl, IOndaAccessible
     Rectangle[]? _rects;
     int _total;
     int _arrowHover; // -1 sol, 1 sağ, 0 yok
+
+    // Sürükleme: _drag eşiği aşılmış sürüklemeyi, _pressIdx basılı ama henüz eşiği aşmamış sekmeyi tutar
+    sealed class TabDrag
+    {
+        public int Index, Drop, MouseX, StartTick;
+        public float Grab, Left;
+        public Bitmap? Ghost;
+    }
+    TabDrag? _drag;
+    int _pressIdx = -1, _pressX;
+    float[]? _off, _offT; // her sekmenin yerleşim konumundan görsel sapması (FLIP) ve hedefi
+    OndaTabPage? _settlePage; Bitmap? _settleBmp;
+    float _settleFrom, _settleLift;
+    int _settleStart;
+    bool _allowReorder = true;
+    const int SettleMs = 170;
+
+    /// <summary>Sekmelerin yerini fareyle (ya da Ctrl+Shift+←/→ ile) değiştirmeye izin verir.</summary>
+    [Category("Onda"), DefaultValue(true)]
+    public bool AllowTabReorder
+    {
+        get => _allowReorder;
+        set { _allowReorder = value; if (!value) DragEnd(false); }
+    }
+
+    /// <summary>Sekme sırası değişti (sürükleme, klavye ya da <see cref="MoveTab"/>).</summary>
+    public event EventHandler<OndaTabsReorderedEventArgs>? TabsReordered;
 
     /// <summary>Seçili sekme değişince.</summary>
     public event EventHandler? SelectedIndexChanged;
@@ -159,6 +203,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
         p.Visible = false;
         Controls.Add(p);
         if (_sel >= index && _sel >= 0) _sel++;
+        ResetDrag();
         _rects = null;
         if (_sel < 0) { _sel = 0; SnapUnderline(); SelectedIndexChanged?.Invoke(this, EventArgs.Empty); }
         ApplyVisibility();
@@ -169,6 +214,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
     internal void PageRemoved(int index, OndaTabPage p)
     {
         Controls.Remove(p);
+        ResetDrag();
         _rects = null;
         bool changed = false;
         if (_pages.Count == 0) { changed = _sel != -1; _sel = -1; }
@@ -299,7 +345,287 @@ public class OndaTabs : OndaControl, IOndaAccessible
                 else more = true;
             }
         }
+        // FLIP: sekmeler eski yerinden yeni yerine yumuşakça kayar (alt çizgiyle aynı oran, senkron)
+        if (_off != null && _offT != null && _off.Length == _offT.Length)
+            for (int i = 0; i < _off.Length; i++)
+            {
+                float d = _offT[i] - _off[i];
+                if (Math.Abs(d) < 0.5f) _off[i] = _offT[i];
+                else { _off[i] += d * 0.3f; more = true; }
+            }
+        if (_drag != null)
+        {
+            if (DragLift(_drag) < 1f) more = true;
+            if (EdgeScroll()) more = true;
+        }
+        if (_settlePage != null)
+        {
+            if (Environment.TickCount - _settleStart >= SettleMs) EndSettle(); else more = true;
+        }
         return more;
+    }
+
+    // ---------------- Sekme sürükleme ----------------
+
+    /// <summary>Sürükleme sürüyor mu (eşik aşıldı)?</summary>
+    internal bool IsDragging => _drag != null;
+    /// <summary>Sürüklenen sekmenin şu an bırakılacağı indeks.</summary>
+    internal int DragDropIndex => _drag?.Drop ?? -1;
+
+    /// <summary>
+    /// Sürüklenen sekmenin sol kenarına göre yeni indeks: sürüklenenin merkezi, diğer sekmelerin (özgün yerleşimdeki)
+    /// merkezlerinden kaçını geçti. Saf hesap, testlenebilir.
+    /// </summary>
+    internal static int DropIndexFor(Rectangle[] rects, int dragged, float draggedLeft)
+    {
+        float center = draggedLeft + rects[dragged].Width / 2f;
+        int n = 0;
+        for (int i = 0; i < rects.Length; i++)
+            if (i != dragged && rects[i].X + rects[i].Width / 2f < center) n++;
+        return n;
+    }
+
+    /// <summary>Sürüklenen <paramref name="dragged"/> sekmesi <paramref name="drop"/> sırasına konunca her sekmenin sol x'i.</summary>
+    internal static int[] SlotPositions(int[] widths, int dragged, int drop, int startX, int gap)
+    {
+        var order = new List<int>();
+        for (int i = 0; i < widths.Length; i++) if (i != dragged) order.Add(i);
+        order.Insert(MathX.Clamp(drop, 0, order.Count), dragged);
+        var pos = new int[widths.Length];
+        int x = startX;
+        foreach (int i in order) { pos[i] = x; x += widths[i] + gap; }
+        return pos;
+    }
+
+    float DragLift(TabDrag d) => Animator.EaseOut((Environment.TickCount - d.StartTick) / 150f);
+
+    void EnsureOff()
+    {
+        if (_off == null || _offT == null || _off.Length != _pages.Count)
+        {
+            _off = new float[_pages.Count];
+            _offT = new float[_pages.Count];
+        }
+    }
+
+    float Off(int i) => _off != null && (uint)i < (uint)_off.Length ? _off[i] : 0f;
+
+    /// <summary>Animasyon başlatır; tutamaç yoksa (testler) animasyonları bir adımda bitirir.</summary>
+    void Kick()
+    {
+        if (IsHandleCreated) { Animate(); return; }
+        if (_off != null && _offT != null) Array.Copy(_offT, _off, Math.Min(_off.Length, _offT.Length));
+        if (_settlePage != null) EndSettle();
+    }
+
+    void InvalidateStrip() => Invalidate(new Rectangle(0, 0, Width, StripH));
+
+    void ResetDrag()
+    {
+        _drag?.Ghost?.Dispose();
+        _drag = null;
+        _pressIdx = -1;
+        _off = _offT = null;
+        EndSettle();
+    }
+
+    void EndSettle()
+    {
+        _settleBmp?.Dispose();
+        _settleBmp = null;
+        bool wasSel = _settlePage != null && ReferenceEquals(_settlePage, SelectedTab);
+        _settlePage = null;
+        if (wasSel) SnapUnderline();
+        InvalidateStrip();
+    }
+
+    /// <summary>Sekme sürüklemeyi başlatır (fare eşiği aştıktan sonra). İzin yoksa false.</summary>
+    internal bool DragBegin(int index, int mouseX)
+    {
+        if (!_allowReorder || _pages.Count < 2 || index < 0 || index >= _pages.Count || _drag != null) return false;
+        EndSettle();
+        var rs = Rects();
+        _drag = new TabDrag
+        {
+            Index = index, Drop = index, MouseX = mouseX, StartTick = Environment.TickCount,
+            Grab = mouseX + _scroll - rs[index].X, Left = rs[index].X,
+        };
+        _drag.Ghost = MakeGhost(index);
+        _hover = -1; _hoverClose = -1;
+        EnsureOff();
+        UpdateDrag();
+        SetDragTargets();
+        Kick();
+        return true;
+    }
+
+    /// <summary>Fare konumu (denetim koordinatı) değişti.</summary>
+    internal void DragMove(int mouseX)
+    {
+        if (_drag == null) return;
+        _drag.MouseX = mouseX;
+        UpdateDrag();
+        if (mouseX < Dpi(36) || mouseX > ViewW - Dpi(36)) Kick();
+    }
+
+    void UpdateDrag()
+    {
+        var d = _drag;
+        if (d == null) return;
+        var rs = Rects();
+        if (d.Index >= rs.Length) return;
+        int w = rs[d.Index].Width;
+        float left = d.MouseX + _scroll - d.Grab;
+        d.Left = MathX.Clamp(left, Dpi(4), Math.Max(Dpi(4), _total - Dpi(2) - w));
+        int drop = DropIndexFor(rs, d.Index, d.Left);
+        if (drop != d.Drop) { d.Drop = drop; SetDragTargets(); Kick(); }
+        InvalidateStrip();
+    }
+
+    void SetDragTargets()
+    {
+        var d = _drag;
+        if (d == null) return;
+        var rs = Rects();
+        EnsureOff();
+        var widths = new int[rs.Length];
+        for (int i = 0; i < rs.Length; i++) widths[i] = rs[i].Width;
+        var pos = SlotPositions(widths, d.Index, d.Drop, Dpi(4), Gap);
+        for (int i = 0; i < rs.Length; i++) _offT![i] = pos[i] - rs[i].X;
+    }
+
+    bool EdgeScroll()
+    {
+        var d = _drag;
+        if (d == null || !Overflows) return false;
+        int zone = Dpi(36), view = ViewW, max = Dpi(16), v = 0;
+        if (d.MouseX < zone) v = -(int)Math.Ceiling((zone - Math.Max(0, d.MouseX)) / (float)zone * max);
+        else if (d.MouseX > view - zone) v = (int)Math.Ceiling((Math.Min(zone, d.MouseX - (view - zone))) / (float)zone * max);
+        if (v == 0) return false;
+        int before = _scroll;
+        _scroll += v;
+        ClampScroll();
+        if (_scroll == before) return false;
+        UpdateDrag();
+        return true;
+    }
+
+    /// <summary>Sürüklemeyi bitirir: commit true ise bırakılan yere taşır, false ise (Esc) geri kayar.</summary>
+    internal void DragEnd(bool commit)
+    {
+        var d = _drag;
+        _pressIdx = -1;
+        if (d == null) return;
+        _drag = null;
+        var page = _pages[d.Index];
+        int to = commit ? d.Drop : d.Index;
+        _settleBmp?.Dispose();
+        _settleBmp = d.Ghost;
+        _settlePage = page;
+        _settleFrom = d.Left;
+        _settleLift = DragLift(d);
+        _settleStart = Environment.TickCount;
+        if (to != d.Index) MoveCore(d.Index, to);
+        else if (_offT != null) Array.Clear(_offT, 0, _offT.Length);
+        Cursor = Cursors.Default;
+        Kick();
+        InvalidateStrip();
+    }
+
+    /// <summary>Sekmeyi <paramref name="oldIndex"/>'ten <paramref name="newIndex"/>'e taşır; TabsReordered tetiklenir.</summary>
+    public bool MoveTab(int oldIndex, int newIndex)
+    {
+        if (oldIndex < 0 || oldIndex >= _pages.Count || _pages.Count == 0) return false;
+        newIndex = MathX.Clamp(newIndex, 0, _pages.Count - 1);
+        if (newIndex == oldIndex) return false;
+        MoveCore(oldIndex, newIndex);
+        Kick();
+        return true;
+    }
+
+    /// <summary>Seçili sekmeyi bir sıra taşır (Ctrl+Shift+←/→). İzin yoksa ya da uçta ise false.</summary>
+    internal bool MoveSelected(int dir)
+    {
+        if (!_allowReorder || _sel < 0) return false;
+        int to = _sel + dir;
+        if (to < 0 || to >= _pages.Count) return false;
+        bool ok = MoveTab(_sel, to);
+        if (ok) { EnsureSelectedVisible(); InvalidateStrip(); }
+        return ok;
+    }
+
+    /// <summary>Listeyi değiştirir; her sekmenin o anki görsel konumunu koruyup yeni yerleşime kaymasını sağlar (FLIP).</summary>
+    void MoveCore(int from, int to)
+    {
+        int n = _pages.Count;
+        var rs = Rects();
+        EnsureOff();
+        var vis = new float[n];
+        for (int i = 0; i < n; i++) vis[i] = rs[i].X + _off![i];
+        var page = _pages[from];
+        var selPage = SelectedTab;
+        _pages.Move(from, to);
+        _rects = null;
+        _sel = selPage == null ? -1 : _pages.IndexOf(selPage);
+        var nrs = Rects();
+        var no = new float[n];
+        for (int k = 0; k < n; k++)
+        {
+            int old = k == to ? from : from < to ? (k >= from && k < to ? k + 1 : k) : (k > to && k <= from ? k - 1 : k);
+            no[k] = vis[old] - nrs[k].X;
+        }
+        _off = no;
+        _offT = new float[n];
+        _hover = -1; _hoverClose = -1;
+        TabsReordered?.Invoke(this, new OndaTabsReorderedEventArgs(from, to, page));
+        A11yNotify(AccessibleEvents.Reorder);
+        InvalidateStrip();
+    }
+
+    Bitmap MakeGhost(int index)
+    {
+        var p = _pages[index];
+        var r = Rects()[index];
+        int w = r.Width, h = StripH;
+        bool sel = index == _sel;
+        var c = C;
+        var pill = PillOf(w);
+        float rad = Dpi((float)OndaTheme.Radius);
+        return OndaDragGhost.Make(w, h, DeviceDpi, g =>
+        {
+            Gfx.FillRound(g, ColorX.Blend(c.Surface, c.Primary, 0.10f), pill, rad);
+            Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 120), pill, rad, Dpi(1f));
+            PaintTab(g, p, new Rectangle(0, 0, w, h), sel, false, true);
+            if (sel) Gfx.FillRound(g, c.Primary, new RectangleF(Dpi(8), pill.Bottom - Dpi(4), Math.Max(Dpi(4), w - Dpi(16)), Dpi(3)), Dpi(1.5f));
+        });
+    }
+
+    RectangleF PillOf(int w) => new(0, Dpi(5), w, StripH - Dpi(10));
+
+    void PaintDragOverlay(Graphics g)
+    {
+        var d = _drag;
+        float k = DpiScale, rad = Dpi((float)OndaTheme.Radius);
+        var rs = Rects();
+        if (d != null && d.Index < rs.Length && d.Ghost != null)
+        {
+            // kaynak/hedef boşluğunda kesikli yer tutucu
+            var sr = rs[d.Index];
+            var slot = new RectangleF(sr.X + Off(d.Index) - _scroll, Dpi(5), sr.Width, StripH - Dpi(10));
+            OndaDragGhost.Placeholder(g, slot, rad, C.Primary, k);
+            float lift = DragLift(d);
+            OndaDragGhost.Draw(g, d.Ghost, new PointF(d.Left - _scroll, 0), PillOf(sr.Width), rad, 1f + 0.04f * lift, lift, k);
+        }
+        else if (_settlePage != null && _settleBmp != null)
+        {
+            int idx = _pages.IndexOf(_settlePage);
+            if (idx < 0 || idx >= rs.Length) return;
+            float t = Animator.EaseOut((Environment.TickCount - _settleStart) / (float)SettleMs);
+            float to = rs[idx].X + Off(idx);
+            float left = _settleFrom + (to - _settleFrom) * t;
+            float lift = Math.Max(0.1f, _settleLift * (1f - t));
+            OndaDragGhost.Draw(g, _settleBmp, new PointF(left - _scroll, 0), PillOf(rs[idx].Width), rad, 1f + 0.04f * lift, lift, k);
+        }
     }
 
     // ---------------- Fare / klavye ----------------
@@ -324,6 +650,17 @@ public class OndaTabs : OndaControl, IOndaAccessible
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_drag != null)
+        {
+            if ((e.Button & MouseButtons.Left) == 0) DragEnd(false); // fare bırakması kaçırıldı
+            else { DragMove(e.X); return; }
+        }
+        if (_pressIdx >= 0 && (e.Button & MouseButtons.Left) != 0 && Math.Abs(e.X - _pressX) >= Dpi(5))
+        {
+            int pi = _pressIdx;
+            _pressIdx = -1;
+            if (DragBegin(pi, _pressX)) { DragMove(e.X); return; }
+        }
         int h = HitTab(e.Location, out bool oc);
         int hc = oc ? h : -1;
         int ah = Overflows && LeftArrow.Contains(e.Location) ? -1 : Overflows && RightArrow.Contains(e.Location) ? 1 : 0;
@@ -370,6 +707,20 @@ public class OndaTabs : OndaControl, IOndaAccessible
         if (e.Button != MouseButtons.Left) return;
         if (oc) { CloseTab(_pages[i]); return; }
         SelectedIndex = i;
+        if (_allowReorder && _pages.Count > 1) { _pressIdx = i; _pressX = e.X; }
+    }
+
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        base.OnMouseUp(e);
+        if (_drag != null && e.Button == MouseButtons.Left) DragEnd(true);
+        _pressIdx = -1;
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        DragEnd(false);
+        base.OnLostFocus(e);
     }
 
     protected override void OnMouseWheel(MouseEventArgs e)
@@ -392,6 +743,12 @@ public class OndaTabs : OndaControl, IOndaAccessible
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
+        if (keyData == Keys.Escape && _drag != null) { DragEnd(false); return true; }
+        if (_allowReorder && _pages.Count > 1 && _drag == null)
+        {
+            if (keyData == (Keys.Control | Keys.Shift | Keys.Left)) { MoveSelected(-1); return true; }
+            if (keyData == (Keys.Control | Keys.Shift | Keys.Right)) { MoveSelected(1); return true; }
+        }
         if (_pages.Count > 1)
         {
             if (keyData == (Keys.Control | Keys.Tab)) { SelectNext(1); return true; }
@@ -416,45 +773,22 @@ public class OndaTabs : OndaControl, IOndaAccessible
         int view = ViewW;
         var state = g.Save();
         g.SetClip(new Rectangle(0, 0, view, StripH));
+        bool dragging = _drag != null;
         for (int i = 0; i < rs.Length; i++)
         {
             var p = _pages[i];
-            var r = rs[i]; r.Offset(-_scroll, 0);
+            var r = rs[i]; r.Offset((int)Math.Round(Off(i)) - _scroll, 0);
             if (r.Right < 0 || r.Left > view) continue;
-            bool sel = i == _sel, hov = i == _hover;
-            if (hov && !sel)
-                Gfx.FillRound(g, ColorX.Alpha(c.Text, 14), new RectangleF(r.X, Dpi(6), r.Width, StripH - Dpi(12)), Dpi((float)OndaTheme.Radius));
-            var col = sel ? c.Primary : hov ? c.Text : c.TextMuted;
-            int x = r.X + TabPad;
-            if (p.Icon.Length > 0)
-            {
-                Gfx.Text(g, p.Icon, OndaTheme.IconFont, new Rectangle(x, 0, Dpi(16), StripH - Dpi(2)), col, Gfx.Center);
-                x += Dpi(22);
-            }
-            int tw = TitleWidth(p);
-            Gfx.Text(g, p.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(x, 0, tw + Dpi(2), StripH - Dpi(2)),
-                sel ? c.Text : col, Gfx.Left);
-            x += tw + Dpi(8);
-            if (p.Badge.Length > 0)
-            {
-                int bw = BadgeWidth(p.Badge);
-                var br = new RectangleF(x, (StripH - Dpi(2) - Dpi(18)) / 2f, bw, Dpi(18));
-                Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), br, Dpi(9f));
-                Gfx.Text(g, p.Badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), sel ? Color.White : c.Text, Gfx.Center);
-            }
-            if (p.Closable)
-            {
-                var cr = CloseRect(r);
-                if (i == _hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), cr, Dpi(5f));
-                Gfx.Text(g, "", OndaTheme.IconFontSmall, cr, i == _hoverClose ? c.Danger : c.TextMuted, Gfx.Center);
-            }
+            if ((dragging && i == _drag!.Index) || ReferenceEquals(p, _settlePage)) continue; // yerini hayalet/yer tutucu alır
+            PaintTab(g, p, r, i == _sel, i == _hover && !dragging, false, i == _hoverClose);
         }
-        // kayan çizgi
-        if (_sel >= 0 && _sel < _pages.Count && _ulInit)
+        // kayan çizgi (sürüklenen sekmenin çizgisi hayaletle birlikte gider)
+        if (_sel >= 0 && _sel < _pages.Count && _ulInit && !dragging && !ReferenceEquals(_pages[_sel], _settlePage))
         {
             float ux = _ulX - _scroll;
             Gfx.FillRound(g, c.Primary, new RectangleF(ux + Dpi(6), StripH - Dpi(3), Math.Max(Dpi(4), _ulW - Dpi(12)), Dpi(3)), Dpi(1.5f));
         }
+        PaintDragOverlay(g);
         g.Restore(state);
 
         if (Overflows)
@@ -469,6 +803,42 @@ public class OndaTabs : OndaControl, IOndaAccessible
             g.SetClip(new Rectangle(0, 0, view, StripH));
             Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 140), new RectangleF(r.X + Dpi(1), Dpi(5), r.Width - Dpi(2), StripH - Dpi(10)), Dpi((float)OndaTheme.Radius), Dpi(1.5f));
             g.Restore(state2);
+        }
+    }
+
+    /// <summary>Tek sekme hücresini çizer. ghost: hayalet bitmap'ine (ölçekli grafik) çiziliyor, yazı GDI+ ile.</summary>
+    void PaintTab(Graphics g, OndaTabPage p, Rectangle r, bool sel, bool hov, bool ghost, bool hoverClose = false)
+    {
+        var c = C;
+        void Txt(string s, Font f, Rectangle rc, Color col, TextFormatFlags fl)
+        {
+            if (ghost) OndaDragGhost.Text(g, s, f, rc, col, fl); else Gfx.Text(g, s, f, rc, col, fl);
+        }
+        if (hov && !sel)
+            Gfx.FillRound(g, ColorX.Alpha(c.Text, 14), new RectangleF(r.X, Dpi(6), r.Width, StripH - Dpi(12)), Dpi((float)OndaTheme.Radius));
+        var col2 = sel ? c.Primary : hov ? c.Text : c.TextMuted;
+        int x = r.X + TabPad;
+        if (p.Icon.Length > 0)
+        {
+            Txt(p.Icon, OndaTheme.IconFont, new Rectangle(x, 0, Dpi(16), StripH - Dpi(2)), col2, Gfx.Center);
+            x += Dpi(22);
+        }
+        int tw = TitleWidth(p); // uzun başlık "…" ile kısalır, tamamı ipucunda
+        Txt(p.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(x, 0, tw + Dpi(2), StripH - Dpi(2)),
+            sel ? c.Text : col2, Gfx.Left);
+        x += tw + Dpi(8);
+        if (p.Badge.Length > 0)
+        {
+            int bw = BadgeWidth(p.Badge);
+            var br = new RectangleF(x, (StripH - Dpi(2) - Dpi(18)) / 2f, bw, Dpi(18));
+            Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), br, Dpi(9f));
+            Txt(p.Badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), sel ? Color.White : c.Text, Gfx.Center);
+        }
+        if (p.Closable)
+        {
+            var cr = CloseRect(r);
+            if (hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), cr, Dpi(5f));
+            Txt("", OndaTheme.IconFontSmall, cr, hoverClose ? c.Danger : c.TextMuted, Gfx.Center);
         }
     }
 

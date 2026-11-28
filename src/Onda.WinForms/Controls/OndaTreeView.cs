@@ -10,6 +10,32 @@ public sealed class OndaTreeNodeEventArgs(OndaTreeNode node) : EventArgs
     public OndaTreeNode Node { get; } = node;
 }
 
+/// <summary>Bırakma konumu: hedef düğümün öncesi/sonrası (kardeş olarak) ya da içi (çocuk olarak).</summary>
+public enum OndaTreeDropPosition { Before, After, Inside }
+
+/// <summary>Düğüm sürüklenirken hedef/konum her değişince: <see cref="CancelEventArgs.Cancel"/> true yapılırsa oraya bırakılamaz.</summary>
+public sealed class OndaTreeNodeDragEventArgs : CancelEventArgs
+{
+    public OndaTreeNodeDragEventArgs(OndaTreeNode node, OndaTreeNode target, OndaTreeDropPosition position) { Node = node; Target = target; Position = position; }
+    public OndaTreeNode Node { get; }
+    public OndaTreeNode Target { get; }
+    public OndaTreeDropPosition Position { get; }
+}
+
+/// <summary>Düğüm taşındıktan sonra: eski/yeni ebeveyn (null = kök) ve indeksler.</summary>
+public sealed class OndaTreeNodeDropEventArgs : EventArgs
+{
+    public OndaTreeNodeDropEventArgs(OndaTreeNode node, OndaTreeNode target, OndaTreeDropPosition position, OndaTreeNode? oldParent, int oldIndex, OndaTreeNode? newParent, int newIndex)
+    { Node = node; Target = target; Position = position; OldParent = oldParent; OldIndex = oldIndex; NewParent = newParent; NewIndex = newIndex; }
+    public OndaTreeNode Node { get; }
+    public OndaTreeNode Target { get; }
+    public OndaTreeDropPosition Position { get; }
+    public OndaTreeNode? OldParent { get; }
+    public int OldIndex { get; }
+    public OndaTreeNode? NewParent { get; }
+    public int NewIndex { get; }
+}
+
 /// <summary>Onay kutusunun üç durumu (ebeveynde çocukların bir kısmı işaretliyse ara durum).</summary>
 public enum OndaCheckState { Unchecked, Checked, Indeterminate }
 
@@ -110,7 +136,13 @@ public sealed class OndaTreeNode
         foreach (var c in Children) c.SetChecked(v);
     }
 
-    void RefreshFromChildren()
+    /// <summary>true (varsayılan): düğüm sürüklenebilir (ağaçta <see cref="OndaTreeView.AllowNodeDrag"/> açıksa).</summary>
+    public bool AllowDrag { get; set; } = true;
+
+    /// <summary>true (varsayılan): düğümün içine ve (ebeveyni olarak) çocuklarının arasına düğüm bırakılabilir.</summary>
+    public bool AllowDrop { get; set; } = true;
+
+    internal void RefreshFromChildren()
     {
         if (Children.Count > 0) _checked = Children.All(c => c._checked);
         Parent?.RefreshFromChildren();
@@ -204,6 +236,16 @@ public class OndaTreeView : OndaControl, IOndaAccessible
     public event EventHandler<OndaTreeNodeEventArgs>? NodeActivated;
     /// <summary>Bir düğümün işareti değişti (ebeveyne atamada yalnız o ebeveyn için).</summary>
     public event EventHandler<OndaTreeNodeEventArgs>? NodeChecked;
+
+    /// <summary>Düğümler fareyle (ve Ctrl+↑/↓/←/→ ile) sürüklenip yeniden düzenlenebilir.</summary>
+    [Category("Onda"), DefaultValue(false)]
+    public bool AllowNodeDrag { get => _allowDrag; set { _allowDrag = value; if (!value) DragEnd(false); } }
+    bool _allowDrag;
+
+    /// <summary>Sürükleme sırasında hedef/konum her değişince (iptal edilebilir: Cancel = oraya bırakılamaz).</summary>
+    public event EventHandler<OndaTreeNodeDragEventArgs>? NodeDragging;
+    /// <summary>Düğüm yeni yerine taşındıktan sonra.</summary>
+    public event EventHandler<OndaTreeNodeDropEventArgs>? NodeDropped;
 
     public OndaTreeView()
     {
@@ -467,12 +509,403 @@ public class OndaTreeView : OndaControl, IOndaAccessible
 
     protected override bool IsInputKey(Keys k) =>
         (k & ~Keys.Shift) is Keys.Up or Keys.Down or Keys.Left or Keys.Right or Keys.Home or Keys.End or Keys.PageUp or Keys.PageDown or Keys.Return
+        || (_allowDrag && (k & ~Keys.Control) is Keys.Up or Keys.Down or Keys.Left or Keys.Right)
         || base.IsInputKey(k);
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
         if (!e.Control && !e.Alt && HandleKey(e.KeyCode)) e.Handled = e.SuppressKeyPress = true;
+        else if (e.Control && !e.Alt && !e.Shift && HandleMoveKey(e.KeyCode)) e.Handled = e.SuppressKeyPress = true;
         base.OnKeyDown(e);
+    }
+
+    protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
+    {
+        if (keyData == Keys.Escape && _nd != null) { DragEnd(false); return true; }
+        return base.ProcessCmdKey(ref msg, keyData);
+    }
+
+    protected override void OnLostFocus(EventArgs e)
+    {
+        DragEnd(false);
+        base.OnLostFocus(e);
+    }
+
+    // ---------------- Sürükle-bırak: hedef/taşıma mantığı (UI'dan bağımsız, testlenebilir) ----------------
+
+    /// <summary>Taşıma planı: nereye, hangi ebeveyn/indeks (taşınan çıkarıldıktan sonraki), geçerli mi.</summary>
+    internal struct DropPlan
+    {
+        public bool Valid, NoOp, Line;
+        public OndaTreeNode? Target;
+        public OndaTreeDropPosition Position;
+        public OndaTreeNode? Parent; // null = kök
+        public int Index;            // çıkarma sonrası nihai indeks
+        public int Boundary;         // "araya" çizgisinin altındaki ilk görünür satır
+        public int LineDepth;        // çizginin girinti düzeyi
+    }
+
+    /// <summary>Satırın üst çeyreği Before, alt çeyreği After, ortası Inside.</summary>
+    internal static OndaTreeDropPosition ZoneFor(int yInRow, int rowH)
+    {
+        if (yInRow < rowH / 4) return OndaTreeDropPosition.Before;
+        if (yInRow >= rowH - rowH / 4) return OndaTreeDropPosition.After;
+        return OndaTreeDropPosition.Inside;
+    }
+
+    OndaTreeNodeCollection CollectionOf(OndaTreeNode? parent) => parent == null ? Nodes : parent.Children;
+
+    /// <summary>
+    /// node'u target'a göre pos konumuna bırakma planı. Kendi alt ağacına bırakılamaz; AllowDrop kapalı ebeveyne bırakılamaz.
+    /// smartAfter: açık ve çocuklu düğümün altı = ilk çocuk olarak (fare sürüklemesi); klavyede false (düz kardeş sonrası).
+    /// </summary>
+    internal DropPlan PlanDrop(OndaTreeNode node, OndaTreeNode target, OndaTreeDropPosition pos, bool smartAfter)
+    {
+        var plan = new DropPlan { Target = target, Position = pos, Boundary = -1 };
+        if (ReferenceEquals(node, target) || target.IsDescendantOf(node) || target.Tree != this || node.Tree != this) return plan;
+        OndaTreeNode? parent;
+        int index;
+        int ti = IndexOf(target);
+        if (pos == OndaTreeDropPosition.Inside) { parent = target; index = target.Children.Count; }
+        else if (pos == OndaTreeDropPosition.After && smartAfter && HasVisibleChildren(target) && IsOpen(target))
+        { parent = target; index = 0; plan.Line = true; plan.Boundary = ti + 1; }
+        else
+        {
+            parent = target.Parent;
+            index = CollectionOf(parent).IndexOf(target) + (pos == OndaTreeDropPosition.After ? 1 : 0);
+            plan.Line = true;
+            plan.Boundary = pos == OndaTreeDropPosition.Before ? ti : ti + 1;
+        }
+        if (parent != null && !parent.AllowDrop) return plan;
+        int old = ReferenceEquals(node.Parent, parent) ? CollectionOf(parent).IndexOf(node) : -1;
+        if (old >= 0 && old < index) index--;
+        plan.Valid = true;
+        plan.Parent = parent;
+        plan.Index = index;
+        plan.NoOp = old >= 0 && old == index;
+        plan.LineDepth = parent == null ? 0 : parent.Depth + 1;
+        return plan;
+    }
+
+    /// <summary>Planı uygular: düğüm gerçekten taşınır (Parent/Children), seçili kalır ve görünür kaydırılır; NodeDropped tetiklenir.</summary>
+    bool Commit(OndaTreeNode node, DropPlan plan)
+    {
+        if (!plan.Valid || plan.NoOp || plan.Target == null) return false;
+        var oldParent = node.Parent;
+        var oldColl = CollectionOf(oldParent);
+        int oldIndex = oldColl.IndexOf(node);
+        BeginUpdate();
+        try
+        {
+            oldColl.RemoveAt(oldIndex);
+            CollectionOf(plan.Parent).Insert(plan.Index, node);
+            oldParent?.RefreshFromChildren();
+            plan.Parent?.RefreshFromChildren();
+            if (plan.Parent != null) plan.Parent.Expanded = true;
+        }
+        finally { EndUpdate(); }
+        SelectedNode = node;
+        EnsureVisible(node);
+        NodeDropped?.Invoke(this, new OndaTreeNodeDropEventArgs(node, plan.Target, plan.Position, oldParent, oldIndex, plan.Parent, plan.Index));
+        return true;
+    }
+
+    /// <summary>Programlı "bırak": plan + NodeDragging (iptal edilebilir) + taşıma + NodeDropped. Taşındıysa true.</summary>
+    internal bool TryMove(OndaTreeNode node, OndaTreeNode target, OndaTreeDropPosition pos, bool smartAfter = false)
+    {
+        if (!node.AllowDrag) return false;
+        var plan = PlanDrop(node, target, pos, smartAfter);
+        if (!plan.Valid) return false;
+        var ea = new OndaTreeNodeDragEventArgs(node, target, pos);
+        NodeDragging?.Invoke(this, ea);
+        return !ea.Cancel && Commit(node, plan);
+    }
+
+    /// <summary>Ctrl+↑/↓: kardeşler arasında taşı; Ctrl+←: bir üst seviyeye çık; Ctrl+→: önceki kardeşin içine gir.</summary>
+    internal bool HandleMoveKey(Keys key)
+    {
+        if (!_allowDrag || _selected == null || _nd != null) return false;
+        if (key is not (Keys.Up or Keys.Down or Keys.Left or Keys.Right)) return false;
+        var n = _selected;
+        var sibs = CollectionOf(n.Parent);
+        int i = sibs.IndexOf(n);
+        switch (key)
+        {
+            case Keys.Up: if (i > 0) TryMove(n, sibs[i - 1], OndaTreeDropPosition.Before); break;
+            case Keys.Down: if (i >= 0 && i < sibs.Count - 1) TryMove(n, sibs[i + 1], OndaTreeDropPosition.After); break;
+            case Keys.Left: if (n.Parent != null) TryMove(n, n.Parent, OndaTreeDropPosition.After); break;
+            case Keys.Right: if (i > 0) TryMove(n, sibs[i - 1], OndaTreeDropPosition.Inside); break;
+        }
+        return true;
+    }
+
+    // ---------------- Sürükle-bırak: fare ve görünüm ----------------
+
+    sealed class NodeDrag
+    {
+        public OndaTreeNode Node = null!;
+        public Point Mouse;
+        public float GrabX, GrabY;
+        public Bitmap? Ghost;
+        public Size Size;
+        public RectangleF Body;
+        public int StartTick;
+        public DropPlan Plan;
+        public bool Has, Allowed;
+        public int TargetRow = -1;
+        public int Mode; // 0 yok, 1 içine, 2 araya, 3 yasak
+        public OndaTreeNode? LastTarget; public OndaTreeDropPosition LastPos;
+        public OndaTreeNode? HoverNode; public int HoverStart;
+    }
+
+    NodeDrag? _nd;
+    OndaTreeNode? _pressNode;
+    Point _pressPt;
+    int _gapRow = -1, _gapPrev = -1;
+    float _gapT, _gapPrevT;
+    OndaTreeNode? _settleNode;
+    Bitmap? _settleBmp;
+    PointF _settleFrom;
+    float _settleLift;
+    int _settleStart;
+    Size _settleSize;
+    RectangleF _settleBody;
+    const int SettleMs = 170;
+
+    internal bool IsDragging => _nd != null;
+    internal DropPlan CurrentPlan => _nd?.Plan ?? default;
+    internal bool CurrentAllowed => _nd?.Allowed ?? false;
+    internal int DragMode => _nd?.Mode ?? 0;
+
+    int GapPx => Dpi(8);
+
+    int RowShift(int i)
+    {
+        float s = 0;
+        if (_gapRow >= 0 && i >= _gapRow) s += Animator.EaseOut(_gapT) * GapPx;
+        if (_gapPrev >= 0 && i >= _gapPrev) s += Animator.EaseOut(_gapPrevT) * GapPx;
+        return (int)Math.Round(s);
+    }
+
+    void SetGap(int boundary)
+    {
+        if (boundary == _gapRow) return;
+        _gapPrev = _gapRow; _gapPrevT = _gapT;
+        _gapRow = boundary; _gapT = 0;
+    }
+
+    void Kick()
+    {
+        if (IsHandleCreated) { Animate(); return; }
+        _gapT = _gapRow >= 0 ? 1 : 0; _gapPrev = -1; _gapPrevT = 0;
+        if (_settleNode != null) EndSettle();
+    }
+
+    float DragLift(NodeDrag d) => Animator.EaseOut((Environment.TickCount - d.StartTick) / 150f);
+
+    int GhostLeftFor(OndaTreeNode n, int depth)
+    {
+        var p = Parts(n, depth, 0);
+        return n.Icon.Length > 0 ? p.Icon.X - Dpi(8) : p.TextX - Dpi(12);
+    }
+
+    void EndSettle()
+    {
+        _settleBmp?.Dispose();
+        _settleBmp = null;
+        _settleNode = null;
+        Invalidate();
+    }
+
+    /// <summary>Düğümü sürüklemeye başlar (fare eşiği aşılınca). İzin yoksa false.</summary>
+    internal bool DragBegin(OndaTreeNode node, Point mouse)
+    {
+        if (!_allowDrag || !node.AllowDrag || node.Tree != this || _nd != null) return false;
+        EndSettle();
+        int row = IndexOf(node);
+        if (row < 0) return false;
+        var c = C;
+        bool icon = node.Icon.Length > 0;
+        int tw = Math.Min(Dpi(240), Gfx.Measure(node.Text, OndaTheme.FontSemibold).Width + Dpi(2));
+        int w = Dpi(12) + (icon ? IconW : 0) + tw + Dpi(16), h = _rowH;
+        var body = new RectangleF(0, Dpi(3), w, h - Dpi(6));
+        float rad = Dpi((float)OndaTheme.Radius);
+        var bmp = OndaDragGhost.Make(w, h, DeviceDpi, g =>
+        {
+            Gfx.FillRound(g, ColorX.Blend(c.Surface, c.Primary, 0.12f), body, rad);
+            Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 130), body, rad, Dpi(1f));
+            int x = Dpi(8);
+            if (icon) { OndaDragGhost.Text(g, node.Icon, OndaTheme.IconFontSmall, new Rectangle(x, 0, IconW, h), c.Primary, Gfx.Center); x += IconW + Dpi(4); }
+            else x = Dpi(12);
+            OndaDragGhost.Text(g, node.Text, OndaTheme.FontSemibold, new Rectangle(x, 0, tw, h), c.Text, Gfx.Left);
+        });
+        int left = GhostLeftFor(node, _rows[row].Depth);
+        _nd = new NodeDrag
+        {
+            Node = node, Mouse = mouse, Ghost = bmp, Size = new Size(w, h), Body = body, StartTick = Environment.TickCount,
+            GrabX = MathX.Clamp(mouse.X - left, Dpi(8), Math.Max(Dpi(8), w - Dpi(8))),
+            GrabY = MathX.Clamp(mouse.Y - (row * _rowH - _scrollY), 0, h),
+        };
+        _hoverRow = -1;
+        UpdateDrag();
+        Kick();
+        return true;
+    }
+
+    internal void DragMove(Point mouse)
+    {
+        if (_nd == null) return;
+        _nd.Mouse = mouse;
+        UpdateDrag();
+        if (mouse.Y < Dpi(28) || mouse.Y > Height - Dpi(28)) Kick();
+    }
+
+    void UpdateDrag()
+    {
+        var d = _nd;
+        if (d == null) return;
+        if (d.Node.Tree != this) { DragEnd(false); return; }
+        Rebuild();
+        d.Has = false; d.Allowed = false; d.Mode = 0; d.TargetRow = -1; d.Plan = default;
+        if (_rows.Count > 0)
+        {
+            float yc = d.Mouse.Y + _scrollY;
+            int r = (int)Math.Floor(yc / _rowH);
+            int row; OndaTreeDropPosition pos;
+            if (r < 0) { row = 0; pos = OndaTreeDropPosition.Before; }
+            else if (r >= _rows.Count) { row = _rows.Count - 1; pos = OndaTreeDropPosition.After; }
+            else { row = r; pos = ZoneFor((int)(yc - r * _rowH), _rowH); }
+            var target = _rows[row].Node;
+            if (!ReferenceEquals(target, d.Node))
+            {
+                d.Has = true; d.TargetRow = row;
+                var plan = PlanDrop(d.Node, target, pos, true);
+                d.Plan = plan;
+                if (plan.Valid)
+                {
+                    if (!ReferenceEquals(d.LastTarget, target) || d.LastPos != pos)
+                    {
+                        d.LastTarget = target; d.LastPos = pos;
+                        var ea = new OndaTreeNodeDragEventArgs(d.Node, target, pos);
+                        NodeDragging?.Invoke(this, ea);
+                        d.Allowed = !ea.Cancel;
+                        _lastVerdict = d.Allowed;
+                    }
+                    else d.Allowed = _lastVerdict;
+                }
+                else { d.LastTarget = null; }
+                d.Mode = !d.Allowed ? 3 : plan.Line ? 2 : 1;
+                if (d.Allowed && plan.Position == OndaTreeDropPosition.Inside && target.Children.Count > 0 && !target.Expanded && !Filtering)
+                {
+                    if (!ReferenceEquals(d.HoverNode, target)) { d.HoverNode = target; d.HoverStart = Environment.TickCount; }
+                }
+                else d.HoverNode = null;
+            }
+            else d.HoverNode = null;
+        }
+        SetGap(d.Mode == 2 ? d.Plan.Boundary : -1);
+        var cur = d.Has && !d.Allowed ? Cursors.No : Cursors.Default;
+        if (!ReferenceEquals(Cursor, cur)) Cursor = cur;
+        Invalidate();
+    }
+    bool _lastVerdict;
+
+    /// <summary>Animasyon karesi: açılmayı bekleme, kenarda otomatik kaydırma. Sürüyorsa true.</summary>
+    bool DragTick()
+    {
+        var d = _nd;
+        if (d == null) return false;
+        bool more = DragLift(d) < 1f;
+        if (d.HoverNode != null)
+        {
+            more = true;
+            if (Environment.TickCount - d.HoverStart >= 600)
+            {
+                var h = d.HoverNode;
+                d.HoverNode = null;
+                h.Expanded = true;
+                UpdateDrag();
+                if (_nd == null) return false;
+            }
+        }
+        int zone = Dpi(28), max = Dpi(16), v = 0;
+        if (d.Mouse.Y < zone) v = -(int)Math.Ceiling((zone - Math.Max(0, d.Mouse.Y)) / (float)zone * max);
+        else if (d.Mouse.Y > Height - zone) v = (int)Math.Ceiling(Math.Min(zone, d.Mouse.Y - (Height - zone)) / (float)zone * max);
+        if (v != 0)
+        {
+            float before = _scrollY;
+            _targetY = _scrollY = MathX.Clamp(_scrollY + v, 0, MaxScrollY);
+            if (_scrollY != before) { UpdateDrag(); more = true; }
+        }
+        return more;
+    }
+
+    /// <summary>Sürüklemeyi bitirir: commit true ise bırakılan yere taşır; false ise (Esc) hayalet geri kayar.</summary>
+    internal void DragEnd(bool commit)
+    {
+        var d = _nd;
+        _pressNode = null;
+        if (d == null) return;
+        _nd = null;
+        Cursor = Cursors.Default;
+        _gapPrev = _gapRow; _gapPrevT = _gapT; _gapRow = -1; _gapT = 0;
+        _settleBmp?.Dispose();
+        _settleBmp = d.Ghost;
+        _settleNode = d.Node;
+        _settleSize = d.Size; _settleBody = d.Body;
+        _settleFrom = new PointF(d.Mouse.X - d.GrabX, d.Mouse.Y - d.GrabY);
+        _settleLift = DragLift(d);
+        _settleStart = Environment.TickCount;
+        if (commit && d.Has && d.Allowed) Commit(d.Node, d.Plan);
+        Kick();
+        Invalidate();
+    }
+
+    void ResetDrag()
+    {
+        _nd?.Ghost?.Dispose();
+        _nd = null;
+        _pressNode = null;
+        EndSettle();
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) ResetDrag();
+        base.Dispose(disposing);
+    }
+
+    void PaintDragOverlay(Graphics g, int w)
+    {
+        var c = C;
+        float k = DpiScale, rad = Dpi((float)OndaTheme.Radius);
+        var d = _nd;
+        if (d != null && d.Mode == 2)
+        {
+            float gap = Animator.EaseOut(_gapT) * GapPx;
+            float y = d.Plan.Boundary * _rowH - _scrollY + gap / 2f;
+            float x0 = Pad + d.Plan.LineDepth * _indent + Dpi(6);
+            using (var pen = new Pen(c.Primary, Dpi(2f)) { StartCap = System.Drawing.Drawing2D.LineCap.Round, EndCap = System.Drawing.Drawing2D.LineCap.Round })
+                g.DrawLine(pen, x0 + Dpi(4), y, w - Dpi(8), y);
+            var ring = new RectangleF(x0 - Dpi(4), y - Dpi(4), Dpi(8), Dpi(8));
+            using (var b = new SolidBrush(c.Surface)) g.FillEllipse(b, ring);
+            using (var pen = new Pen(c.Primary, Dpi(2f))) g.DrawEllipse(pen, ring);
+        }
+        if (d != null && d.Ghost != null)
+        {
+            float lift = DragLift(d);
+            OndaDragGhost.Draw(g, d.Ghost, new PointF(d.Mouse.X - d.GrabX, d.Mouse.Y - d.GrabY), d.Body, rad, 1f + 0.03f * lift, lift, k);
+        }
+        else if (_settleNode != null && _settleBmp != null)
+        {
+            int row = IndexOf(_settleNode);
+            if (row < 0) return;
+            float t = Animator.EaseOut((Environment.TickCount - _settleStart) / (float)SettleMs);
+            var to = new PointF(GhostLeftFor(_settleNode, _rows[row].Depth), row * _rowH - _scrollY + RowShift(row));
+            var tl = new PointF(_settleFrom.X + (to.X - _settleFrom.X) * t, _settleFrom.Y + (to.Y - _settleFrom.Y) * t);
+            float lift = Math.Max(0.1f, _settleLift * (1f - t));
+            OndaDragGhost.Draw(g, _settleBmp, tl, _settleBody, rad, 1f + 0.03f * lift, lift, k);
+        }
     }
 
     // ---------------- Kaydırma ----------------
@@ -508,9 +941,21 @@ public class OndaTreeView : OndaControl, IOndaAccessible
 
     protected override bool OnAnimate()
     {
-        if (Math.Abs(_scrollY - _targetY) < 0.5f) { _scrollY = _targetY; return false; }
-        _scrollY += (_targetY - _scrollY) * 0.3f;
-        return true;
+        bool more = false;
+        if (Math.Abs(_scrollY - _targetY) < 0.5f) _scrollY = _targetY;
+        else { _scrollY += (_targetY - _scrollY) * 0.3f; more = true; }
+        if (_nd != null && DragTick()) more = true;
+        if (_gapRow >= 0 && _gapT < 1f) { _gapT = Animator.Approach(_gapT, 1f, 0.14f); more = true; }
+        if (_gapPrev >= 0)
+        {
+            _gapPrevT = Animator.Approach(_gapPrevT, 0f, 0.14f);
+            if (_gapPrevT <= 0f) _gapPrev = -1; else more = true;
+        }
+        if (_settleNode != null)
+        {
+            if (Environment.TickCount - _settleStart >= SettleMs) EndSettle(); else more = true;
+        }
+        return more;
     }
 
     Rectangle Thumb()
@@ -547,6 +992,18 @@ public class OndaTreeView : OndaControl, IOndaAccessible
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_nd != null)
+        {
+            if ((e.Button & MouseButtons.Left) == 0) DragEnd(false); // fare bırakması kaçırıldı
+            else { DragMove(e.Location); return; }
+        }
+        if (_pressNode != null && (e.Button & MouseButtons.Left) != 0 &&
+            Math.Abs(e.X - _pressPt.X) + Math.Abs(e.Y - _pressPt.Y) >= Dpi(5))
+        {
+            var pn = _pressNode;
+            _pressNode = null;
+            if (DragBegin(pn, _pressPt)) { DragMove(e.Location); return; }
+        }
         if (_dragBar)
         {
             int track = DataHeight - Dpi(8) - Thumb().Height;
@@ -578,9 +1035,16 @@ public class OndaTreeView : OndaControl, IOndaAccessible
         if (HasVisibleChildren(n) && p.Arrow.Contains(e.X, p.Arrow.Y + 1) && _visibleSet == null) { n.Expanded = !n.Expanded; return; }
         if (_checkBoxes && p.Check.Contains(e.X, p.Check.Y + 1)) { ToggleCheck(n); SelectedNode = n; return; }
         SelectedNode = n;
+        if (_allowDrag && n.AllowDrag) { _pressNode = n; _pressPt = e.Location; }
     }
 
-    protected override void OnMouseUp(MouseEventArgs e) { _dragBar = false; base.OnMouseUp(e); }
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        _dragBar = false;
+        base.OnMouseUp(e);
+        if (_nd != null && e.Button == MouseButtons.Left) DragEnd(true);
+        _pressNode = null;
+    }
 
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
@@ -623,13 +1087,31 @@ public class OndaTreeView : OndaControl, IOndaAccessible
         var state = g.Save();
         g.SetClip(new Rectangle(0, 0, w, Height));
         int first = Math.Max(0, (int)(_scrollY / _rowH));
-        int y = first * _rowH - (int)_scrollY;
+        int y0 = first * _rowH - (int)_scrollY;
+        var nd = _nd;
+        float krad = Dpi((float)OndaTheme.Radius);
 
-        for (int i = first; i < _rows.Count && y < Height; i++, y += _rowH)
+        for (int i = first; i < _rows.Count && y0 < Height; i++, y0 += _rowH)
         {
+            int y = y0 + RowShift(i);
             var (n, depth) = _rows[i];
             var rr = new Rectangle(0, y, w, _rowH);
             bool sel = ReferenceEquals(n, _selected);
+            bool src = (nd != null && ReferenceEquals(n, nd.Node)) || ReferenceEquals(n, _settleNode);
+            int tmode = nd != null && i == nd.TargetRow ? nd.Mode : 0;
+            var inner = new RectangleF(Dpi(4), y + 1, w - Dpi(8), _rowH - 2);
+            if (tmode == 1)
+            {
+                Gfx.FillRound(g, ColorX.Alpha(c.Primary, 34), inner, krad);
+                Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 170), inner, krad, Dpi(1.5f));
+            }
+            else if (tmode == 3)
+            {
+                Gfx.FillRound(g, ColorX.Alpha(c.Danger, 28), inner, krad);
+                Gfx.DrawRound(g, ColorX.Alpha(c.Danger, 170), inner, krad, Dpi(1.5f));
+            }
+            if (src) OndaDragGhost.Placeholder(g, inner, krad, c.Primary, DpiScale);
+            var tcol = src ? ColorX.Blend(c.Surface, c.Text, 0.35f) : c.Text;
 
             if (sel)
             {
@@ -643,7 +1125,7 @@ public class OndaTreeView : OndaControl, IOndaAccessible
             if (HasVisibleChildren(n)) PaintArrow(g, c, p.Arrow, IsOpen(n), sel || i == _hoverRow);
             if (_checkBoxes) PaintCheck(g, c, p.Check, n.CheckState);
             if (n.Icon.Length > 0)
-                Gfx.Text(g, n.Icon, OndaTheme.IconFontSmall, p.Icon, sel ? c.Primary : c.TextMuted, Gfx.Center);
+                Gfx.Text(g, n.Icon, OndaTheme.IconFontSmall, p.Icon, tmode == 1 || (sel && !src) ? c.Primary : src ? tcol : tmode == 3 ? c.Danger : c.TextMuted, Gfx.Center);
 
             int right = w - Dpi(10);
             if (n.Badge.Length > 0)
@@ -658,9 +1140,10 @@ public class OndaTreeView : OndaControl, IOndaAccessible
             var tr = new Rectangle(p.TextX, y, Math.Max(0, right - p.TextX), _rowH);
             var font = sel ? OndaTheme.FontSemibold : OndaTheme.Font;
             if (Filtering) PaintHighlights(g, c, n.Text, font, tr);
-            Gfx.Text(g, n.Text, font, tr, c.Text);
+            Gfx.Text(g, n.Text, font, tr, tcol);
         }
         g.Restore(state);
+        PaintDragOverlay(g, w);
 
         if (VBar)
         {

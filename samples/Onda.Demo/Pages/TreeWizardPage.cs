@@ -27,9 +27,11 @@ sealed class TreeWizardPage : PageBase
     readonly OndaWizardStep _s2 = new("İletişim", "Ulaşılabilecek telefon, e-posta ve adres");
     readonly OndaWizardStep _s3 = new("Özet", "Bilgileri gözden geçirip kaydı oluşturun");
 
-    public TreeWizardPage() : base("Ağaç ve sihirbaz", "Hesap planında arayın, açıp kapatın, işaretleyin; sağdaki sihirbazla adım adım cari kaydı açın.")
+    public TreeWizardPage() : base("Ağaç ve sihirbaz", "Hesap planında arayın, açıp kapatın, işaretleyin; hesapları sürükleyerek yeniden düzenleyin; sağdaki sihirbazla adım adım cari kaydı açın.")
     {
         BuildTree();
+        _tree.AllowNodeDrag = true;
+        _tree.NodeDropped += (_, e) => OndaToast.Success($"{e.Node.Text} taşındı.", "Hesap planı");
         _search.TextChanged += (_, _) => _tree.FilterText = _search.Text.Trim();
         _expand.Click += (_, _) => _tree.ExpandAll();
         _collapse.Click += (_, _) => _tree.CollapseAll();
