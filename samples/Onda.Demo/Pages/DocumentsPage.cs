@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 /// <summary>Belgeler: solda müşteri listesi, sağda seçili müşterinin belgeleri (ayraç + dosya bırakma alanı).</summary>
 sealed class DocumentsPage : PageBase
@@ -13,7 +13,7 @@ sealed class DocumentsPage : PageBase
     readonly OndaSplitContainer _split = new()
     {
         AutoSaveKey = "demo.documents",
-        DefaultSplitterDistance = 360,
+        DefaultSplitterDistance = 420,
         Panel1MinSize = 240,
         Panel2MinSize = 360,
         FixedPanel = OndaFixedPanel.Panel1,

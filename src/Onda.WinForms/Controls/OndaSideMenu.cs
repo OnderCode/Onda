@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Drawing.Drawing2D;
 
 namespace Onda;
@@ -34,6 +34,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
     OndaMenuItem? _selected;
     int _hover = -1;  // menü satırı; -2 marka, -3 tema düğmesi
     bool _collapsed;
+    float _scrollY, _targetY;   // öğe listesinin dikey kaydırması (cihaz pikseli)
 
     public event EventHandler? SelectedChanged;
 
@@ -43,6 +44,8 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         Width = ExpandedPx;
         Cursor = Cursors.Hand;
         TabStop = true;
+        Resize += OnResized;
+        MouseWheel += OnWheel;
     }
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -80,11 +83,88 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
 
     protected override bool OnAnimate()
     {
+        bool more = false;
+        if (Math.Abs(_scrollY - _targetY) < 0.5f) _scrollY = _targetY;
+        else { _scrollY += (_targetY - _scrollY) * 0.3f; more = true; }
+
         int target = _collapsed ? CollapsedPx : ExpandedPx;
-        if (Width == target) return false;
-        int step = Math.Max(Dpi(4), Math.Abs(target - Width) / 4);
-        Width = Width < target ? Math.Min(target, Width + step) : Math.Max(target, Width - step);
-        return Width != target;
+        if (Width != target)
+        {
+            int step = Math.Max(Dpi(4), Math.Abs(target - Width) / 4);
+            Width = Width < target ? Math.Min(target, Width + step) : Math.Max(target, Width - step);
+            if (Width != target) more = true;
+        }
+        return more;
+    }
+
+    // ---------------- Kaydırma ----------------
+
+    /// <summary>Alttaki kullanıcı/tema bölümünün yüksekliği (yoksa 0).</summary>
+    int BottomH => UserName.Length > 0 || ShowThemeToggle ? UserH : 0;
+
+    /// <summary>Kayan öğe listesinin görünür alanı: marka bölümünün altı, kullanıcı bölümünün üstü.</summary>
+    Rectangle ListViewport => new(0, BrandH, Width, Math.Max(0, Height - BrandH - BottomH));
+
+    /// <summary>Öğe listesinin kaydırılmamış toplam yüksekliği.</summary>
+    int ContentHeight
+    {
+        get
+        {
+            int y = Dpi(8);
+            foreach (var it in Items) y += it.IsHeader ? HeaderItemH : ItemH + Dpi(2);
+            return y + Dpi(8);
+        }
+    }
+
+    internal int MaxScroll => Math.Max(0, ContentHeight - ListViewport.Height);
+    internal float ScrollOffset => _scrollY;
+    internal float TargetScroll => _targetY;
+
+    internal void ScrollTo(float y, bool smooth = true)
+    {
+        _targetY = MathX.Clamp(y, 0, MaxScroll);
+        if (!smooth) _scrollY = _targetY;
+        Animate();
+    }
+
+    /// <summary>Öğeyi görünür alana kaydırır.</summary>
+    internal void EnsureVisible(OndaMenuItem item, bool smooth = true)
+    {
+        int idx = Items.IndexOf(item);
+        if (idx < 0) return;
+        int top = Dpi(8);
+        for (int i = 0; i < idx; i++) top += Items[i].IsHeader ? HeaderItemH : ItemH + Dpi(2);
+        int bottom = top + (item.IsHeader ? HeaderItemH : ItemH);
+        int view = ListViewport.Height;
+        if (top < _targetY)
+        {
+            // yukarı çıkarken üstteki başlık da görünsün
+            int t = top;
+            if (idx > 0 && Items[idx - 1].IsHeader) t -= HeaderItemH + Dpi(8);
+            ScrollTo(Math.Max(0, t), smooth);
+        }
+        else if (bottom + Dpi(8) > _targetY + view) ScrollTo(bottom + Dpi(8) - view, smooth);
+    }
+
+    /// <summary>Konumdaki menü öğesinin sırası (başlık ve boşluk için -1).</summary>
+    internal int HitTestItem(Point p)
+    {
+        if (!ListViewport.Contains(p)) return -1;
+        foreach (var (i, it, r) in MenuRows()) if (!it.IsHeader && r.Contains(p)) return i;
+        return -1;
+    }
+
+    // protected geçersiz kılma yerine olaylar: genel API büyümesin
+    void OnResized(object? s, EventArgs e)
+    {
+        if (_targetY > MaxScroll) ScrollTo(_targetY);
+    }
+
+    void OnWheel(object? s, MouseEventArgs e)
+    {
+        if (MaxScroll <= 0) return;
+        ScrollTo(_targetY - e.Delta / 120f * ItemH * 2);
+        OnMouseMove(new MouseEventArgs(MouseButtons.None, 0, e.X, e.Y, 0));
     }
 
     /// <summary>0..1: metinlerin görünürlüğü (daralırken solar).</summary>
@@ -92,7 +172,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
 
     IEnumerable<(int index, OndaMenuItem item, Rectangle r)> MenuRows()
     {
-        int y = BrandH + Dpi(8);
+        int y = BrandH + Dpi(8) - (int)Math.Round(_scrollY);
         for (int i = 0; i < Items.Count; i++)
         {
             var it = Items[i];
@@ -112,7 +192,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         int h = -1;
         if (BrandRect.Contains(e.Location) || (!_collapsed && ToggleRect.Contains(e.Location))) h = -2;
         else if (ShowThemeToggle && TextAlpha > 0.5f && ThemeRect.Contains(e.Location)) h = -3;
-        else foreach (var (i, it, r) in MenuRows()) if (!it.IsHeader && r.Contains(e.Location)) { h = i; break; }
+        else h = HitTestItem(e.Location);
         if (h != _hover) { _hover = h; Invalidate(); }
         Cursor = h == -1 ? Cursors.Default : Cursors.Hand;
     }
@@ -124,7 +204,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         base.OnMouseClick(e);
         if (_hover == -2) Collapsed = !Collapsed;
         else if (_hover == -3) OndaTheme.Toggle();
-        else if (_hover >= 0 && _hover < Items.Count) SelectedItem = Items[_hover];
+        else if (_hover >= 0 && _hover < Items.Count) { SelectedItem = Items[_hover]; EnsureVisible(Items[_hover]); }
     }
 
     protected override void OnPaint(PaintEventArgs e)
@@ -151,10 +231,13 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
             Gfx.Text(g, "", OndaTheme.IconFontSmall, tr, Fade(c.TextMuted, ta), Gfx.Center);
         }
 
-        // menü
+        // menü: yalnız öğe listesi kayar; marka ve kullanıcı bölümü sabit
+        var oldClip = g.Clip;
+        g.SetClip(ListViewport, CombineMode.Intersect);
         foreach (var (i, it, r) in MenuRows())
         {
-            if (r.Bottom > Height - UserH) break;
+            if (r.Bottom < BrandH) continue;
+            if (r.Y > Height - BottomH) break;
             if (it.IsHeader)
             {
                 if (ta > 0.05f) Gfx.Text(g, it.Text.ToUpper(System.Globalization.CultureInfo.CurrentCulture), OndaTheme.FontSemiboldSmall, new Rectangle(r.X + Dpi(10), r.Y + Dpi(6), r.Width, r.Height - Dpi(6)), Fade(c.TextMuted, ta));
@@ -189,6 +272,10 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
             }
         }
 
+        g.Clip = oldClip;
+        oldClip.Dispose();
+        PaintScrollbar(g, c);
+
         // kullanıcı kartı
         if (UserName.Length > 0)
         {
@@ -213,6 +300,19 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         }
     }
 
+    void PaintScrollbar(Graphics g, OndaPalette c)
+    {
+        int max = MaxScroll;
+        if (max <= 0 || Width <= CollapsedPx / 2) return;
+        var vp = ListViewport;
+        int trackH = vp.Height - Dpi(8);
+        int thumbH = Math.Max(Dpi(24), (int)(trackH * (vp.Height / (float)ContentHeight)));
+        int thumbY = vp.Y + Dpi(4) + (int)((trackH - thumbH) * (_scrollY / max));
+        bool moving = Math.Abs(_scrollY - _targetY) >= 0.5f;
+        int alpha = moving ? 130 : 40 + (int)(90 * HoverT);
+        Gfx.FillRound(g, ColorX.Alpha(c.TextMuted, alpha), new RectangleF(Width - Dpi(7), thumbY, Dpi(3), thumbH), Dpi(1.5f));
+    }
+
     // ---------------- Klavye ----------------
 
     protected override bool IsInputKey(Keys k) => k is Keys.Up or Keys.Down or Keys.Home or Keys.End || base.IsInputKey(k);
@@ -227,7 +327,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
             if (e.KeyCode == Keys.Home) { i = -1; dir = 1; }
             else if (e.KeyCode == Keys.End) { i = n; dir = -1; }
             for (int k = i + dir; k >= 0 && k < n; k += dir)
-                if (!Items[k].IsHeader) { SelectedItem = Items[k]; break; }
+                if (!Items[k].IsHeader) { SelectedItem = Items[k]; EnsureVisible(Items[k]); break; }
             e.Handled = true;
         }
         base.OnKeyDown(e);
