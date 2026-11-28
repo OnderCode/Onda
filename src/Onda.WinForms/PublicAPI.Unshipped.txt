@@ -1,1 +1,60 @@
 #nullable enable
+Onda.OndaContextMenu
+Onda.OndaContextMenu.Add(string! text, string! icon = "", System.Action? onClick = null, string! shortcut = "") -> Onda.OndaContextMenuItem!
+Onda.OndaContextMenu.AddHeader(string! text) -> Onda.OndaContextMenuItem!
+Onda.OndaContextMenu.AddKeyed(string! text, string! icon, System.Action? onClick, System.Windows.Forms.Keys shortcut) -> Onda.OndaContextMenuItem!
+Onda.OndaContextMenu.AddSeparator() -> Onda.OndaContextMenuItem!
+Onda.OndaContextMenu.AddSubMenu(string! text, string! icon = "") -> Onda.OndaContextMenuItem!
+Onda.OndaContextMenu.Animated.get -> bool
+Onda.OndaContextMenu.Animated.set -> void
+Onda.OndaContextMenu.Close() -> void
+Onda.OndaContextMenu.Closed -> System.EventHandler?
+Onda.OndaContextMenu.IsOpen.get -> bool
+Onda.OndaContextMenu.ItemClicked -> System.EventHandler<Onda.OndaContextMenuItemEventArgs!>?
+Onda.OndaContextMenu.Items.get -> System.Collections.ObjectModel.Collection<Onda.OndaContextMenuItem!>!
+Onda.OndaContextMenu.OndaContextMenu() -> void
+Onda.OndaContextMenu.Opened -> System.EventHandler?
+Onda.OndaContextMenu.Show(System.Drawing.Point screenPoint) -> void
+Onda.OndaContextMenu.Show(System.Windows.Forms.Control! owner, System.Drawing.Point clientPoint) -> void
+Onda.OndaContextMenu.ShowBelow(System.Windows.Forms.Control! owner, System.Drawing.Rectangle anchor) -> void
+Onda.OndaContextMenuItem
+Onda.OndaContextMenuItem.Checked.get -> bool
+Onda.OndaContextMenuItem.Checked.set -> void
+Onda.OndaContextMenuItem.CheckOnClick.get -> bool
+Onda.OndaContextMenuItem.CheckOnClick.set -> void
+Onda.OndaContextMenuItem.Click -> System.EventHandler?
+Onda.OndaContextMenuItem.Danger.get -> bool
+Onda.OndaContextMenuItem.Danger.set -> void
+Onda.OndaContextMenuItem.Enabled.get -> bool
+Onda.OndaContextMenuItem.Enabled.set -> void
+Onda.OndaContextMenuItem.Icon.get -> string!
+Onda.OndaContextMenuItem.Icon.set -> void
+Onda.OndaContextMenuItem.IsHeader.get -> bool
+Onda.OndaContextMenuItem.IsSeparator.get -> bool
+Onda.OndaContextMenuItem.OndaContextMenuItem() -> void
+Onda.OndaContextMenuItem.OndaContextMenuItem(string! text, string! icon = "", System.Action? onClick = null, string! shortcut = "") -> void
+Onda.OndaContextMenuItem.Shortcut.get -> string!
+Onda.OndaContextMenuItem.Shortcut.set -> void
+Onda.OndaContextMenuItem.SubItems.get -> System.Collections.ObjectModel.Collection<Onda.OndaContextMenuItem!>!
+Onda.OndaContextMenuItem.Tag.get -> object?
+Onda.OndaContextMenuItem.Tag.set -> void
+Onda.OndaContextMenuItem.Text.get -> string!
+Onda.OndaContextMenuItem.Text.set -> void
+Onda.OndaContextMenuItemEventArgs
+Onda.OndaContextMenuItemEventArgs.Item.get -> Onda.OndaContextMenuItem!
+Onda.OndaContextMenuItemEventArgs.OndaContextMenuItemEventArgs(Onda.OndaContextMenuItem! item) -> void
+Onda.OndaTooltip
+Onda.OndaTooltipPlacement
+Onda.OndaTooltipPlacement.Auto = 0 -> Onda.OndaTooltipPlacement
+Onda.OndaTooltipPlacement.Right = 1 -> Onda.OndaTooltipPlacement
+override Onda.OndaToolbar.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaToolbar.OnGotFocus(System.EventArgs! e) -> void
+override Onda.OndaToolbar.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+static Onda.OndaContextMenu.Attach(System.Windows.Forms.Control! control, System.Func<Onda.OndaContextMenu!>! factory) -> void
+static Onda.OndaContextMenu.Detach(System.Windows.Forms.Control! control) -> void
+static Onda.OndaContextMenuItem.Header(string! text) -> Onda.OndaContextMenuItem!
+static Onda.OndaContextMenuItem.Separator() -> Onda.OndaContextMenuItem!
+static Onda.OndaTooltip.Hide() -> void
+static Onda.OndaTooltip.Remove(System.Windows.Forms.Control! control) -> void
+static Onda.OndaTooltip.Set(System.Windows.Forms.Control! control, string! text, string? title = null, string? shortcut = null) -> void
+static Onda.OndaTooltip.Show(System.Windows.Forms.Control! owner, System.Drawing.Rectangle area, string! text, string? title = null, int delayMs = 500, string? shortcut = null, Onda.OndaTooltipPlacement placement = Onda.OndaTooltipPlacement.Auto) -> void

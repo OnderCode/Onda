@@ -193,11 +193,20 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         if (BrandRect.Contains(e.Location) || (!_collapsed && ToggleRect.Contains(e.Location))) h = -2;
         else if (ShowThemeToggle && TextAlpha > 0.5f && ThemeRect.Contains(e.Location)) h = -3;
         else h = HitTestItem(e.Location);
-        if (h != _hover) { _hover = h; Invalidate(); }
+        if (h != _hover) { _hover = h; Invalidate(); UpdateCollapsedTip(h); }
         Cursor = h == -1 ? Cursors.Default : Cursors.Hand;
     }
 
-    protected override void OnMouseLeave(EventArgs e) { _hover = -1; base.OnMouseLeave(e); }
+    protected override void OnMouseLeave(EventArgs e) { _hover = -1; OndaTooltip.Hide(); base.OnMouseLeave(e); }
+
+    // Daraltılmışken öğe adı ipucu olarak sağda görünür
+    void UpdateCollapsedTip(int h)
+    {
+        if (h >= 0 && h < Items.Count && _collapsed && Width <= CollapsedPx + Dpi(8))
+            foreach (var (i, it, r) in MenuRows())
+                if (i == h) { OndaTooltip.Show(this, r, it.Text, placement: OndaTooltipPlacement.Right); return; }
+        OndaTooltip.Hide();
+    }
 
     protected override void OnMouseClick(MouseEventArgs e)
     {

@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace Onda;
@@ -117,16 +117,17 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
     int Gap => Dpi(2);
 
     readonly OndaToolbarItemCollection _items;
-    readonly ToolTip _tip = new();
     List<Slot>? _slots;
     List<OndaToolbarItem> _overflow = new();
     Rectangle _moreRect;
     int _hover = -1;
     bool _hoverMore;
     OndaToolbarItem? _pressed;
-    OndaPopup? _popup;
-    Form? _anchorForm;
-    string _lastTip = "";
+    OndaContextMenu? _menu;
+    object? _menuSource;      // menüyü açan düğme (ya da _moreRef)
+    object? _focusRef;        // klavye odağındaki düğme (ya da _moreRef)
+    bool _suppressClick;
+    static readonly object MoreRef = new();
 
     struct Slot
     {
@@ -142,7 +143,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         _items = new OndaToolbarItemCollection(this);
         Height = BarH;
         Width = Dpi(480);
-        TabStop = false;
+        TabStop = true;
     }
 
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
@@ -177,7 +178,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
     public void PerformClick(OndaToolbarButton b)
     {
         if (!b.Enabled) return;
-        if (b.DropDownItems.Count > 0) { OpenMenu(b.DropDownItems, SlotRect(b)); return; }
+        if (b.DropDownItems.Count > 0) { OpenMenu(b.DropDownItems, SlotRect(b), b, false); return; }
         Fire(b);
     }
 
@@ -297,21 +298,30 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
             bool live = (h >= 0 && ((OndaToolbarButton)Slots()[h].Item).Enabled) || more;
             Cursor = live ? Cursors.Hand : Cursors.Default;
             string hint = h >= 0 ? ((OndaToolbarButton)Slots()[h].Item).Hint : "";
-            if (hint != _lastTip) { _lastTip = hint; _tip.SetToolTip(this, hint.Length > 0 ? hint : null); }
+            if (hint.Length > 0 && _menu == null) OndaTooltip.Show(this, Slots()[h].Rect, hint); else OndaTooltip.Hide();
             Invalidate();
         }
     }
 
-    protected override void OnMouseLeave(EventArgs e) { _hover = -1; _hoverMore = false; base.OnMouseLeave(e); }
+    protected override void OnMouseLeave(EventArgs e) { _hover = -1; _hoverMore = false; OndaTooltip.Hide(); base.OnMouseLeave(e); }
 
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        OndaTooltip.Hide();
         if (e.Button != MouseButtons.Left) return;
         _pressed = null;
-        if (_moreRect.Contains(e.Location)) { OpenMenu(_overflow, _moreRect); return; }
+        // açık menünün düğmesine tıklamak menüyü kapatır (yeniden açmaz)
+        bool wasOpen = _menu != null;
+        var src = _menuSource;
+        if (_moreRect.Contains(e.Location))
+        {
+            if (wasOpen && src == MoreRef) { CloseMenu(); return; }
+            OpenMenu(_overflow, _moreRect, MoreRef, false); return;
+        }
         int h = HitSlot(e.Location);
-        if (h >= 0) _pressed = Slots()[h].Item;
+        _suppressClick = false;
+        if (h >= 0) { _pressed = Slots()[h].Item; _suppressClick = wasOpen && src == _pressed; }
         Invalidate();
     }
 
@@ -319,48 +329,147 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
     {
         base.OnMouseUp(e);
         var p = _pressed; _pressed = null;
-        if (e.Button == MouseButtons.Left && p is OndaToolbarButton b && SlotRect(b).Contains(e.Location)) PerformClick(b);
+        bool skip = _suppressClick; _suppressClick = false;
+        if (e.Button == MouseButtons.Left && !skip && p is OndaToolbarButton b && SlotRect(b).Contains(e.Location)) PerformClick(b);
         Invalidate();
     }
 
     // ---------------- Açılır menü ----------------
 
-    void OpenMenu(IList<OndaToolbarItem> entries, Rectangle anchor)
+    OndaContextMenu BuildMenu(IEnumerable<OndaToolbarItem> entries)
     {
-        CloseMenu();
-        var list = new OndaMenuList(entries, Fire);
-        _popup = new OndaPopup(list);
-        _popup.ShowAt(this, new Rectangle(anchor.X, anchor.Y, anchor.Width, anchor.Height + Dpi(4)), list.MenuSizeFor(DeviceDpi));
-        Application.AddMessageFilter(this);
-        _anchorForm = FindForm();
-        if (_anchorForm != null) { _anchorForm.Deactivate += OwnerChanged; _anchorForm.Move += OwnerChanged; }
+        var m = new OndaContextMenu();
+        FillMenu(m.Items, entries);
+        return m;
     }
 
-    void OwnerChanged(object? s, EventArgs e) => CloseMenu();
+    void FillMenu(ICollection<OndaContextMenuItem> target, IEnumerable<OndaToolbarItem> entries)
+    {
+        foreach (var e in entries)
+        {
+            if (e is OndaToolbarSeparator) target.Add(OndaContextMenuItem.Separator());
+            else if (e is OndaToolbarButton b)
+            {
+                var it = new OndaContextMenuItem(b.Text, b.Icon) { Enabled = b.Enabled, Tag = b, Danger = b.Action is OndaAction.Delete };
+                if (b.DropDownItems.Count > 0) FillMenu(it.SubItems, b.DropDownItems);
+                else it.Click += (_, _) => Fire(b);
+                target.Add(it);
+            }
+        }
+    }
+
+    void OpenMenu(IList<OndaToolbarItem> entries, Rectangle anchor, object source, bool selectFirst)
+    {
+        CloseMenu();
+        var m = BuildMenu(entries);
+        _menu = m; _menuSource = source;
+        m.Closed += (_, _) => { if (_menu == m) { _menu = null; _menuSource = null; Invalidate(); } };
+        m.OpenBelow(this, anchor, selectFirst);
+        if (!m.IsOpen) { _menu = null; _menuSource = null; }
+        Invalidate();
+    }
 
     /// <summary>Açık menüyü kapatır.</summary>
     public void CloseMenu()
     {
-        if (_popup == null) return;
-        Application.RemoveMessageFilter(this);
-        if (_anchorForm != null) { _anchorForm.Deactivate -= OwnerChanged; _anchorForm.Move -= OwnerChanged; _anchorForm = null; }
-        var p = _popup; _popup = null;
-        p.Hide(); p.Dispose();
+        var m = _menu;
+        _menu = null; _menuSource = null;
+        m?.Close();
     }
 
-    bool IMessageFilter.PreFilterMessage(ref Message m)
+    internal bool IsMenuOpen => _menu?.IsOpen == true;
+    internal OndaContextMenu? OpenMenuObject => _menu;
+
+    bool IMessageFilter.PreFilterMessage(ref Message m) => false;
+
+    // ---------------- Klavye ----------------
+
+    List<object> FocusTargets()
     {
-        if (_popup == null) return false;
-        if (m.Msg is 0x201 or 0x204 or 0x207 or 0xA1 or 0xA4)
+        var l = new List<object>();
+        foreach (var s in Slots()) if (s.Item is OndaToolbarButton b && b.Enabled) l.Add(b);
+        if (!_moreRect.IsEmpty) l.Add(MoreRef);
+        return l;
+    }
+
+    Rectangle TargetRect(object t) => t == MoreRef ? _moreRect : SlotRect((OndaToolbarItem)t);
+
+    /// <summary>Klavye odağındaki düğme (yoksa ilk etkin düğme).</summary>
+    internal OndaToolbarButton? FocusedButton
+    {
+        get
         {
-            var c = FromHandle(m.HWnd);
-            bool inside = c != null && (_popup.Contains(c) || c == _popup);
-            if (!inside && IsHandleCreated) BeginInvoke(CloseMenu);
+            var t = FocusTargets();
+            if (t.Count == 0) return null;
+            var cur = _focusRef != null && t.Contains(_focusRef) ? _focusRef : t[0];
+            return cur as OndaToolbarButton;
         }
-        else if (m.Msg == 0x100 && (Keys)(int)m.WParam == Keys.Escape) BeginInvoke(CloseMenu);
+    }
+
+    object? FocusTarget()
+    {
+        var t = FocusTargets();
+        if (t.Count == 0) return null;
+        return _focusRef != null && t.Contains(_focusRef) ? _focusRef : t[0];
+    }
+
+    void MoveFocus(int dir, bool ends = false)
+    {
+        var t = FocusTargets();
+        if (t.Count == 0) return;
+        int i = t.IndexOf(FocusTarget()!);
+        i = ends ? (dir < 0 ? 0 : t.Count - 1) : MathX.Clamp(i + dir, 0, t.Count - 1);
+        _focusRef = t[i];
+        Invalidate();
+    }
+
+    /// <summary>Tuşu işler (←/→ düğmeler arası, ↓/Alt+↓/Enter/Boşluk menü açar ya da çalıştırır). İşlendiyse true.</summary>
+    internal bool HandleNavKey(Keys keyData)
+    {
+        var key = keyData & Keys.KeyCode;
+        switch (key)
+        {
+            case Keys.Left: MoveFocus(-1); return true;
+            case Keys.Right: MoveFocus(1); return true;
+            case Keys.Home: MoveFocus(-1, true); return true;
+            case Keys.End: MoveFocus(1, true); return true;
+            case Keys.Down:
+            case Keys.F4:
+            case Keys.Enter:
+            case Keys.Space:
+            {
+                var t = FocusTarget();
+                if (t == null) return false;
+                bool open = key is Keys.Down or Keys.F4;
+                if (t == MoreRef) { OpenMenu(_overflow, _moreRect, MoreRef, true); return true; }
+                var b = (OndaToolbarButton)t;
+                if (b.DropDownItems.Count > 0) { OpenMenu(b.DropDownItems, SlotRect(b), b, true); return true; }
+                if (open) return false;
+                Fire(b);
+                return true;
+            }
+        }
         return false;
     }
 
+    protected override bool IsInputKey(Keys keyData)
+    {
+        if ((keyData & (Keys.Control | Keys.Alt)) == 0 || (keyData & Keys.KeyCode) == Keys.Down)
+            switch (keyData & Keys.KeyCode)
+            {
+                case Keys.Left: case Keys.Right: case Keys.Home: case Keys.End: case Keys.Down: return true;
+                case Keys.Enter: return Focused;
+            }
+        return base.IsInputKey(keyData);
+    }
+
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        if (!e.Handled && HandleNavKey(e.KeyData)) e.Handled = e.SuppressKeyPress = true;
+    }
+
+    protected override void OnGotFocus(EventArgs e) { _focusRef ??= FocusTarget(); base.OnGotFocus(e); }
     // ---------------- Çizim ----------------
 
     protected override void OnPaint(PaintEventArgs e)
@@ -382,14 +491,20 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
                 g.DrawLine(pen, x, Dpi(10), x, Height - Dpi(11));
             }
             else if (s.Item is OndaToolbarButton btn)
-                DrawButton(g, btn, s.Rect, i == _hover, btn == _pressed);
+            {
+                DrawButton(g, btn, s.Rect, i == _hover, btn == _pressed || btn == _menuSource);
+                if (ShowFocusRing && FocusTarget() == (object)btn) DrawFocus(g, s.Rect);
+            }
         }
         if (!_moreRect.IsEmpty)
         {
-            DrawBack(g, _moreRect, _hoverMore, _popup != null, true);
+            DrawBack(g, _moreRect, _hoverMore, _menuSource == MoreRef, true);
+            if (ShowFocusRing && FocusTarget() == MoreRef) DrawFocus(g, _moreRect);
             Gfx.Text(g, "", OndaTheme.IconFont, _moreRect, c.Text, Gfx.Center);
         }
     }
+
+    void DrawFocus(Graphics g, Rectangle r) => Gfx.DrawRound(g, ColorX.Alpha(C.Primary, 230), r, Dpi((float)OndaTheme.Radius), Dpi(1.5f));
 
     void DrawBack(Graphics g, Rectangle r, bool hover, bool pressed, bool enabled)
     {
@@ -444,6 +559,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         var rect = SlotRect(b);
         string name = b.Text.Length > 0 ? b.Text : b.Hint;
         var st = b.Enabled ? AccessibleStates.Focusable : AccessibleStates.Unavailable;
+        if (Focused && FocusTarget() == (object)b) st |= AccessibleStates.Focused;
         if (b.DropDownItems.Count > 0) st |= AccessibleStates.HasPopup;
         return new(name, AccessibleRole.PushButton, st, rect, null, b.Enabled ? OndaStrings.Current.ActionClick : null);
     }
@@ -452,93 +568,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
 
     protected override void Dispose(bool disposing)
     {
-        if (disposing) { CloseMenu(); _tip.Dispose(); }
+        if (disposing) { CloseMenu(); OndaTooltip.Hide(); }
         base.Dispose(disposing);
-    }
-}
-
-/// <summary>Açılır menü listesi (araç çubuğu için iç kullanım).</summary>
-internal sealed class OndaMenuList : OndaControl
-{
-    int RowH => Dpi(32);
-    int SepH => Dpi(9);
-    int PadY => Dpi(4);
-    readonly List<OndaToolbarItem> _entries;
-    readonly Action<OndaToolbarButton> _pick;
-    int _hover = -1;
-
-    public OndaMenuList(IList<OndaToolbarItem> entries, Action<OndaToolbarButton> pick)
-    {
-        _entries = entries.ToList();
-        _pick = pick;
-    }
-
-    /// <summary>Menü boyutu; sahibin DPI'ına göre (pencere henüz o ekranda değildir).</summary>
-    public Size MenuSizeFor(int dpi)
-    {
-        int S(int px) => OndaDpi.ScaleFor(px, dpi);
-        int w = S(160);
-        foreach (var b in _entries.OfType<OndaToolbarButton>())
-            w = Math.Max(w, S(12 + 16 + 8 + 24) + Gfx.Measure(b.Text, OndaTheme.Font).Width);
-        return new Size(w, S(4) * 2 + _entries.Sum(e => e is OndaToolbarSeparator ? S(9) : S(32)));
-    }
-
-    int RowTop(int idx)
-    {
-        int y = PadY;
-        for (int i = 0; i < idx; i++) y += _entries[i] is OndaToolbarSeparator ? SepH : RowH;
-        return y;
-    }
-
-    int Hit(int py)
-    {
-        for (int i = 0; i < _entries.Count; i++)
-        {
-            int t = RowTop(i), h = _entries[i] is OndaToolbarSeparator ? SepH : RowH;
-            if (py >= t && py < t + h) return _entries[i] is OndaToolbarButton b && b.Enabled ? i : -1;
-        }
-        return -1;
-    }
-
-    protected override void OnMouseMove(MouseEventArgs e)
-    {
-        base.OnMouseMove(e);
-        int h = Hit(e.Y);
-        if (h != _hover) { _hover = h; Invalidate(); }
-    }
-
-    protected override void OnMouseLeave(EventArgs e) { _hover = -1; base.OnMouseLeave(e); }
-
-    protected override void OnMouseUp(MouseEventArgs e)
-    {
-        base.OnMouseUp(e);
-        int h = Hit(e.Y);
-        if (e.Button == MouseButtons.Left && h >= 0) _pick((OndaToolbarButton)_entries[h]);
-    }
-
-    protected override void OnPaint(PaintEventArgs e)
-    {
-        var g = e.Graphics;
-        g.Smooth();
-        var c = C;
-        using (var b = new SolidBrush(c.Surface)) g.FillRectangle(b, ClientRectangle);
-        for (int i = 0; i < _entries.Count; i++)
-        {
-            int t = RowTop(i);
-            if (_entries[i] is OndaToolbarSeparator)
-            {
-                using var pen = new Pen(c.Border);
-                g.DrawLine(pen, Dpi(10), t + SepH / 2, Width - Dpi(10), t + SepH / 2);
-                continue;
-            }
-            if (_entries[i] is not OndaToolbarButton btn) continue;
-            var r = new Rectangle(Dpi(4), t, Width - Dpi(8), RowH);
-            if (i == _hover) Gfx.FillRound(g, ColorX.Alpha(c.Text, 18), r, Dpi((float)OndaTheme.Radius - 2));
-            var fg = btn.Enabled ? c.Text : ColorX.Blend(c.Text, c.Background, 0.5f);
-            int x = Dpi(12);
-            if (btn.Icon.Length > 0) Gfx.Text(g, btn.Icon, OndaTheme.IconFont, new Rectangle(x, t, Dpi(16), RowH), btn.Enabled ? c.Primary : fg, Gfx.Center);
-            x += Dpi(16) + Dpi(8);
-            Gfx.Text(g, btn.Text, OndaTheme.Font, new Rectangle(x, t, Width - x - Dpi(8), RowH), fg, Gfx.Left);
-        }
     }
 }

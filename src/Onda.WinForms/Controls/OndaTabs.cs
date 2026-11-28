@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 
 namespace Onda;
@@ -244,7 +244,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
             int w = TabPad * 2;
             bool hasIcon = p.Icon.Length > 0;
             if (hasIcon) w += Dpi(16) + Dpi(6);
-            w += Gfx.Measure(p.Text, OndaTheme.FontSemibold).Width;
+            w += TitleWidth(p);
             if (p.Badge.Length > 0) w += Dpi(8) + BadgeWidth(p.Badge);
             if (p.Closable) w += Dpi(8) + Dpi(18);
             res[i] = new Rectangle(x, 0, w, StripH);
@@ -254,6 +254,10 @@ public class OndaTabs : OndaControl, IOndaAccessible
         _rects = res;
         return res;
     }
+
+    int FullTitleWidth(OndaTabPage p) => Gfx.Measure(p.Text, OndaTheme.FontSemibold).Width;
+    /// <summary>Çok uzun başlıklar 220 px'te "…" ile kesilir (tam ad ipucunda).</summary>
+    int TitleWidth(OndaTabPage p) => Math.Min(FullTitleWidth(p), Dpi(220));
 
     int BadgeWidth(string s) => Math.Max(Dpi(20), Gfx.Measure(s, OndaTheme.FontSemiboldSmall).Width + Dpi(12));
 
@@ -328,11 +332,26 @@ public class OndaTabs : OndaControl, IOndaAccessible
             _hover = h; _hoverClose = hc; _arrowHover = ah;
             Cursor = h >= 0 || ah != 0 ? Cursors.Hand : Cursors.Default;
             Invalidate();
+            UpdateTitleTip(h, oc);
         }
+    }
+
+    // Kesilen ya da yarım görünen sekme başlığının tam adı ipucunda
+    void UpdateTitleTip(int h, bool onClose)
+    {
+        if (h >= 0 && !onClose)
+        {
+            var p = _pages[h];
+            var r = Rects()[h]; r.Offset(-_scroll, 0);
+            bool cut = FullTitleWidth(p) > TitleWidth(p) || r.Left < 0 || r.Right > ViewW;
+            if (cut) { OndaTooltip.Show(this, r, p.Text); return; }
+        }
+        OndaTooltip.Hide();
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
+        OndaTooltip.Hide();
         _hover = -1; _hoverClose = -1; _arrowHover = 0;
         base.OnMouseLeave(e);
     }
@@ -412,7 +431,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
                 Gfx.Text(g, p.Icon, OndaTheme.IconFont, new Rectangle(x, 0, Dpi(16), StripH - Dpi(2)), col, Gfx.Center);
                 x += Dpi(22);
             }
-            int tw = Gfx.Measure(p.Text, OndaTheme.FontSemibold).Width;
+            int tw = TitleWidth(p);
             Gfx.Text(g, p.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(x, 0, tw + Dpi(2), StripH - Dpi(2)),
                 sel ? c.Text : col, Gfx.Left);
             x += tw + Dpi(8);

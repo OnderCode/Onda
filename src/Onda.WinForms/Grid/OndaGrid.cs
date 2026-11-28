@@ -1,4 +1,4 @@
-using System.Collections;
+﻿using System.Collections;
 using System.ComponentModel;
 using System.Data;
 using System.Globalization;
@@ -1196,13 +1196,30 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             if (HoverSelect && hr >= 0 && hr != _sel && _rows[hr].Detail == null) { _sel = hr; SelectionChanged?.Invoke(this, EventArgs.Empty); } // kaydırmadan seç
             Invalidate();
         }
+        UpdateCellTip(e.Location);
         Cursor = ResizeEdgeAt(e.Location) != null ? Cursors.VSplit
             : (e.Y >= HeaderH && e.Y < DataTop) ? Cursors.IBeam
             : e.Y < HeaderH || (hr >= 0 && _rows[hr].Group != null) || (hr >= 0 && _rows[hr].Item != null && ArrowHit(e.X)) ? Cursors.Hand : Cursors.Default;
     }
 
+    // Hücre metni "…" ile kesiliyorsa tam metin ipucunda (600 ms sonra)
+    void UpdateCellTip(Point p)
+    {
+        int row = RowAt(p.Y);
+        var col = row >= 0 ? ColumnAt(p.X) : null;
+        if (col != null && _rows[row].Item is { } item && col.Kind is not (OndaColumnKind.Check or OndaColumnKind.Badge or OndaColumnKind.Progress))
+        {
+            string text = GetText(col, item);
+            var cr = CellRect(row, col);
+            var font = col.Kind is OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
+            if (text.Length > 0 && Gfx.Measure(text, font).Width > cr.Width - CellPad * 2) { OndaTooltip.Show(this, cr, text, null, 600); return; }
+        }
+        OndaTooltip.Hide();
+    }
+
     protected override void OnMouseLeave(EventArgs e)
     {
+        OndaTooltip.Hide();
         _hoverRow = _hoverHeader = -1; _overVBar = _overHBar = false;
         Invalidate();
         base.OnMouseLeave(e);
