@@ -21,6 +21,14 @@ dotnet run --project samples/Onda.Demo
 - Check your change in **both light and dark themes** and at 100% and 150% display scaling.
 - Keep public API names consistent with the existing `Onda*` naming and with `Onda.Web` where a component exists in both.
 
+## Public API changes
+
+The public API of Onda.Core, Onda.WinForms and Onda.Web is locked with `Microsoft.CodeAnalysis.PublicApiAnalyzers`. Removing or changing a public member, or adding one that is not recorded, fails the build (RS0016/RS0017).
+
+- When you add or change a public member, add its signature to `PublicAPI.Unshipped.txt` in the project folder (copy it from the RS0016 error message).
+- If the API differs per target framework, put the difference in `PublicAPI/<tfm>/PublicAPI.Unshipped.txt` instead.
+- When a version is released, move the lines from `PublicAPI.Unshipped.txt` to `PublicAPI.Shipped.txt`. Breaking a shipped member needs a major version bump.
+
 ## Pull requests
 
 1. Fork and create a branch from `main`.

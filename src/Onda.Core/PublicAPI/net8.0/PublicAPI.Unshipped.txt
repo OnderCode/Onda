@@ -1,0 +1,3 @@
+#nullable enable
+static Onda.OndaFormat.Date(System.DateOnly value) -> string!
+static Onda.OndaFormat.DayLong(System.DateOnly value) -> string!

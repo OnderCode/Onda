@@ -23,4 +23,11 @@
     <InternalsVisibleTo Include="Onda.Tests" />
   </ItemGroup>
 
+  <!-- Herkese açık API kilidi: PublicAPI.*.txt dosyaları (hedefe özel olanlar PublicAPI\<tfm>\ altında) -->
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />
+    <AdditionalFiles Include="PublicAPI.Shipped.txt;PublicAPI.Unshipped.txt" />
+    <AdditionalFiles Include="PublicAPI\$(TargetFramework)\PublicAPI.Shipped.txt;PublicAPI\$(TargetFramework)\PublicAPI.Unshipped.txt" Condition="Exists('PublicAPI\$(TargetFramework)')" />
+  </ItemGroup>
+
 </Project>

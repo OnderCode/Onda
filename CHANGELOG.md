@@ -15,6 +15,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - 102 new tests (156 in total), including UI-free data engine tests.
 
 ### Changed
+- The public API of Onda.Core, Onda.WinForms and Onda.Web is now recorded in `PublicAPI.*.txt` files and enforced by `Microsoft.CodeAnalysis.PublicApiAnalyzers`; accidental removals, changes and unrecorded additions fail the build.
 - `OndaValidate` (WinForms) and `Onda.Web.Core.OndaFormat` now delegate to Onda.Core; public API unchanged.
 - WinForms and Blazor grids share one search rule: every word must appear in at least one column (Blazor no longer matches across column boundaries).
 - WinForms grid parses each column filter once per view refresh instead of once per row.
@@ -34,6 +35,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - English README.
 
 ### Changed
+- The public API of Onda.Core, Onda.WinForms and Onda.Web is now recorded in `PublicAPI.*.txt` files and enforced by `Microsoft.CodeAnalysis.PublicApiAnalyzers`; accidental removals, changes and unrecorded additions fail the build.
 - **Open core.** Grid grouping (with group totals), Excel export, `OndaChart` and `OndaStatCard` moved to **Onda Pro**. Everything else stays MIT.
 - `OndaSegmented.Items` is now serialized correctly by the .NET 10 WinForms designer.
 
