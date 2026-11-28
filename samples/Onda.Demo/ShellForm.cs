@@ -32,6 +32,10 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "", "tabs"));
         _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "", "tree"));
         _menu.Items.Add(new OndaMenuItem("Komut paleti", "", "palette") { Badge = "Ctrl+K" });
+        _menu.Items.Add(new OndaMenuItem("Faturalar (ana-detay)", "", "invoices"));
+        _menu.Items.Add(new OndaMenuItem("Tarih aralığı", "", "range"));
+        _menu.Items.Add(new OndaMenuItem("Sayı ve saat girişi", "", "numtime"));
+        _menu.Items.Add(new OndaMenuItem("Belgeler", "", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
@@ -80,6 +84,10 @@ sealed class ShellForm : OndaForm
                 "tabs" => new TabsPage(),
                 "tree" => new TreeWizardPage(),
                 "palette" => new PalettePage(),
+                "invoices" => new InvoicesPage(),
+                "range" => new RangePage(),
+                "numtime" => new NumberTimePage(),
+                "docs" => new DocumentsPage(),
 #if ONDA_PRO
                 _ => new DashboardPage(),
 #else
