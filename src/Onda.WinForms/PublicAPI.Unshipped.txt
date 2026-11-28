@@ -1,1 +1,22 @@
 #nullable enable
+Onda.OndaRowMoveEventArgs
+Onda.OndaRowMoveEventArgs.OndaRowMoveEventArgs(object! item, int oldIndex, int newIndex) -> void
+Onda.OndaRowMoveEventArgs.Item.get -> object!
+Onda.OndaRowMoveEventArgs.OldIndex.get -> int
+Onda.OndaRowMoveEventArgs.NewIndex.get -> int
+Onda.OndaRowMoveEventArgs.Cancel.get -> bool
+Onda.OndaRowMoveEventArgs.Cancel.set -> void
+Onda.OndaGrid.AllowRowReorder.get -> bool
+Onda.OndaGrid.AllowRowReorder.set -> void
+Onda.OndaGrid.RowsReordering -> System.EventHandler<Onda.OndaRowMoveEventArgs!>?
+Onda.OndaGrid.RowsReordered -> System.EventHandler<Onda.OndaRowMoveEventArgs!>?
+Onda.OndaGrid.RowReorderBlockedText.get -> string!
+Onda.OndaGrid.RowReorderBlockedText.set -> void
+Onda.OndaGrid.RowReorderBlockedReason.get -> string?
+Onda.OndaGrid.RowReorderBlocked.get -> bool
+Onda.OndaGrid.MoveRow(int oldIndex, int newIndex) -> bool
+Onda.OndaGrid.IsLoading.get -> bool
+Onda.OndaGrid.IsLoading.set -> void
+Onda.OndaGrid.LoadingText.get -> string!
+Onda.OndaGrid.LoadingText.set -> void
+override Onda.OndaGrid.OnVisibleChanged(System.EventArgs! e) -> void
