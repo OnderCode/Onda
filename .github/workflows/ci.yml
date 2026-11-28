@@ -9,6 +9,8 @@ on:
 jobs:
   build:
     runs-on: windows-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
 
@@ -35,7 +37,30 @@ jobs:
           name: packages
           path: artifacts/*.nupkg
 
-      # Etiket (v0.4.0 gibi) gönderilince nuget.org'a yayınlar. Depo ayarlarında NUGET_API_KEY gizli değişkeni gerekir.
+      # Etiket (v1.0.0 gibi) gönderilince nuget.org'a yayınlar. NUGET_API_KEY gizli değişkeni yoksa adım atlanır.
       - name: Publish to NuGet
+        if: startsWith(github.ref, 'refs/tags/v') && env.NUGET_API_KEY != ''
+        env:
+          NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: dotnet nuget push "artifacts/*.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
+
+      # Etiket gönderilince CHANGELOG'daki ilgili sürüm bölümünü sürüm notu yapar.
+      - name: Extract release notes
         if: startsWith(github.ref, 'refs/tags/v')
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key ${{ secrets.NUGET_API_KEY }} --source https://api.nuget.org/v3/index.json --skip-duplicate
+        shell: pwsh
+        run: |
+          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $text = Get-Content CHANGELOG.md -Raw -Encoding UTF8
+          $pattern = '(?ms)^## \[' + [regex]::Escape($version) + '\][^\r\n]*\r?\n(.*?)(?=^## \[|\z)'
+          $m = [regex]::Match($text, $pattern)
+          if (-not $m.Success) { throw "CHANGELOG.md içinde [$version] bölümü bulunamadı." }
+          Set-Content -Path release-notes.md -Value $m.Groups[1].Value.Trim() -Encoding UTF8
+
+      - name: Create GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          body_path: release-notes.md
+          files: artifacts/*.nupkg
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

@@ -164,6 +164,7 @@ Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 
 - **Veri girişi için tasarlandı:** klavyeyle hızlı grid, Enter ile sonraki alan; **TCKN, VKN, IBAN, telefon** doğrulama ve biçimlendirme.
 - **Türkçe arama:** `ışık` yazınca `IŞIK` da bulunur; filtre satırında `>1000`, `<>0` gibi ifadeler.
 - **Aynı tasarım web'de:** `Onda.Web` ile Blazor Server, WebAssembly ve MAUI Hybrid.
+- **.NET Framework 4.8 desteği:** `Onda.WinForms` .NET Framework 4.8, .NET 8 ve .NET 10'da çalışır; mevcut .NET Framework ERP uygulamalarınızda NuGet'ten kullanabilirsiniz.
 - **Dil:** bütün metinler `OndaStrings`'te; varsayılan Türkçe, `OndaStrings.Current = OndaStrings.English();` ile İngilizce.
 
 ```powershell

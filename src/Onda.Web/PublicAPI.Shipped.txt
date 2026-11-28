@@ -1,1 +1,720 @@
 #nullable enable
+~override Onda.Web.Components.OndaAvatar.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaBadge.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaButton.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaCard.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaChart.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaCheckBox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaDateBox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaDonut.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaEmpty.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaFieldFrame.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaGrid<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaGridColumn<TItem>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaIcon.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaModal.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaNumberBox<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaProgress.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaSegmented<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaSelect<TValue>.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaShell.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaStatCard.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaStyles.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaSwitch.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaTextBox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaTimeBox.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+~override Onda.Web.Components.OndaToastHost.BuildRenderTree(Microsoft.AspNetCore.Components.Rendering.RenderTreeBuilder __builder) -> void
+const Onda.Web.Core.OndaAssets.BasePath = "_content/Onda.Web/" -> string!
+Onda.Web._Imports
+Onda.Web._Imports._Imports() -> void
+Onda.Web._Imports.Execute() -> void
+Onda.Web.Components.OndaAvatar
+Onda.Web.Components.OndaAvatar.Class.get -> string?
+Onda.Web.Components.OndaAvatar.Class.set -> void
+Onda.Web.Components.OndaAvatar.Name.get -> string?
+Onda.Web.Components.OndaAvatar.Name.set -> void
+Onda.Web.Components.OndaAvatar.OndaAvatar() -> void
+Onda.Web.Components.OndaAvatar.Size.get -> int
+Onda.Web.Components.OndaAvatar.Size.set -> void
+Onda.Web.Components.OndaBadge
+Onda.Web.Components.OndaBadge.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaBadge.ChildContent.set -> void
+Onda.Web.Components.OndaBadge.Class.get -> string?
+Onda.Web.Components.OndaBadge.Class.set -> void
+Onda.Web.Components.OndaBadge.Dot.get -> bool
+Onda.Web.Components.OndaBadge.Dot.set -> void
+Onda.Web.Components.OndaBadge.Icon.get -> string?
+Onda.Web.Components.OndaBadge.Icon.set -> void
+Onda.Web.Components.OndaBadge.OndaBadge() -> void
+Onda.Web.Components.OndaBadge.Solid.get -> bool
+Onda.Web.Components.OndaBadge.Solid.set -> void
+Onda.Web.Components.OndaBadge.Text.get -> string?
+Onda.Web.Components.OndaBadge.Text.set -> void
+Onda.Web.Components.OndaBadge.Title.get -> string?
+Onda.Web.Components.OndaBadge.Title.set -> void
+Onda.Web.Components.OndaBadge.Tone.get -> Onda.Web.Core.OndaTone
+Onda.Web.Components.OndaBadge.Tone.set -> void
+Onda.Web.Components.OndaButton
+Onda.Web.Components.OndaButton.Block.get -> bool
+Onda.Web.Components.OndaButton.Block.set -> void
+Onda.Web.Components.OndaButton.Busy.get -> bool
+Onda.Web.Components.OndaButton.Busy.set -> void
+Onda.Web.Components.OndaButton.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaButton.ChildContent.set -> void
+Onda.Web.Components.OndaButton.Class.get -> string?
+Onda.Web.Components.OndaButton.Class.set -> void
+Onda.Web.Components.OndaButton.Disabled.get -> bool
+Onda.Web.Components.OndaButton.Disabled.set -> void
+Onda.Web.Components.OndaButton.Gradient.get -> bool
+Onda.Web.Components.OndaButton.Gradient.set -> void
+Onda.Web.Components.OndaButton.Href.get -> string?
+Onda.Web.Components.OndaButton.Href.set -> void
+Onda.Web.Components.OndaButton.Icon.get -> string?
+Onda.Web.Components.OndaButton.Icon.set -> void
+Onda.Web.Components.OndaButton.IconRight.get -> string?
+Onda.Web.Components.OndaButton.IconRight.set -> void
+Onda.Web.Components.OndaButton.Kind.get -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Components.OndaButton.Kind.set -> void
+Onda.Web.Components.OndaButton.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs!>
+Onda.Web.Components.OndaButton.OnClick.set -> void
+Onda.Web.Components.OndaButton.OndaButton() -> void
+Onda.Web.Components.OndaButton.Pill.get -> bool
+Onda.Web.Components.OndaButton.Pill.set -> void
+Onda.Web.Components.OndaButton.Shortcut.get -> string?
+Onda.Web.Components.OndaButton.Shortcut.set -> void
+Onda.Web.Components.OndaButton.Size.get -> Onda.Web.Core.OndaSize
+Onda.Web.Components.OndaButton.Size.set -> void
+Onda.Web.Components.OndaButton.StopPropagation.get -> bool
+Onda.Web.Components.OndaButton.StopPropagation.set -> void
+Onda.Web.Components.OndaButton.Submit.get -> bool
+Onda.Web.Components.OndaButton.Submit.set -> void
+Onda.Web.Components.OndaButton.Target.get -> string?
+Onda.Web.Components.OndaButton.Target.set -> void
+Onda.Web.Components.OndaButton.Text.get -> string?
+Onda.Web.Components.OndaButton.Text.set -> void
+Onda.Web.Components.OndaButton.Title.get -> string?
+Onda.Web.Components.OndaButton.Title.set -> void
+Onda.Web.Components.OndaCard
+Onda.Web.Components.OndaCard.Actions.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaCard.Actions.set -> void
+Onda.Web.Components.OndaCard.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaCard.ChildContent.set -> void
+Onda.Web.Components.OndaCard.Class.get -> string?
+Onda.Web.Components.OndaCard.Class.set -> void
+Onda.Web.Components.OndaCard.Flush.get -> bool
+Onda.Web.Components.OndaCard.Flush.set -> void
+Onda.Web.Components.OndaCard.Icon.get -> string?
+Onda.Web.Components.OndaCard.Icon.set -> void
+Onda.Web.Components.OndaCard.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback
+Onda.Web.Components.OndaCard.OnClick.set -> void
+Onda.Web.Components.OndaCard.OndaCard() -> void
+Onda.Web.Components.OndaCard.Style.get -> string?
+Onda.Web.Components.OndaCard.Style.set -> void
+Onda.Web.Components.OndaCard.Subtitle.get -> string?
+Onda.Web.Components.OndaCard.Subtitle.set -> void
+Onda.Web.Components.OndaCard.Title.get -> string?
+Onda.Web.Components.OndaCard.Title.set -> void
+Onda.Web.Components.OndaChart
+Onda.Web.Components.OndaChart.Class.get -> string?
+Onda.Web.Components.OndaChart.Class.set -> void
+Onda.Web.Components.OndaChart.Height.get -> int
+Onda.Web.Components.OndaChart.Height.set -> void
+Onda.Web.Components.OndaChart.Highlight.get -> int?
+Onda.Web.Components.OndaChart.Highlight.set -> void
+Onda.Web.Components.OndaChart.Kind.get -> Onda.Web.Core.OndaChartKind
+Onda.Web.Components.OndaChart.Kind.set -> void
+Onda.Web.Components.OndaChart.LabelEvery.get -> int
+Onda.Web.Components.OndaChart.LabelEvery.set -> void
+Onda.Web.Components.OndaChart.Labels.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.Web.Components.OndaChart.Labels.set -> void
+Onda.Web.Components.OndaChart.OndaChart() -> void
+Onda.Web.Components.OndaChart.Series.get -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaSeries!>!
+Onda.Web.Components.OndaChart.Series.set -> void
+Onda.Web.Components.OndaChart.ShowLegend.get -> bool
+Onda.Web.Components.OndaChart.ShowLegend.set -> void
+Onda.Web.Components.OndaChart.ShowValues.get -> bool
+Onda.Web.Components.OndaChart.ShowValues.set -> void
+Onda.Web.Components.OndaChart.ValueFormat.get -> System.Func<double, string!>?
+Onda.Web.Components.OndaChart.ValueFormat.set -> void
+Onda.Web.Components.OndaCheckBox
+Onda.Web.Components.OndaCheckBox.Class.get -> string?
+Onda.Web.Components.OndaCheckBox.Class.set -> void
+Onda.Web.Components.OndaCheckBox.Disabled.get -> bool
+Onda.Web.Components.OndaCheckBox.Disabled.set -> void
+Onda.Web.Components.OndaCheckBox.OndaCheckBox() -> void
+Onda.Web.Components.OndaCheckBox.Text.get -> string?
+Onda.Web.Components.OndaCheckBox.Text.set -> void
+Onda.Web.Components.OndaCheckBox.Value.get -> bool
+Onda.Web.Components.OndaCheckBox.Value.set -> void
+Onda.Web.Components.OndaCheckBox.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Onda.Web.Components.OndaCheckBox.ValueChanged.set -> void
+Onda.Web.Components.OndaDateBox
+Onda.Web.Components.OndaDateBox.Class.get -> string?
+Onda.Web.Components.OndaDateBox.Class.set -> void
+Onda.Web.Components.OndaDateBox.Disabled.get -> bool
+Onda.Web.Components.OndaDateBox.Disabled.set -> void
+Onda.Web.Components.OndaDateBox.Error.get -> string?
+Onda.Web.Components.OndaDateBox.Error.set -> void
+Onda.Web.Components.OndaDateBox.Help.get -> string?
+Onda.Web.Components.OndaDateBox.Help.set -> void
+Onda.Web.Components.OndaDateBox.Icon.get -> string?
+Onda.Web.Components.OndaDateBox.Icon.set -> void
+Onda.Web.Components.OndaDateBox.Label.get -> string?
+Onda.Web.Components.OndaDateBox.Label.set -> void
+Onda.Web.Components.OndaDateBox.Max.get -> System.DateOnly?
+Onda.Web.Components.OndaDateBox.Max.set -> void
+Onda.Web.Components.OndaDateBox.Min.get -> System.DateOnly?
+Onda.Web.Components.OndaDateBox.Min.set -> void
+Onda.Web.Components.OndaDateBox.OndaDateBox() -> void
+Onda.Web.Components.OndaDateBox.Required.get -> bool
+Onda.Web.Components.OndaDateBox.Required.set -> void
+Onda.Web.Components.OndaDateBox.Style.get -> string?
+Onda.Web.Components.OndaDateBox.Style.set -> void
+Onda.Web.Components.OndaDateBox.Value.get -> System.DateOnly?
+Onda.Web.Components.OndaDateBox.Value.set -> void
+Onda.Web.Components.OndaDateBox.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.DateOnly?>
+Onda.Web.Components.OndaDateBox.ValueChanged.set -> void
+Onda.Web.Components.OndaDonut
+Onda.Web.Components.OndaDonut.Caption.get -> string?
+Onda.Web.Components.OndaDonut.Caption.set -> void
+Onda.Web.Components.OndaDonut.Center.get -> string?
+Onda.Web.Components.OndaDonut.Center.set -> void
+Onda.Web.Components.OndaDonut.CenterSize.get -> int
+Onda.Web.Components.OndaDonut.CenterSize.set -> void
+Onda.Web.Components.OndaDonut.Class.get -> string?
+Onda.Web.Components.OndaDonut.Class.set -> void
+Onda.Web.Components.OndaDonut.OndaDonut() -> void
+Onda.Web.Components.OndaDonut.ShowLegend.get -> bool
+Onda.Web.Components.OndaDonut.ShowLegend.set -> void
+Onda.Web.Components.OndaDonut.Size.get -> int
+Onda.Web.Components.OndaDonut.Size.set -> void
+Onda.Web.Components.OndaDonut.Slices.get -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaSlice!>!
+Onda.Web.Components.OndaDonut.Slices.set -> void
+Onda.Web.Components.OndaDonut.ValueFormat.get -> System.Func<double, string!>?
+Onda.Web.Components.OndaDonut.ValueFormat.set -> void
+Onda.Web.Components.OndaEmpty
+Onda.Web.Components.OndaEmpty.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaEmpty.ChildContent.set -> void
+Onda.Web.Components.OndaEmpty.Class.get -> string?
+Onda.Web.Components.OndaEmpty.Class.set -> void
+Onda.Web.Components.OndaEmpty.Icon.get -> string!
+Onda.Web.Components.OndaEmpty.Icon.set -> void
+Onda.Web.Components.OndaEmpty.OndaEmpty() -> void
+Onda.Web.Components.OndaEmpty.Text.get -> string?
+Onda.Web.Components.OndaEmpty.Text.set -> void
+Onda.Web.Components.OndaEmpty.Title.get -> string?
+Onda.Web.Components.OndaEmpty.Title.set -> void
+Onda.Web.Components.OndaFieldFrame
+Onda.Web.Components.OndaFieldFrame.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaFieldFrame.ChildContent.set -> void
+Onda.Web.Components.OndaFieldFrame.Class.get -> string?
+Onda.Web.Components.OndaFieldFrame.Class.set -> void
+Onda.Web.Components.OndaFieldFrame.Disabled.get -> bool
+Onda.Web.Components.OndaFieldFrame.Disabled.set -> void
+Onda.Web.Components.OndaFieldFrame.Error.get -> string?
+Onda.Web.Components.OndaFieldFrame.Error.set -> void
+Onda.Web.Components.OndaFieldFrame.Help.get -> string?
+Onda.Web.Components.OndaFieldFrame.Help.set -> void
+Onda.Web.Components.OndaFieldFrame.Icon.get -> string?
+Onda.Web.Components.OndaFieldFrame.Icon.set -> void
+Onda.Web.Components.OndaFieldFrame.Label.get -> string?
+Onda.Web.Components.OndaFieldFrame.Label.set -> void
+Onda.Web.Components.OndaFieldFrame.OndaFieldFrame() -> void
+Onda.Web.Components.OndaFieldFrame.Required.get -> bool
+Onda.Web.Components.OndaFieldFrame.Required.set -> void
+Onda.Web.Components.OndaFieldFrame.Style.get -> string?
+Onda.Web.Components.OndaFieldFrame.Style.set -> void
+Onda.Web.Components.OndaGrid<TItem>
+Onda.Web.Components.OndaGrid<TItem>.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaGrid<TItem>.ChildContent.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Class.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.Class.set -> void
+Onda.Web.Components.OndaGrid<TItem>.CountSuffix.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.CountSuffix.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Dense.get -> bool
+Onda.Web.Components.OndaGrid<TItem>.Dense.set -> void
+Onda.Web.Components.OndaGrid<TItem>.EmptyIcon.get -> string!
+Onda.Web.Components.OndaGrid<TItem>.EmptyIcon.set -> void
+Onda.Web.Components.OndaGrid<TItem>.EmptyText.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.EmptyText.set -> void
+Onda.Web.Components.OndaGrid<TItem>.ExportAccent.get -> string!
+Onda.Web.Components.OndaGrid<TItem>.ExportAccent.set -> void
+Onda.Web.Components.OndaGrid<TItem>.ExportName.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.ExportName.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Items.get -> System.Collections.Generic.IEnumerable<TItem>?
+Onda.Web.Components.OndaGrid<TItem>.Items.set -> void
+Onda.Web.Components.OndaGrid<TItem>.MaxHeight.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.MaxHeight.set -> void
+Onda.Web.Components.OndaGrid<TItem>.OndaGrid() -> void
+Onda.Web.Components.OndaGrid<TItem>.OnRowClick.get -> Microsoft.AspNetCore.Components.EventCallback<TItem>
+Onda.Web.Components.OndaGrid<TItem>.OnRowClick.set -> void
+Onda.Web.Components.OndaGrid<TItem>.PageSize.get -> int
+Onda.Web.Components.OndaGrid<TItem>.PageSize.set -> void
+Onda.Web.Components.OndaGrid<TItem>.RowClass.get -> System.Func<TItem, string!>?
+Onda.Web.Components.OndaGrid<TItem>.RowClass.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Searchable.get -> bool
+Onda.Web.Components.OndaGrid<TItem>.Searchable.set -> void
+Onda.Web.Components.OndaGrid<TItem>.SearchPlaceholder.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.SearchPlaceholder.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Selected.get -> TItem?
+Onda.Web.Components.OndaGrid<TItem>.Selected.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Style.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.Style.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Title.get -> string?
+Onda.Web.Components.OndaGrid<TItem>.Title.set -> void
+Onda.Web.Components.OndaGrid<TItem>.Toolbar.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaGrid<TItem>.Toolbar.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>
+Onda.Web.Components.OndaGridColumn<TItem>.Class.get -> string?
+Onda.Web.Components.OndaGridColumn<TItem>.Class.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Export.get -> bool
+Onda.Web.Components.OndaGridColumn<TItem>.Export.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Grid.get -> Onda.Web.Components.OndaGrid<TItem>?
+Onda.Web.Components.OndaGridColumn<TItem>.Grid.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Kind.get -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Components.OndaGridColumn<TItem>.Kind.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.OndaGridColumn() -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Searchable.get -> bool
+Onda.Web.Components.OndaGridColumn<TItem>.Searchable.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Sortable.get -> bool
+Onda.Web.Components.OndaGridColumn<TItem>.Sortable.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Template.get -> Microsoft.AspNetCore.Components.RenderFragment<TItem>?
+Onda.Web.Components.OndaGridColumn<TItem>.Template.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Title.get -> string!
+Onda.Web.Components.OndaGridColumn<TItem>.Title.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Tone.get -> System.Func<TItem, Onda.Web.Core.OndaTone>?
+Onda.Web.Components.OndaGridColumn<TItem>.Tone.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Total.get -> bool
+Onda.Web.Components.OndaGridColumn<TItem>.Total.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Value.get -> System.Func<TItem, object?>?
+Onda.Web.Components.OndaGridColumn<TItem>.Value.set -> void
+Onda.Web.Components.OndaGridColumn<TItem>.Width.get -> string?
+Onda.Web.Components.OndaGridColumn<TItem>.Width.set -> void
+Onda.Web.Components.OndaIcon
+Onda.Web.Components.OndaIcon.Class.get -> string?
+Onda.Web.Components.OndaIcon.Class.set -> void
+Onda.Web.Components.OndaIcon.Name.get -> string!
+Onda.Web.Components.OndaIcon.Name.set -> void
+Onda.Web.Components.OndaIcon.OndaIcon() -> void
+Onda.Web.Components.OndaIcon.Style.get -> string?
+Onda.Web.Components.OndaIcon.Style.set -> void
+Onda.Web.Components.OndaModal
+Onda.Web.Components.OndaModal.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaModal.ChildContent.set -> void
+Onda.Web.Components.OndaModal.CloseOnBackdrop.get -> bool
+Onda.Web.Components.OndaModal.CloseOnBackdrop.set -> void
+Onda.Web.Components.OndaModal.Footer.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaModal.Footer.set -> void
+Onda.Web.Components.OndaModal.Icon.get -> string?
+Onda.Web.Components.OndaModal.Icon.set -> void
+Onda.Web.Components.OndaModal.OndaModal() -> void
+Onda.Web.Components.OndaModal.Open.get -> bool
+Onda.Web.Components.OndaModal.Open.set -> void
+Onda.Web.Components.OndaModal.OpenChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Onda.Web.Components.OndaModal.OpenChanged.set -> void
+Onda.Web.Components.OndaModal.Size.get -> string!
+Onda.Web.Components.OndaModal.Size.set -> void
+Onda.Web.Components.OndaModal.Subtitle.get -> string?
+Onda.Web.Components.OndaModal.Subtitle.set -> void
+Onda.Web.Components.OndaModal.Title.get -> string?
+Onda.Web.Components.OndaModal.Title.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>
+Onda.Web.Components.OndaNumberBox<TValue>.Class.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Class.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Decimals.get -> int
+Onda.Web.Components.OndaNumberBox<TValue>.Decimals.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Disabled.get -> bool
+Onda.Web.Components.OndaNumberBox<TValue>.Disabled.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Error.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Error.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Help.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Help.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Icon.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Icon.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Label.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Label.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.OndaNumberBox() -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Placeholder.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Placeholder.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Required.get -> bool
+Onda.Web.Components.OndaNumberBox<TValue>.Required.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Style.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Style.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Suffix.get -> string?
+Onda.Web.Components.OndaNumberBox<TValue>.Suffix.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.Value.get -> TValue?
+Onda.Web.Components.OndaNumberBox<TValue>.Value.set -> void
+Onda.Web.Components.OndaNumberBox<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue?>
+Onda.Web.Components.OndaNumberBox<TValue>.ValueChanged.set -> void
+Onda.Web.Components.OndaProgress
+Onda.Web.Components.OndaProgress.Class.get -> string?
+Onda.Web.Components.OndaProgress.Class.set -> void
+Onda.Web.Components.OndaProgress.OndaProgress() -> void
+Onda.Web.Components.OndaProgress.Tone.get -> Onda.Web.Core.OndaTone
+Onda.Web.Components.OndaProgress.Tone.set -> void
+Onda.Web.Components.OndaProgress.Value.get -> double
+Onda.Web.Components.OndaProgress.Value.set -> void
+Onda.Web.Components.OndaSegmented<TValue>
+Onda.Web.Components.OndaSegmented<TValue>.Block.get -> bool
+Onda.Web.Components.OndaSegmented<TValue>.Block.set -> void
+Onda.Web.Components.OndaSegmented<TValue>.Class.get -> string?
+Onda.Web.Components.OndaSegmented<TValue>.Class.set -> void
+Onda.Web.Components.OndaSegmented<TValue>.Items.get -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaOption<TValue>!>!
+Onda.Web.Components.OndaSegmented<TValue>.Items.set -> void
+Onda.Web.Components.OndaSegmented<TValue>.OndaSegmented() -> void
+Onda.Web.Components.OndaSegmented<TValue>.Value.get -> TValue?
+Onda.Web.Components.OndaSegmented<TValue>.Value.set -> void
+Onda.Web.Components.OndaSegmented<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue?>
+Onda.Web.Components.OndaSegmented<TValue>.ValueChanged.set -> void
+Onda.Web.Components.OndaSelect<TValue>
+Onda.Web.Components.OndaSelect<TValue>.Class.get -> string?
+Onda.Web.Components.OndaSelect<TValue>.Class.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Disabled.get -> bool
+Onda.Web.Components.OndaSelect<TValue>.Disabled.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Error.get -> string?
+Onda.Web.Components.OndaSelect<TValue>.Error.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Help.get -> string?
+Onda.Web.Components.OndaSelect<TValue>.Help.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Icon.get -> string?
+Onda.Web.Components.OndaSelect<TValue>.Icon.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Items.get -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaOption<TValue>!>!
+Onda.Web.Components.OndaSelect<TValue>.Items.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Label.get -> string?
+Onda.Web.Components.OndaSelect<TValue>.Label.set -> void
+Onda.Web.Components.OndaSelect<TValue>.OndaSelect() -> void
+Onda.Web.Components.OndaSelect<TValue>.Placeholder.get -> string?
+Onda.Web.Components.OndaSelect<TValue>.Placeholder.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Required.get -> bool
+Onda.Web.Components.OndaSelect<TValue>.Required.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Style.get -> string?
+Onda.Web.Components.OndaSelect<TValue>.Style.set -> void
+Onda.Web.Components.OndaSelect<TValue>.Value.get -> TValue?
+Onda.Web.Components.OndaSelect<TValue>.Value.set -> void
+Onda.Web.Components.OndaSelect<TValue>.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<TValue?>
+Onda.Web.Components.OndaSelect<TValue>.ValueChanged.set -> void
+Onda.Web.Components.OndaShell
+Onda.Web.Components.OndaShell.BrandMark.get -> string?
+Onda.Web.Components.OndaShell.BrandMark.set -> void
+Onda.Web.Components.OndaShell.ChildContent.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaShell.ChildContent.set -> void
+Onda.Web.Components.OndaShell.Dispose() -> void
+Onda.Web.Components.OndaShell.Items.get -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaMenuItem!>!
+Onda.Web.Components.OndaShell.Items.set -> void
+Onda.Web.Components.OndaShell.OndaShell() -> void
+Onda.Web.Components.OndaShell.PageSubtitle.get -> string?
+Onda.Web.Components.OndaShell.PageSubtitle.set -> void
+Onda.Web.Components.OndaShell.PageTitle.get -> string?
+Onda.Web.Components.OndaShell.PageTitle.set -> void
+Onda.Web.Components.OndaShell.Subtitle.get -> string?
+Onda.Web.Components.OndaShell.Subtitle.set -> void
+Onda.Web.Components.OndaShell.Title.get -> string!
+Onda.Web.Components.OndaShell.Title.set -> void
+Onda.Web.Components.OndaShell.TopActions.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaShell.TopActions.set -> void
+Onda.Web.Components.OndaShell.UserActions.get -> Microsoft.AspNetCore.Components.RenderFragment?
+Onda.Web.Components.OndaShell.UserActions.set -> void
+Onda.Web.Components.OndaShell.UserName.get -> string?
+Onda.Web.Components.OndaShell.UserName.set -> void
+Onda.Web.Components.OndaShell.UserRole.get -> string?
+Onda.Web.Components.OndaShell.UserRole.set -> void
+Onda.Web.Components.OndaStatCard
+Onda.Web.Components.OndaStatCard.Class.get -> string?
+Onda.Web.Components.OndaStatCard.Class.set -> void
+Onda.Web.Components.OndaStatCard.Delta.get -> double?
+Onda.Web.Components.OndaStatCard.Delta.set -> void
+Onda.Web.Components.OndaStatCard.Icon.get -> string?
+Onda.Web.Components.OndaStatCard.Icon.set -> void
+Onda.Web.Components.OndaStatCard.Note.get -> string?
+Onda.Web.Components.OndaStatCard.Note.set -> void
+Onda.Web.Components.OndaStatCard.OnClick.get -> Microsoft.AspNetCore.Components.EventCallback
+Onda.Web.Components.OndaStatCard.OnClick.set -> void
+Onda.Web.Components.OndaStatCard.OndaStatCard() -> void
+Onda.Web.Components.OndaStatCard.Spark.get -> System.Collections.Generic.IReadOnlyList<double>?
+Onda.Web.Components.OndaStatCard.Spark.set -> void
+Onda.Web.Components.OndaStatCard.Title.get -> string!
+Onda.Web.Components.OndaStatCard.Title.set -> void
+Onda.Web.Components.OndaStatCard.Tone.get -> Onda.Web.Core.OndaTone
+Onda.Web.Components.OndaStatCard.Tone.set -> void
+Onda.Web.Components.OndaStatCard.Value.get -> string!
+Onda.Web.Components.OndaStatCard.Value.set -> void
+Onda.Web.Components.OndaStyles
+Onda.Web.Components.OndaStyles.Accent.get -> string!
+Onda.Web.Components.OndaStyles.Accent.set -> void
+Onda.Web.Components.OndaStyles.DefaultTheme.get -> string!
+Onda.Web.Components.OndaStyles.DefaultTheme.set -> void
+Onda.Web.Components.OndaStyles.OndaStyles() -> void
+Onda.Web.Components.OndaSwitch
+Onda.Web.Components.OndaSwitch.Class.get -> string?
+Onda.Web.Components.OndaSwitch.Class.set -> void
+Onda.Web.Components.OndaSwitch.Disabled.get -> bool
+Onda.Web.Components.OndaSwitch.Disabled.set -> void
+Onda.Web.Components.OndaSwitch.OndaSwitch() -> void
+Onda.Web.Components.OndaSwitch.Text.get -> string?
+Onda.Web.Components.OndaSwitch.Text.set -> void
+Onda.Web.Components.OndaSwitch.Value.get -> bool
+Onda.Web.Components.OndaSwitch.Value.set -> void
+Onda.Web.Components.OndaSwitch.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<bool>
+Onda.Web.Components.OndaSwitch.ValueChanged.set -> void
+Onda.Web.Components.OndaTextBox
+Onda.Web.Components.OndaTextBox.Class.get -> string?
+Onda.Web.Components.OndaTextBox.Class.set -> void
+Onda.Web.Components.OndaTextBox.Disabled.get -> bool
+Onda.Web.Components.OndaTextBox.Disabled.set -> void
+Onda.Web.Components.OndaTextBox.Error.get -> string?
+Onda.Web.Components.OndaTextBox.Error.set -> void
+Onda.Web.Components.OndaTextBox.Help.get -> string?
+Onda.Web.Components.OndaTextBox.Help.set -> void
+Onda.Web.Components.OndaTextBox.Icon.get -> string?
+Onda.Web.Components.OndaTextBox.Icon.set -> void
+Onda.Web.Components.OndaTextBox.Immediate.get -> bool
+Onda.Web.Components.OndaTextBox.Immediate.set -> void
+Onda.Web.Components.OndaTextBox.Kind.get -> Onda.Web.Core.OndaInputKind
+Onda.Web.Components.OndaTextBox.Kind.set -> void
+Onda.Web.Components.OndaTextBox.Label.get -> string?
+Onda.Web.Components.OndaTextBox.Label.set -> void
+Onda.Web.Components.OndaTextBox.MaxLength.get -> int?
+Onda.Web.Components.OndaTextBox.MaxLength.set -> void
+Onda.Web.Components.OndaTextBox.OndaTextBox() -> void
+Onda.Web.Components.OndaTextBox.OnEnter.get -> Microsoft.AspNetCore.Components.EventCallback
+Onda.Web.Components.OndaTextBox.OnEnter.set -> void
+Onda.Web.Components.OndaTextBox.Placeholder.get -> string?
+Onda.Web.Components.OndaTextBox.Placeholder.set -> void
+Onda.Web.Components.OndaTextBox.Required.get -> bool
+Onda.Web.Components.OndaTextBox.Required.set -> void
+Onda.Web.Components.OndaTextBox.Rows.get -> int
+Onda.Web.Components.OndaTextBox.Rows.set -> void
+Onda.Web.Components.OndaTextBox.Style.get -> string?
+Onda.Web.Components.OndaTextBox.Style.set -> void
+Onda.Web.Components.OndaTextBox.Suffix.get -> string?
+Onda.Web.Components.OndaTextBox.Suffix.set -> void
+Onda.Web.Components.OndaTextBox.Value.get -> string?
+Onda.Web.Components.OndaTextBox.Value.set -> void
+Onda.Web.Components.OndaTextBox.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<string?>
+Onda.Web.Components.OndaTextBox.ValueChanged.set -> void
+Onda.Web.Components.OndaTimeBox
+Onda.Web.Components.OndaTimeBox.Class.get -> string?
+Onda.Web.Components.OndaTimeBox.Class.set -> void
+Onda.Web.Components.OndaTimeBox.Disabled.get -> bool
+Onda.Web.Components.OndaTimeBox.Disabled.set -> void
+Onda.Web.Components.OndaTimeBox.Error.get -> string?
+Onda.Web.Components.OndaTimeBox.Error.set -> void
+Onda.Web.Components.OndaTimeBox.Help.get -> string?
+Onda.Web.Components.OndaTimeBox.Help.set -> void
+Onda.Web.Components.OndaTimeBox.Icon.get -> string?
+Onda.Web.Components.OndaTimeBox.Icon.set -> void
+Onda.Web.Components.OndaTimeBox.Label.get -> string?
+Onda.Web.Components.OndaTimeBox.Label.set -> void
+Onda.Web.Components.OndaTimeBox.OndaTimeBox() -> void
+Onda.Web.Components.OndaTimeBox.Required.get -> bool
+Onda.Web.Components.OndaTimeBox.Required.set -> void
+Onda.Web.Components.OndaTimeBox.StepMinutes.get -> int
+Onda.Web.Components.OndaTimeBox.StepMinutes.set -> void
+Onda.Web.Components.OndaTimeBox.Style.get -> string?
+Onda.Web.Components.OndaTimeBox.Style.set -> void
+Onda.Web.Components.OndaTimeBox.Value.get -> System.TimeOnly?
+Onda.Web.Components.OndaTimeBox.Value.set -> void
+Onda.Web.Components.OndaTimeBox.ValueChanged.get -> Microsoft.AspNetCore.Components.EventCallback<System.TimeOnly?>
+Onda.Web.Components.OndaTimeBox.ValueChanged.set -> void
+Onda.Web.Components.OndaToastHost
+Onda.Web.Components.OndaToastHost.Dispose() -> void
+Onda.Web.Components.OndaToastHost.OndaToastHost() -> void
+Onda.Web.Core.OndaAssets
+Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaButtonKind.Danger = 5 -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaButtonKind.Ghost = 3 -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaButtonKind.Outline = 2 -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaButtonKind.Primary = 0 -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaButtonKind.Secondary = 1 -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaButtonKind.Soft = 4 -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaButtonKind.Success = 6 -> Onda.Web.Core.OndaButtonKind
+Onda.Web.Core.OndaChartKind
+Onda.Web.Core.OndaChartKind.Area = 2 -> Onda.Web.Core.OndaChartKind
+Onda.Web.Core.OndaChartKind.Bar = 0 -> Onda.Web.Core.OndaChartKind
+Onda.Web.Core.OndaChartKind.Line = 1 -> Onda.Web.Core.OndaChartKind
+Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Badge = 7 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Check = 9 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Date = 3 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.DateTime = 4 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Money = 2 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Number = 1 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Percent = 6 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Progress = 8 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Text = 0 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaColumnKind.Time = 5 -> Onda.Web.Core.OndaColumnKind
+Onda.Web.Core.OndaFormat
+Onda.Web.Core.OndaIcons
+Onda.Web.Core.OndaInputKind
+Onda.Web.Core.OndaInputKind.Email = 1 -> Onda.Web.Core.OndaInputKind
+Onda.Web.Core.OndaInputKind.Multiline = 5 -> Onda.Web.Core.OndaInputKind
+Onda.Web.Core.OndaInputKind.Password = 3 -> Onda.Web.Core.OndaInputKind
+Onda.Web.Core.OndaInputKind.Phone = 2 -> Onda.Web.Core.OndaInputKind
+Onda.Web.Core.OndaInputKind.Search = 4 -> Onda.Web.Core.OndaInputKind
+Onda.Web.Core.OndaInputKind.Text = 0 -> Onda.Web.Core.OndaInputKind
+Onda.Web.Core.OndaJs
+Onda.Web.Core.OndaJs.DownloadAsync(string! fileName, string! contentType, byte[]! bytes) -> System.Threading.Tasks.ValueTask
+Onda.Web.Core.OndaJs.OndaJs(Microsoft.JSInterop.IJSRuntime! js) -> void
+Onda.Web.Core.OndaJs.PrintAsync() -> System.Threading.Tasks.ValueTask
+Onda.Web.Core.OndaJs.ScrollTopAsync() -> System.Threading.Tasks.ValueTask
+Onda.Web.Core.OndaJs.SetThemeAsync(string! mode) -> System.Threading.Tasks.ValueTask
+Onda.Web.Core.OndaJs.ThemeAsync() -> System.Threading.Tasks.ValueTask<string!>
+Onda.Web.Core.OndaJs.ToggleThemeAsync() -> System.Threading.Tasks.ValueTask<string!>
+Onda.Web.Core.OndaMenuItem
+Onda.Web.Core.OndaMenuItem.<Clone>$() -> Onda.Web.Core.OndaMenuItem!
+Onda.Web.Core.OndaMenuItem.Badge.get -> string?
+Onda.Web.Core.OndaMenuItem.Badge.init -> void
+Onda.Web.Core.OndaMenuItem.Deconstruct(out string! Text, out string! Icon, out string! Href, out string? Badge, out bool IsGroup, out bool Exact) -> void
+Onda.Web.Core.OndaMenuItem.Equals(Onda.Web.Core.OndaMenuItem? other) -> bool
+Onda.Web.Core.OndaMenuItem.Exact.get -> bool
+Onda.Web.Core.OndaMenuItem.Exact.init -> void
+Onda.Web.Core.OndaMenuItem.Href.get -> string!
+Onda.Web.Core.OndaMenuItem.Href.init -> void
+Onda.Web.Core.OndaMenuItem.Icon.get -> string!
+Onda.Web.Core.OndaMenuItem.Icon.init -> void
+Onda.Web.Core.OndaMenuItem.IsGroup.get -> bool
+Onda.Web.Core.OndaMenuItem.IsGroup.init -> void
+Onda.Web.Core.OndaMenuItem.OndaMenuItem(string! Text, string! Icon = "", string! Href = "", string? Badge = null, bool IsGroup = false, bool Exact = false) -> void
+Onda.Web.Core.OndaMenuItem.Text.get -> string!
+Onda.Web.Core.OndaMenuItem.Text.init -> void
+Onda.Web.Core.OndaOption
+Onda.Web.Core.OndaOption<T>
+Onda.Web.Core.OndaOption<T>.<Clone>$() -> Onda.Web.Core.OndaOption<T>!
+Onda.Web.Core.OndaOption<T>.Deconstruct(out T Value, out string! Text, out string? Icon) -> void
+Onda.Web.Core.OndaOption<T>.Equals(Onda.Web.Core.OndaOption<T>? other) -> bool
+Onda.Web.Core.OndaOption<T>.Icon.get -> string?
+Onda.Web.Core.OndaOption<T>.Icon.init -> void
+Onda.Web.Core.OndaOption<T>.OndaOption(T Value, string! Text, string? Icon = null) -> void
+Onda.Web.Core.OndaOption<T>.Text.get -> string!
+Onda.Web.Core.OndaOption<T>.Text.init -> void
+Onda.Web.Core.OndaOption<T>.Value.get -> T
+Onda.Web.Core.OndaOption<T>.Value.init -> void
+Onda.Web.Core.OndaSeries
+Onda.Web.Core.OndaSeries.<Clone>$() -> Onda.Web.Core.OndaSeries!
+Onda.Web.Core.OndaSeries.Color.get -> string?
+Onda.Web.Core.OndaSeries.Color.init -> void
+Onda.Web.Core.OndaSeries.Deconstruct(out string! Name, out System.Collections.Generic.IReadOnlyList<double>! Values, out string? Color) -> void
+Onda.Web.Core.OndaSeries.Equals(Onda.Web.Core.OndaSeries? other) -> bool
+Onda.Web.Core.OndaSeries.Name.get -> string!
+Onda.Web.Core.OndaSeries.Name.init -> void
+Onda.Web.Core.OndaSeries.OndaSeries(string! Name, System.Collections.Generic.IReadOnlyList<double>! Values, string? Color = null) -> void
+Onda.Web.Core.OndaSeries.Values.get -> System.Collections.Generic.IReadOnlyList<double>!
+Onda.Web.Core.OndaSeries.Values.init -> void
+Onda.Web.Core.OndaSize
+Onda.Web.Core.OndaSize.Large = 2 -> Onda.Web.Core.OndaSize
+Onda.Web.Core.OndaSize.Medium = 1 -> Onda.Web.Core.OndaSize
+Onda.Web.Core.OndaSize.Small = 0 -> Onda.Web.Core.OndaSize
+Onda.Web.Core.OndaSlice
+Onda.Web.Core.OndaSlice.<Clone>$() -> Onda.Web.Core.OndaSlice!
+Onda.Web.Core.OndaSlice.Color.get -> string!
+Onda.Web.Core.OndaSlice.Color.init -> void
+Onda.Web.Core.OndaSlice.Deconstruct(out string! Name, out double Value, out string! Color) -> void
+Onda.Web.Core.OndaSlice.Equals(Onda.Web.Core.OndaSlice? other) -> bool
+Onda.Web.Core.OndaSlice.Name.get -> string!
+Onda.Web.Core.OndaSlice.Name.init -> void
+Onda.Web.Core.OndaSlice.OndaSlice(string! Name, double Value, string! Color) -> void
+Onda.Web.Core.OndaSlice.Value.get -> double
+Onda.Web.Core.OndaSlice.Value.init -> void
+Onda.Web.Core.OndaToast
+Onda.Web.Core.OndaToast.<Clone>$() -> Onda.Web.Core.OndaToast!
+Onda.Web.Core.OndaToast.Deconstruct(out System.Guid Id, out Onda.Web.Core.OndaToastKind Kind, out string! Text, out string? Title) -> void
+Onda.Web.Core.OndaToast.Equals(Onda.Web.Core.OndaToast? other) -> bool
+Onda.Web.Core.OndaToast.Id.get -> System.Guid
+Onda.Web.Core.OndaToast.Id.init -> void
+Onda.Web.Core.OndaToast.Kind.get -> Onda.Web.Core.OndaToastKind
+Onda.Web.Core.OndaToast.Kind.init -> void
+Onda.Web.Core.OndaToast.OndaToast(System.Guid Id, Onda.Web.Core.OndaToastKind Kind, string! Text, string? Title) -> void
+Onda.Web.Core.OndaToast.Text.get -> string!
+Onda.Web.Core.OndaToast.Text.init -> void
+Onda.Web.Core.OndaToast.Title.get -> string?
+Onda.Web.Core.OndaToast.Title.init -> void
+Onda.Web.Core.OndaToastKind
+Onda.Web.Core.OndaToastKind.Error = 3 -> Onda.Web.Core.OndaToastKind
+Onda.Web.Core.OndaToastKind.Info = 0 -> Onda.Web.Core.OndaToastKind
+Onda.Web.Core.OndaToastKind.Success = 1 -> Onda.Web.Core.OndaToastKind
+Onda.Web.Core.OndaToastKind.Warning = 2 -> Onda.Web.Core.OndaToastKind
+Onda.Web.Core.OndaToastService
+Onda.Web.Core.OndaToastService.Changed -> System.Action?
+Onda.Web.Core.OndaToastService.Dismiss(System.Guid id) -> void
+Onda.Web.Core.OndaToastService.Error(string! text, string? title = null) -> void
+Onda.Web.Core.OndaToastService.Info(string! text, string? title = null) -> void
+Onda.Web.Core.OndaToastService.Items.get -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaToast!>!
+Onda.Web.Core.OndaToastService.OndaToastService() -> void
+Onda.Web.Core.OndaToastService.Show(Onda.Web.Core.OndaToastKind kind, string! text, string? title = null, int milliseconds = 3800) -> void
+Onda.Web.Core.OndaToastService.Success(string! text, string? title = null) -> void
+Onda.Web.Core.OndaToastService.Warning(string! text, string? title = null) -> void
+Onda.Web.Core.OndaTone
+Onda.Web.Core.OndaTone.Danger = 4 -> Onda.Web.Core.OndaTone
+Onda.Web.Core.OndaTone.Info = 5 -> Onda.Web.Core.OndaTone
+Onda.Web.Core.OndaTone.Neutral = 0 -> Onda.Web.Core.OndaTone
+Onda.Web.Core.OndaTone.Primary = 1 -> Onda.Web.Core.OndaTone
+Onda.Web.Core.OndaTone.Success = 2 -> Onda.Web.Core.OndaTone
+Onda.Web.Core.OndaTone.Warning = 3 -> Onda.Web.Core.OndaTone
+Onda.Web.Core.Xlsx
+Onda.Web.Core.XlsxColumn
+Onda.Web.Core.XlsxColumn.<Clone>$() -> Onda.Web.Core.XlsxColumn!
+Onda.Web.Core.XlsxColumn.Caption.get -> string!
+Onda.Web.Core.XlsxColumn.Caption.init -> void
+Onda.Web.Core.XlsxColumn.Deconstruct(out string! Caption, out double WidthPx, out bool IsMoney, out bool ShowTotal) -> void
+Onda.Web.Core.XlsxColumn.Equals(Onda.Web.Core.XlsxColumn? other) -> bool
+Onda.Web.Core.XlsxColumn.IsMoney.get -> bool
+Onda.Web.Core.XlsxColumn.IsMoney.init -> void
+Onda.Web.Core.XlsxColumn.ShowTotal.get -> bool
+Onda.Web.Core.XlsxColumn.ShowTotal.init -> void
+Onda.Web.Core.XlsxColumn.WidthPx.get -> double
+Onda.Web.Core.XlsxColumn.WidthPx.init -> void
+Onda.Web.Core.XlsxColumn.XlsxColumn(string! Caption, double WidthPx, bool IsMoney, bool ShowTotal) -> void
+override Onda.Web.Components.OndaGrid<TItem>.OnParametersSet() -> void
+override Onda.Web.Components.OndaGrid<TItem>.ShouldRender() -> bool
+override Onda.Web.Components.OndaGridColumn<TItem>.OnInitialized() -> void
+override Onda.Web.Components.OndaShell.OnInitialized() -> void
+override Onda.Web.Components.OndaToastHost.OnInitialized() -> void
+override Onda.Web.Core.OndaMenuItem.Equals(object? obj) -> bool
+override Onda.Web.Core.OndaMenuItem.GetHashCode() -> int
+override Onda.Web.Core.OndaMenuItem.ToString() -> string!
+override Onda.Web.Core.OndaOption<T>.Equals(object? obj) -> bool
+override Onda.Web.Core.OndaOption<T>.GetHashCode() -> int
+override Onda.Web.Core.OndaOption<T>.ToString() -> string!
+override Onda.Web.Core.OndaSeries.Equals(object? obj) -> bool
+override Onda.Web.Core.OndaSeries.GetHashCode() -> int
+override Onda.Web.Core.OndaSeries.ToString() -> string!
+override Onda.Web.Core.OndaSlice.Equals(object? obj) -> bool
+override Onda.Web.Core.OndaSlice.GetHashCode() -> int
+override Onda.Web.Core.OndaSlice.ToString() -> string!
+override Onda.Web.Core.OndaToast.Equals(object? obj) -> bool
+override Onda.Web.Core.OndaToast.GetHashCode() -> int
+override Onda.Web.Core.OndaToast.ToString() -> string!
+override Onda.Web.Core.XlsxColumn.Equals(object? obj) -> bool
+override Onda.Web.Core.XlsxColumn.GetHashCode() -> int
+override Onda.Web.Core.XlsxColumn.ToString() -> string!
+static Onda.Web.Core.OndaAssets.AddOnda(this Microsoft.Extensions.DependencyInjection.IServiceCollection! services) -> Microsoft.Extensions.DependencyInjection.IServiceCollection!
+static Onda.Web.Core.OndaAssets.MapOnda<T>(this T! endpoints) -> T!
+static Onda.Web.Core.OndaAssets.Version.get -> string!
+static Onda.Web.Core.OndaFormat.Date(System.DateOnly value) -> string!
+static Onda.Web.Core.OndaFormat.Date(System.DateTime value) -> string!
+static Onda.Web.Core.OndaFormat.DateTimeText(System.DateTime value) -> string!
+static Onda.Web.Core.OndaFormat.DayLong(System.DateOnly value) -> string!
+static Onda.Web.Core.OndaFormat.Initials(string? name) -> string!
+static Onda.Web.Core.OndaFormat.Money(decimal value, int decimals = 2) -> string!
+static Onda.Web.Core.OndaFormat.MoneyShort(decimal value) -> string!
+static Onda.Web.Core.OndaFormat.Number(decimal value, int decimals = 0) -> string!
+static Onda.Web.Core.OndaFormat.Percent(double ratio, int decimals = 0) -> string!
+static Onda.Web.Core.OndaFormat.Time(System.DateTime value) -> string!
+static Onda.Web.Core.OndaIcons.Get(string? name) -> string!
+static Onda.Web.Core.OndaIcons.Has(string? name) -> bool
+static Onda.Web.Core.OndaMenuItem.Group(string! text) -> Onda.Web.Core.OndaMenuItem!
+static Onda.Web.Core.OndaMenuItem.operator !=(Onda.Web.Core.OndaMenuItem? left, Onda.Web.Core.OndaMenuItem? right) -> bool
+static Onda.Web.Core.OndaMenuItem.operator ==(Onda.Web.Core.OndaMenuItem? left, Onda.Web.Core.OndaMenuItem? right) -> bool
+static Onda.Web.Core.OndaOption.From<T>(System.Collections.Generic.IEnumerable<T>! items, System.Func<T, string!>! text) -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaOption<T>!>!
+static Onda.Web.Core.OndaOption.From<TItem, TValue>(System.Collections.Generic.IEnumerable<TItem>! items, System.Func<TItem, TValue>! value, System.Func<TItem, string!>! text) -> System.Collections.Generic.IReadOnlyList<Onda.Web.Core.OndaOption<TValue>!>!
+static Onda.Web.Core.OndaOption<T>.operator !=(Onda.Web.Core.OndaOption<T>? left, Onda.Web.Core.OndaOption<T>? right) -> bool
+static Onda.Web.Core.OndaOption<T>.operator ==(Onda.Web.Core.OndaOption<T>? left, Onda.Web.Core.OndaOption<T>? right) -> bool
+static Onda.Web.Core.OndaSeries.operator !=(Onda.Web.Core.OndaSeries? left, Onda.Web.Core.OndaSeries? right) -> bool
+static Onda.Web.Core.OndaSeries.operator ==(Onda.Web.Core.OndaSeries? left, Onda.Web.Core.OndaSeries? right) -> bool
+static Onda.Web.Core.OndaSlice.operator !=(Onda.Web.Core.OndaSlice? left, Onda.Web.Core.OndaSlice? right) -> bool
+static Onda.Web.Core.OndaSlice.operator ==(Onda.Web.Core.OndaSlice? left, Onda.Web.Core.OndaSlice? right) -> bool
+static Onda.Web.Core.OndaToast.operator !=(Onda.Web.Core.OndaToast? left, Onda.Web.Core.OndaToast? right) -> bool
+static Onda.Web.Core.OndaToast.operator ==(Onda.Web.Core.OndaToast? left, Onda.Web.Core.OndaToast? right) -> bool
+static Onda.Web.Core.Xlsx.Build(string! sheetName, System.Collections.Generic.IReadOnlyList<Onda.Web.Core.XlsxColumn!>! cols, System.Collections.Generic.IReadOnlyList<object?[]!>! rows, string! accentHex = "2563EB") -> byte[]!
+static Onda.Web.Core.XlsxColumn.operator !=(Onda.Web.Core.XlsxColumn? left, Onda.Web.Core.XlsxColumn? right) -> bool
+static Onda.Web.Core.XlsxColumn.operator ==(Onda.Web.Core.XlsxColumn? left, Onda.Web.Core.XlsxColumn? right) -> bool
+static readonly Onda.Web.Core.OndaFormat.Tr -> System.Globalization.CultureInfo!

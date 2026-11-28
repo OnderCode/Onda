@@ -1,1 +1,261 @@
 #nullable enable
+Onda.OndaCompare
+Onda.OndaCompare.Equal = 0 -> Onda.OndaCompare
+Onda.OndaCompare.Greater = 2 -> Onda.OndaCompare
+Onda.OndaCompare.GreaterOrEqual = 3 -> Onda.OndaCompare
+Onda.OndaCompare.Less = 4 -> Onda.OndaCompare
+Onda.OndaCompare.LessOrEqual = 5 -> Onda.OndaCompare
+Onda.OndaCompare.NotEqual = 1 -> Onda.OndaCompare
+Onda.OndaDataView<TItem, TColumn>
+Onda.OndaDataView<TItem, TColumn>.ClearFilters() -> void
+Onda.OndaDataView<TItem, TColumn>.Culture.get -> System.Globalization.CultureInfo!
+Onda.OndaDataView<TItem, TColumn>.Culture.set -> void
+Onda.OndaDataView<TItem, TColumn>.FilterCount.get -> int
+Onda.OndaDataView<TItem, TColumn>.Items.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Onda.OndaDataView<TItem, TColumn>.OndaDataView(System.Func<TItem, TColumn!, object?>! value, System.Func<TItem, TColumn!, string!>! text) -> void
+Onda.OndaDataView<TItem, TColumn>.Refresh() -> System.Collections.Generic.IReadOnlyList<TItem>!
+Onda.OndaDataView<TItem, TColumn>.SearchColumns.get -> System.Collections.Generic.IReadOnlyList<TColumn!>!
+Onda.OndaDataView<TItem, TColumn>.SearchColumns.set -> void
+Onda.OndaDataView<TItem, TColumn>.SearchText.get -> string!
+Onda.OndaDataView<TItem, TColumn>.SearchText.set -> void
+Onda.OndaDataView<TItem, TColumn>.SearchWords.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaDataView<TItem, TColumn>.SetFilter(TColumn! column, string? expression, bool numeric = false) -> void
+Onda.OndaDataView<TItem, TColumn>.SetSource(System.Collections.Generic.IEnumerable<TItem>? items) -> void
+Onda.OndaDataView<TItem, TColumn>.Sort(TColumn? column, bool descending = false) -> void
+Onda.OndaDataView<TItem, TColumn>.SortColumn.get -> TColumn?
+Onda.OndaDataView<TItem, TColumn>.SortDescending.get -> bool
+Onda.OndaDataView<TItem, TColumn>.Source.get -> System.Collections.Generic.IReadOnlyList<TItem>!
+Onda.OndaDataView<TItem, TColumn>.Sum(TColumn! column) -> double
+Onda.OndaDataView<TItem, TColumn>.SumDecimal(TColumn! column) -> decimal
+Onda.OndaFilter
+Onda.OndaFormat
+Onda.OndaNumberFilter
+Onda.OndaNumberFilter.Matches(double? v) -> bool
+Onda.OndaNumberFilter.OndaNumberFilter() -> void
+Onda.OndaNumberFilter.OndaNumberFilter(Onda.OndaCompare op, double value) -> void
+Onda.OndaNumberFilter.Op.get -> Onda.OndaCompare
+Onda.OndaNumberFilter.Value.get -> double
+Onda.OndaRules
+Onda.OndaStrings
+Onda.OndaStrings.A11yMenu.get -> string!
+Onda.OndaStrings.A11yMenu.set -> void
+Onda.OndaStrings.A11yTable.get -> string!
+Onda.OndaStrings.A11yTable.set -> void
+Onda.OndaStrings.A11yTabs.get -> string!
+Onda.OndaStrings.A11yTabs.set -> void
+Onda.OndaStrings.A11yToolbar.get -> string!
+Onda.OndaStrings.A11yToolbar.set -> void
+Onda.OndaStrings.A11yTree.get -> string!
+Onda.OndaStrings.A11yTree.set -> void
+Onda.OndaStrings.ActionClick.get -> string!
+Onda.OndaStrings.ActionClick.set -> void
+Onda.OndaStrings.ActionCollapse.get -> string!
+Onda.OndaStrings.ActionCollapse.set -> void
+Onda.OndaStrings.ActionExpand.get -> string!
+Onda.OndaStrings.ActionExpand.set -> void
+Onda.OndaStrings.ActionOpen.get -> string!
+Onda.OndaStrings.ActionOpen.set -> void
+Onda.OndaStrings.ActionRun.get -> string!
+Onda.OndaStrings.ActionRun.set -> void
+Onda.OndaStrings.ActionSelect.get -> string!
+Onda.OndaStrings.ActionSelect.set -> void
+Onda.OndaStrings.ActionToggle.get -> string!
+Onda.OndaStrings.ActionToggle.set -> void
+Onda.OndaStrings.Back.get -> string!
+Onda.OndaStrings.Back.set -> void
+Onda.OndaStrings.Cancel.get -> string!
+Onda.OndaStrings.Cancel.set -> void
+Onda.OndaStrings.ChangesFormat.get -> string!
+Onda.OndaStrings.ChangesFormat.set -> void
+Onda.OndaStrings.Clear.get -> string!
+Onda.OndaStrings.Clear.set -> void
+Onda.OndaStrings.Close.get -> string!
+Onda.OndaStrings.Close.set -> void
+Onda.OndaStrings.CloseWithEsc.get -> string!
+Onda.OndaStrings.CloseWithEsc.set -> void
+Onda.OndaStrings.CollapseMenu.get -> string!
+Onda.OndaStrings.CollapseMenu.set -> void
+Onda.OndaStrings.Confirm.get -> string!
+Onda.OndaStrings.Confirm.set -> void
+Onda.OndaStrings.Copy.get -> string!
+Onda.OndaStrings.Copy.set -> void
+Onda.OndaStrings.DateMaxFormat.get -> string!
+Onda.OndaStrings.DateMaxFormat.set -> void
+Onda.OndaStrings.DateMinFormat.get -> string!
+Onda.OndaStrings.DateMinFormat.set -> void
+Onda.OndaStrings.DayNamesShort.get -> string![]!
+Onda.OndaStrings.DayNamesShort.set -> void
+Onda.OndaStrings.Delete.get -> string!
+Onda.OndaStrings.Delete.set -> void
+Onda.OndaStrings.DeleteConfirm.get -> string!
+Onda.OndaStrings.DeleteConfirm.set -> void
+Onda.OndaStrings.DeleteConfirmTitle.get -> string!
+Onda.OndaStrings.DeleteConfirmTitle.set -> void
+Onda.OndaStrings.Download.get -> string!
+Onda.OndaStrings.Download.set -> void
+Onda.OndaStrings.Edit.get -> string!
+Onda.OndaStrings.Edit.set -> void
+Onda.OndaStrings.EmptyGroup.get -> string!
+Onda.OndaStrings.EmptyGroup.set -> void
+Onda.OndaStrings.Error.get -> string!
+Onda.OndaStrings.Error.set -> void
+Onda.OndaStrings.Excel.get -> string!
+Onda.OndaStrings.Excel.set -> void
+Onda.OndaStrings.ExcelExportedFormat.get -> string!
+Onda.OndaStrings.ExcelExportedFormat.set -> void
+Onda.OndaStrings.ExcelReady.get -> string!
+Onda.OndaStrings.ExcelReady.set -> void
+Onda.OndaStrings.ExpandMenu.get -> string!
+Onda.OndaStrings.ExpandMenu.set -> void
+Onda.OndaStrings.Export.get -> string!
+Onda.OndaStrings.Export.set -> void
+Onda.OndaStrings.ExportVisibleRows.get -> string!
+Onda.OndaStrings.ExportVisibleRows.set -> void
+Onda.OndaStrings.Filter.get -> string!
+Onda.OndaStrings.Filter.set -> void
+Onda.OndaStrings.FilteredRecordsFormat.get -> string!
+Onda.OndaStrings.FilteredRecordsFormat.set -> void
+Onda.OndaStrings.FilterHint.get -> string!
+Onda.OndaStrings.FilterHint.set -> void
+Onda.OndaStrings.Finish.get -> string!
+Onda.OndaStrings.Finish.set -> void
+Onda.OndaStrings.FixInvalidFields.get -> string!
+Onda.OndaStrings.FixInvalidFields.set -> void
+Onda.OndaStrings.Info.get -> string!
+Onda.OndaStrings.Info.set -> void
+Onda.OndaStrings.InvalidDate.get -> string!
+Onda.OndaStrings.InvalidDate.set -> void
+Onda.OndaStrings.InvalidEmail.get -> string!
+Onda.OndaStrings.InvalidEmail.set -> void
+Onda.OndaStrings.InvalidIban.get -> string!
+Onda.OndaStrings.InvalidIban.set -> void
+Onda.OndaStrings.InvalidInteger.get -> string!
+Onda.OndaStrings.InvalidInteger.set -> void
+Onda.OndaStrings.InvalidNumber.get -> string!
+Onda.OndaStrings.InvalidNumber.set -> void
+Onda.OndaStrings.InvalidPhone.get -> string!
+Onda.OndaStrings.InvalidPhone.set -> void
+Onda.OndaStrings.InvalidTckn.get -> string!
+Onda.OndaStrings.InvalidTckn.set -> void
+Onda.OndaStrings.InvalidVkn.get -> string!
+Onda.OndaStrings.InvalidVkn.set -> void
+Onda.OndaStrings.ListFileName.get -> string!
+Onda.OndaStrings.ListFileName.set -> void
+Onda.OndaStrings.LookupPlaceholder.get -> string!
+Onda.OndaStrings.LookupPlaceholder.set -> void
+Onda.OndaStrings.New.get -> string!
+Onda.OndaStrings.New.set -> void
+Onda.OndaStrings.Next.get -> string!
+Onda.OndaStrings.Next.set -> void
+Onda.OndaStrings.No.get -> string!
+Onda.OndaStrings.No.set -> void
+Onda.OndaStrings.NoMatches.get -> string!
+Onda.OndaStrings.NoMatches.set -> void
+Onda.OndaStrings.NoMatchesForFormat.get -> string!
+Onda.OndaStrings.NoMatchesForFormat.set -> void
+Onda.OndaStrings.NoRecords.get -> string!
+Onda.OndaStrings.NoRecords.set -> void
+Onda.OndaStrings.NoResults.get -> string!
+Onda.OndaStrings.NoResults.set -> void
+Onda.OndaStrings.NumericFilterHint.get -> string!
+Onda.OndaStrings.NumericFilterHint.set -> void
+Onda.OndaStrings.Ok.get -> string!
+Onda.OndaStrings.Ok.set -> void
+Onda.OndaStrings.OndaStrings() -> void
+Onda.OndaStrings.OperationFailed.get -> string!
+Onda.OndaStrings.OperationFailed.set -> void
+Onda.OndaStrings.PaletteFooter.get -> string!
+Onda.OndaStrings.PaletteFooter.set -> void
+Onda.OndaStrings.PalettePlaceholder.get -> string!
+Onda.OndaStrings.PalettePlaceholder.set -> void
+Onda.OndaStrings.Print.get -> string!
+Onda.OndaStrings.Print.set -> void
+Onda.OndaStrings.Question.get -> string!
+Onda.OndaStrings.Question.set -> void
+Onda.OndaStrings.RecentGroup.get -> string!
+Onda.OndaStrings.RecentGroup.set -> void
+Onda.OndaStrings.RecordsFormat.get -> string!
+Onda.OndaStrings.RecordsFormat.set -> void
+Onda.OndaStrings.RecordsSuffix.get -> string!
+Onda.OndaStrings.RecordsSuffix.set -> void
+Onda.OndaStrings.Refresh.get -> string!
+Onda.OndaStrings.Refresh.set -> void
+Onda.OndaStrings.Required.get -> string!
+Onda.OndaStrings.Required.set -> void
+Onda.OndaStrings.Retry.get -> string!
+Onda.OndaStrings.Retry.set -> void
+Onda.OndaStrings.Save.get -> string!
+Onda.OndaStrings.Save.set -> void
+Onda.OndaStrings.SaveFailed.get -> string!
+Onda.OndaStrings.SaveFailed.set -> void
+Onda.OndaStrings.Search.get -> string!
+Onda.OndaStrings.Search.set -> void
+Onda.OndaStrings.SearchPlaceholder.get -> string!
+Onda.OndaStrings.SearchPlaceholder.set -> void
+Onda.OndaStrings.SelectPlaceholder.get -> string!
+Onda.OndaStrings.SelectPlaceholder.set -> void
+Onda.OndaStrings.Send.get -> string!
+Onda.OndaStrings.Send.set -> void
+Onda.OndaStrings.Settings.get -> string!
+Onda.OndaStrings.Settings.set -> void
+Onda.OndaStrings.SheetName.get -> string!
+Onda.OndaStrings.SheetName.set -> void
+Onda.OndaStrings.StepAnnouncementFormat.get -> string!
+Onda.OndaStrings.StepAnnouncementFormat.set -> void
+Onda.OndaStrings.Success.get -> string!
+Onda.OndaStrings.Success.set -> void
+Onda.OndaStrings.Today.get -> string!
+Onda.OndaStrings.Today.set -> void
+Onda.OndaStrings.ToggleTheme.get -> string!
+Onda.OndaStrings.ToggleTheme.set -> void
+Onda.OndaStrings.Total.get -> string!
+Onda.OndaStrings.Total.set -> void
+Onda.OndaStrings.UnsavedChanges.get -> string!
+Onda.OndaStrings.UnsavedChanges.set -> void
+Onda.OndaStrings.Upload.get -> string!
+Onda.OndaStrings.Upload.set -> void
+Onda.OndaStrings.Value.get -> string!
+Onda.OndaStrings.Value.set -> void
+Onda.OndaStrings.Warning.get -> string!
+Onda.OndaStrings.Warning.set -> void
+Onda.OndaStrings.With(System.Action<Onda.OndaStrings!>! change) -> Onda.OndaStrings!
+Onda.OndaStrings.WriteFailed.get -> string!
+Onda.OndaStrings.WriteFailed.set -> void
+Onda.OndaStrings.Yes.get -> string!
+Onda.OndaStrings.Yes.set -> void
+Onda.OndaText
+Onda.OndaValues
+override Onda.OndaNumberFilter.ToString() -> string!
+static Onda.OndaFilter.TryParseNumber(string? text, System.Globalization.CultureInfo! culture, out Onda.OndaNumberFilter filter) -> bool
+static Onda.OndaFormat.Date(System.DateTime value) -> string!
+static Onda.OndaFormat.DateTimeText(System.DateTime value) -> string!
+static Onda.OndaFormat.Initials(string? name) -> string!
+static Onda.OndaFormat.Money(decimal value, int decimals = 2) -> string!
+static Onda.OndaFormat.MoneyShort(decimal value) -> string!
+static Onda.OndaFormat.Number(decimal value, int decimals = 0) -> string!
+static Onda.OndaFormat.Percent(double ratio, int decimals = 0) -> string!
+static Onda.OndaFormat.Time(System.DateTime value) -> string!
+static Onda.OndaRules.CompactIban(string? s) -> string!
+static Onda.OndaRules.Digits(string? s) -> string!
+static Onda.OndaRules.Email(string? s) -> bool
+static Onda.OndaRules.FormatIban(string? s) -> string!
+static Onda.OndaRules.FormatPhone(string? s) -> string!
+static Onda.OndaRules.Iban(string? s) -> bool
+static Onda.OndaRules.Phone(string? s) -> bool
+static Onda.OndaRules.PhoneDigits(string? s) -> string!
+static Onda.OndaRules.Tckn(string? s) -> bool
+static Onda.OndaRules.Vkn(string? s) -> bool
+static Onda.OndaStrings.Current.get -> Onda.OndaStrings!
+static Onda.OndaStrings.Current.set -> void
+static Onda.OndaStrings.English() -> Onda.OndaStrings!
+static Onda.OndaStrings.Format(string! format, params object?[]! args) -> string!
+static Onda.OndaStrings.Turkish() -> Onda.OndaStrings!
+static Onda.OndaText.Contains(string? text, string! foldedWord) -> bool
+static Onda.OndaText.Fold(string? s) -> string!
+static Onda.OndaText.Highlights(string? text, System.Collections.Generic.IReadOnlyList<string!>! foldedWords) -> System.Collections.Generic.IReadOnlyList<(int Start, int Length)>!
+static Onda.OndaText.MatchesAll(System.Collections.Generic.IReadOnlyList<string!>! foldedWords, System.Collections.Generic.IEnumerable<string?>! texts) -> bool
+static Onda.OndaText.Words(string? query) -> string![]!
+static Onda.OndaValues.Compare(object? a, object? b, System.Globalization.CultureInfo! culture) -> int
+static Onda.OndaValues.ToDecimal(object? v) -> decimal?
+static Onda.OndaValues.ToNumber(object? v) -> double?
+static readonly Onda.OndaFormat.Tr -> System.Globalization.CultureInfo!

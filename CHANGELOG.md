@@ -4,6 +4,10 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-11-28
+
+First stable release. Onda 1.0 adds the UI-independent `Onda.Core`, six new WinForms components, per-monitor DPI scaling and UI Automation accessibility, and .NET Framework 4.8 support. The public API is now locked by analyzers, and every user-visible text (including accessibility names) is available in Turkish and English through `OndaStrings`.
+
 ### Added
 - **.NET Framework 4.8 support:** `Onda.WinForms` now also targets `net48` (with `Onda.Core` on .NET Standard 2.0), so existing .NET Framework ERP applications can use it from NuGet. Behavior on .NET 8 / .NET 10 is unchanged; the test suite runs on net48 as well.
 - **New WinForms components:** `OndaListView` + `OndaEditForm<T>` (ready-made CRUD screens), `OndaTabs`, `OndaToolbar`, `OndaTreeView`, `OndaWizard`, `OndaCommandPalette` (Ctrl+K). Each has a demo page and tests.
@@ -12,7 +16,8 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - **`OndaDataView<TItem, TColumn>`** in Onda.Core: the grid data engine (column filters, multi-word search, stable sorting, totals) with no UI dependency. `OndaValues` holds the shared compare/number rules.
 - **`OndaStrings`** in Onda.Core: every user-visible text of the WinForms and Blazor components (action buttons, message boxes, toasts, validation messages, grid footer and filter hints, date picker, lookup, shell tooltips, Excel total row). Turkish by default, `OndaStrings.English()` built in, `With(...)` to override single texts.
 - **High DPI (Per-Monitor V2) and accessibility:** every WinForms component scales its layout, drawing and popups with the monitor DPI (public sizes such as `RowHeight` and column `Width` stay logical 96-DPI values). Interactive controls expose UI Automation / MSAA objects (role, name, value, state, default action and child items for tabs, menu, tree, grid rows, toolbar, command palette); the demo runs as `PerMonitorV2`.
-- 102 new tests (156 in total), including UI-free data engine tests.
+- Accessibility action and fallback names (`ActionClick`, `ActionSelect`, `ActionOpen`, `ActionExpand`, `ActionCollapse`, `ActionRun`, `ActionToggle`, `A11yMenu`, `A11yTabs`, `A11yToolbar`, `A11yTree`, `A11yTable`) and `StepAnnouncementFormat` are now part of `OndaStrings`; `OndaWizard.StepAnnouncementFormat` falls back to it when not set.
+- 131 new tests (185 in total), including UI-free data engine tests.
 
 ### Changed
 - The public API of Onda.Core, Onda.WinForms and Onda.Web is now recorded in `PublicAPI.*.txt` files and enforced by `Microsoft.CodeAnalysis.PublicApiAnalyzers`; accidental removals, changes and unrecorded additions fail the build.
