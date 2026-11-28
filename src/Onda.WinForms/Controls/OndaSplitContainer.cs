@@ -82,15 +82,28 @@ public class OndaSplitContainer : OndaControl
         set
         {
             int old = SplitterDistance;
+            _distSet = true;
             _distPx = Dpi(Math.Max(0, value));
             LayoutPanes();
             if (SplitterDistance != old) RaiseMoved();
         }
     }
 
-    /// <summary>Çift tıklayınca dönülen konum (mantıksal piksel); boşsa ortaya döner.</summary>
+    /// <summary>
+    /// Başlangıç konumu ve çift tıklayınca dönülen konum (mantıksal piksel); boşsa ortaya döner.
+    /// <see cref="SplitterDistance"/> ayrıca verilmediyse ayraç bu konumda açılır.
+    /// </summary>
     [Category("Onda"), DefaultValue(null)]
-    public int? DefaultSplitterDistance { get => _default; set => _default = value; }
+    public int? DefaultSplitterDistance
+    {
+        get => _default;
+        set
+        {
+            _default = value;
+            if (value is int v && !_distSet) { _distPx = Dpi(Math.Max(0, v)); LayoutPanes(); }
+        }
+    }
+    bool _distSet;
 
     /// <summary>Panel1'in en küçük boyutu (mantıksal piksel).</summary>
     [Category("Onda"), DefaultValue(120)]
@@ -225,13 +238,14 @@ public class OndaSplitContainer : OndaControl
         int total = Axis;
         if (total > 0)
         {
-            if (_lastTotal > 0) _distPx = ResizeDistance(ClampedPxFor(_lastTotal), _lastTotal, total, BarPx, _fixed);
+            // İstenen konum kırpılmadan saklanır; kırpma yalnız yerleşimde (ClampedPx) uygulanır.
+            // Yoksa kontrol ilk oluşturulduğu küçük boyutta konumu kalıcı olarak daraltıyordu.
+            if (_lastTotal > 0) _distPx = ResizeDistance(_distPx, _lastTotal, total, BarPx, _fixed);
             _lastTotal = total;
         }
         LayoutPanes();
     }
 
-    int ClampedPxFor(int total) => ClampDistance(_distPx, total, BarPx, Dpi(_min1), Dpi(_min2));
 
     protected override void OnDpiScaleChanged()
     {

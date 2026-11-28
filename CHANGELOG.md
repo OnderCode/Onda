@@ -1,8 +1,24 @@
-# Changelog
+﻿# Changelog
 
 All notable changes to Onda are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
+
+## [1.1.0] — 2026-11-28
+
+Six new components for everyday ERP screens, all MIT.
+
+### Added
+- **Master-detail grid:** `OndaGrid.DetailSource` and `DetailGridSetup` show a nested grid under any row (invoice → lines), with `ExpandRow`/`CollapseRow`/`ToggleRow`, `DetailExpanded`/`DetailCollapsed` events and keyboard support (`Ctrl+→` / `Ctrl+←`, `+` / `-`). Expanded rows survive filtering, searching and sorting.
+- **`OndaDateRangePicker`:** date range input with 11 presets (today, this/last week, this/last month, last 7/30 days, this quarter, this/last year), a two-month calendar with hover preview, typed ranges (`1.11-30.11`) and `Compute(preset, today)` for reports.
+- **`OndaNumericUpDown`:** number input with spin buttons (hold to repeat), arrow/PageUp/PageDown/wheel stepping, min/max, decimal places and Turkish number formatting.
+- **`OndaTimePicker`:** time input with quick typing (`930` → 09:30), arrow-key stepping, min/max and a drop-down list of times.
+- **`OndaSplitContainer`:** two-pane container with a draggable splitter, min sizes, fixed panel, collapse button and optional layout persistence (`AutoSaveKey`).
+- **`OndaFileDrop`:** drag-and-drop file area with type, size and count limits, a file list and `FileRejected` reasons.
+- All new texts are in `OndaStrings` (Turkish and English).
+
+### Fixed
+- `OndaSideMenu` now scrolls (wheel, thin indicator, keeps the selected item visible) when its items do not fit; previously the last items were cut off.
 
 ## [1.0.0] — 2026-11-28
 

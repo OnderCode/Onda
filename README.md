@@ -82,7 +82,7 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 
 | WinForms (`Onda.WinForms`) | |
 |---|---|
-| `OndaGrid` | Virtual rendering, filter row with expressions (`>1000`, `<>0`), multi-word highlighted search, sorting, inline editing with change tracking and validation, totals, badge/progress/check cells, smooth scrolling, column resizing, frozen columns, drag-to-reorder columns |
+| `OndaGrid` | Virtual rendering, filter row with expressions (`>1000`, `<>0`), multi-word highlighted search, sorting, inline editing with change tracking and validation, totals, badge/progress/check cells, smooth scrolling, column resizing, frozen columns, drag-to-reorder columns, master-detail rows |
 | `OndaTextBox` | Text, password (reveal), integer, decimal, money, **TCKN, VKN, IBAN, phone, e-mail** — key filtering, formatting and validation |
 | `OndaLookup`, `OndaComboBox`, `OndaDatePicker` | Searchable multi-column lookup, type-to-jump combo, date picker with quick typing (`5` → 5th of this month) |
 | `OndaButton` | 8 styles, predefined actions (`OndaAction.Save`), shortcuts, badges, `Busy` state |
@@ -94,6 +94,9 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 | `OndaTreeView` | Virtual tree with Turkish-aware search and highlighting, tri-state check boxes, keyboard navigation |
 | `OndaWizard` | Step-by-step wizard with step indicator and per-step validation |
 | `OndaCommandPalette` | `Ctrl+K` command palette: grouped, highlighted search over commands, pages and records |
+| `OndaDateRangePicker` | Date range with presets (this month, last 30 days, this quarter…), two-month calendar and typed ranges |
+| `OndaNumericUpDown`, `OndaTimePicker` | Number input with spin buttons and Turkish formatting; time input with quick typing (`930` → 09:30) and a time list |
+| `OndaSplitContainer`, `OndaFileDrop` | Draggable, collapsible split panes with saved layout; drag-and-drop file area with type/size/count limits |
 | `OndaTheme`, `OndaValidate` | Theme engine (mode, accent, corner radius) and form-wide validation |
 
 | Blazor (`Onda.Web`) | |
