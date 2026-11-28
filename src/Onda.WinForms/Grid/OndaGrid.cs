@@ -288,7 +288,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     }
 
     // Ok yuvası ilk görünür kolonun sol kenarındadır: o kolonun içeriği bu kadar sağa kayar.
-    int Lead(OndaGridColumn col) => HasDetails && ReferenceEquals(col, FirstVisible) ? Gutter : 0;
+    int Lead(OndaGridColumn col) => ReferenceEquals(col, FirstVisible) ? (HasDetails ? Gutter : 0) + RowHandleW : 0;
 
     /// <summary>Satırın detayı açık mı.</summary>
     public bool IsExpanded(object item) => item != null && _details.ContainsKey(item);
@@ -451,7 +451,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             if (st.Start < 0) { if (g.Visible) g.Visible = false; continue; }
 
             int areaTop = DataTop + st.Start * RowPx - (int)_scrollY;
-            int x = Gutter;
+            int x = Gutter + RowHandleW;
             int w = Math.Max(Dpi(60), Width - x - Dpi(8) - (VBar ? ScrollW : 0));
             int y = areaTop + (st.Rows * RowPx - st.InnerH) / 2;
             var full = new Rectangle(x, y, w, st.InnerH);
@@ -480,7 +480,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         var first = FirstVisible;
         if (first == null || !HasDetails || ColumnAt(x) != first) return false;
-        return x < ColumnRect(first).X + Gutter;
+        int ax = ColumnRect(first).X + RowHandleW;
+        return x >= ax && x < ax + Gutter;
     }
 
     // Test yardımcıları
@@ -491,7 +492,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     internal int DetailRowsOf(object item) => _details.TryGetValue(item, out var s) ? s.Rows : 0;
     internal OndaGrid? DetailGridOf(object item) => _details.TryGetValue(item, out var s) ? s.Grid : null;
     internal int DataTopPx => DataTop;
-    internal int ArrowRight => ColumnRect(FirstVisible!).X + Gutter;
+    internal int ArrowRight => ColumnRect(FirstVisible!).X + RowHandleW + Gutter;
 
     // ---------------- Veri ----------------
 
@@ -601,6 +602,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     public void ApplyView()
     {
         if (_editCol != null) CancelEdit();
+        if (_rdActive) RowDragEnd(false, false);
         var selItem = SelectedItem;
         _data.Culture = CultureInfo.CurrentCulture;
         _data.ClearFilters();
@@ -666,7 +668,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     int DataTop => HeaderH + FilterH;
     int DataBottom => Height - FooterH;
     int DataHeight => Math.Max(0, DataBottom - DataTop);
-    int ContentH => _rows.Count * RowPx;
+    int ContentH => _loading ? 0 : _rows.Count * RowPx;
     int TotalW => VisibleColumns.Sum(ColW);
     float MaxScrollY => Math.Max(0, ContentH - DataHeight);
     int MaxScrollX => Math.Max(0, TotalW + ScrollW - Width);
@@ -705,7 +707,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     protected override bool OnAnimate()
     {
-        if (Math.Abs(_scrollY - _targetY) < 0.5f) { _scrollY = _targetY; LayoutDetails(); return false; }
+        bool more = RowDragStep() | LoadingAnimationWanted;
+        if (Math.Abs(_scrollY - _targetY) < 0.5f) { _scrollY = _targetY; LayoutDetails(); return more; }
         _scrollY += (_targetY - _scrollY) * 0.3f;
         LayoutDetails();
         return true;
@@ -792,7 +795,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     int RowAt(int y)
     {
-        if (y < DataTop || y >= DataBottom) return -1;
+        if (y < DataTop || y >= DataBottom || _loading) return -1;
         int i = (int)((y - DataTop + _scrollY) / RowPx);
         return i >= 0 && i < _rows.Count ? i : -1;
     }
@@ -1072,6 +1075,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
         // formun Esc/Enter davranışından önce düzenleyiciler yakalasın
+        if (keyData == Keys.Escape && _rdActive) { if (!_rdSettling) RowDragEnd(false, true); return true; }
         if (keyData == Keys.Escape && _editCol != null) { CancelEdit(); return true; }
         if (keyData == Keys.Enter && _editCol != null) { if (CommitEdit()) MoveToItemRow(1); return true; }
         if (keyData == Keys.Escape && _filterCol != null) { _filterBox.Text = ""; EndFilterEdit(); Focus(); return true; }
@@ -1152,6 +1156,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (RowDragMouseMove(e)) return;
         if (_hdrCol != null && e.Button == MouseButtons.Left)
         {
             if (!_reordering && AllowColumnReorder && Math.Abs(e.X - _hdrDownX) > Dpi(5) && VisCols.Count > 1)
@@ -1200,6 +1205,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         Cursor = ResizeEdgeAt(e.Location) != null ? Cursors.VSplit
             : (e.Y >= HeaderH && e.Y < DataTop) ? Cursors.IBeam
             : e.Y < HeaderH || (hr >= 0 && _rows[hr].Group != null) || (hr >= 0 && _rows[hr].Item != null && ArrowHit(e.X)) ? Cursors.Hand : Cursors.Default;
+        RowDragHover(e.Location);
     }
 
     // Hücre metni "…" ile kesiliyorsa tam metin ipucunda (600 ms sonra)
@@ -1220,7 +1226,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnMouseLeave(EventArgs e)
     {
         OndaTooltip.Hide();
-        _hoverRow = _hoverHeader = -1; _overVBar = _overHBar = false;
+        _hoverRow = _hoverHeader = -1; _overVBar = _overHBar = _rdHandleHot = false;
         Invalidate();
         base.OnMouseLeave(e);
     }
@@ -1267,6 +1273,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (HasDetails && _rows[row].Item is { } owner && ArrowHit(e.X)) { SelectedIndex = row; ToggleRow(owner); return; }
         if (_rows[row].Group is { } g) { SelectedIndex = row; ToggleGroup(g); return; }
         SelectedIndex = row;
+        RowDragArm(row, e.Location);
         if (AllowEdit && ColumnAt(e.X) is { } cc)
         {
             _curCol = VisCols.IndexOf(cc);
@@ -1277,6 +1284,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
+        if (e.Button == MouseButtons.Left && RowDragMouseUp(e)) { base.OnMouseUp(e); return; }
         _resizeCol = null; _dragBar = 0;
         var hc = _hdrCol; bool reorder = _reordering;
         _hdrCol = null; _reordering = false;
@@ -1368,6 +1376,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (RowDragKey(e)) { e.Handled = true; return; }
         var group = _sel >= 0 && _sel < _rows.Count ? _rows[_sel].Group : null;
         switch (e.KeyCode)
         {
@@ -1434,6 +1443,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         PaintFrozenEdge(g, c);
         PaintScrollBars(g, c);
         if (_reordering) PaintReorder(g, c);
+        if (_rdActive) PaintRowDrag(g, c);
 
         g.Restore(state);
         if (ShowBorder) Gfx.DrawRound(g, ShowFocusRing && _editCol == null ? ColorX.Alpha(c.Primary, 150) : c.Border, all, rad, ShowFocusRing && _editCol == null ? Dpi(1.5f) : 1f);
@@ -1462,7 +1472,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 if (i == _hoverHeader && col.Sortable)
                     using (var hb = new SolidBrush(ColorX.Alpha(c.Text, 10))) g.FillRectangle(hb, r);
 
-                int lead = i == 0 && HasDetails ? Gutter : 0; // ana-detay ok yuvası
+                int lead = Lead(col); // ana-detay ok yuvası + sürükleme tutamağı
                 bool sorted = col == _sortCol;
                 bool grouped = col == _groupCol;
                 int glyphW = sorted ? Dpi(16) : 0;
@@ -1513,6 +1523,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     void PaintRows(Graphics g, OndaPalette c)
     {
         var dataRect = new Rectangle(0, DataTop, Width, DataHeight);
+        if (_loading) { PaintSkeleton(g, c); return; }
         if (_rows.Count == 0)
         {
             int cy = DataTop + DataHeight / 2;
@@ -1525,12 +1536,12 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         var state = g.Save();
         g.IntersectClip(dataRect);
         int first = (int)(_scrollY / RowPx);
+        if (RowDragPainting) first = Math.Max(0, first - 1);
         int y = DataTop + first * RowPx - (int)_scrollY;
         using var rowLine = new Pen(ColorX.Alpha(c.Border, 110));
         var cols = ColumnRects(0, RowPx).ToList();
         var (fn, fw) = Frozen();
         int itemIndex = 0;
-        int lead = HasDetails ? Gutter : 0;
 
         for (int i = first; i < _rows.Count && y < DataBottom; i++, y += RowPx)
         {
@@ -1548,54 +1559,64 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 continue;
             }
             var item = _rows[i].Item!;
-            Color? tint = RowTint?.Invoke(item);
-            if (tint is { } t) using (var tb = new SolidBrush(t)) g.FillRectangle(tb, rr);
-            else if (Striped && itemIndex % 2 == 1) using (var sb = new SolidBrush(ColorX.Alpha(c.Text, OndaTheme.Mode == OndaThemeMode.Light ? 6 : 8))) g.FillRectangle(sb, rr);
+            bool stripe = Striped && itemIndex % 2 == 1 && _rows[i].Item != null && RowTint?.Invoke(item) == null;
             itemIndex++;
-
-            if (i == _sel)
-            {
-                using (var b = new SolidBrush(ColorX.Alpha(c.Primary, Focused || HoverSelect || _editCol != null ? 38 : 24))) g.FillRectangle(b, rr);
-                using (var bar = new SolidBrush(c.Primary)) g.FillRectangle(bar, 0, y, Dpi(3), RowPx);
-            }
-            else if (i == _hoverRow)
-                using (var b = new SolidBrush(ColorX.Alpha(c.Text, 12))) g.FillRectangle(b, rr);
-
-            for (int ci = 0; ci < cols.Count; ci++)
-            {
-                var (col, cr0) = cols[ci];
-                var cr = new Rectangle(cr0.X, y, cr0.Width, RowPx);
-                bool frozen = ci < fn;
-                if (cr.Right < 0 || cr.Left > Width || (!frozen && cr.Right <= fw)) continue;
-                var clipSt = ClipScrolling(g, frozen, cr, fw, y, RowPx);
-                bool editingThis = _editCol == col && ReferenceEquals(_editItem, item);
-                int cl = ci == 0 ? lead : 0;
-                if (cl > 0)
-                {
-                    bool open = IsExpanded(item);
-                    Gfx.Text(g, open ? "" : "", OndaTheme.IconFontSmall, new Rectangle(cr.X, y, cl, RowPx), open ? c.Primary : c.TextMuted, Gfx.Center);
-                }
-                if (editingThis)
-                {
-                    var er = new RectangleF(cr.X + cl + Dpi(3), cr.Y + Dpi(4), cr.Width - cl - Dpi(6), cr.Height - Dpi(8));
-                    Gfx.FillRound(g, c.Surface, er, Dpi(5f));
-                    Gfx.DrawRound(g, _editError ? c.Danger : c.Primary, er, Dpi(5f), Dpi(1.6f));
-                    if (clipSt != null) g.Restore(clipSt);
-                    continue;
-                }
-                PaintCell(g, c, col, item, cl > 0 ? new Rectangle(cr.X + cl, cr.Y, Math.Max(0, cr.Width - cl), cr.Height) : cr, i == _sel);
-                if (_changed.Contains((item, col)))
-                {
-                    using var tri = new SolidBrush(c.Warning);
-                    g.FillPolygon(tri, new[] { new Point(cr.X + 1, cr.Y + 1), new Point(cr.X + Dpi(9), cr.Y + 1), new Point(cr.X + 1, cr.Y + Dpi(9)) });
-                }
-                if (AllowEdit && i == _sel && ci == _curCol && _editCol == null && Focused)
-                    Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 200), new RectangleF(cr.X + Dpi(2), cr.Y + Dpi(3), cr.Width - Dpi(4), cr.Height - Dpi(6)), Dpi(5f), Dpi(1.5f));
-                if (clipSt != null) g.Restore(clipSt);
-            }
-            g.DrawLine(rowLine, 0, y + RowPx - 1, Width, y + RowPx - 1);
+            if (_rdActive && i == _rdSrc) continue;
+            PaintItemRow(g, c, i, y + RowDragOffset(i), item, stripe, cols, fn, fw, rowLine, false);
         }
         g.Restore(state);
+    }
+
+    // Tek veri satırını verilen y'de çizer (liste ve sürükleme hayaleti ortak kullanır).
+    void PaintItemRow(Graphics g, OndaPalette c, int i, int y, object item, bool stripe, List<(OndaGridColumn col, Rectangle r)> cols, int fn, int fw, Pen rowLine, bool lifted)
+    {
+        var rr = new Rectangle(0, y, Width, RowPx);
+        Color? tint = RowTint?.Invoke(item);
+        if (tint is { } t) using (var tb = new SolidBrush(t)) g.FillRectangle(tb, rr);
+        else if (stripe) using (var sb = new SolidBrush(ColorX.Alpha(c.Text, OndaTheme.Mode == OndaThemeMode.Light ? 6 : 8))) g.FillRectangle(sb, rr);
+
+        if (i == _sel)
+        {
+            using (var b = new SolidBrush(ColorX.Alpha(c.Primary, Focused || HoverSelect || _editCol != null ? 38 : 24))) g.FillRectangle(b, rr);
+            using (var bar = new SolidBrush(c.Primary)) g.FillRectangle(bar, 0, y, Dpi(3), RowPx);
+        }
+        else if (!lifted && i == _hoverRow)
+            using (var b = new SolidBrush(ColorX.Alpha(c.Text, 12))) g.FillRectangle(b, rr);
+
+        for (int ci = 0; ci < cols.Count; ci++)
+        {
+            var (col, cr0) = cols[ci];
+            var cr = new Rectangle(cr0.X, y, cr0.Width, RowPx);
+            bool frozen = ci < fn;
+            if (cr.Right < 0 || cr.Left > Width || (!frozen && cr.Right <= fw)) continue;
+            var clipSt = ClipScrolling(g, frozen, cr, fw, y, RowPx);
+            bool editingThis = _editCol == col && ReferenceEquals(_editItem, item);
+            int cl = ci == 0 ? Lead(col) : 0;
+            if (ci == 0) PaintRowHandle(g, c, i, y, cr.X, lifted);
+            if (HasDetails && ci == 0)
+            {
+                bool open = IsExpanded(item);
+                Gfx.Text(g, open ? "" : "", OndaTheme.IconFontSmall, new Rectangle(cr.X + RowHandleW, y, Gutter, RowPx), open ? c.Primary : c.TextMuted, Gfx.Center);
+            }
+            if (editingThis)
+            {
+                var er = new RectangleF(cr.X + cl + Dpi(3), cr.Y + Dpi(4), cr.Width - cl - Dpi(6), cr.Height - Dpi(8));
+                Gfx.FillRound(g, c.Surface, er, Dpi(5f));
+                Gfx.DrawRound(g, _editError ? c.Danger : c.Primary, er, Dpi(5f), Dpi(1.6f));
+                if (clipSt != null) g.Restore(clipSt);
+                continue;
+            }
+            PaintCell(g, c, col, item, cl > 0 ? new Rectangle(cr.X + cl, cr.Y, Math.Max(0, cr.Width - cl), cr.Height) : cr, i == _sel);
+            if (_changed.Contains((item, col)))
+            {
+                using var tri = new SolidBrush(c.Warning);
+                g.FillPolygon(tri, new[] { new Point(cr.X + 1, cr.Y + 1), new Point(cr.X + Dpi(9), cr.Y + 1), new Point(cr.X + 1, cr.Y + Dpi(9)) });
+            }
+            if (AllowEdit && i == _sel && ci == _curCol && _editCol == null && Focused)
+                Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 200), new RectangleF(cr.X + Dpi(2), cr.Y + Dpi(3), cr.Width - Dpi(4), cr.Height - Dpi(6)), Dpi(5f), Dpi(1.5f));
+            if (clipSt != null) g.Restore(clipSt);
+        }
+        g.DrawLine(rowLine, 0, y + RowPx - 1, Width, y + RowPx - 1);
     }
 
     // Detay alanı: hafif farklı zemin, sol kenarda ince Primary çizgi (iç grid ayrı bir alt kontrol olarak üstüne biner).
@@ -1604,7 +1625,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         using (var b = new SolidBrush(ColorX.Blend(c.Surface, c.SurfaceAlt, 0.85f))) g.FillRectangle(b, rr);
         bool last = slot.Index == slot.Count - 1;
         int top = slot.Index == 0 ? Dpi(4) : 0, bottom = last ? Dpi(4) : 0;
-        using (var bar = new SolidBrush(ColorX.Alpha(c.Primary, 200))) g.FillRectangle(bar, Dpi(13), rr.Y + top, Dpi(2), Math.Max(1, rr.Height - top - bottom));
+        using (var bar = new SolidBrush(ColorX.Alpha(c.Primary, 200))) g.FillRectangle(bar, Dpi(13) + RowHandleW, rr.Y + top, Dpi(2), Math.Max(1, rr.Height - top - bottom));
         if (last)
             using (var line = new Pen(ColorX.Alpha(c.Border, 110))) g.DrawLine(line, 0, rr.Bottom - 1, Width, rr.Bottom - 1);
     }
@@ -1700,8 +1721,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         using (var line = new Pen(c.Border)) g.DrawLine(line, 0, top, Width, top);
 
         var str = OndaStrings.Current;
-        string count = _view.Count == _all.Count ? OndaStrings.Format(str.RecordsFormat, _view.Count) : OndaStrings.Format(str.FilteredRecordsFormat, _view.Count, _all.Count);
-        if (_changed.Count > 0) count += "  •  " + OndaStrings.Format(str.ChangesFormat, _changed.Count);
+        string count = _loading ? LoadingText : _view.Count == _all.Count ? OndaStrings.Format(str.RecordsFormat, _view.Count) : OndaStrings.Format(str.FilteredRecordsFormat, _view.Count, _all.Count);
+        if (_changed.Count > 0 && !_loading) count += "  •  " + OndaStrings.Format(str.ChangesFormat, _changed.Count);
         int countW = Gfx.Measure(count, OndaTheme.FontSemiboldSmall).Width;
         Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(10), top, Dpi(16), FooterH), c.TextMuted, Gfx.Center);
         Gfx.Text(g, count, OndaTheme.FontSemiboldSmall, new Rectangle(Dpi(30), top, countW + Dpi(4), FooterH), _changed.Count > 0 ? ColorX.Readable(c.Warning) : c.TextMuted);
@@ -1709,7 +1730,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         int fw = FrozenWidth;
         foreach (var (col, r, frozen) in ColumnRectsEx(top, FooterH))
         {
-            if (!col.ShowTotal || r.Right < 0 || r.Left > Width || (!frozen && r.Right <= fw)) continue;
+            if (!col.ShowTotal || _loading || r.Right < 0 || r.Left > Width || (!frozen && r.Right <= fw)) continue;
             var clipSt = ClipScrolling(g, frozen, r, fw, top, FooterH);
             double sum = Sum(col);
             object boxed = col.Kind == OndaColumnKind.Money || col.Format == "N2" ? (object)(decimal)sum : sum;
@@ -1795,14 +1816,14 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
 #if NETFRAMEWORK
     string? IOndaAccessible.A11yDescription => null;
-    AccessibleStates IOndaAccessible.A11yState => AccessibleStates.None;
     string? IOndaAccessible.A11yDefaultAction => null;
     void IOndaAccessible.A11yDoDefaultAction() { }
 #endif
+    AccessibleStates IOndaAccessible.A11yState => _loading ? AccessibleStates.Busy : AccessibleStates.None;
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.Table;
     string IOndaAccessible.A11yName => string.IsNullOrEmpty(AccessibleName) ? OndaStrings.Current.A11yTable : AccessibleName;
-    string? IOndaAccessible.A11yValue => OndaStrings.Format(OndaStrings.Current.RecordsFormat, _view.Count);
-    int IOndaAccessible.A11yChildCount => _rows.Count;
+    string? IOndaAccessible.A11yValue => _loading ? LoadingText : OndaStrings.Format(OndaStrings.Current.RecordsFormat, _view.Count);
+    int IOndaAccessible.A11yChildCount => _loading ? 0 : _rows.Count;
 
     OndaA11yChild IOndaAccessible.A11yChild(int i)
     {

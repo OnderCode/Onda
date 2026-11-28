@@ -13,13 +13,13 @@ public static class OndaToast
     static string? _undoText, _overflowFormat, _overflowHint;
 
     /// <summary>"Geri al" desenindeki eylem düğmesinin metni.</summary>
-    public static string UndoText { get => _undoText ?? "Geri al"; set => _undoText = value; }
+    public static string UndoText { get => _undoText ?? OndaStrings.Current.Undo; set => _undoText = value; }
 
     /// <summary>Taşan bildirimlerin toplu kartındaki metin; {0} = sayı.</summary>
-    public static string OverflowFormat { get => _overflowFormat ?? "+{0} bildirim"; set => _overflowFormat = value; }
+    public static string OverflowFormat { get => _overflowFormat ?? OndaStrings.Current.ToastOverflowFormat; set => _overflowFormat = value; }
 
     /// <summary>Toplu kartın ikinci satırı.</summary>
-    public static string OverflowHint { get => _overflowHint ?? "Kapatmak için tıklayın"; set => _overflowHint = value; }
+    public static string OverflowHint { get => _overflowHint ?? OndaStrings.Current.ToastOverflowHint; set => _overflowHint = value; }
 
     static readonly List<ToastItem> Items = new();   // yaşayan (kapatılmamış) bildirimler, eskiden yeniye
     static readonly List<ToastForm> Forms = new();   // ekrandaki pencereler (çıkış animasyonundakiler dahil)

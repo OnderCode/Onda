@@ -1,1 +1,11 @@
 ﻿#nullable enable
+Onda.OndaStrings.Undo.get -> string!
+Onda.OndaStrings.Undo.set -> void
+Onda.OndaStrings.ToastOverflowFormat.get -> string!
+Onda.OndaStrings.ToastOverflowFormat.set -> void
+Onda.OndaStrings.ToastOverflowHint.get -> string!
+Onda.OndaStrings.ToastOverflowHint.set -> void
+Onda.OndaStrings.Loading.get -> string!
+Onda.OndaStrings.Loading.set -> void
+Onda.OndaStrings.RowReorderBlocked.get -> string!
+Onda.OndaStrings.RowReorderBlocked.set -> void

@@ -66,7 +66,7 @@ public class OndaSkeleton : OndaControl
     [Category("Onda"), DefaultValue("Yükleniyor")]
     public string LoadingText
     {
-        get => _loading ?? "Yükleniyor";
+        get => _loading ?? OndaStrings.Current.Loading;
         set { _loading = value; AccessibleName = LoadingText; }
     }
 

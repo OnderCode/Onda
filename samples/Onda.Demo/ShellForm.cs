@@ -1,4 +1,4 @@
-using Onda.Demo.Pages;
+﻿using Onda.Demo.Pages;
 
 namespace Onda.Demo;
 
@@ -41,6 +41,9 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("İş panosu", "", "kanban"));
         _menu.Items.Add(new OndaMenuItem("Satış analizi", "", "pivot"));
 #endif
+        _menu.Items.Add(new OndaMenuItem("Sürükle-bırak liste", "\uE8CB", "rowdrag"));
+        _menu.Items.Add(new OndaMenuItem("Menü ve ipuçları", "\uE700", "menus"));
+        _menu.Items.Add(new OndaMenuItem("Hareket ve geri bildirim", "\uE945", "motion"));
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
@@ -93,6 +96,9 @@ sealed class ShellForm : OndaForm
                 "range" => new RangePage(),
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),
+                "rowdrag" => new RowDragPage(),
+                "menus" => new MenusPage(),
+                "motion" => new MotionPage(),
 #if ONDA_PRO
                 "sched" => new SchedulerPage(),
                 "kanban" => new KanbanPage(),

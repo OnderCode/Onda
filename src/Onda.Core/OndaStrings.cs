@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 
 namespace Onda;
 
@@ -83,6 +83,12 @@ public sealed class OndaStrings
         NoResults = "No results",
         RecentGroup = "Recent",
         PaletteFooter = "↑↓ navigate    Enter select    Esc close",
+
+        Undo = "Undo",
+        ToastOverflowFormat = "+{0} notifications",
+        ToastOverflowHint = "Click to dismiss",
+        Loading = "Loading",
+        RowReorderBlocked = "Rows can't be reordered while sorting, filtering or searching.",
 
         CollapseMenu = "Collapse menu",
         ExpandMenu = "Expand menu",
@@ -296,6 +302,14 @@ public sealed class OndaStrings
     public string NoResults { get; set; } = "Sonuç yok";
     public string RecentGroup { get; set; } = "Son kullanılanlar";
     public string PaletteFooter { get; set; } = "↑↓ gezin    Enter seç    Esc kapat";
+
+    // ---------------- Bildirim, yükleme, satır sürükleme ----------------
+    public string Undo { get; set; } = "Geri al";
+    /// <summary>{0}: gizlenen bildirim sayısı.</summary>
+    public string ToastOverflowFormat { get; set; } = "+{0} bildirim";
+    public string ToastOverflowHint { get; set; } = "Kapatmak için tıklayın";
+    public string Loading { get; set; } = "Yükleniyor";
+    public string RowReorderBlocked { get; set; } = "Sıralama, filtre veya arama açıkken satırlar yeniden sıralanamaz.";
 
     // ---------------- Uygulama kabuğu ----------------
     public string CollapseMenu { get; set; } = "Menüyü daralt";
