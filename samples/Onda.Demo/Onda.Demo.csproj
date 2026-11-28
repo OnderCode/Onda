@@ -9,7 +9,6 @@
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <RootNamespace>Onda.Demo</RootNamespace>
     <ApplicationIcon>onda.ico</ApplicationIcon>
-    <Version>0.3.0</Version>
     <Product>Onda Demo</Product>
     <AssemblyTitle>Onda Demo</AssemblyTitle>
     <Company>OnderCode</Company>
