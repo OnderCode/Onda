@@ -11,7 +11,7 @@ sealed class TabsPage : PageBase
     readonly OndaTabPage _notes = new("Notlar") { Icon = "", Closable = true };
     readonly OndaTextBox _note = new() { Label = "Not" };
 
-    public TabsPage() : base("Sekmeler ve araç çubuğu", "ERP ekranlarının iskeleti: üstte işlem şeridi, altında sekmeli cari kartı. Ctrl+Tab ile sekmeler arasında gezin.")
+    public TabsPage() : base("Sekmeler ve araç çubuğu", "ERP ekranlarının iskeleti: üstte işlem şeridi, altında sekmeli cari kartı. Ctrl+Tab ile sekmeler arasında gezin; sekmeleri sürükleyerek sıralayın (klavyede Ctrl+Shift+←/→).")
     {
         _bar.AddAction(OndaAction.New, (_, _) => OndaToast.Info("Yeni cari kartı açıldı."));
         _bar.AddAction(OndaAction.Save, (_, _) => OndaToast.Success("Cari kart kaydedildi.")).Hint = "Kaydet (Ctrl+S)";
@@ -48,6 +48,9 @@ sealed class TabsPage : PageBase
         _tabs.TabPages.Add(_addresses);
         _tabs.TabPages.Add(_moves);
         _tabs.TabPages.Add(_notes);
+        foreach (var (title, icon, badge) in new[] { ("Belgeler", "", ""), ("Siparişler", "", "5"), ("Teklifler", "", ""), ("Kişiler", "", "3"), ("Tahsilatlar", "", "") })
+            _tabs.TabPages.Add(new OndaTabPage(title) { Icon = icon, Badge = badge, Closable = title == "Teklifler" });
+        _tabs.TabsReordered += (_, e) => OndaToast.Info($"{e.Page.Text} sekmesi {e.OldIndex + 1}. sıradan {e.NewIndex + 1}. sıraya taşındı.", "Sekme sırası");
         _tabs.TabClosing += (_, e) =>
         {
             if (_note.Text.Length > 0 && !OndaMessageBox.Ask(this, "Notlar sekmesi kapatılsın mı?", "Sekmeyi kapat"))
