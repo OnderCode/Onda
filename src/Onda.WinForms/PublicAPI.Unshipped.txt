@@ -1,1 +1,56 @@
 #nullable enable
+Onda.OndaDateRangePicker
+Onda.OndaDateRangePicker.ApplyText.get -> string!
+Onda.OndaDateRangePicker.ApplyText.set -> void
+Onda.OndaDateRangePicker.CalendarLabel.get -> string!
+Onda.OndaDateRangePicker.CalendarLabel.set -> void
+Onda.OndaDateRangePicker.End.get -> System.DateTime?
+Onda.OndaDateRangePicker.End.set -> void
+Onda.OndaDateRangePicker.EndLabel.get -> string!
+Onda.OndaDateRangePicker.EndLabel.set -> void
+Onda.OndaDateRangePicker.InvalidRangeText.get -> string!
+Onda.OndaDateRangePicker.InvalidRangeText.set -> void
+Onda.OndaDateRangePicker.MaxDate.get -> System.DateTime?
+Onda.OndaDateRangePicker.MaxDate.set -> void
+Onda.OndaDateRangePicker.MinDate.get -> System.DateTime?
+Onda.OndaDateRangePicker.MinDate.set -> void
+Onda.OndaDateRangePicker.OndaDateRangePicker() -> void
+Onda.OndaDateRangePicker.Preset.get -> Onda.OndaDateRangePreset?
+Onda.OndaDateRangePicker.PresetsLabel.get -> string!
+Onda.OndaDateRangePicker.PresetsLabel.set -> void
+Onda.OndaDateRangePicker.RangeChanged -> System.EventHandler?
+Onda.OndaDateRangePicker.SetPreset(Onda.OndaDateRangePreset preset) -> void
+Onda.OndaDateRangePicker.SetRange(System.DateTime? start, System.DateTime? end) -> void
+Onda.OndaDateRangePicker.ShowPresets.get -> bool
+Onda.OndaDateRangePicker.ShowPresets.set -> void
+Onda.OndaDateRangePicker.Start.get -> System.DateTime?
+Onda.OndaDateRangePicker.Start.set -> void
+Onda.OndaDateRangePicker.StartLabel.get -> string!
+Onda.OndaDateRangePicker.StartLabel.set -> void
+Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.Custom = 11 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.Last30Days = 7 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.Last7Days = 6 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.LastMonth = 5 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.LastWeek = 3 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.LastYear = 10 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.ThisMonth = 4 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.ThisQuarter = 8 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.ThisWeek = 2 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.ThisYear = 9 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.Today = 0 -> Onda.OndaDateRangePreset
+Onda.OndaDateRangePreset.Yesterday = 1 -> Onda.OndaDateRangePreset
+override Onda.OndaDateRangePicker.Clear() -> void
+override Onda.OndaDateRangePicker.CreatePopupContent() -> System.Windows.Forms.Control!
+override Onda.OndaDateRangePicker.DropGlyph.get -> string!
+override Onda.OndaDateRangePicker.GetError(string! text) -> string?
+override Onda.OndaDateRangePicker.OnInputKeyPress(System.Windows.Forms.KeyPressEventArgs! e) -> void
+override Onda.OndaDateRangePicker.OnInputLeave() -> void
+override Onda.OndaDateRangePicker.OnPopupKey(System.Windows.Forms.KeyEventArgs! e) -> bool
+override Onda.OndaDateRangePicker.OnPopupOpening() -> void
+override Onda.OndaDateRangePicker.OpenOnDownKey.get -> bool
+override Onda.OndaDateRangePicker.PopupSize.get -> System.Drawing.Size
+static Onda.OndaDateRangePicker.Compute(Onda.OndaDateRangePreset preset, System.DateTime today) -> (System.DateTime Start, System.DateTime End)
+static Onda.OndaDateRangePicker.Detect(System.DateTime start, System.DateTime end, System.DateTime today) -> Onda.OndaDateRangePreset?
+static Onda.OndaDateRangePicker.ParseRange(string? text) -> (System.DateTime Start, System.DateTime End)?
+static Onda.OndaDateRangePicker.PresetText(Onda.OndaDateRangePreset preset) -> string!
