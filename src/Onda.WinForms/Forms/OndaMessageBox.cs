@@ -1,15 +1,20 @@
-namespace Onda;
+﻿namespace Onda;
 
 public enum OndaMessageKind { Info, Success, Warning, Error, Question }
 
 /// <summary>Temalı mesaj kutusu. <c>if (OndaMessageBox.Ask(this, "Silinsin mi?")) ...</c></summary>
 public static class OndaMessageBox
 {
+    /// <summary>Mesaj kutusu açıkken sahibi pencere karartılsın mı? (varsayılan: evet)</summary>
+    public static bool DimOwner { get; set; } = true;
+
     /// <summary>Mesaj kutusu gösterir. Başlık verilmezse türe göre <see cref="OndaStrings.Current"/>'tan alınır (Bilgi, Uyarı…).</summary>
     public static DialogResult Show(IWin32Window? owner, string text, string? title = null,
         OndaMessageKind kind = OndaMessageKind.Info, MessageBoxButtons buttons = MessageBoxButtons.OK)
     {
         using var f = new MessageForm(text, title ?? DefaultTitle(kind), kind, buttons);
+        f.DimOwner = DimOwner && owner is not null;
+        f.AnimateOpen = true;
         f.StartPosition = owner is null ? FormStartPosition.CenterScreen : FormStartPosition.CenterParent;
         return owner is null ? f.ShowDialog() : f.ShowDialog(owner);
     }

@@ -28,6 +28,21 @@ public static class OndaTheme
 
     static int _radius = 8;
 
+    /// <summary>
+    /// Geçiş animasyonları (toast, diyalog, kart, anahtar, onay kutusu, giriş odağı, iskelet) açık mı?
+    /// Kapalıyken ya da Windows'ta animasyon efektleri kapalıyken (erişilebilirlik) her şey anında olur.
+    /// </summary>
+    public static bool Animations { get; set; } = true;
+
+    internal static bool MotionOn
+    {
+        get
+        {
+            if (!Animations) return false;
+            try { return SystemInformation.UIEffectsEnabled; } catch { return true; }
+        }
+    }
+
     /// <summary>Köşe yuvarlaklığı (piksel). Değişince bütün ekranlar güncellenir.</summary>
     public static int Radius
     {

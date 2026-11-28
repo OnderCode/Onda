@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.Runtime.InteropServices;
 
 namespace Onda;
@@ -52,6 +52,25 @@ public class OndaForm : Form
     [Category("Onda"), DefaultValue(false), Description("Esc tuşu pencereyi kapatsın.")]
     public bool CloseOnEscape { get; set; }
 
+    bool _animateOpen, _dimOwner;
+
+    /// <summary>Modal gösterilirken sahibi pencere hafifçe kararır (perde, kapanınca kalkar).</summary>
+    [Category("Onda"), DefaultValue(false)]
+    public bool DimOwner { get => _dimOwner; set => _dimOwner = value; }
+
+    /// <summary>Açılırken %96 → %100 ölçek ve belirme animasyonu (150 ms). Gösterilmeden önce ayarlanmalı.</summary>
+    [Category("Onda"), DefaultValue(false)]
+    public bool AnimateOpen
+    {
+        get => _animateOpen;
+        set { _animateOpen = value; if (value && !IsHandleCreated && OndaMotion.On) Opacity = 0; }
+    }
+
+    protected override void OnShown(EventArgs e)
+    {
+        base.OnShown(e);
+        OndaDialogMotion.Begin(this);
+    }
     // ---------------- Yerleşim ----------------
 
     int Edge => _resizable && WindowState == FormWindowState.Normal ? Dpi(4) : 0;
