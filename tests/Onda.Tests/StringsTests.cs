@@ -4,6 +4,8 @@ using Xunit;
 namespace Onda.Tests;
 
 /// <summary>OndaStrings: varsayılan Türkçe, hazır İngilizce, tek metin değiştirme.</summary>
+/// <remarks>Genel OndaStrings.Current'ı geçici olarak değiştirdiği için paralel koşmaz (Türkçe metin bekleyen testler ara sıra bozuluyordu).</remarks>
+[Collection("Motion")]
 public class StringsTests
 {
     static IEnumerable<PropertyInfo> TextProps() =>
