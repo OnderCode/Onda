@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 sealed class CustomersPage : PageBase
 {
@@ -111,8 +111,10 @@ sealed class CustomersPage : PageBase
     protected override void LayoutPage(Rectangle r)
     {
         RightAlign(r.Right, r.Y - 1, _excel, _delete, _edit, _new);
-        int segW = Math.Min(300, Math.Max(240, r.Width / 5));
-        int searchW = Math.Clamp(_excel.Left - r.X - segW - 28, 180, 440);
+        // Arama + durum seçici, düğmelere çarpmadan kalan alanı paylaşır (dar pencerede önce arama kısalır)
+        int avail = _excel.Left - 24 - r.X;
+        int segW = Math.Clamp(avail - 200, 220, 300);
+        int searchW = Math.Clamp(avail - segW - 14, 160, 440);
         _search.SetBounds(r.X, r.Y, searchW, 0);
         _status.SetBounds(_search.Right + 14, r.Y, segW, 34);
         int y = r.Y + 34 + 16;

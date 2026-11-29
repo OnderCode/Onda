@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 /// <summary>Sekmeler ve araç çubuğu: ERP "Cari kart" ekranı örneği.</summary>
 sealed class TabsPage : PageBase
@@ -11,7 +11,7 @@ sealed class TabsPage : PageBase
     readonly OndaTabPage _notes = new("Notlar") { Icon = "", Closable = true };
     readonly OndaTextBox _note = new() { Label = "Not" };
 
-    public TabsPage() : base("Sekmeler ve araç çubuğu", "ERP ekranlarının iskeleti: üstte işlem şeridi, altında sekmeli cari kartı. Ctrl+Tab ile sekmeler arasında gezin; sekmeleri sürükleyerek sıralayın (klavyede Ctrl+Shift+←/→).")
+    public TabsPage() : base("Sekmeler ve araç çubuğu", "Üstte işlem şeridi, altında sekmeli cari kartı. Ctrl+Tab ile gezin; sekmeleri sürükleyerek ya da Ctrl+Shift+←/→ ile sıralayın.")
     {
         _bar.AddAction(OndaAction.New, (_, _) => OndaToast.Info("Yeni cari kartı açıldı."));
         _bar.AddAction(OndaAction.Save, (_, _) => OndaToast.Success("Cari kart kaydedildi.")).Hint = "Kaydet (Ctrl+S)";

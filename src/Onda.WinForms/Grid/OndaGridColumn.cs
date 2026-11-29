@@ -19,6 +19,8 @@ public sealed class OndaGridColumn
     public string Caption { get; set; } = "";
     public int Width { get; set; } = 120;
     public int MinWidth { get; set; } = 48;
+    /// <summary>Kolon, grid genişledikçe artan alanı doldurur (birden çok Fill kolonu eşit paylaşır). Width bu durumda en küçük genişliktir.</summary>
+    public bool Fill { get; set; }
     public OndaColumnKind Kind { get; set; }
     /// <summary>.NET biçim dizesi. Örn: "N2", "dd.MM.yyyy", "P0".</summary>
     public string? Format { get; set; }

@@ -51,6 +51,39 @@ static class Screenshots
         f.Close();
     }
 
+    /// <summary>Tasarım turu ve doküman görselleri: her sayfa, açık/koyu tema, iki pencere boyutu (--tour klasör).</summary>
+    public static async void Tour(ShellForm f, string dir, bool docsOnly)
+    {
+        try
+        {
+            Directory.CreateDirectory(dir);
+            f.WindowState = FormWindowState.Normal;
+            var sizes = docsOnly ? new[] { new Size(1440, 900) } : new[] { new Size(1240, 780), new Size(1700, 1020) };
+            foreach (var mode in new[] { OndaThemeMode.Light, OndaThemeMode.Dark })
+            {
+                OndaTheme.Apply(mode);
+                foreach (var sz in sizes)
+                {
+                    f.Bounds = new Rectangle(10, 10, sz.Width, sz.Height);
+                    await Task.Delay(500);
+                    foreach (var (key, _) in f.PageKeys)
+                    {
+                        f.ShowPage(key);
+                        await Task.Delay(900);
+                        string theme = mode == OndaThemeMode.Dark ? "koyu" : "acik";
+                        Snap(f, dir, docsOnly ? $"{key}-{theme}" : $"{theme}-{sz.Width}-{key}");
+                    }
+                }
+            }
+            OndaTheme.Apply(OndaThemeMode.Light);
+        }
+        catch (Exception ex)
+        {
+            File.WriteAllText(Path.Combine(dir, "hata.txt"), ex.ToString());
+        }
+        f.Close();
+    }
+
     static void Snap(Control target, string dir, string name)
     {
         target.Refresh();

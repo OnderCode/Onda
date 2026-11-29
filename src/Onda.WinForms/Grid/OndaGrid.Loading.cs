@@ -50,7 +50,7 @@ public partial class OndaGrid
     internal int SkeletonRowCount => MathX.Clamp(DataHeight / Math.Max(1, RowPx) + 1, 8, 12);
 
     /// <summary>Parıltı animasyonu çalışmalı mı: yalnız yükleniyorken ve görünürken.</summary>
-    internal bool LoadingAnimationWanted => _loading && Visible && !IsDisposed;
+    internal bool LoadingAnimationWanted => _loading && Visible && !IsDisposed && OndaMotion.On;
 
     protected override void OnVisibleChanged(EventArgs e)
     {
@@ -83,7 +83,8 @@ public partial class OndaGrid
         var shine = light ? ColorX.Alpha(c.Surface, 215) : ColorX.Alpha(c.Text, 38);
         double phase = SkeletonClock.ElapsedMilliseconds % ShimmerMs / (double)ShimmerMs;
         float bandW = Math.Max(Dpi(140), Width / 3f);
-        float bx = (float)(-bandW + phase * (Width + bandW * 2));
+        // Hareket kapalıysa (OndaTheme.Animations ya da Windows efektleri) parıltı çizilmez; gri çubuklar durağan kalır
+        float bx = OndaMotion.On ? (float)(-bandW + phase * (Width + bandW * 2)) : -bandW * 3;
         var band = new RectangleF(bx, DataTop, bandW, DataHeight);
         using var shineBrush = new LinearGradientBrush(new PointF(bx, 0), new PointF(bx + bandW, 0), Color.Transparent, Color.Transparent)
         {

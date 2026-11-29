@@ -27,7 +27,7 @@ public class StringsTests
             var v = (string)p.GetValue(en)!;
             Assert.False(string.IsNullOrWhiteSpace(v), p.Name);
             // Aynı kalabilecekler dışında her metin çevrilmiş olmalı
-            if (p.Name is not ("Excel" or "PivotA11yName")) Assert.NotEqual((string)p.GetValue(tr)!, v);
+            if (p.Name is not ("Excel" or "PivotA11yName" or "TagBoxEnterKey")) Assert.NotEqual((string)p.GetValue(tr)!, v);
         }
         Assert.Equal(7, en.DayNamesShort.Length);
     }

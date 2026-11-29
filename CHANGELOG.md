@@ -4,6 +4,31 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.4.0] — 2026-11-29
+
+Building blocks for modern business screens, two new Onda Pro showcase components, and a complete user guide.
+
+### Added
+- **`OndaTagBox`:** tag/chip input like Linear and Notion — wrapping rows, coloured dots, Turkish-aware suggestions, "create" row (`AllowCustom`), `MaxTags`, duplicate guard, two-step Backspace delete, drag to reorder, cancellable `TagAdding`, and `TagValidator` for marking invalid chips (e.g. bad e-mail addresses).
+- **`OndaDrawer`:** sliding side panel (right, left or bottom) with a dimmed owner, outside-click/Esc close, cancellable `Closing`, fixed button strip, resizable width that can be remembered, and a pinned mode that sits next to the content without dimming.
+- **`OndaAccordion`:** collapsible sections with title, subtitle, icon and badge, animated height, `SingleExpand`, full keyboard support and drag-to-reorder sections.
+- **`OndaTimeline`:** activity feed with coloured nodes, relative times ("3 dk önce", "dün 14:20"), day group headers, "more" for long descriptions, virtual drawing for thousands of items and an animated entrance for new items.
+- **Building blocks:** `OndaAvatar` / `OndaAvatarGroup` (Turkish initials, stable colours, presence dot, "+3"), `OndaBadge`, `OndaProgress` (bar and ring, indeterminate, smooth value changes), `OndaEmptyState` (icon, title, description, actions; drops the icon and then the description when space is short, so buttons are never clipped) and `OndaRating` (half stars, hover preview, keyboard).
+- **`OndaGridColumn.Fill`:** a column takes the remaining width (several fill columns share it); `Width` becomes its minimum.
+- **User guide** in Turkish under [`docs/`](docs/README.md): getting started, grid, list and form screens, inputs, shell and navigation, feedback, theming and localisation, Onda Pro, and an honest comparison with other WinForms libraries.
+- `OndaStrings`: Turkish and English texts for all new components.
+
+### Onda Pro
+- **`OndaDashboard`:** drag-and-drop tile dashboard on a 12-column grid — tiles lift and neighbours slide out of the way, corner resizing, tile menu (refresh, full screen, remove), `Locked`, responsive columns and `SaveLayout`/`LoadLayout`.
+- **`OndaGantt`:** project timeline with a task tree, day/week/month scales and Ctrl+wheel zoom, today line, weekend shading, drag to move, resize and set progress, milestones, summary tasks, dependency arrows and optional automatic pushing of dependent tasks.
+
+### Changed
+- Demo: the menu is grouped into sample app, data entry, navigation and layout, interaction and Onda Pro; every page was checked at 1240×800 and full size in light and dark themes, and pages no longer clip text or buttons in small windows.
+- Demo: `--tour <folder> [--docs]` saves screenshots of every page in both themes.
+
+### Fixed
+- `OndaGantt` no longer draws half-clipped task labels at the left edge of the timeline.
+
 ## [1.3.0] — 2026-11-28
 
 Web-style interactions everywhere: things lift, slide and settle like in a modern web app.

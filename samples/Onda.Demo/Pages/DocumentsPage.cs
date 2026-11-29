@@ -35,15 +35,15 @@ sealed class DocumentsPage : PageBase
     readonly Dictionary<string, List<DocRow>> _store = new();
     Customer? _current;
 
-    public DocumentsPage() : base("Belgeler", "Müşteriyi seçin, sözleşme ve faturalarını sürükleyip bırakın. Ayracı sürükleyerek listeyi genişletebilir, ortadaki okla daraltabilirsiniz; düzen bir sonraki açılışta hatırlanır.")
+    public DocumentsPage() : base("Belgeler", "Müşteriyi seçin, belgelerini sürükleyip bırakın. Ayraçla listeyi genişletin ya da okla daraltın; düzen hatırlanır.")
     {
         _customers.Columns.Add(new OndaGridColumn("Code", "Kod", 80));
-        _customers.Columns.Add(new OndaGridColumn("Name", "Ünvan", 220));
+        _customers.Columns.Add(new OndaGridColumn("Name", "Ünvan", 160) { Fill = true });
         _customers.Columns.Add(new OndaGridColumn("City", "Şehir", 100));
         _customers.DataSource = DemoData.Customers;
         _customers.SelectionChanged += (_, _) => Select(_customers.SelectedItem as Customer);
 
-        _docs.Columns.Add(new OndaGridColumn("Name", "Belge", 300));
+        _docs.Columns.Add(new OndaGridColumn("Name", "Belge", 180) { Fill = true });
         _docs.Columns.Add(new OndaGridColumn("Size", "Boyut", 100));
         _docs.Columns.Add(new OndaGridColumn("Added", "Eklenme", 120, OndaColumnKind.Date));
 

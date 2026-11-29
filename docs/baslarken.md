@@ -1,0 +1,175 @@
+# Başlarken
+
+Bu sayfa Onda'yı bir WinForms projesine eklemeyi, ilk ekranı kurmayı ve temayı ayarlamayı anlatır. On dakikada, standart WinForms kontrolü kullanmayan modern bir pencereniz olur.
+
+- [Gereksinimler](#gereksinimler)
+- [Kurulum](#kurulum)
+- [İlk pencere](#ilk-pencere)
+- [Uygulama kabuğu: yan menü ve sayfalar](#uygulama-kabuğu-yan-menü-ve-sayfalar)
+- [Tema](#tema)
+- [Dil](#dil)
+- [Sonraki adımlar](#sonraki-adımlar)
+
+## Gereksinimler
+
+| | |
+|---|---|
+| Hedef çatı | .NET Framework 4.8, .NET 8 (`net8.0-windows`), .NET 10 (`net10.0-windows`) |
+| İşletim sistemi | Windows 10 ve 11 (Windows 11'de yuvarlak köşeli pencere ve gölge) |
+| Bağımlılık | Yok. Yalnız `Onda.WinForms.dll` ve `Onda.Core.dll` |
+| Geliştirme ortamı | Visual Studio 2022 ya da `dotnet` CLI |
+
+## Kurulum
+
+### NuGet
+
+```powershell
+dotnet add package Onda.WinForms
+```
+
+`Onda.Core` paketi bağımlılık olarak kendiliğinden gelir.
+
+Paket nuget.org'da henüz görünmüyorsa [GitHub Releases](https://github.com/OnderCode/Onda/releases) sayfasındaki `.nupkg` dosyalarını bir klasöre indirip yerel paket kaynağı olarak ekleyin:
+
+```powershell
+dotnet nuget add source C:\Paketler --name OndaYerel
+dotnet add package Onda.WinForms --source OndaYerel
+```
+
+### DLL ile
+
+`Onda.WinForms.dll` ve `Onda.Core.dll` dosyalarını projenize başvuru olarak ekleyin. Onda Pro kullanıyorsanız yalnız `Onda.WinForms.dll` dosyasını Pro sürümüyle değiştirin; assembly adı aynıdır, kodunuz değişmez.
+
+### Proje dosyası
+
+Yeni bir .NET 10 projesi için en sade `csproj`:
+
+```xml
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Onda.WinForms" Version="1.4.0" />
+  </ItemGroup>
+</Project>
+```
+
+`ApplicationHighDpiMode` yüksek çözünürlüklü ekranlarda keskin görüntü için önerilir; Onda her kontrolü monitörün ölçeğine göre çizer (ayrıntı: [Tema ve yerelleştirme](tema-ve-yerellestirme.md)).
+
+## İlk pencere
+
+`OndaForm`, Windows 11 görünümlü çerçevesiz bir penceredir. Kontrolleri her zamanki gibi ekleyin:
+
+```csharp
+using Onda;
+
+static class Program
+{
+    [STAThread]
+    static void Main()
+    {
+        ApplicationConfiguration.Initialize();
+        Application.Run(new CariKartiForm());
+    }
+}
+
+sealed class CariKartiForm : OndaForm
+{
+    readonly OndaTextBox _unvan = new() { Label = "Ünvan", Required = true };
+    readonly OndaTextBox _vkn = new() { Label = "Vergi kimlik no (VKN)", Kind = OndaInputKind.Vkn, Required = true };
+    readonly OndaTextBox _iban = new() { Label = "IBAN", Kind = OndaInputKind.Iban };
+    readonly OndaButton _kaydet = new() { Action = OndaAction.Save, Shortcut = Keys.Control | Keys.S };
+
+    public CariKartiForm()
+    {
+        Text = "Cari kartı";
+        Size = new Size(420, 400);
+        _unvan.SetBounds(24, 70, 360, 0);
+        _vkn.SetBounds(24, 140, 360, 0);
+        _iban.SetBounds(24, 210, 360, 0);
+        _kaydet.Location = new Point(24, 290);
+        Controls.AddRange(new Control[] { _unvan, _vkn, _iban, _kaydet });
+
+        _kaydet.Click += (_, _) =>
+        {
+            if (!OndaValidate.All(this)) return;   // bütün alanları denetler, ilk hatalı alana odaklanır
+            OndaToast.Success("Cari kaydedildi.");
+        };
+    }
+}
+```
+
+Bu kadar küçük bir örnekte bile şunları kendiliğinden alırsınız: VKN alanı yalnız rakam kabul eder ve sağlama basamağını denetler, IBAN gruplanarak yazılır, `Enter` bir sonraki alana geçer, kaydet düğmesi `Ctrl+S` ile formun her yerinden çalışır (kısayol düğmenin üstünde de yazar), boş bırakılan zorunlu alan sallanarak kırmızıya döner.
+
+> Yükseklik olarak `0` verilen giriş alanları kendi doğal yüksekliğini (etiket + kutu + hata satırı) alır.
+
+## Uygulama kabuğu: yan menü ve sayfalar
+
+Gerçek bir ERP ekranı genellikle solda menü, sağda sayfa düzenindedir:
+
+```csharp
+sealed class AnaForm : OndaForm
+{
+    readonly OndaSideMenu _menu = new() { Title = "Onda ERP", Subtitle = "Merkez şube", UserName = "Ayşe Demir", UserRole = "Muhasebe" };
+    readonly OndaPanel _icerik = new() { Dock = DockStyle.Fill };
+
+    public AnaForm()
+    {
+        Text = "Onda ERP";
+        Size = new Size(1380, 900);
+        _menu.Items.Add(OndaMenuItem.Header("Satış"));
+        _menu.Items.Add(new OndaMenuItem("Müşteriler", "\uE716", "musteri"));
+        _menu.Items.Add(new OndaMenuItem("Faturalar", "\uE8A5", "fatura") { Badge = "3" });
+        _menu.Items.Add(OndaMenuItem.Header("Stok"));
+        _menu.Items.Add(new OndaMenuItem("Ürünler", "\uE7B8", "urun"));
+
+        Controls.Add(_icerik);   // önce Fill, sonra yan menü
+        Controls.Add(_menu);
+        _menu.SelectedChanged += (_, _) => SayfaAc(_menu.SelectedItem?.Tag as string);
+    }
+
+    void SayfaAc(string? anahtar) { /* _icerik içine ilgili sayfayı yerleştirin */ }
+}
+```
+
+İkonlar Windows'un Segoe Fluent Icons yazı tipinden gelir; kodda `"\uE716"` gibi kaçış dizisiyle yazın. Tam bir örnek için depodaki `samples/Onda.Demo/ShellForm.cs` dosyasına bakın.
+
+![Onda demo uygulaması](images/cust-acik.png)
+
+## Tema
+
+Tek satırla açık/koyu tema ve vurgu rengi; açık olan bütün pencereler anında güncellenir:
+
+```csharp
+OndaTheme.Apply(OndaThemeMode.Dark, Color.FromArgb(124, 58, 237));
+OndaTheme.Radius = 8;   // köşe yuvarlaklığı
+```
+
+![Koyu tema](images/cust-koyu.png)
+
+## Dil
+
+Bileşenlerin ekranda gösterdiği bütün metinler (`Kaydet`, `Kayıt bulunamadı`, doğrulama iletileri, takvim adları…) `OndaStrings` sınıfından gelir. Varsayılan Türkçedir; İngilizce için uygulama açılışında bir kez:
+
+```csharp
+OndaStrings.Current = OndaStrings.English();
+```
+
+Ayrıntılar ve kendi dilinizi tanımlamak için: [Tema ve yerelleştirme](tema-ve-yerellestirme.md).
+
+## Sonraki adımlar
+
+- Verileri listelemek: [Tablo (OndaGrid)](tablo.md)
+- Hazır listele/düzenle ekranları: [Liste ve form](liste-ve-form.md)
+- Bütün giriş alanları: [Giriş alanları](girisler.md)
+- Sekmeler, ağaç, yan panel, komut paleti: [Kabuk ve gezinme](kabuk-ve-gezinme.md)
+- Bildirimler, boş durumlar, ilerleme: [Geri bildirim](geri-bildirim.md)
+- Takvim, kanban, pivot, pano, Gantt: [Onda Pro](pro.md)
+
+[← Kılavuz ana sayfası](README.md)

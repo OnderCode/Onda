@@ -1,0 +1,164 @@
+# Onda ve diğer WinForms kütüphaneleri
+
+WinForms için iki tür kütüphane vardır: **büyük ticari paketler** (DevExpress, Telerik, Syncfusion) ve **görünüm kütüphaneleri** (Bunifu, Guna UI2, MetroFramework, MaterialSkin, Krypton…). Onda bu ikisinin arasında, farklı bir yerde durur: veri girişi ve iş ekranları için tasarlanmış, modern web uygulamalarının etkileşimini masaüstüne taşıyan, tek DLL'lik ve bağımlılıksız bir bileşen çatısı.
+
+Bu sayfa hangi durumda hangisinin daha uygun olduğunu dürüstçe anlatır. Onda her şeyi yapmaya çalışmaz; neyi iyi yaptığını ve neyi yapmadığını bilmeniz doğru seçimi kolaylaştırır.
+
+- [Kısa özet](#kısa-özet)
+- [Genel karşılaştırma](#genel-karşılaştırma)
+- [Onda'nın öne çıktığı yerler](#ondanın-öne-çıktığı-yerler)
+- [Büyük paketlerin önde olduğu yerler](#büyük-paketlerin-önde-olduğu-yerler)
+- [Görünüm kütüphanelerinden farkı](#görünüm-kütüphanelerinden-farkı)
+- [Hangi durumda hangisi?](#hangi-durumda-hangisi)
+- [Geçiş: kavram eşlemesi](#geçiş-kavram-eşlemesi)
+
+> Diğer ürünler hakkındaki bilgiler 2026 Kasım itibarıyla genel bilgilerdir. Lisans koşulları ve fiyatlar değişebilir; karar vermeden önce üreticinin güncel sayfasına bakın.
+
+## Kısa özet
+
+| Sorunuz | Kısa yanıt |
+|---|---|
+| Tablo, arama, filtre, doğrulama, ana-detay, CRUD gibi iş ekranlarını modern görünümle ve ücretsiz yapmak istiyorum. | **Onda** (MIT çekirdek) |
+| Bunlara ek olarak takvim, kanban, pivot, sürüklenebilir pano ve Gantt gerekiyor. | **Onda Pro** |
+| Rapor tasarımcısı, Ribbon, hesap tablosu, zengin metin editörü, harita, yüzlerce hazır kontrol ve kurumsal destek ekibi gerekiyor. | DevExpress, Telerik ya da Syncfusion gibi büyük bir paket |
+| Yalnız düğmeleri ve kutuları güzelleştirmek istiyorum, veri ekranım yok. | Bir görünüm kütüphanesi de iş görür; Onda da bu işi yapar |
+
+## Genel karşılaştırma
+
+| | **Onda** | **Onda Pro** | Büyük ticari paketler<br>(DevExpress, Telerik, Syncfusion) | Ticari görünüm kütüphaneleri<br>(Bunifu, Guna UI2) | Açık kaynak tema kütüphaneleri<br>(MetroFramework, MaterialSkin, Krypton) |
+|---|---|---|---|---|---|
+| Lisans | MIT | Ticari | Ticari (Syncfusion'da koşullu ücretsiz topluluk lisansı var) | Ticari | Açık kaynak (MIT/BSD) |
+| Maliyet modeli | Ücretsiz | Onda Pro koşulları | Geliştirici başına yıllık abonelik | Geliştirici başına lisans | Ücretsiz |
+| Kaynak kodu | Açık | Kapalı | Kaynak erişimi genellikle üst pakette | Kapalı | Açık |
+| Lisans anahtarı / etkinleştirme | Yok | Yok | Ürüne göre değişir | Ürüne göre değişir | Yok |
+| Dağıtım | 1 DLL (~0,5 MB) + `Onda.Core` (~90 KB) | 1 DLL (~0,9 MB) + `Onda.Core` | Çok sayıda DLL (onlarca MB) | 1–birkaç DLL | 1–birkaç DLL |
+| Hedef çatılar | .NET Framework 4.8, .NET 8, .NET 10 | Aynı | Geniş | Ürüne göre | Çoğu .NET Framework döneminden; bazıları güncel |
+| Etkin geliştirme | Evet | Evet | Evet | Evet | Projeye göre değişir; bazıları yıllardır güncellenmiyor |
+| Veri tablosu (filtre, düzenleme, toplam, ana-detay) | Var | + gruplama, Excel | Çok kapsamlı | Temel ya da yok | Standart DataGridView'e tema |
+| Takvim, kanban, pivot, Gantt, pano | — | Var | Var (geniş) | Yok | Yok |
+| Raporlama / Ribbon / hesap tablosu | — | — | Var | Yok | Krypton'da Ribbon var |
+| Türkiye'ye özel giriş ve doğrulama (TCKN, VKN, IBAN, telefon) | Hazır | Hazır | Maske ile elle | Yok | Yok |
+| Türkçe duyarsız arama (ı/İ, aksan) | Hazır, her yerde | Hazır | Ayara ve kültüre bağlı | Yok | Yok |
+| Varsayılan arayüz dili | Türkçe (İngilizce hazır, değiştirilebilir) | Aynı | İngilizce (yerelleştirme paketleri var) | İngilizce | İngilizce |
+| Koyu tema | Tek satır, açık bütün pencerelere anında | Aynı | Var (zengin tema/skin) | Var | Değişir |
+| Yüksek DPI (Per-Monitor V2) | Var | Var | Var | Değişir | Değişir |
+| Blazor'da aynı tasarım dili | Var (`Onda.Web`) | — | Ayrı ürün | Yok | Yok |
+| Visual Studio tasarımcı desteği | Temel (kod öncelikli) | Temel | Çok gelişmiş | Gelişmiş | Temel |
+
+## Onda'nın öne çıktığı yerler
+
+### 1. Web uygulaması gibi hissettiren etkileşim, her bileşende
+
+Bugün kullanıcılar Linear, Notion, Trello gibi web uygulamalarına alışkın. Onda bu hissi masaüstüne getirir ve bunu ayrı bir eklenti olarak değil, bileşenlerin kendisinde yapar:
+
+- **Sürükle-bırak her yerde aynı dilde:** tablo satırları, sekmeler, ağaç düğümleri, etiket çipleri, açılır bölümler, kanban kartları ve pano kutucukları. Tutulan öğe opak bir gölgeyle kalkar, komşular kayarak yer açar, bırakınca yerine oturur, `Esc` iptal eder. Her birinin klavye karşılığı vardır.
+- **Komut paleti (`Ctrl+K`):** sayfalar, eylemler ve kayıtlar tek kutuda, Türkçe duyarsız ve vurgulu arama.
+- **Bildirim ve geri al:** sağdan kayan, üzerine gelince duran, kaydırılarak kapatılan, "Geri al" düğmeli bildirimler.
+- **Yükleme ve boş durumlar:** parıldayan iskelet satırları (`OndaGrid.IsLoading`, `OndaSkeleton`) ve ikonlu, düğmeli boş durum ekranları (`OndaEmptyState`).
+- **İnce hareketler:** yaylanan anahtarlar, çizilerek beliren onay işaretleri, yumuşak odak halkası, karartmalı diyaloglar. Windows'ta görsel efektler kapalıysa hepsi kendiliğinden kapanır (`OndaTheme.Animations`).
+
+### 2. Türkiye'de iş yazılımı için hazır
+
+- `OndaTextBox` türleri: **TCKN, VKN, IBAN, telefon, e-posta, para, ondalık**. Tuş süzme, biçimlendirme ve sağlama basamağı denetimi kutunun içindedir; `CleanText` kaydetmeye hazır sade değeri verir (boşluksuz IBAN, 10 haneli telefon).
+- **Türkçe duyarsız arama:** "isik" yazınca "IŞIK", "ışık", "Işık" bulunur; tabloda, ağaçta, lookup'ta, komut paletinde, etiket önerilerinde aynı kural geçerlidir.
+- Para, tarih ve sayı biçimleri Türkçe varsayılanlarla gelir; bütün arayüz metinleri tek sınıftan (`OndaStrings`) değiştirilir.
+
+### 3. Küçük, bağımlılıksız, lisans derdi yok
+
+- Çekirdek tek DLL (~0,5 MB) ve küçük bir `Onda.Core` (~90 KB). Kurulum programına, çalışma zamanı paketine, lisans sunucusuna gerek yoktur.
+- Lisans anahtarı ya da etkinleştirme adımı yoktur; derleme sunucusunda, müşteri bilgisayarında ya da kapalı ağda aynı şekilde çalışır.
+- Çekirdek MIT lisanslıdır: kaynağı okuyabilir, hata ayıklarken içine girebilir, gerekirse kendi kopyanızda değiştirebilirsiniz.
+
+### 4. Eski ve yeni .NET'te aynı API
+
+Aynı kod .NET Framework 4.8, .NET 8 ve .NET 10'da derlenir. Eski bir .NET Framework uygulamasını ekran ekran modernleştirip daha sonra .NET 10'a taşıyabilirsiniz; bileşen kodunu yeniden yazmanız gerekmez.
+
+### 5. Kod öncelikli, okunur API
+
+Bileşenler kodla kurulmak için tasarlanmıştır: kısa özellik adları, olay tabanlı akış, mantıklı varsayılanlar. Örneğin hazır bir listele/düzenle ekranı:
+
+```csharp
+var liste = new OndaListView { Dock = DockStyle.Fill };
+// kolonları ve veri kaynağını verin; arama, Yeni/Düzenle/Sil ve Excel düğmeleri hazırdır
+```
+
+Ayrıntı: [Liste ve form](liste-ve-form.md).
+
+### 6. Masaüstü ve web aynı görünümde
+
+`Onda.Web`, aynı tasarım dilini Blazor'a (Server, WebAssembly, MAUI Hybrid) taşır. Bir ürünün masaüstü ve web yüzü kullanıcıya aynı uygulama gibi görünür.
+
+### 7. Sağlamlık
+
+- 700'e yakın otomatik test (açık çekirdek + Pro), her değişiklikte .NET Framework 4.8 ve .NET 10'da koşar.
+- Public API kilitlidir (`PublicApiAnalyzers`): bir sürümden diğerine kodunuzu kıracak değişiklik bilinçsizce giremez.
+- Ekran okuyucular için doğru roller ve adlar, tam klavye kullanımı.
+
+## Büyük paketlerin önde olduğu yerler
+
+Doğru seçim için bunları da açıkça söylemek gerekir. DevExpress, Telerik ve Syncfusion gibi paketler:
+
+- **Çok daha geniştir:** yüzlerce kontrol; rapor tasarımcısı ve rapor motoru, Ribbon, hesap tablosu, zengin metin ve PDF görüntüleyici, harita, diyagram, ölçü göstergeleri. Onda'da rapor motoru ve Ribbon yoktur.
+- **Visual Studio tasarımcısıyla derin bütünleşiktir:** akıllı etiketler, görsel düzen editörleri, sihirbazlar. Onda kod öncelikli bir kütüphanedir.
+- **Yılların olgunluğunu taşır:** çok sayıda uç durum, büyük kurumlarda kanıtlanmış performans, geniş topluluk, hazır örnek ve forum içeriği.
+- **Kurumsal destek sunar:** destek ekibi, hizmet seviyesi taahhüdü, uzun süreli sürüm desteği.
+
+Uygulamanız bunlardan birine gerçekten ihtiyaç duyuyorsa büyük bir paket doğru tercihtir. Onda ile birlikte kullanmak da mümkündür: örneğin raporlar için ayrı bir rapor aracı, ekranlar için Onda.
+
+## Görünüm kütüphanelerinden farkı
+
+Bunifu, Guna UI2, MetroFramework, MaterialSkin ve benzerleri temelde **görünümü** değiştirir: yuvarlak düğmeler, gradyan paneller, şık metin kutuları. Bu kütüphanelerle güzel bir giriş ekranı yapılır, ama bir ERP ekranının asıl yükü olan şeyler yine size kalır:
+
+| İş ekranının ihtiyacı | Görünüm kütüphaneleri | Onda |
+|---|---|---|
+| Binlerce satırı akıcı gösteren, filtre satırlı, toplamlı tablo | Genellikle standart DataGridView'e tema | `OndaGrid` (sanal çizim, ifadeli filtre, toplam, düzenleme) |
+| Ana-detay (fatura → kalemler) | Yok | `OndaGrid.DetailSource` |
+| Çok kolonlu aranabilir seçim (cari, stok) | Yok | `OndaLookup` |
+| Form çapında doğrulama, ilk hatalı alana odak | Yok | `OndaValidate.All(this)` |
+| Hazır listele/ekle/düzenle/sil ekranı | Yok | `OndaListView` + `OndaEditForm<T>` |
+| Kaydedilmemiş değişiklik uyarısı | Yok | `OndaEditForm<T>` |
+| Tarih aralığı ve hazır dönemler (bu ay, son 30 gün, bu çeyrek) | Yok | `OndaDateRangePicker` |
+| Tek satırla bütün uygulamada koyu tema | Kısmen | `OndaTheme.Apply(...)` |
+
+Kısacası görünüm kütüphaneleri "güzel kontrol" verir; Onda "güzel ve hazır iş ekranı" verir.
+
+## Hangi durumda hangisi?
+
+| Senaryo | Öneri |
+|---|---|
+| Küçük ve orta ölçekli ERP, ön muhasebe, stok, CRM, servis takibi | Onda; takvim/kanban/pivot gerekiyorsa Onda Pro |
+| Eski bir .NET Framework uygulamasını adım adım modernleştirmek | Onda (aynı API ile .NET 4.8 → .NET 10) |
+| Kapalı ağda, lisans sunucusuna erişimi olmayan kurulumlar | Onda (etkinleştirme yok) |
+| Masaüstü ve web yüzü aynı görünmesi gereken ürün | Onda + Onda.Web |
+| Yoğun raporlama, rapor tasarımcısı son kullanıcıya açılacak | Büyük bir paket (ya da Onda + ayrı rapor aracı) |
+| Office benzeri Ribbon arayüz şart | Büyük bir paket ya da Krypton |
+| Hesap tablosu, zengin metin editörü, harita gömülecek | Büyük bir paket |
+| Yalnız birkaç ekranın görünümü değişecek, veri yoğunluğu yok | Onda ya da bir görünüm kütüphanesi |
+
+## Geçiş: kavram eşlemesi
+
+Başka bir paketten ya da standart WinForms'tan geliyorsanız karşılıklar şöyledir:
+
+| Standart WinForms | Büyük paketlerdeki karşılığı (örnek) | Onda |
+|---|---|---|
+| `Form` | Paketin kendi form sınıfı | `OndaForm` |
+| `DataGridView` | Grid kontrolü (GridControl vb.) | `OndaGrid` |
+| `TextBox` + `MaskedTextBox` | TextEdit / maskeli giriş | `OndaTextBox` (`Kind` ile TCKN, VKN, IBAN…) |
+| `ComboBox` | LookUpEdit / ComboBoxEdit | `OndaLookup`, `OndaComboBox` |
+| `DateTimePicker` | DateEdit | `OndaDatePicker`, `OndaDateRangePicker`, `OndaTimePicker` |
+| `NumericUpDown` | SpinEdit | `OndaNumericUpDown` |
+| `CheckBox`, `RadioButton` | CheckEdit | `OndaCheckBox`, `OndaRadio`, `OndaSwitch`, `OndaSegmented` |
+| `TabControl` | Sekme kontrolü | `OndaTabs` |
+| `TreeView` | TreeList | `OndaTreeView` |
+| `ToolStrip`, `MenuStrip` | Bar manager / Ribbon | `OndaToolbar`, `OndaContextMenu` (Ribbon yok) |
+| `SplitContainer` | SplitContainerControl | `OndaSplitContainer` |
+| `MessageBox` | Paketin mesaj kutusu | `OndaMessageBox` |
+| — | Alert / toast bileşeni | `OndaToast` |
+| — | Accordion / navigation pane | `OndaAccordion`, `OndaSideMenu` |
+| — | Scheduler | `OndaScheduler` (Pro) |
+| — | Pivot grid | `OndaPivotGrid` (Pro) |
+| — | Gantt | `OndaGantt` (Pro) |
+| — | Dashboard / tile panosu | `OndaDashboard` (Pro) |
+| — | Rapor tasarımcısı | Yok (ayrı bir rapor aracıyla birlikte kullanın) |
+
+[← Kılavuz ana sayfası](README.md)

@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 /// <summary>Hareket ve geri bildirim: toast yığını, karartmalı diyalog, hover kartları, mikro etkileşimler, iskelet.</summary>
 sealed class MotionPage : PageBase
@@ -114,11 +114,11 @@ sealed class MotionPage : PageBase
 
         // sol sütun: bildirimler / mikro etkileşimler / iskelet
         int notifyH = 52 + 16 + 30 + 12 + 30 + 20;
-        int microH = 52 + 16 + 62 + 8 + 28 + 8 + 28 + 16 + 30;
+        int microH = 52 + 14 + 62 + 8 + 36 + 28 + 18;
         _notify.SetBounds(left.X, left.Y, left.Width, notifyH);
         _micro.SetBounds(left.X, left.Y + notifyH + Gap, left.Width, microH);
         int skelY = left.Y + notifyH + microH + Gap * 2;
-        _skel.SetBounds(left.X, skelY, left.Width, Math.Max(190, left.Bottom - skelY));
+        _skel.SetBounds(left.X, skelY, left.Width, Math.Max(180, left.Bottom - skelY));
 
         // bildirimler
         int x = 18, y = 52 + 14, inner = _notify.Width - 36;
@@ -158,7 +158,7 @@ sealed class MotionPage : PageBase
         // gerçek içerik aynı yerde
         _name2.Location = new Point(sx + 52 + 16, sy);
         _meta.Location = new Point(sx + 52 + 16, sy + 28);
-        _note.Location = new Point(sx, sy + 52 + 16 + 24);
+        _note.Location = new Point(sx, sy + 52 + 14);
 
         // sağ sütun: 3 x 2 hover kartı
         _hover.SetBounds(right.X, right.Y, right.Width, right.Height);

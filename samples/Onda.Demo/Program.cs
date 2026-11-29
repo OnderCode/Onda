@@ -7,11 +7,18 @@ static class Program
     /// <summary>"--shots klasör" ile açılırsa ekran görüntülerini kaydedip kapanır.</summary>
     public static string? ShotsDir { get; private set; }
 
+    /// <summary>"--tour klasör [--docs]": bütün sayfaların açık/koyu ekran görüntüleri.</summary>
+    public static string? TourDir { get; private set; }
+    public static bool TourDocs { get; private set; }
+
     [STAThread]
     static void Main(string[] args)
     {
         int si = Array.IndexOf(args, "--shots");
         if (si >= 0 && si + 1 < args.Length) ShotsDir = args[si + 1];
+        int ti = Array.IndexOf(args, "--tour");
+        if (ti >= 0 && ti + 1 < args.Length) TourDir = args[ti + 1];
+        TourDocs = Array.IndexOf(args, "--docs") >= 0;
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo("tr-TR");
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => Report(e.Exception);

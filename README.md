@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
 </p>
 
-<p align="center"><a href="#türkçe">Türkçe</a> · <a href="https://ondercode.com/projeler/onda">Demo download</a></p>
+<p align="center"><a href="#türkçe">Türkçe</a> · <a href="docs/README.md">Kullanım kılavuzu (Türkçe)</a> · <a href="docs/karsilastirma.md">Comparison</a> · <a href="https://ondercode.com/projeler/onda">Demo download</a></p>
 
 ![Onda grid](assets/screenshots/grid.png)
 
@@ -97,6 +97,11 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 | `OndaDateRangePicker` | Date range with presets (this month, last 30 days, this quarter…), two-month calendar and typed ranges |
 | `OndaNumericUpDown`, `OndaTimePicker` | Number input with spin buttons and Turkish formatting; time input with quick typing (`930` → 09:30) and a time list |
 | `OndaSplitContainer`, `OndaFileDrop` | Draggable, collapsible split panes with saved layout; drag-and-drop file area with type/size/count limits |
+| `OndaTagBox` | Tag/chip input with Turkish-aware suggestions, custom tags, validation and drag-to-reorder |
+| `OndaDrawer`, `OndaAccordion` | Sliding side panel (dimmed or pinned, resizable); collapsible, reorderable sections |
+| `OndaTimeline` | Activity feed with relative times, day groups and virtual drawing |
+| `OndaAvatar`, `OndaBadge`, `OndaProgress`, `OndaEmptyState`, `OndaRating` | Building blocks: avatars with presence, status badges, bar/ring progress, empty states, star ratings |
+| `OndaContextMenu`, `OndaTooltip`, `OndaSkeleton` | Right-click menus, modern tooltips, loading skeletons |
 | `OndaTheme`, `OndaValidate` | Theme engine (mode, accent, corner radius) and form-wide validation |
 
 | Blazor (`Onda.Web`) | |
@@ -134,7 +139,7 @@ OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat"
 
 ## Onda Pro
 
-Onda is open core. Everything above is MIT. **Onda Pro** (WinForms) adds grid **grouping with group totals**, **Excel (xlsx) export**, **charts** and **KPI cards**, plus a **scheduler** (day/week/month/resource timeline with drag-to-reschedule), a **Kanban board** (Trello-style drag and drop, WIP limits) and a **pivot grid** (field panel, heat map, drill-down) — free for individuals, open-source projects and small companies. See [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda).
+Onda is open core. Everything above is MIT. **Onda Pro** (WinForms) adds grid **grouping with group totals**, **Excel (xlsx) export**, **charts** and **KPI cards**, plus a **scheduler** (day/week/month/resource timeline with drag-to-reschedule), a **Kanban board** (Trello-style drag and drop, WIP limits), a **pivot grid** (field panel, heat map, drill-down), a **tile dashboard** (drag, resize, saved layouts) and a **Gantt chart** (dependencies, auto-scheduling) — free for individuals, open-source projects and small companies. See [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda).
 
 | Grouping (Pro) | Dashboard (Pro) |
 |---|---|
@@ -174,7 +179,9 @@ Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 
 dotnet add package Onda.WinForms
 ```
 
-Onda açık çekirdeklidir: yukarıdaki her şey MIT lisanslıdır. **Onda Pro**; grid'de gruplama ve grup toplamları, Excel'e aktarma, grafikler, KPI kartları, randevu takvimi, iş panosu (kanban) ve pivot tablo ekler. Bireyler, açık kaynak projeler ve küçük şirketler için ücretsizdir.
+Onda açık çekirdeklidir: yukarıdaki her şey MIT lisanslıdır. **Onda Pro**; grid'de gruplama ve grup toplamları, Excel'e aktarma, grafikler, KPI kartları, randevu takvimi, iş panosu (kanban), pivot tablo, sürüklenebilir yönetici panosu ve Gantt proje çizelgesi ekler. Bireyler, açık kaynak projeler ve küçük şirketler için ücretsizdir.
+
+**Kullanım kılavuzu:** [docs/README.md](docs/README.md) — başlarken, bütün bileşenler, Onda Pro ve [diğer kütüphanelerle karşılaştırma](docs/karsilastirma.md).
 
 Demo indirme ve ayrıntılar: [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda)
 

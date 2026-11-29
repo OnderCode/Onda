@@ -194,6 +194,79 @@ public sealed class OndaStrings
         PivotClosePanel = "Close field panel",
         PivotA11yName = "Pivot",
         PivotFieldPanelA11yName = "Field panel",
+
+        AvatarPresenceOnline = "Online", AvatarPresenceBusy = "Busy", AvatarPresenceAway = "Away", AvatarPresenceOffline = "Offline",
+        AvatarGroupMoreFormat = "{0} more",
+        RatingName = "Rating",
+        EmptyStateTitle = "No records yet",
+
+        DrawerClose = "Close",
+        DrawerPin = "Pin",
+        DrawerUnpin = "Unpin",
+        DrawerResize = "Resize",
+
+        AccordionEmptyTitle = "No sections to show",
+        AccordionEmptyText = "Sections are listed here, grouped, once they are added.",
+        AccordionExpand = "Expand",
+        AccordionCollapse = "Collapse",
+        AccordionListName = "Collapsible sections",
+
+        TimelineMore = "Show more",
+        TimelineLess = "Show less",
+        TimelineToday = "Today",
+        TimelineYesterday = "Yesterday",
+        TimelineEmptyTitle = "No activity yet",
+        TimelineEmptyText = "Actions on this record are listed here as they happen.",
+        TimelineListName = "Activity feed",
+        TimelineJustNow = "just now",
+        TimelineMinutesAgoFormat = "{0} min ago",
+        TimelineHoursAgoFormat = "{0} h ago",
+        TimelineTodayAtFormat = "today {0}",
+        TimelineYesterdayAtFormat = "yesterday {0}",
+        TimelineDateFormat = "{1} {0}",
+        TimelineDateYearFormat = "{1} {0}, {2}",
+        TimelineFullDateFormat = "{3}, {1} {0}, {2} {4}",
+        MonthNames = new[] { "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December" },
+        MonthNamesShort = new[] { "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec" },
+        DayNames = new[] { "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday" },
+
+        TagBoxPlaceholder = "Add a tag…",
+        TagBoxCreateFormat = "Create “{0}”",
+        TagBoxNoMatch = "No matching tags",
+        TagBoxMaxReachedFormat = "At most {0} tags can be added",
+        TagBoxRemove = "Remove",
+        TagBoxListName = "Tags",
+        TagBoxInputName = "Add a tag",
+        TagBoxEnterKey = "Enter",
+
+        DashboardMenuRefresh = "Refresh",
+        DashboardMenuFullscreen = "Full screen",
+        DashboardMenuExitFullscreen = "Exit full screen",
+        DashboardMenuRemove = "Remove",
+        DashboardEmptyTitle = "No tiles on the dashboard",
+        DashboardEmptyHint = "Tiles you add will appear here.",
+        DashboardA11yName = "Dashboard",
+        DashboardTileA11yFormat = "{0}, column {1}, row {2}",
+
+        GanttEmptyTitle = "No tasks yet",
+        GanttEmptyText = "Add tasks to the timeline and drag the bars to plan.",
+        GanttTaskHeader = "Task",
+        GanttAssigneeHeader = "Assignee",
+        GanttDurationHeader = "Duration",
+        GanttToday = "Today",
+        GanttDay = "Day",
+        GanttWeek = "Week",
+        GanttMonth = "Month",
+        GanttDayUnit = "days",
+        GanttWorkDayUnit = "work days",
+        GanttSummaryFormat = "{0} tasks · {1}% complete",
+        GanttZoomInTip = "Zoom in",
+        GanttZoomOutTip = "Zoom out",
+        GanttTodayTip = "Go to today",
+        GanttA11yName = "Gantt chart",
+        GanttCollapse = "Collapse",
+        GanttExpand = "Expand",
+        GanttZoomShortcut = "Ctrl + wheel",
     };
 
     /// <summary>Kopyayı değiştirip döner: <c>OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat")</c>.</summary>
@@ -201,6 +274,9 @@ public sealed class OndaStrings
     {
         var copy = (OndaStrings)MemberwiseClone();
         copy.DayNamesShort = (string[])DayNamesShort.Clone();
+        copy.MonthNames = (string[])MonthNames.Clone();
+        copy.MonthNamesShort = (string[])MonthNamesShort.Clone();
+        copy.DayNames = (string[])DayNames.Clone();
         change?.Invoke(copy);
         return copy;
     }
@@ -455,6 +531,107 @@ public sealed class OndaStrings
     public string PivotClosePanel { get; set; } = "Alan panelini kapat";
     public string PivotA11yName { get; set; } = "Pivot";
     public string PivotFieldPanelA11yName { get; set; } = "Alan paneli";
+
+    // ---------------- Avatar, derecelendirme, boş durum ----------------
+    public string AvatarPresenceOnline { get; set; } = "Çevrimiçi";
+    public string AvatarPresenceBusy { get; set; } = "Meşgul";
+    public string AvatarPresenceAway { get; set; } = "Uzakta";
+    public string AvatarPresenceOffline { get; set; } = "Çevrimdışı";
+    /// <summary>Avatar grubundaki "+N" yuvarlağının ipucu: {0} kalan kişi sayısı.</summary>
+    public string AvatarGroupMoreFormat { get; set; } = "{0} kişi daha";
+    /// <summary>Derecelendirme kontrolünün erişilebilirlik adı.</summary>
+    public string RatingName { get; set; } = "Puan";
+    /// <summary>OndaEmptyState varsayılan başlığı.</summary>
+    public string EmptyStateTitle { get; set; } = "Henüz kayıt yok";
+
+    // ---------------- Yan panel ----------------
+    public string DrawerClose { get; set; } = "Kapat";
+    public string DrawerPin { get; set; } = "Sabitle";
+    public string DrawerUnpin { get; set; } = "Sabitlemeyi kaldır";
+    public string DrawerResize { get; set; } = "Boyutu ayarla";
+
+    // ---------------- Açılır bölümler ----------------
+    public string AccordionEmptyTitle { get; set; } = "Gösterilecek bölüm yok";
+    public string AccordionEmptyText { get; set; } = "Bölümler eklendiğinde burada gruplanmış olarak listelenir.";
+    public string AccordionExpand { get; set; } = "Aç";
+    public string AccordionCollapse { get; set; } = "Kapat";
+    public string AccordionListName { get; set; } = "Açılır bölümler";
+
+    // ---------------- Zaman akışı ----------------
+    public string TimelineMore { get; set; } = "Devamını göster";
+    public string TimelineLess { get; set; } = "Daha az göster";
+    public string TimelineToday { get; set; } = "Bugün";
+    public string TimelineYesterday { get; set; } = "Dün";
+    public string TimelineEmptyTitle { get; set; } = "Henüz etkinlik yok";
+    public string TimelineEmptyText { get; set; } = "Bu kayıtla ilgili işlemler gerçekleştikçe burada sıralanır.";
+    public string TimelineListName { get; set; } = "Etkinlik akışı";
+    public string TimelineJustNow { get; set; } = "şimdi";
+    /// <summary>{0}: dakika.</summary>
+    public string TimelineMinutesAgoFormat { get; set; } = "{0} dk önce";
+    /// <summary>{0}: saat.</summary>
+    public string TimelineHoursAgoFormat { get; set; } = "{0} sa önce";
+    /// <summary>{0}: saat (örn. 14:20).</summary>
+    public string TimelineTodayAtFormat { get; set; } = "bugün {0}";
+    /// <summary>{0}: saat (örn. 14:20).</summary>
+    public string TimelineYesterdayAtFormat { get; set; } = "dün {0}";
+    /// <summary>Yıl göstermeyen tarih: {0} gün, {1} ay adı.</summary>
+    public string TimelineDateFormat { get; set; } = "{0} {1}";
+    /// <summary>Yıllı tarih: {0} gün, {1} ay adı, {2} yıl.</summary>
+    public string TimelineDateYearFormat { get; set; } = "{0} {1} {2}";
+    /// <summary>İpucundaki tam tarih: {0} gün, {1} ay adı, {2} yıl, {3} gün adı, {4} saat.</summary>
+    public string TimelineFullDateFormat { get; set; } = "{0} {1} {2} {3}, {4}";
+    /// <summary>Ocak'tan başlayarak 12 ay adı.</summary>
+    public string[] MonthNames { get; set; } = { "Ocak", "Şubat", "Mart", "Nisan", "Mayıs", "Haziran", "Temmuz", "Ağustos", "Eylül", "Ekim", "Kasım", "Aralık" };
+    /// <summary>Ocak'tan başlayarak 12 kısa ay adı.</summary>
+    public string[] MonthNamesShort { get; set; } = { "Oca", "Şub", "Mar", "Nis", "May", "Haz", "Tem", "Ağu", "Eyl", "Eki", "Kas", "Ara" };
+    /// <summary>Pazardan başlayarak 7 gün adı (DayOfWeek sırası).</summary>
+    public string[] DayNames { get; set; } = { "Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi" };
+
+    // ---------------- Etiket girişi ----------------
+    public string TagBoxPlaceholder { get; set; } = "Etiket ekle…";
+    /// <summary>{0}: yazılan metin.</summary>
+    public string TagBoxCreateFormat { get; set; } = "“{0}” oluştur";
+    public string TagBoxNoMatch { get; set; } = "Eşleşen etiket yok";
+    /// <summary>{0}: en fazla etiket sayısı.</summary>
+    public string TagBoxMaxReachedFormat { get; set; } = "En fazla {0} etiket eklenebilir";
+    public string TagBoxRemove { get; set; } = "Kaldır";
+    public string TagBoxListName { get; set; } = "Etiketler";
+    public string TagBoxInputName { get; set; } = "Etiket ekle";
+    /// <summary>Öneri listesindeki Enter tuşu ipucu.</summary>
+    public string TagBoxEnterKey { get; set; } = "Enter";
+
+    // ---------------- Pano (OndaDashboard) ----------------
+    public string DashboardMenuRefresh { get; set; } = "Yenile";
+    public string DashboardMenuFullscreen { get; set; } = "Tam ekran";
+    public string DashboardMenuExitFullscreen { get; set; } = "Tam ekrandan çık";
+    public string DashboardMenuRemove { get; set; } = "Kaldır";
+    public string DashboardEmptyTitle { get; set; } = "Panoda kutucuk yok";
+    public string DashboardEmptyHint { get; set; } = "Kutucuk eklediğinizde burada görünür.";
+    public string DashboardA11yName { get; set; } = "Pano";
+    /// <summary>{0}: başlık, {1}: sütun, {2}: satır.</summary>
+    public string DashboardTileA11yFormat { get; set; } = "{0}, {1}. sütun, {2}. satır";
+
+    // ---------------- Proje planı (OndaGantt) ----------------
+    public string GanttEmptyTitle { get; set; } = "Henüz görev yok";
+    public string GanttEmptyText { get; set; } = "Zaman çizelgesine görev ekleyin; çubukları sürükleyerek planlayın.";
+    public string GanttTaskHeader { get; set; } = "Görev";
+    public string GanttAssigneeHeader { get; set; } = "Sorumlu";
+    public string GanttDurationHeader { get; set; } = "Süre";
+    public string GanttToday { get; set; } = "Bugün";
+    public string GanttDay { get; set; } = "Gün";
+    public string GanttWeek { get; set; } = "Hafta";
+    public string GanttMonth { get; set; } = "Ay";
+    public string GanttDayUnit { get; set; } = "gün";
+    public string GanttWorkDayUnit { get; set; } = "iş günü";
+    /// <summary>{0}: görev sayısı, {1}: tamamlanma yüzdesi.</summary>
+    public string GanttSummaryFormat { get; set; } = "{0} görev · %{1} tamamlandı";
+    public string GanttZoomInTip { get; set; } = "Yakınlaştır";
+    public string GanttZoomOutTip { get; set; } = "Uzaklaştır";
+    public string GanttTodayTip { get; set; } = "Bugüne git";
+    public string GanttA11yName { get; set; } = "Gantt";
+    public string GanttCollapse { get; set; } = "Daralt";
+    public string GanttExpand { get; set; } = "Genişlet";
+    public string GanttZoomShortcut { get; set; } = "Ctrl + tekerlek";
 
     /// <summary>Biçim metnini o anki kültürle doldurur.</summary>
     public static string Format(string format, params object?[] args) => string.Format(System.Globalization.CultureInfo.CurrentCulture, format, args);

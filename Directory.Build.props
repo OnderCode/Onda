@@ -1,7 +1,7 @@
-﻿<Project>
+<Project>
   <!-- Bütün projelerin ortak sürüm ve paket bilgileri -->
   <PropertyGroup>
-    <Version>1.3.0</Version>
+    <Version>1.4.0</Version>
     <Authors>Abdurrahman Önder</Authors>
     <Company>OnderCode</Company>
     <Copyright>© 2026 Abdurrahman Önder</Copyright>

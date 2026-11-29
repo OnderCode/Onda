@@ -26,7 +26,20 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     internal static int RowHeightFor(int logicalRowHeight, int dpi) => OndaDpi.ScaleFor(logicalRowHeight, dpi);
 
     /// <summary>Kolon genişliği (cihaz pikseli): <see cref="OndaGridColumn.Width"/> mantıksaldır.</summary>
-    int ColW(OndaGridColumn c) => Dpi(c.Width);
+    int ColW(OndaGridColumn c) => c.Fill ? FillW(c) : Dpi(c.Width);
+
+    /// <summary>Fill kolonu: diğer kolonlardan artan genişliği (Fill kolonları arasında eşit) alır; Width en küçük değerdir.</summary>
+    int FillW(OndaGridColumn c)
+    {
+        int fixedW = 0, fills = 0;
+        foreach (var x in Columns)
+        {
+            if (!x.Visible) continue;
+            if (x.Fill) fills++; else fixedW += Dpi(x.Width);
+        }
+        int rest = Width - ScrollW - fixedW;
+        return Math.Max(Dpi(c.Width), fills > 0 ? rest / fills : 0);
+    }
 
     // Grup satırları açık sürümde hiç oluşmaz; bu alanları Onda Pro (gruplama) doldurur.
 #pragma warning disable CS0649

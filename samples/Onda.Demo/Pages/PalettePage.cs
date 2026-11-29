@@ -61,9 +61,11 @@ sealed class PalettePage : PageBase
 
     protected override void LayoutPage(Rectangle r)
     {
-        _card.SetBounds(r.X, r.Y, Math.Min(r.Width, 760), 190);
+        // kart yüksekliği içerikten hesaplanır (düğme kartın altına taşmasın)
+        _card.SetBounds(r.X, r.Y, Math.Min(r.Width, 760), 400);
         int inner = _card.Width - 36;
-        _info.SetBounds(18, _card.ContentTop, inner, 80);
-        _open.SetBounds(18, _card.ContentTop + 92, 220, _open.Height);
+        _info.SetBounds(18, _card.ContentTop, inner, 64);
+        _open.SetBounds(18, _info.Bottom + 12, 220, _open.Height);
+        _card.Height = _open.Bottom + 22;
     }
 }

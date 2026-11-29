@@ -22,28 +22,37 @@ sealed class ShellForm : OndaForm
         Size = new Size(1380, 900);
         MinimumSize = new Size(1220, 800);
 
-        var dash = new OndaMenuItem("Gösterge paneli", "", "dash");
-        _menu.Items.Add(OndaMenuItem.Header("Genel"));
+        var dash = new OndaMenuItem("Gösterge paneli", "\uE80F", "dash");
+        _menu.Items.Add(OndaMenuItem.Header("Örnek uygulama"));
         _menu.Items.Add(dash);
-        _menu.Items.Add(new OndaMenuItem("Müşteriler", "", "cust") { Badge = DemoData.Customers.Count(c => c.Status == "Riskli").ToString() });
+        _menu.Items.Add(new OndaMenuItem("Müşteriler", "\uE716", "cust") { Badge = DemoData.Customers.Count(c => c.Status == "Riskli").ToString() });
         _menu.Items.Add(new OndaMenuItem("Ürünler ve stok", "\uE7B8", "prod"));
-        _menu.Items.Add(OndaMenuItem.Header("Ekran yapı taşları"));
-        _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "", "crud"));
-        _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "", "tabs"));
-        _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "", "tree"));
-        _menu.Items.Add(new OndaMenuItem("Komut paleti", "", "palette") { Badge = "Ctrl+K" });
-        _menu.Items.Add(new OndaMenuItem("Faturalar (ana-detay)", "", "invoices"));
-        _menu.Items.Add(new OndaMenuItem("Tarih aralığı", "", "range"));
-        _menu.Items.Add(new OndaMenuItem("Sayı ve saat girişi", "", "numtime"));
-        _menu.Items.Add(new OndaMenuItem("Belgeler", "", "docs"));
-#if ONDA_PRO
-        _menu.Items.Add(new OndaMenuItem("Randevu takvimi", "", "sched"));
-        _menu.Items.Add(new OndaMenuItem("İş panosu", "", "kanban"));
-        _menu.Items.Add(new OndaMenuItem("Satış analizi", "", "pivot"));
-#endif
-        _menu.Items.Add(new OndaMenuItem("Sürükle-bırak liste", "\uE8CB", "rowdrag"));
+        _menu.Items.Add(new OndaMenuItem("Faturalar (ana-detay)", "\uE8A5", "invoices"));
+        _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
+        _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
+        _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
+        _menu.Items.Add(new OndaMenuItem("Tarih aralığı", "\uE787", "range"));
+        _menu.Items.Add(new OndaMenuItem("Sayı ve saat girişi", "\uE823", "numtime"));
+        _menu.Items.Add(new OndaMenuItem("Etiket girişi", "\uE8EC", "tagbox"));
+        _menu.Items.Add(new OndaMenuItem("Açılır bölümler", "\uE8C4", "accordion"));
+        _menu.Items.Add(OndaMenuItem.Header("Gezinme ve düzen"));
+        _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "\uE737", "tabs"));
+        _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "\uE8B7", "tree"));
+        _menu.Items.Add(new OndaMenuItem("Yan panel", "\uE8A0", "drawer"));
         _menu.Items.Add(new OndaMenuItem("Menü ve ipuçları", "\uE700", "menus"));
+        _menu.Items.Add(new OndaMenuItem("Komut paleti", "\uE721", "palette") { Badge = "Ctrl+K" });
+        _menu.Items.Add(OndaMenuItem.Header("Etkileşim"));
+        _menu.Items.Add(new OndaMenuItem("Sürükle-bırak liste", "\uE8CB", "rowdrag"));
         _menu.Items.Add(new OndaMenuItem("Hareket ve geri bildirim", "\uE945", "motion"));
+        _menu.Items.Add(new OndaMenuItem("Yapı taşları", "\uE77B", "prims"));
+#if ONDA_PRO
+        _menu.Items.Add(OndaMenuItem.Header("Onda Pro"));
+        _menu.Items.Add(new OndaMenuItem("Randevu takvimi", "\uE163", "sched"));
+        _menu.Items.Add(new OndaMenuItem("İş panosu", "\uF0E2", "kanban"));
+        _menu.Items.Add(new OndaMenuItem("Satış analizi", "\uE9D2", "pivot"));
+        _menu.Items.Add(new OndaMenuItem("Yönetici panosu", "\uE80A", "tiles"));
+        _menu.Items.Add(new OndaMenuItem("Proje planı", "\uE7C4", "gantt"));
+#endif
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
@@ -67,6 +76,10 @@ sealed class ShellForm : OndaForm
         if (item != null) _menu.SelectedItem = item;
     }
 
+    /// <summary>Menüdeki sayfa anahtarları (başlıklar ve "hakkında" hariç).</summary>
+    public IEnumerable<(string Key, string Text)> PageKeys =>
+        _menu.Items.Where(i => i.Tag is string k && k != "about").Select(i => ((string)i.Tag!, i.Text)).ToList();
+
     public T? Page<T>(string key) where T : PageBase => _pages.TryGetValue(key, out var p) ? p as T : null;
 
     void Navigate(string? key)
@@ -75,8 +88,8 @@ sealed class ShellForm : OndaForm
         if (key == "about")
         {
             OndaMessageBox.Info(this,
-                "Onda, WinForms için açık kaynaklı (MIT) modern bileşen çatısıdır.\n\n" +
-                "Grid, Lookup, tarih seçici, akıllı giriş alanları, grafikler, tema motoru…\nHepsi tek bir DLL, sıfır bağımlılık.\n\n" +
+                "Onda, WinForms için modern bileşen çatısıdır. Çekirdeği açık kaynak (MIT); takvim, kanban, pivot, pano ve Gantt Onda Pro'dadır.\n\n" +
+                "Grid, Lookup, tarih seçici, akıllı giriş alanları, sekmeler, ağaç, yan panel, tema motoru…\nTek DLL, sıfır bağımlılık, .NET Framework 4.8'den .NET 10'a.\n\n" +
                 "Abdurrahman Önder  •  ondercode.com", "Onda hakkında");
             return;
         }
@@ -99,10 +112,16 @@ sealed class ShellForm : OndaForm
                 "rowdrag" => new RowDragPage(),
                 "menus" => new MenusPage(),
                 "motion" => new MotionPage(),
+                "prims" => new PrimitivesPage(),
+                "tagbox" => new TagBoxPage(),
+                "drawer" => new DrawerPage(),
+                "accordion" => new AccordionPage(),
 #if ONDA_PRO
                 "sched" => new SchedulerPage(),
                 "kanban" => new KanbanPage(),
                 "pivot" => new PivotPage(),
+                "tiles" => new TileDashboardPage(),
+                "gantt" => new GanttPage(),
                 _ => new DashboardPage(),
 #else
                 _ => new CustomersPage(),
@@ -123,6 +142,7 @@ sealed class ShellForm : OndaForm
         base.OnShown(e);
         try { Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath); } catch { }
         if (Program.ShotsDir != null) { Screenshots.Run(this, Program.ShotsDir); return; }
+        if (Program.TourDir != null) { Screenshots.Tour(this, Program.TourDir, Program.TourDocs); return; }
         OndaToast.Show("Koyu tema için sol alttaki ay simgesine, menüyü daraltmak için logoya tıklayın.", OndaMessageKind.Info, "Onda'ya hoş geldiniz", 6000);
     }
 }

@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 /// <summary>Satış raporundaki bir satır (demo için uydurma).</summary>
 sealed class SaleRow
@@ -25,7 +25,7 @@ sealed class RangePage : PageBase
     {
         _grid.Columns.Add(new OndaGridColumn("Date", "Tarih", 120, OndaColumnKind.Date) { Format = "dd.MM.yyyy" });
         _grid.Columns.Add(new OndaGridColumn("No", "Fatura no", 160));
-        _grid.Columns.Add(new OndaGridColumn("Customer", "Müşteri", 320));
+        _grid.Columns.Add(new OndaGridColumn("Customer", "Müşteri", 200) { Fill = true });
         _grid.Columns.Add(new OndaGridColumn("Rep", "Temsilci", 160));
         _grid.Columns.Add(new OndaGridColumn("Amount", "Tutar", 160, OndaColumnKind.Money) { ShowTotal = true });
 

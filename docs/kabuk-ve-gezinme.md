@@ -1,0 +1,1047 @@
+# Uygulama kabuğu, düzen ve gezinme
+
+Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır: çerçevesiz pencere, yan menü, kart ve panel gibi kapsayıcılar, sekmeler, araç çubuğu, ağaç, sihirbaz, bölücü, açılır bölümler, yan panel (çekmece), komut paleti, bağlam menüsü ve ipucu. Tümü `using Onda;` ile kullanılır, temaya (açık/koyu, vurgu rengi) ve DPI ölçeğine kendiliğinden uyar.
+
+İçindekiler:
+
+- [OndaForm](#ondaform)
+- [OndaSideMenu ve OndaMenuItem](#ondasidemenu-ve-ondamenuitem)
+- [OndaPanel](#ondapanel)
+- [OndaCard](#ondacard)
+- [OndaLabel](#ondalabel)
+- [OndaTabs](#ondatabs)
+- [OndaToolbar](#ondatoolbar)
+- [OndaTreeView](#ondatreeview)
+- [OndaWizard](#ondawizard)
+- [OndaSplitContainer](#ondasplitcontainer)
+- [OndaAccordion](#ondaaccordion)
+- [OndaDrawer](#ondadrawer)
+- [OndaCommandPalette](#ondacommandpalette)
+- [OndaContextMenu](#ondacontextmenu)
+- [OndaTooltip](#ondatooltip)
+
+---
+
+## OndaForm
+Kenarlıksız, Windows 11 görünümlü pencere: kendi başlık çubuğu, küçült/büyüt/kapat düğmeleri, kenardan boyutlandırma ve tema desteği vardır. Formlarınızı `Form` yerine `OndaForm`'dan türetin. Büyütülünce görev çubuğunu örtmez (çalışma alanına sığar).
+
+![Onda penceresi, koyu tema](images/cust-koyu.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+sealed class AnaForm : OndaForm
+{
+    public AnaForm()
+    {
+        Text = "Onda Ticaret – Cari yönetimi";
+        TitleIcon = "";            // Segoe Fluent Icons glifi
+        Size = new Size(1280, 800);
+        MinimumSize = new Size(1000, 640);
+        CloseOnEscape = false;
+        AnimateOpen = true;              // gösterilmeden önce ayarlanmalı
+
+        // Dock = Fill olan içerik başlık çubuğunun altına yerleşir
+        Controls.Add(new OndaPanel { Dock = DockStyle.Fill });
+    }
+}
+
+// Modal iletişim kutusu: sahip form hafifçe kararır
+sealed class AyarForm : OndaForm
+{
+    public AyarForm() { Text = "Ayarlar"; DimOwner = true; AnimateOpen = true; CloseOnEscape = true; ShowMaximizeButton = false; Resizable = false; }
+}
+
+// using var dlg = new AyarForm(); dlg.ShowDialog(this);
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Text` | `string` | `""` | Başlık çubuğunda görünen metin. |
+| `TitleIcon` | `string` | `""` | Başlığın solundaki ikon glifi (Segoe Fluent Icons). |
+| `CaptionHeight` | `int` | `42` | Başlık çubuğu yüksekliği (mantıksal piksel, en az 28). |
+| `ShowMinimizeButton` | `bool` | `true` | Küçült düğmesi. |
+| `ShowMaximizeButton` | `bool` | `true` | Büyüt/geri al düğmesi (`Resizable` kapalıysa görünmez). |
+| `Resizable` | `bool` | `true` | Kenardan boyutlandırma; kapalıysa büyüt düğmesi de gizlenir. |
+| `CloseOnEscape` | `bool` | `false` | Esc tuşu pencereyi kapatır. |
+| `DimOwner` | `bool` | `false` | `ShowDialog` ile açılırken sahip pencerenin üstüne perde çekilir, kapanınca kalkar. |
+| `AnimateOpen` | `bool` | `false` | Açılırken %96 → %100 ölçek ve belirme animasyonu (150 ms). |
+| `DisplayRectangle` | `Rectangle` | — | Başlık çubuğu ve kenar tutamakları hariç kullanılabilir alan; `Dock`/`Anchor` buna göre çalışır. |
+
+### Olaylar
+`OndaForm`, `Form`'un olaylarını (`Shown`, `FormClosing`, `Resize` vb.) olduğu gibi kullanır; ek bir olay tanımlamaz.
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Esc` | `CloseOnEscape` açıksa pencereyi kapatır. |
+| `OndaButton.Shortcut` | Formdaki herhangi bir `OndaButton`'ın `Shortcut` tuşu, form etkinken o düğmeyi tıklatır (görünür ve etkinse). |
+
+### İpuçları
+- `DimOwner` yalnız modal gösterimde (`ShowDialog`) ve sahibi olan formlarda çalışır. `OndaMessageBox` için aynı davranış `OndaMessageBox.DimOwner` (varsayılan `true`) ile açılıp kapatılır.
+- `AnimateOpen`'ı `Show`/`ShowDialog` çağrılmadan önce (kurucuda) ayarlayın; sonradan ayarlamak etki etmez. Hareket kapalıysa (`OndaTheme.Animations = false` ya da sistem hareket ayarı) animasyon atlanır.
+- Form arka planı ve kenarlığı tema değişince kendiliğinden güncellenir. `BackColor`/`ForeColor`'ı elle atamayın.
+- Başlık çubuğu `DisplayRectangle`'a dahil değildir; `Dock` ile yerleşen kontroller başlığın altına oturur. Mutlak `Location` verirseniz koordinatlar formun sol üst köşesinden sayılır, bu yüzden Y değerini `CaptionHeight`'tan büyük tutun. Karışıklık istemiyorsanız `Dock` ya da bir `OndaPanel` kullanın.
+
+---
+
+## OndaSideMenu ve OndaMenuItem
+ERP yan menüsü: marka alanı, gruplu menü (başlıklar), sayaç rozetleri, kayarak daralma, alttaki kullanıcı kartı ve tek tıkla açık/koyu tema düğmesi. Soldaki ana gezinme için kullanılır; içerik panelini sağda `Dock = Fill` olarak yerleştirin.
+
+![Yan menü ve sayfa gövdesi](images/look-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var menu = new OndaSideMenu
+{
+    Title = "Onda ERP",
+    Subtitle = "Onda Ticaret A.Ş.",
+    UserName = "Ayşe Kaya",
+    UserRole = "Muhasebe müdürü",
+};
+var panel = new OndaPanel { Dock = DockStyle.Fill };
+
+var cari = new OndaMenuItem("Cari hesaplar", "", "cari") { Badge = "12" };
+menu.Items.Add(OndaMenuItem.Header("Satış"));
+menu.Items.Add(cari);
+menu.Items.Add(new OndaMenuItem("Faturalar", "", "fatura"));
+menu.Items.Add(OndaMenuItem.Header("Stok"));
+menu.Items.Add(new OndaMenuItem("Ürünler", "", "urun"));
+
+Controls.Add(panel);
+Controls.Add(menu);                       // Dock = Left kendiliğinden
+
+menu.SelectedChanged += (_, _) => Goster(menu.SelectedItem?.Tag as string);
+menu.SelectedItem = cari;                 // ilk sayfa
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Items` | `List<OndaMenuItem>` | boş | Menü satırları ve başlıklar. |
+| `SelectedItem` | `OndaMenuItem?` | `null` | Seçili öğe; başlık seçilemez. Atamak `SelectedChanged` tetikler. |
+| `Title` | `string` | `"Onda"` | Marka adı (ilk harfi logo kutusunda görünür). |
+| `Subtitle` | `string` | `"ERP"` | Markanın altındaki soluk satır. |
+| `UserName` | `string` | `""` | Doluysa altta kullanıcı kartı (baş harfler avatar olur). |
+| `UserRole` | `string` | `""` | Kullanıcı adının altındaki satır. |
+| `ShowThemeToggle` | `bool` | `true` | Altta açık/koyu tema düğmesi. |
+| `Collapsed` | `bool` | `false` | Daraltılmış (yalnız ikon) görünüm; geçiş animasyonludur. |
+| `ExpandedWidth` | `int` | `256` | Açık genişlik (mantıksal piksel). |
+| `CollapsedWidth` | `int` | `72` | Daralmış genişlik. |
+
+`OndaMenuItem` üyeleri:
+
+| Üye | Tür | Açıklama |
+|---|---|---|
+| `Text` | `string` | Satır metni. |
+| `Icon` | `string` | Segoe Fluent Icons glifi. |
+| `Badge` | `string?` | Sağdaki sayaç rozeti; daraltılmış menüde kırmızı nokta olur. |
+| `Tag` | `object?` | Sayfa anahtarı gibi serbest veri. |
+| `IsHeader` | `bool` | Başlık satırı (seçilemez). |
+| `OndaMenuItem.Header(text)` | statik | Başlık öğesi üretir. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `SelectedChanged` | `SelectedItem` değişince (tıklama, klavye ya da kodla). |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `↑` / `↓` | Önceki / sonraki öğe (başlıklar atlanır). |
+| `Home` / `End` | İlk / son öğe. |
+
+Marka alanına ya da sağdaki oka tıklamak menüyü daraltır/açar. Daraltılmış menüde bir öğenin üzerine gelince adı ipucu olarak sağda çıkar. Liste sığmazsa fare tekeriyle kayar.
+
+### İpuçları
+- `Items` düz bir `List<>`'tir; değişiklik bildirimi yoktur. Menü ekranda görünürken öğe ekler/silerseniz ardından `menu.Invalidate()` çağırın. Çoğu uygulamada öğeler kurucuda eklendiği için gerekmez.
+- `Tag` içine sayfa anahtarı (`string`) koyup `SelectedChanged` içinde sayfa değiştirmek en yalın kalıptır. Sayfaları ilk açıldıklarında oluşturup önbelleğe alırsanız form hızlı açılır.
+- Menü 780 piksel gibi kısa pencerelerde kayar; çok sayıda öğe için başlıklarla gruplayın.
+- `UserName` ve `ShowThemeToggle` ikisi de boşsa alt bölüm hiç ayrılmaz.
+
+---
+
+## OndaPanel
+Titremesiz, temaya uyan düz kapsayıcı. Sayfa zemini ve alanları gruplamak için kullanılır; standart `Panel`'in yerine geçer.
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var zemin = new OndaPanel { Dock = DockStyle.Fill };                    // arka plan rengi
+var kutu  = new OndaPanel { UseSurface = true, Height = 120, Dock = DockStyle.Top };  // kart rengi
+
+kutu.Controls.Add(new OndaLabel { Text = "Dönem özeti", Style = OndaLabelStyle.Title, Location = new Point(16, 16) });
+zemin.Controls.Add(kutu);
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `UseSurface` | `bool` | `false` | `true`: kart rengi (`Surface`); `false`: sayfa zemin rengi (`Background`). |
+
+Alt sınıflar için `Dpi(int)`, `Dpi(float)`, `DpiScale` ve `OnDpiScaleChanged()` yardımcıları `protected` olarak sunulur.
+
+### İpuçları
+- Renk tema değişince kendiliğinden güncellenir; `BackColor` atamayın.
+- Kendi bileşeninizi `OndaPanel`'den türetirseniz boyutları `Dpi(...)` ile ölçekleyin.
+
+---
+
+## OndaCard
+Başlıklı, yuvarlak köşeli kart. İçine kontrol bırakılabilir (tasarımcı destekli). `Hoverable` ile üzerine gelince yükselen, `Clickable` ile tıklanabilen bir karta dönüşür.
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var kart = new OndaCard
+{
+    Title = "Vadesi geçen faturalar",
+    Icon = "",
+    Size = new Size(360, 180),
+    Hoverable = true,
+    Clickable = true,
+};
+var tutar = new OndaLabel { Text = "₺ 184.250,00", Style = OndaLabelStyle.Header };
+tutar.Location = new Point(kart.Padding.Left, kart.ContentTop);   // başlığın altından başla
+kart.Controls.Add(tutar);
+kart.Click += (_, _) => FaturaListesiniAc();
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Title` | `string` | `""` | Başlık; doluysa üstte 52 px'lik başlık bandı çizilir. |
+| `Icon` | `string` | `""` | Başlığın solunda renkli kutu içinde ikon glifi. |
+| `Hoverable` | `bool` | `false` | Üzerine gelince 2 px yükselir, gölge derinleşir, kenarlık vurgu rengine kayar. Yükselme yalnız `Dock = None` iken olur. |
+| `Clickable` | `bool` | `false` | El imleci, basılı hali, `Tab` ile odak ve `Enter`/`Boşluk` ile `Click`. |
+| `ContentTop` | `int` (salt okunur) | — | İçerik alanının başladığı Y (başlık varsa başlığın altı). |
+| `Padding` | `Padding` | 16 | İç boşluk. |
+
+### Olaylar
+`Click`, `MouseEnter` gibi standart denetim olayları kullanılır. `Clickable` açıkken `Enter`/`Boşluk` bırakıldığında da `Click` tetiklenir.
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Enter` / `Boşluk` | `Clickable` kartta `Click` tetikler. |
+
+### İpuçları
+- Başlıklı kartta `Dock` ile yerleştirilen çocuklar başlık bandının altında başlar; mutlak `Location` verirken `ContentTop` kullanın.
+- `Hoverable` kartın çizimini 4 px içeri çeker (gölge payı); kartları buna göre aralıklayın. Koyu temada gölge yerine hafif aydınlanma kullanılır.
+- Kartın içindeki kontrollere geçmek üzerine gelme durumunu bozmaz; imleç kartın içinde kaldıkça vurgu sürer.
+
+---
+
+## OndaLabel
+Temaya uyan yazı. `Style` ile başlık, alt yazı, kod gibi biçimler seçilir.
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var baslik = new OndaLabel { Text = "Cari kart", Style = OndaLabelStyle.Header, Location = new Point(16, 16) };
+var alt    = new OndaLabel { Text = "Ege Yapı Malzemeleri Ltd. Şti.", Style = OndaLabelStyle.Muted, Location = new Point(16, 52) };
+var kod    = new OndaLabel { Text = "TR33 0006 1005 1978 6457 8413 26", Style = OndaLabelStyle.Code, Location = new Point(16, 80) };
+Controls.AddRange(new Control[] { baslik, alt, kod });
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Style` | `OndaLabelStyle` | `Body` | `Body`, `Strong` (yarı kalın), `Muted` (soluk), `Caption` (küçük, soluk), `Title`, `Header` (büyük başlık), `Code` (sabit aralıklı). |
+| `AutoSize` | `bool` | `true` | `Label`'dan gelir; sabit boyut için `false` yapıp `Size` verin. |
+
+### İpuçları
+- Yazı tipi ve renk tema değişince yeniden uygulanır; `Font`/`ForeColor` atamak bir sonraki tema değişiminde ezilir.
+- Arka plan saydamdır, bu yüzden kartın ve panelin zemininde doğal görünür.
+- Kısayol harfi (mnemonic) işleme kapalıdır (`UseMnemonic = false`); `&` karakteri olduğu gibi yazılır.
+
+---
+
+## OndaTabs
+Sekmeli kap: üstte çizilen sekme şeridi (kayan vurgu çizgisi, rozet, kapatma düğmesi, taşınca kaydırma okları), altında seçili sayfa. Sekmeler sürükleyerek yeniden sıralanabilir. Cari kartı, ayarlar gibi çok bölmeli ekranlar için uygundur.
+
+![Sekmeler ve araç çubuğu](images/tabs-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var sekmeler = new OndaTabs { Dock = DockStyle.Fill };
+
+var genel   = new OndaTabPage("Genel")     { Icon = "" };
+var hareket = new OndaTabPage("Hareketler") { Icon = "", Badge = "12" };
+var notlar  = new OndaTabPage("Notlar")     { Icon = "", Closable = true };
+
+genel.Controls.Add(new OndaTextBox { Label = "Unvan", Text = "Ege Yapı Malzemeleri Ltd. Şti.", Location = new Point(18, 18), Width = 360 });
+sekmeler.TabPages.Add(genel);
+sekmeler.TabPages.Add(hareket);
+sekmeler.TabPages.Add(notlar);
+
+sekmeler.TabClosing += (_, e) =>
+{
+    if (!OndaMessageBox.Ask(FindForm(), "Notlar sekmesi kapatılsın mı?", "Sekmeyi kapat")) e.Cancel = true;
+};
+sekmeler.TabsReordered += (_, e) => OndaToast.Info($"{e.Page.Text}: {e.OldIndex + 1} → {e.NewIndex + 1}");
+Controls.Add(sekmeler);
+```
+
+### Önemli özellikler
+`OndaTabs`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `TabPages` | `OndaTabPageCollection` | boş | Sayfalar; `Add`/`Remove` sayfayı kontrolün içine alır/çıkarır. |
+| `SelectedIndex` | `int` | `-1` (ilk sayfa eklenince `0`) | Seçili sekmenin sırası. |
+| `SelectedTab` | `OndaTabPage?` | — | Seçili sayfa; atanabilir. |
+| `AllowTabReorder` | `bool` | `true` | Sekmeleri fareyle ya da klavyeyle yeniden sıralama. |
+| `PageArea` | `Rectangle` | — | Şeridin altındaki sayfa alanı (salt okunur). |
+
+`OndaTabPage` (`OndaPanel`'den türer, içine kontroller eklenir):
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Text` | `string` | `""` | Sekme başlığı (220 px'ten uzunsa `…` ile kısalır, tamamı ipucunda). |
+| `Icon` | `string` | `""` | Başlıktaki glif. |
+| `Badge` | `string` | `""` | Başlığın yanındaki rozet metni; boşsa yok. |
+| `Closable` | `bool` | `false` | Sekmede kapatma (x) düğmesi. |
+
+Yöntemler: `CloseTab(page)` (önce `TabClosing`, iptal edilmezse sekmeyi kaldırır ve sayfayı `Dispose` eder), `SelectNext(int dir)` (döngüyle +1/-1), `MoveTab(oldIndex, newIndex)`.
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `SelectedIndexChanged` | Seçili sekme değişince. |
+| `TabClosing` | Kapatmadan önce; `e.Cancel = true` kapatmayı engeller. |
+| `TabClosed` | Sekme kapatıldıktan sonra. |
+| `TabsReordered` | Sıra değişince (`OldIndex`, `NewIndex`, `Page`). |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Sonraki / önceki sekme (döngüsel). |
+| `←` / `→` | Şerit odaktayken önceki / sonraki sekme. |
+| `Ctrl+Shift+←` / `Ctrl+Shift+→` | Seçili sekmeyi sola / sağa taşır (`AllowTabReorder` açıksa). |
+| `Delete` | `Closable` sekmeyi kapatır. |
+| `Esc` | Sürüklemeyi iptal eder. |
+
+Orta fare tuşu `Closable` sekmeyi kapatır; sığmayan şeritte tekerlek ve oklar sekmeleri kaydırır.
+
+### İpuçları
+- Sayfaları `TabPages.Add` ile ekleyin; sayfanın `Dock`'unu siz vermeyin, boyutu şeridin altını dolduracak biçimde `OndaTabs` ayarlar.
+- `CloseTab` sayfayı yok eder. Sekmeyi sonra yeniden göstermek istiyorsanız kapatmak yerine kendi mantığınızla gizleyin ya da yeni bir `OndaTabPage` oluşturun.
+- `TabClosing` içinde kaydedilmemiş değişiklik uyarısı gösterip `e.Cancel = true` ile vazgeçilebilir.
+- Her sayfa kendi içerik düzenini `Resize` olayında ayarlamalıdır; sayfa boyutu şerit ve pencere değişince güncellenir.
+
+---
+
+## OndaToolbar
+ERP düğme şeridi: düz (ghost) düğmeler, ayırıcı, sağa yaslı boşluk ve açılır menülü düğme. Sığmayan öğeler sağdaki "…" menüsüne gider. Yükseklik sabittir (44 mantıksal piksel).
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var bar = new OndaToolbar { Dock = DockStyle.Top };
+
+bar.AddAction(OndaAction.New,  (_, _) => YeniCari());
+bar.AddAction(OndaAction.Save, (_, _) => Kaydet()).Hint = "Kaydet (Ctrl+S)";
+bar.AddSeparator();
+
+var yazdir = bar.AddAction(OndaAction.Print);                       // açılır menülü düğme
+yazdir.DropDownItems.Add(new OndaToolbarButton("Cari ekstre", "", (_, _) => Ekstre()));
+yazdir.DropDownItems.Add(new OndaToolbarButton("Bakiye özeti", "", (_, _) => Ozet()));
+yazdir.DropDownItems.Add(new OndaToolbarSeparator());
+yazdir.DropDownItems.Add(new OndaToolbarButton("Etiket yazdır", "", (_, _) => Etiket()));
+
+bar.AddSpacer();                                                    // sonrakiler sağa yaslanır
+bar.AddButton("Excel'e aktar", "", (_, _) => Aktar());
+Controls.Add(bar);
+```
+
+### Önemli özellikler
+`OndaToolbar`:
+
+| Üye | Tür | Açıklama |
+|---|---|---|
+| `Items` | `OndaToolbarItemCollection` | Düğme, ayırıcı ve boşluk öğeleri. |
+| `AddButton(text, icon, onClick)` | `OndaToolbarButton` | Metin/ikonlu düğme ekler. |
+| `AddAction(OndaAction, onClick)` | `OndaToolbarButton` | Hazır eylem (Kaydet, Yeni, Sil, Yazdır, Excel…) ekler; metin, ikon ve renk `OndaActions`'tan gelir. |
+| `AddSeparator()` | `OndaToolbarSeparator` | Dikey ayırıcı çizgi. |
+| `AddSpacer()` | `OndaToolbarSpacer` | Kalan boşluğu doldurur; sonrasındakiler sağa yaslanır. |
+| `PerformClick(button)` | `void` | Düğmeyi tıklamış gibi çalıştırır (menülü düğmede menüyü açar). |
+| `CloseMenu()` | `void` | Açık menüyü kapatır. |
+| `VisibleItemCount` / `OverflowCount` | `int` | Çubukta görünen / taşma menüsüne giden öğe sayısı. |
+
+`OndaToolbarButton`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Text` | `string` | `""` | Düğme metni. |
+| `Icon` | `string` | `""` | İkon glifi. |
+| `Hint` | `string` | `""` | Üzerine gelince gösterilen ipucu. |
+| `Enabled` | `bool` | `true` | Devre dışıysa tıklanmaz ve klavye odağı atlar. |
+| `Action` | `OndaAction?` | `null` | Atamak metin ve ikonu hazır eylemden alır. |
+| `DropDownItems` | `Collection<OndaToolbarItem>` | boş | Doluysa tıklayınca açılır menü gösterir (düğme ve ayırıcı eklenebilir; iç içe menü desteklenir). |
+| `Tag` | `object?` | `null` | Serbest veri. |
+
+`OndaAction` değerleri: `None, Save, New, Edit, Delete, Cancel, Close, Ok, Search, Refresh, Print, Export, Excel, Filter, Back, Next, Send, Upload, Download, Settings, Copy`.
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `OndaToolbar.ItemClicked` | Bir düğme ya da açılır menü öğesi çalışınca (`e.Item`). |
+| `OndaToolbarButton.Click` | O düğme çalışınca (açılır menü öğeleri için de). |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `←` / `→` | Düğmeler arasında gezinir. |
+| `Home` / `End` | İlk / son düğme. |
+| `Enter` / `Boşluk` | Düğmeyi çalıştırır; menülüyse menüyü açar. |
+| `↓` / `F4` | Menülü düğmenin menüsünü açar. |
+
+### İpuçları
+- Çubuk dar kalınca taşan öğeler "…" menüsüne gider ve boşluk (`AddSpacer`) öğeleri atılır; en önemli işlemleri başa koyun.
+- `OndaAction.Delete` ile eklenen menü öğesi menüde tehlikeli (kırmızı) çizilir.
+- Çubuğun yüksekliği sabittir; `Height` atamak etkisizdir. Genişliği `Dock = Top` ile verin.
+- Açılır menü düğmelerinde `Click` olayı yalnız alt öğeler seçilince tetiklenir, üst düğme tıklanınca menü açılır.
+
+---
+
+## OndaTreeView
+Sanal çizimli ağaç: aç/kapa okları, onay kutuları (üç durumlu), Türkçe harf duyarsız arama ve vurgulama, ince kaydırma çubuğu, tam klavye desteği ve sürükle-bırak düzenleme. Hesap planı, klasör ve yetki ağacı için uygundur; binlerce düğümde de akıcıdır (yalnız görünen satırlar çizilir).
+
+![Hesap planı ağacı ve sihirbaz](images/tree-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var agac = new OndaTreeView { Dock = DockStyle.Fill, CheckBoxes = true, AllowNodeDrag = true };
+
+agac.BeginUpdate();
+var kasa = agac.Nodes.Add("100 Kasa", "", badge: "₺ 84.250");
+kasa.Children.Add("100.01 TL Kasası", "", badge: "₺ 61.400");
+kasa.Children.Add("100.02 Döviz Kasası (USD)", "", badge: "₺ 22.850");
+var banka = agac.Nodes.Add("102 Bankalar", "", badge: "₺ 1.920.600");
+banka.Children.Add("102.01 Ziraat Bankası Vadesiz", "");
+kasa.Expanded = true;
+agac.EndUpdate();
+
+arama.TextChanged += (_, _) => agac.FilterText = arama.Text.Trim();   // "isik" → "Işık" da bulunur
+agac.NodeActivated += (_, e) => HesapAc(e.Node.Tag);
+agac.NodeChecked   += (_, e) => Say($"{agac.CheckedNodes().Count(n => n.Children.Count == 0)} hesap işaretli");
+agac.NodeDropped   += (_, e) => OndaToast.Success($"{e.Node.Text} taşındı.");
+```
+
+### Önemli özellikler
+`OndaTreeView`:
+
+| Üye | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Nodes` | `OndaTreeNodeCollection` | boş | Kök düğümler. `Add(text, icon, tag, badge)` yeni düğüm üretir; `AddRange` toplu ekler. |
+| `SelectedNode` | `OndaTreeNode?` | `null` | Seçili düğüm (atamak onu görünür alana kaydırır). |
+| `CheckBoxes` | `bool` | `false` | Her satırın başında onay kutusu. |
+| `RowHeight` | `int` | `32` | Satır yüksekliği (mantıksal, en az 20). |
+| `Indent` | `int` | `20` | Düzey başına girinti (mantıksal, en az 8). |
+| `FilterText` | `string` | `""` | Arama; eşleşen düğümler ve ataları görünür, eşleşen kısım vurgulanır. |
+| `EmptyText` | `string` | "Eşleşen kayıt yok" | Arama sonuçsuzsa gösterilen metin. |
+| `AllowNodeDrag` | `bool` | `false` | Düğümleri sürükleyip yeniden düzenleme. |
+| `BeginUpdate()` / `EndUpdate()` | `void` | — | Toplu eklemede yeniden çizimi ertelemek için. |
+| `ExpandAll()` / `CollapseAll()` | `void` | — | Hepsini aç / kapat. |
+| `AllNodes()` | `IEnumerable<OndaTreeNode>` | — | Bütün düğümler (derinlik öncelikli). |
+| `Find(predicate)` | `OndaTreeNode?` | — | Koşulu sağlayan ilk düğüm. |
+| `CheckedNodes()` | `IEnumerable<OndaTreeNode>` | — | İşaretli düğümler (yaprak ve ebeveyn). |
+| `EnsureVisible(node)` | `void` | — | Atalarını açıp düğümü kaydırarak gösterir. |
+
+`OndaTreeNode`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Text`, `Icon`, `Badge` | `string` | `""` | Metin, ikon glifi, sağda küçük rozet (bakiye, adet vb.). |
+| `Tag` | `object?` | `null` | Serbest veri. |
+| `Children` | `OndaTreeNodeCollection` | boş | Alt düğümler. |
+| `Parent` | `OndaTreeNode?` | — | Ebeveyn (kökte `null`). |
+| `Expanded` | `bool` | `false` | Alt düğümler açık mı. |
+| `Checked` | `bool` | `false` | Ebeveyne atanınca bütün çocuklara yayılır; çocuklar değişince ebeveyn güncellenir. |
+| `CheckState` | `OndaCheckState` | — | `Unchecked`, `Checked`, `Indeterminate` (üç durum). |
+| `AllowDrag` / `AllowDrop` | `bool` | `true` | Düğüm sürüklenebilir mi / içine düğüm bırakılabilir mi. |
+| `Depth` | `int` | — | Kökten kaç düzey aşağıda. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `SelectedNodeChanged` | Seçili düğüm değişince. |
+| `NodeActivated` | Çift tık ya da `Enter` (`e.Node`). |
+| `NodeChecked` | Bir düğümün işareti değişince. |
+| `NodeDragging` | Sürüklerken hedef/konum değişince; `e.Cancel = true` oraya bırakmayı yasaklar (`Node`, `Target`, `Position`: `Before`/`After`/`Inside`). |
+| `NodeDropped` | Düğüm yeni yerine taşındıktan sonra (`OldParent`, `OldIndex`, `NewParent`, `NewIndex`). |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `↑` / `↓` | Önceki / sonraki satır. |
+| `→` | Kapalıysa açar, açıksa ilk çocuğa geçer. |
+| `←` | Açıksa kapatır, değilse ebeveyne çıkar. |
+| `Home` / `End` / `PageUp` / `PageDown` | Başa, sona, sayfa sayfa. |
+| `Boşluk` | `CheckBoxes` açıkken işareti değiştirir. |
+| `Enter` | `NodeActivated`. |
+| `Ctrl+↑` / `Ctrl+↓` | `AllowNodeDrag` açıkken düğümü kardeşleri arasında taşır. |
+| `Ctrl+←` | Bir üst düzeye çıkarır. |
+| `Ctrl+→` | Önceki kardeşin içine alır. |
+| `Esc` | Sürüklemeyi iptal eder. |
+
+### İpuçları
+- Çok düğüm eklerken `BeginUpdate()`/`EndUpdate()` arasında çalışın.
+- Aktif aramada ağaç, eşleşenlerin atalarını kendiliğinden açık gösterir; arama kutusu temizlenince önceki aç/kapa durumu geri gelir.
+- Kendi alt ağacına düğüm bırakılamaz; başka kısıtlar için `NodeDragging` içinde `Cancel` kullanın veya düğümde `AllowDrop = false` verin.
+- Ebeveyn düğümün `Checked` değerini atamak o ana kadar işaretli çocukların hepsini ezer; yetki ağaçlarında önce yaprakları, sonra ebeveyni değerlendirin.
+
+---
+
+## OndaWizard
+Adım adım sihirbaz: üstte numaralı adım göstergesi (tamamlanan onay işareti, aktif vurgulu, gelecek soluk), ortada adımın paneli, altta Geri / İleri / Bitir düğmeleri. "İleri"ye basılınca mevcut adım doğrulanır.
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var sihirbaz = new OndaWizard { ShowCancel = true, FinishText = "Kaydı oluştur", Dock = DockStyle.Fill };
+
+var kimlik = new OndaWizardStep("Kimlik", "Carinin resmî bilgileri");
+var unvan = new OndaTextBox { Label = "Ünvan", Required = true, Location = new Point(0, 4), Width = 400 };
+var vkn   = new OndaTextBox { Label = "Vergi kimlik no", Kind = OndaInputKind.Vkn, Required = true, Location = new Point(0, 80), Width = 400 };
+kimlik.Controls.AddRange(new Control[] { unvan, vkn });
+kimlik.Validate = () => { bool a = unvan.ValidateInput(), b = vkn.ValidateInput(); return a && b; };
+
+var ozet = new OndaWizardStep("Özet", "Bilgileri gözden geçirin");
+sihirbaz.Steps.Add(kimlik);
+sihirbaz.Steps.Add(new OndaWizardStep("İletişim", "Telefon, e-posta ve adres"));
+sihirbaz.Steps.Add(ozet);
+
+sihirbaz.StepChanged += (_, e) => { if (e.NewIndex == 2) OzetiDoldur(); };
+sihirbaz.Finished  += (_, _) => { OndaToast.Success("Cari kaydı oluşturuldu."); sihirbaz.CurrentIndex = 0; };
+sihirbaz.Cancelled += (_, _) => OndaToast.Warning("Kayıt iptal edildi.");
+```
+
+### Önemli özellikler
+`OndaWizard`:
+
+| Üye | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Steps` | `OndaWizardStepCollection` | boş | Adımlar; eklenen adım sihirbazın içine alınır. |
+| `CurrentIndex` | `int` | `0` | Etkin adım. Atamak **doğrulama yapmadan** atlar; ileri gitmek için `Next()`. |
+| `CurrentStep` | `OndaWizardStep?` | — | Etkin adım. |
+| `IsLast` | `bool` | — | Son adımda mı. |
+| `FinishText` | `string` | "Bitir" | Son adımdaki düğmenin metni. |
+| `ShowCancel` | `bool` | `false` | Sol altta İptal düğmesi. |
+| `StepAnnouncementFormat` | `string` | "Adım {0} / {1}: {2}" | Ekran okuyucunun okuduğu adım metni. |
+| `Next()` | `bool` | — | Etkin adımı doğrular, geçerse ilerler. |
+| `Back()` | `bool` | — | Bir önceki adıma döner (doğrulama yok). |
+| `Finish()` | `bool` | — | Yalnız son adımda: doğrular ve `Finished`'ı tetikler. |
+
+`OndaWizardStep` (bir `OndaPanel`; içine kontrol eklenir):
+
+| Üye | Tür | Açıklama |
+|---|---|---|
+| `Title` | `string` | Adım göstergesinde ve içerik başlığında görünen ad. |
+| `Description` | `string` | Başlığın altındaki kısa açıklama. |
+| `Validate` | `Func<bool>?` | `false` dönerse ilerlenmez; hata iletisini bu işlev kendisi gösterir. |
+| `StepValidating` | olay (`CancelEventHandler`) | `e.Cancel = true` ilerlemeyi engeller. |
+| `ValidateStep()` | `bool` | Doğrulamayı çalıştırır. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `StepChanged` | Adım değişince (`OldIndex`, `NewIndex`). |
+| `Finished` | Son adımda Bitir'e basılıp doğrulama geçince. |
+| `Cancelled` | İptal düğmesine basılınca (`ShowCancel` açıkken). |
+
+### İpuçları
+- Adımın içindeki kontrollerin yerleşimini adımın `Resize` olayında siz yaparsınız; adım paneli göstergenin ve düğmelerin arasındaki alanı otomatik doldurur.
+- Tamamlanmış (geride kalan) adımların göstergesine tıklayarak o adıma dönülebilir; ileri adıma tıklanamaz.
+- `Finished` sonrasında formu sıfırlayacaksanız alanları temizleyip `CurrentIndex = 0` verin.
+- Doğrulama için `OndaTextBox.ValidateInput()` iki alanı da çalıştırsın diye sonuçları ayrı değişkenlerde toplayın (`&&` kısa devre yapıp ikinci alanın hatasını göstermez).
+
+---
+
+## OndaSplitContainer
+Ayraç ve daraltma düğmesi olan iki bölmeli kap (sol|sağ ya da üst/alt). Ayraç fareyle, klavyeyle ya da kodla hareket eder; konumu otomatik kaydedilebilir.
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var bolme = new OndaSplitContainer
+{
+    Dock = DockStyle.Fill,
+    Orientation = Orientation.Vertical,      // sol | sağ
+    DefaultSplitterDistance = 280,
+    Panel1MinSize = 200,
+    Panel2MinSize = 360,
+    FixedPanel = OndaFixedPanel.Panel1,      // pencere büyüyünce sol bölme sabit kalır
+    AutoSaveKey = "cari-liste-bolme",        // konum ve daraltma durumu kaydedilir
+};
+
+bolme.Panel1.Controls.Add(new OndaTreeView { Dock = DockStyle.Fill });
+bolme.Panel2.Controls.Add(new OndaGrid { Dock = DockStyle.Fill });
+bolme.SplitterMoved += (_, _) => Debug.WriteLine(bolme.SplitterDistance);
+Controls.Add(bolme);
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Panel1` / `Panel2` | `OndaPanel` | — | Sol (üst) ve sağ (alt) bölme; çocuk kontrolleri bunlara ekleyin. |
+| `Orientation` | `Orientation` | `Vertical` | `Vertical`: sol\|sağ, `Horizontal`: üst/alt. |
+| `SplitterDistance` | `int` | `200` | Ayraç konumu (mantıksal piksel). |
+| `DefaultSplitterDistance` | `int?` | `null` | Başlangıç konumu ve çift tıkta dönülen konum; boşsa orta. |
+| `Panel1MinSize` / `Panel2MinSize` | `int` | `120` | Bölmelerin en küçük boyutu (mantıksal). |
+| `FixedPanel` | `OndaFixedPanel` | `None` | Pencere boyutu değişince sabit kalan bölme (`None`, `Panel1`, `Panel2`). |
+| `Panel1Collapsed` / `Panel2Collapsed` | `bool` | `false` | Bölmeyi daraltır / açar (animasyonlu). |
+| `ShowCollapseButton` | `bool` | `true` | Ayracın ortasındaki daraltma oku. |
+| `AutoSaveKey` | `string?` | `null` | Doluysa konum ve daraltma durumu kaydedilip açılışta geri yüklenir. |
+| `LayoutFilePath` | `string?` (statik) | `null` | Kayıt dosyası; boşsa `%LOCALAPPDATA%\Onda\layout.txt`. |
+| `ResetSplitter()` | `void` | — | Ayracı varsayılan konuma (yoksa ortaya) döndürür. |
+| `SplitterText`, `CollapseText`, `ExpandText` | `string` | `OndaStrings` | Ekran okuyucu adları. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `SplitterMoved` | Ayraç sürüklenince, klavyeyle ya da kodla değişince. |
+| `CollapsedChanged` | Bir bölme daraltılınca ya da açılınca. |
+
+### Klavye
+Ayraç odaktayken:
+
+| Tuş | İşlev |
+|---|---|
+| `←` / `→` (dikeyde), `↑` / `↓` (yatayda) | Ayracı 10 px kaydırır (`Shift` ile 50 px). |
+| `Home` / `End` | Ayracı en başa / en sona taşır (en küçük boyutlara kadar). |
+| `Enter` | Bölmeyi daraltır / açar. |
+
+Ayraca çift tıklamak konumu `DefaultSplitterDistance`'a (yoksa ortaya) döndürür.
+
+### İpuçları
+- Aynı pencerede birden çok bölücü varsa her birine farklı `AutoSaveKey` verin.
+- Çok kullanıcılı/portatif kurulumlarda kayıt yerini `OndaSplitContainer.LayoutFilePath` ile değiştirebilirsiniz; bunu ilk bölücü oluşturulmadan önce yapın.
+- Bölmelerde `Dock = Fill` kullanan çocuklar bölme daralınca da doğru ölçeklenir; daraltılmış bölme gizlenir (`Visible = false`).
+- `SplitterDistance` mantıksal pikseldir; DPI'a göre ölçeklenir. Min boyutlar da aynı birimdedir.
+
+---
+
+## OndaAccordion
+Açılır/kapanır bölümler: her bölüm bir kart; başlığa tıklayınca içerik yükseklik animasyonuyla açılır. Uzun formları gruplamak için kullanılır. Bölümler başlığından tutulup sürüklenerek yeniden sıralanabilir.
+
+![Açılır bölümler ve zaman çizgisi](images/accordion-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var akordeon = new OndaAccordion { Dock = DockStyle.Fill, SingleExpand = false };
+
+akordeon.Sections.Add(new OndaAccordionSection("Genel bilgiler", GenelForm(), expanded: true)
+{
+    Subtitle = "Unvan, vergi bilgileri ve kategori",
+    Icon = "",
+});
+akordeon.Sections.Add(new OndaAccordionSection("Banka bilgileri", BankaForm())
+{
+    Subtitle = "Ödeme yapılacak hesaplar",
+    Icon = "",
+    Badge = "2 hesap",
+    ContentHeight = 150,           // mantıksal piksel; verilmezse içerik eklendiği andaki yükseklik
+});
+
+akordeon.SectionExpandedChanged += (_, e) => Say($"{e.Section.Title}: {(e.Section.Expanded ? "açıldı" : "kapandı")}");
+akordeon.SectionsReordered      += (_, e) => Say($"{e.Section.Title} {e.OldIndex + 1} → {e.NewIndex + 1}");
+Controls.Add(akordeon);
+```
+
+### Önemli özellikler
+`OndaAccordion`:
+
+| Üye | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Sections` | `OndaAccordionSectionCollection` | boş | Bölümler. |
+| `SingleExpand` | `bool` | `false` | `true`: aynı anda tek bölüm açık kalır. |
+| `AllowReorder` | `bool` | `true` | Bölümleri başlığından sürükleyerek (ya da `Ctrl+Shift+↑/↓` ile) sıralama. Sürüklerken bölümler katlanır, bırakınca eski durumuna döner. |
+| `FocusedIndex` | `int` | — | Klavye odağındaki bölüm. |
+| `Expand(i)` / `Collapse(i)` / `Toggle(i)` | `void` | — | Bölümü aç / kapat / ters çevir. |
+| `ExpandAll()` / `CollapseAll()` | `void` | — | Hepsini aç (`SingleExpand` açıksa yalnız ilkini) / kapat. |
+| `MoveSection(old, new)` | `bool` | — | Bölümü taşır; `SectionsReordered` tetiklenir. |
+| `EmptyTitle`, `EmptyText` | `string` | `OndaStrings` | Bölüm yokken gösterilen boş durum metni. |
+| `ExpandActionText`, `CollapseActionText`, `AccessibleListName` | `string` | `OndaStrings` | Ekran okuyucu metinleri. |
+
+`OndaAccordionSection`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Title` | `string` | `""` | Başlık. |
+| `Subtitle` | `string` | `""` | Başlığın altındaki silik açıklama. |
+| `Icon` | `string` | `""` | Başlığın solundaki glif. |
+| `Badge` | `string` | `""` | Başlığın sağındaki rozet metni. |
+| `Content` | `Control?` | `null` | Açılınca görünen içerik. |
+| `ContentHeight` | `int` | `0` | İçerik yüksekliği (mantıksal piksel); `0` ise `Content` atandığı andaki yükseklik. |
+| `Expanded` | `bool` | `false` | Atamak animasyonla açar/kapatır; `SingleExpand` açıksa diğerleri kapanır. |
+| `Tag` | `object?` | `null` | Serbest veri. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `SectionExpandedChanged` | Bir bölüm açılınca ya da kapanınca. |
+| `SectionsReordered` | Sıra değişince (sürükleme, klavye ya da `MoveSection`). |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `↑` / `↓` | Önceki / sonraki başlık. |
+| `Home` / `End` | İlk / son başlık. |
+| `Boşluk` / `Enter` | Bölümü açar/kapatır. |
+| `→` / `←` | Bölümü açar / kapatır. |
+| `Ctrl+Shift+↑` / `Ctrl+Shift+↓` | Odaktaki bölümü yukarı / aşağı taşır. |
+| `Esc` | Sürüklemeyi iptal eder. |
+
+### İpuçları
+- İçerik olarak verdiğiniz kontrolün genişliğini akordeon belirler; yüksekliği `ContentHeight` ya da kontrolün eklendiği andaki yüksekliğidir. İçeriği genişlik değişince yeniden düzenlemek için içerik panelinin `Resize` olayını kullanın.
+- İçerik sığmazsa akordeonun kendisi dikey kayar; açılan bölüm görünür alana kaydırılır.
+- Uzun formlarda `SingleExpand = true` kullanmak hem dikey alan kazandırır hem de kullanıcıyı tek konuya odaklar.
+
+---
+
+## OndaDrawer
+Kayan yan panel (detay çekmecesi): sahip formun kenarından kayarak açılır, arkası kararır, dışarı tıklama ya da `Esc` kapatır. Başlık, alt başlık, kaydırılabilir `Content` ve altta sabit düğme şeridi vardır. İç kenarından sürüklenerek boyutlanır. `OndaDrawer` bir kontrol değil, `IDisposable` bir yardımcı sınıftır; sayfanızda alan olarak tutun, kapanırken `Dispose` edin.
+
+![Müşteri detayı çekmecesi](images/drawer-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+readonly OndaDrawer _detay = new()
+{
+    Side = OndaDrawerSide.Right,
+    Width = 520,
+    ShowPinButton = true,        // başlıkta "sabitle" düğmesi
+};
+bool _kirli;                     // kaydedilmemiş değişiklik var mı
+
+// Kurucuda bir kez bağlayın
+void CekmeceyiKur()
+{
+    _detay.Closing += (_, e) =>
+    {
+        if (_kirli && !OndaMessageBox.Ask(FindForm(), "Kaydedilmemiş değişiklik var. Kapatılsın mı?"))
+            e.Cancel = true;
+    };
+    _detay.Closed += (_, _) => { _detay.Content.Controls.Clear(); _detay.ClearButtons(); };
+}
+
+void MusteriAc(Musteri m)
+{
+    var form = FindForm();
+    if (form == null) return;
+
+    _detay.Title = m.Unvan;
+    _detay.Subtitle = $"{m.Kod}  •  {m.Sehir}";
+    _detay.Content.Controls.Clear();
+    _detay.Content.Controls.Add(new MusteriDetayPanel(m) { Dock = DockStyle.Top });
+
+    _detay.ClearButtons();
+    _detay.AddButton("Kapat", OndaButtonKind.Ghost, (_, _) => _detay.Close());
+    _detay.AddButton("Kaydet", OndaButtonKind.Primary, (_, _) => { Kaydet(m); _kirli = false; OndaToast.Success("Kaydedildi."); });
+
+    if (!_detay.IsOpen) _detay.Show(form);
+}
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Side` | `OndaDrawerSide` | `Right` | Açıldığı kenar: `Right`, `Left`, `Bottom`. Açıkken değiştirilemez. |
+| `Title` / `Subtitle` | `string` | `""` | Başlık ve alt satır. |
+| `Content` | `OndaPanel` | — | Kontrolleri buraya ekleyin; sığmazsa dikey kaydırılır. |
+| `Width` | `int` | `480` | Sol/sağ çekmecede genişlik (mantıksal piksel). |
+| `Height` | `int` | `360` | Alt çekmecede yükseklik. |
+| `MinWidth` / `MaxWidth` | `int` | `320` / `960` | Genişlik sınırları. |
+| `MinHeight` / `MaxHeight` | `int` | `160` / `720` | Yükseklik sınırları (alt çekmece). |
+| `Resizable` | `bool` | `true` | İç kenardan sürükleyerek (ya da `Ctrl+ok`) boyutlandırma. |
+| `CloseOnOutsideClick` | `bool` | `true` | Karartmaya tıklayınca kapanır. |
+| `CloseOnEscape` | `bool` | `true` | `Esc` ile kapanır. |
+| `ShowCloseButton` | `bool` | `true` | Başlıktaki kapat düğmesi. |
+| `ShowPinButton` | `bool` | `false` | Başlıkta sabitle/çöz düğmesi. |
+| `Pinned` | `bool` | `false` | `true`: karartmasız, formun içeriğini daraltarak yanında durur. |
+| `IsOpen` | `bool` | — | Açık mı (kapanış animasyonu bitene kadar `true`). |
+| `Show(Form owner)` | `void` | — | Çekmeceyi formun üstünde kayarak açar. |
+| `Close()` | `void` | — | Önce `Closing`; iptal edilmezse kapatır. |
+| `AddButton(text, kind, onClick)` | `OndaButton` | — | Alt şeride düğme ekler (soldan sağa, şerit sağa yaslı). |
+| `ClearButtons()` | `void` | — | Alt şeritteki düğmeleri kaldırır. |
+| `CloseText`, `PinText`, `UnpinText`, `ResizeText` | `string` | `OndaStrings` | Düğme ve tutamaç erişilebilirlik adları. |
+
+`OndaButtonKind` değerleri: `Primary, Secondary, Outline, Ghost, Soft, Danger, Success, Warning` (`AddButton` için varsayılan `Secondary`).
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `Shown` | Panel görünür olunca. |
+| `Closing` | Kapanmadan önce; `e.Cancel = true` açık tutar (kaydedilmemiş değişiklik uyarısı için). |
+| `Closed` | Panel kapanıp kaldırıldıktan sonra. |
+| `PinnedChanged` | Sabitleme kipi değişince. |
+| `WidthChanged` / `HeightChanged` | Boyut kullanıcı ya da kodla değişince. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Esc` | Çekmeceyi kapatır (`CloseOnEscape` açıksa). |
+| `Tab` / `Shift+Tab` | Karartmalı kipte odak çekmecenin içinde döner. |
+| `Ctrl+←` / `Ctrl+→` | Sol/sağ çekmecenin genişliğini değiştirir. |
+| `Ctrl+↑` / `Ctrl+↓` | Alt çekmecenin yüksekliğini değiştirir. |
+
+### İpuçları
+- `Pinned` kipinde formun ana içeriği `Dock = Fill` olmalı; çekmece kenara yaslanıp kalan alanı daraltır.
+- Açık çekmecede başka bir kayda geçerken `Show` çağırmayın; yalnız `Title` ve `Content`'i güncelleyin. `Show` zaten açık bir çekmecede etkisizdir.
+- Karartmalı kipte arkadaki formun görüntüsü yakalanır; bu yüzden form çok büyükse (4K, çok sayıda kontrol) ilk açılış bir kare gecikebilir.
+- Çekmeceyi sayfayla birlikte `Dispose` edin; form kapanırken açıksa kendisi kapanır, ama `Dispose` zamanlayıcıyı da serbest bırakır.
+
+---
+
+## OndaCommandPalette
+`Ctrl+K` komut paleti: sahip formun üstünde açılan, yazdıkça süzen, klavyeyle kullanılan arama penceresi. Sayfalara git, eylem çalıştır, kayıt bul gibi işleri tek kutuda toplar. Arama Türkçe harf duyarsızdır (`isik` yazınca "Işık" bulunur).
+
+![Komut paleti](images/palette-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+readonly OndaCommandPalette _palet = new();
+
+void PaletiKur()
+{
+    _palet.Commands.Add(new OndaCommand("Cari hesaplar sayfasına git", () => SayfaAc("cari"), "Sayfalar", "")
+    {
+        Keywords = "müşteri alıcı",
+        Hint = "Sayfa",
+    });
+    _palet.Commands.Add(new OndaCommand("Yeni fatura", () => YeniFatura(), "Eylemler", "")
+    {
+        Shortcut = Keys.Control | Keys.N,          // yalnız gösterim; tuşu bağlamaz
+        Keywords = "satış belge oluştur",
+    });
+    _palet.Commands.Add(new OndaCommand("Koyu temaya geç", () => OndaTheme.Apply(OndaThemeMode.Dark), "Eylemler"));
+
+    // yazdıkça kayıt ara
+    _palet.Provider = metin => Musteriler
+        .Where(m => OndaText.MatchesAll(OndaText.Words(metin), new[] { m.Unvan, m.Kod, m.Sehir }))
+        .Take(8)
+        .Select(m => new OndaCommand(m.Unvan, () => KartAc(m), "Kayıtlar", "") { Hint = $"{m.Kod} · {m.Sehir}" });
+
+    _palet.Attach(this);                           // Ctrl+K; form tutamacı oluştuktan sonra çağırın
+}
+
+// Düğmeyle açmak için: _palet.Show(this);
+```
+
+### Önemli özellikler
+`OndaCommandPalette`:
+
+| Üye | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Commands` | `List<OndaCommand>` | boş | Sabit komutlar. |
+| `Provider` | `Func<string, IEnumerable<OndaCommand>>?` | `null` | Yazılan metne göre ek komut (kayıt) üretir. Hata verirse arama bozulmaz. |
+| `MaxResults` | `int` | `50` | En fazla gösterilen sonuç. |
+| `Recent` | `IReadOnlyList<OndaCommand>` | boş | Son kullanılanlar (en yenisi başta, en çok 5); boş aramada üstte görünür. |
+| `IsOpen` | `bool` | — | Palet açık mı. |
+| `Placeholder`, `EmptyText`, `RecentGroupText`, `FooterText` | `string` | `OndaStrings` | Görünen metinler. |
+| `Attach(Form form, Keys hotkey = Ctrl+K)` | `void` | — | Kısayolu forma bağlar. |
+| `Detach()` | `void` | — | Kısayol bağlantısını kaldırır. |
+| `Show(IWin32Window owner)` | `void` | — | Paleti elle açar. |
+| `Close()` | `void` | — | Paleti kapatır. |
+| `Search(commands, text, recent, maxResults, recentGroupText)` | statik | — | Süzme/sıralama mantığı (kendi arayüzünüzde kullanabilirsiniz). |
+
+`OndaCommand`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Text` | `string` | `""` | Satırda görünen ad. |
+| `Group` | `string` | `""` | Grup başlığı ("Sayfalar", "Eylemler", "Kayıtlar"…). Grup sırası komutların ilk görünüş sırasıdır. |
+| `Icon` | `string` | `""` | İkon glifi. |
+| `Hint` | `string` | `""` | Sağda soluk açıklama. |
+| `Shortcut` | `Keys` | `None` | Sağda gösterilen kısayol (yalnız görüntü). |
+| `Keywords` | `string` | `""` | Aramada eşleşen ek sözcükler (boşlukla ayrılmış). |
+| `Execute` | `Action?` | `null` | Seçilince çalışan iş. |
+| `Tag` | `object?` | `null` | Serbest veri. |
+
+Kurucu: `new OndaCommand(text, execute, group, icon)`.
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `Executed` | Bir komut seçilip çalıştırılınca (`e.Command`); `Execute` bundan sonra çağrılır. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Ctrl+K` | Paleti açar (`Attach` ile bağlandıysa, form etkinken). |
+| `↑` / `↓` | Sonuçlarda gezinir. |
+| `PageUp` / `PageDown` | 6 satır atlar. |
+| `Enter` | Seçili komutu çalıştırır. |
+| `Esc` | Paleti kapatır. |
+
+### İpuçları
+- Aramada yazdığınız bütün sözcükler `Text`, `Group` ya da `Keywords` içinde geçmelidir; `Text` başında eşleşenler grubunun başına çıkar. Eş anlamlıları `Keywords`'e yazarak bulunurluğu artırın.
+- `Attach`'ı form tutamacı oluştuktan sonra (örneğin `OnShown` ya da sayfa ilk gösterilirken) çağırın.
+- `Shortcut` yalnız gösterir; gerçek tuşu kendiniz bağlamalısınız (ör. `OndaButton.Shortcut` ya da `ProcessCmdKey`).
+- `Provider` her tuşta çalışır; büyük veri kaynaklarında sonuçları sınırlayın (`Take`) ve ağır sorguları önbellekleyin.
+
+---
+
+## OndaContextMenu
+Web uygulamalarındaki gibi sağ tık / düğme menüsü: ikon, kısayol metni, başlık, onay işareti, alt menü, tehlikeli öğe, açılış animasyonu ve tam klavye kullanımı. Menü bir kontrol değildir; kod ile oluşturulup bir kontrole bağlanır ya da elle gösterilir.
+
+![Bağlam menüsü ve ipuçları](images/menus-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+// Sağ tık (ve Menü tuşu / Shift+F10) ile her seferinde yeni menü üretilir
+OndaContextMenu.Attach(dosyaKarti, () =>
+{
+    var m = new OndaContextMenu();
+    m.AddHeader("Dosya");
+    m.Add("Aç", "", () => Ac(), "Enter");
+    m.AddKeyed("Yeniden adlandır", "", () => Adlandir(), Keys.F2);
+    m.AddKeyed("Kopyala", "", () => Kopyala(), Keys.Control | Keys.C);
+
+    var tasi = m.AddSubMenu("Taşı", "");
+    tasi.SubItems.Add(new OndaContextMenuItem("Arşiv", "", () => Tasi("Arşiv")));
+    tasi.SubItems.Add(new OndaContextMenuItem("Muhasebe", "", () => Tasi("Muhasebe")));
+
+    m.AddSeparator();
+    var fav = m.Add("Sık kullanılanlara ekle", "", () => FavoriDegistir());
+    fav.Checked = favorideMi;
+    m.Add("Sürüm geçmişi", "", null).Enabled = false;
+    m.AddSeparator();
+    m.AddKeyed("Sil", "", () => Sil(), Keys.Delete).Danger = true;
+    return m;
+});
+
+// Elle göstermek için:
+// menu.Show(kontrol, new Point(20, 20));      // kontrolün istemci koordinatı
+// menu.ShowBelow(kontrol, dugme.Bounds);      // bir düğmenin altına
+```
+
+### Önemli özellikler
+`OndaContextMenu`:
+
+| Üye | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Items` | `Collection<OndaContextMenuItem>` | boş | Menü öğeleri. |
+| `Animated` | `bool` | `true` | Açılış animasyonu (belirme + 4 px kayma). |
+| `IsOpen` | `bool` | — | Menü açık mı. |
+| `Add(text, icon, onClick, shortcut)` | `OndaContextMenuItem` | — | Öğe ekler; `shortcut` yalnız metindir. |
+| `AddKeyed(text, icon, onClick, Keys)` | `OndaContextMenuItem` | — | Kısayol metnini `Keys` değerinden üretir. |
+| `AddSubMenu(text, icon)` | `OndaContextMenuItem` | — | Alt menülü öğe; alt öğeleri `SubItems`'a ekleyin. |
+| `AddSeparator()` / `AddHeader(text)` | `OndaContextMenuItem` | — | Ayırıcı çizgi / soluk küçük başlık. |
+| `Show(Control owner, Point clientPoint)` | `void` | — | Kontrolün istemci koordinatındaki noktada açar. |
+| `Show(Point screenPoint)` | `void` | — | Ekran koordinatında açar. |
+| `ShowBelow(Control owner, Rectangle anchor)` | `void` | — | Kontrol içindeki bir dikdörtgenin altında açar. |
+| `Close()` | `void` | — | Menüyü ve alt menüleri kapatır. |
+| `Attach(Control, Func<OndaContextMenu>)` | statik | — | Sağ tık ve Menü tuşu / `Shift+F10` ile açılışı bağlar. |
+| `Detach(Control)` | statik | — | Bağlantıyı kaldırır. |
+
+`OndaContextMenuItem`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Text` | `string` | `""` | Öğe metni. |
+| `Icon` | `string` | `""` | İkon glifi. |
+| `Shortcut` | `string` | `""` | Sağda gösterilen kısayol metni (örn. "Ctrl+C"). |
+| `Enabled` | `bool` | `true` | Devre dışı öğe seçilemez. |
+| `Checked` | `bool` | `false` | Solda onay işareti. |
+| `CheckOnClick` | `bool` | `false` | Tıklanınca `Checked` değerini tersler. |
+| `Danger` | `bool` | `false` | Tehlikeli işlem; hata renginde çizilir. |
+| `SubItems` | `Collection<OndaContextMenuItem>` | boş | Doluysa alt menü açar. |
+| `Tag` | `object?` | `null` | Serbest veri. |
+| `OndaContextMenuItem.Separator()` / `Header(text)` | statik | — | Ayırıcı / başlık öğesi üretir. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `OndaContextMenu.Opened` / `Closed` | Menü açılınca / kapanınca. |
+| `OndaContextMenu.ItemClicked` | Bir öğe çalıştırılınca (menü kapandıktan sonra). |
+| `OndaContextMenuItem.Click` | O öğe çalıştırılınca. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `↑` / `↓` | Öğeler arasında gezinir. |
+| `Home` / `End` | İlk / son öğe. |
+| `→` | Alt menüyü açar. |
+| `←` | Alt menüden bir üst düzeye döner. |
+| `Enter` / `Boşluk` | Öğeyi çalıştırır (alt menülüyse açar). |
+| `Esc` | Alt menüyü, sonra menüyü kapatır. |
+| Harf / rakam | O harfle başlayan öğeye atlar. |
+| `Tab` | Menüyü kapatır. |
+| `Menü` tuşu / `Shift+F10` | `Attach` ile bağlı kontrolde menüyü kontrolün ortasında açar. |
+
+### İpuçları
+- `Attach`'a menü nesnesi değil üretici işlev (`Func<OndaContextMenu>`) verirsiniz; bu sayede seçili kayda göre her seferinde güncel durumu (örneğin `Checked`) yansıtabilirsiniz.
+- Menü dışına tıklayınca, sahip pencere hareket edince, yeniden boyutlanınca ya da etkinliğini kaybedince kapanır.
+- Yalnız ayırıcı ve başlıktan oluşan (seçilebilir öğesi olmayan) menü açılmaz.
+- Araç çubuğundaki açılır düğmeler ve "…" taşma menüsü de bu bileşeni kullanır; aynı görünüm ve klavye kullanımı geçerlidir.
+
+---
+
+## OndaTooltip
+Modern ipucu: koyu yuvarlak balon, küçük ok, yaklaşık 500 ms bekleme sonrası belirme; isteğe bağlı başlık, açıklama ve kısayol rozeti. Aynı anda tek ipucu görünür; standart `ToolTip` kullanılmaz. Statik bir sınıftır.
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+// Kontrole bağlı ipucu: başlık + açıklama + kısayol
+OndaTooltip.Set(kaydetDugmesi, "Değişiklikleri kaydeder.", "Kaydet", "Ctrl+S");
+OndaTooltip.Set(silDugmesi, "Seçili dosyayı çöp kutusuna taşır.", "Sil", "Del");
+OndaTooltip.Set(paylasDugmesi, "Bağlantıyı e-postayla gönderir.");        // yalnız metin
+
+// Kaldırmak için:
+OndaTooltip.Remove(paylasDugmesi);
+
+// Kendi çizdiğiniz bir kontrolde alan bazlı ipucu (MouseMove içinde):
+protected override void OnMouseMove(MouseEventArgs e)
+{
+    base.OnMouseMove(e);
+    var hucre = HucreAt(e.Location);
+    if (hucre != null) OndaTooltip.Show(this, hucre.Bounds, hucre.TamMetin);
+    else OndaTooltip.Hide();
+}
+```
+
+### Önemli özellikler
+| Üye | Açıklama |
+|---|---|
+| `Set(control, text, title = null, shortcut = null)` | Kontrolün üzerine gelinince ipucu gösterir. Boş metin ipucunu kaldırır; aynı kontrole tekrar çağırmak metni günceller. |
+| `Remove(control)` | `Set` ile verilen ipucunu kaldırır (kontrol `Dispose` edilince kendiliğinden kalkar). |
+| `Show(owner, area, text, title = null, delayMs = 500, shortcut = null, placement = Auto)` | Kontrol içindeki bir alan için ipucu ister; aynı alan için tekrar çağrı bekleme süresini sıfırlamaz. |
+| `Hide()` | İpucunu gizler ve bekleyen isteği iptal eder. |
+| `OndaTooltipPlacement` | `Auto` (altta, sığmazsa üstte) ya da `Right` (alanın sağında). |
+
+### İpuçları
+- İpucu fareyle kontrolün üzerine gelindikten ~500 ms sonra çıkar; yakın zamanda başka bir ipucu görünmüşse bekleme 100 ms'ye iner (peş peşe gezerken akıcı olur).
+- Balon en çok 280 px genişliktedir, uzun metin alt satıra sarılır. Kısa ve eylem odaklı yazın.
+- Form etkin değilken ya da fare alanın dışına çıktıysa ipucu gösterilmez; tıklamak ipucunu gizler.
+- `OndaTabs`, `OndaToolbar` (`Hint`), `OndaSideMenu` (daralmış hâl) gibi bileşenler ipucunu kendileri yönetir; ayrıca bir şey yapmanız gerekmez.
+
+---
+
+[← Kılavuz ana sayfası](README.md)
