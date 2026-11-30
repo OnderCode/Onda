@@ -1,1 +1,69 @@
 #nullable enable
+Onda.OndaTour
+Onda.OndaTour.AllowSkip.get -> bool
+Onda.OndaTour.AllowSkip.set -> void
+Onda.OndaTour.AllowTargetInteraction.get -> bool
+Onda.OndaTour.AllowTargetInteraction.set -> void
+Onda.OndaTour.Back() -> void
+Onda.OndaTour.BackText.get -> string?
+Onda.OndaTour.BackText.set -> void
+Onda.OndaTour.CloseOnOverlayClick.get -> bool
+Onda.OndaTour.CloseOnOverlayClick.set -> void
+Onda.OndaTour.CurrentIndex.get -> int
+Onda.OndaTour.DimOpacity.get -> float
+Onda.OndaTour.DimOpacity.set -> void
+Onda.OndaTour.FinishText.get -> string?
+Onda.OndaTour.FinishText.set -> void
+Onda.OndaTour.Finished -> System.EventHandler<Onda.OndaTourFinishedEventArgs!>?
+Onda.OndaTour.GoTo(int index) -> void
+Onda.OndaTour.IsRunning.get -> bool
+Onda.OndaTour.Next() -> void
+Onda.OndaTour.NextText.get -> string?
+Onda.OndaTour.NextText.set -> void
+Onda.OndaTour.OndaTour() -> void
+Onda.OndaTour.OndaTour(System.ComponentModel.IContainer! container) -> void
+Onda.OndaTour.ShowOnce(System.Windows.Forms.Form! owner, string! key) -> bool
+Onda.OndaTour.ShowProgress.get -> bool
+Onda.OndaTour.ShowProgress.set -> void
+Onda.OndaTour.SkipText.get -> string?
+Onda.OndaTour.SkipText.set -> void
+Onda.OndaTour.Start(System.Windows.Forms.Form! owner) -> void
+Onda.OndaTour.StepChanged -> System.EventHandler<Onda.OndaTourStepEventArgs!>?
+Onda.OndaTour.Steps.get -> System.Collections.Generic.List<Onda.OndaTourStep!>!
+Onda.OndaTour.Stop() -> void
+Onda.OndaTourFinishedEventArgs
+Onda.OndaTourFinishedEventArgs.Completed.get -> bool
+Onda.OndaTourFinishedEventArgs.LastIndex.get -> int
+Onda.OndaTourFinishedEventArgs.OwnerClosed.get -> bool
+Onda.OndaTourFinishedEventArgs.Skipped.get -> bool
+Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Auto = 0 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Bottom = 2 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Left = 3 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Right = 4 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Top = 1 -> Onda.OndaTourPlacement
+Onda.OndaTourStep
+Onda.OndaTourStep.BeforeShow.get -> System.Action?
+Onda.OndaTourStep.BeforeShow.set -> void
+Onda.OndaTourStep.Icon.get -> string!
+Onda.OndaTourStep.Icon.set -> void
+Onda.OndaTourStep.OndaTourStep() -> void
+Onda.OndaTourStep.OndaTourStep(System.Windows.Forms.Control? target, string! title, string! text = "", Onda.OndaTourPlacement placement = Onda.OndaTourPlacement.Auto) -> void
+Onda.OndaTourStep.Padding.get -> int
+Onda.OndaTourStep.Padding.set -> void
+Onda.OndaTourStep.Placement.get -> Onda.OndaTourPlacement
+Onda.OndaTourStep.Placement.set -> void
+Onda.OndaTourStep.Tag.get -> object?
+Onda.OndaTourStep.Tag.set -> void
+Onda.OndaTourStep.Target.get -> System.Windows.Forms.Control?
+Onda.OndaTourStep.Target.set -> void
+Onda.OndaTourStep.Text.get -> string!
+Onda.OndaTourStep.Text.set -> void
+Onda.OndaTourStep.Title.get -> string!
+Onda.OndaTourStep.Title.set -> void
+Onda.OndaTourStepEventArgs
+Onda.OndaTourStepEventArgs.Index.get -> int
+Onda.OndaTourStepEventArgs.PreviousIndex.get -> int
+Onda.OndaTourStepEventArgs.Step.get -> Onda.OndaTourStep!
+static Onda.OndaTour.Reset(string! key) -> void
+static Onda.OndaTour.WasShown(string! key) -> bool

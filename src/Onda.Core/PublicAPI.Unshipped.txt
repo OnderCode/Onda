@@ -1,1 +1,13 @@
 #nullable enable
+Onda.OndaStrings.TourBack.get -> string!
+Onda.OndaStrings.TourBack.set -> void
+Onda.OndaStrings.TourNext.get -> string!
+Onda.OndaStrings.TourNext.set -> void
+Onda.OndaStrings.TourFinish.get -> string!
+Onda.OndaStrings.TourFinish.set -> void
+Onda.OndaStrings.TourSkip.get -> string!
+Onda.OndaStrings.TourSkip.set -> void
+Onda.OndaStrings.TourStepFormat.get -> string!
+Onda.OndaStrings.TourStepFormat.set -> void
+Onda.OndaStrings.TourName.get -> string!
+Onda.OndaStrings.TourName.set -> void
