@@ -35,6 +35,13 @@ dotnet add package Onda.WinForms   # WinForms (.NET Framework 4.8 / .NET 8 / .NE
 dotnet add package Onda.Web        # Blazor
 ```
 
+Or start a new app from the project template (side menu, dashboard, customer list with edit form, theme settings):
+
+```powershell
+dotnet new install Onda.Templates
+dotnet new onda-app -n MyApp            # --Framework net8.0-windows | net48, --Company "My Company"
+```
+
 ## Quick start
 
 ```csharp
@@ -177,6 +184,13 @@ Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 
 
 ```powershell
 dotnet add package Onda.WinForms
+```
+
+Ya da hazır şablonla yeni bir uygulama başlatın (yan menü, ana sayfa, müşteri listesi ve kayıt formu, tema ayarları):
+
+```powershell
+dotnet new install Onda.Templates
+dotnet new onda-app -n StokTakip
 ```
 
 Onda açık çekirdeklidir: yukarıdaki her şey MIT lisanslıdır. **Onda Pro**; grid'de gruplama ve grup toplamları, Excel'e aktarma, grafikler, KPI kartları, randevu takvimi, iş panosu (kanban), pivot tablo, sürüklenebilir yönetici panosu ve Gantt proje çizelgesi ekler. Bireyler, açık kaynak projeler ve küçük şirketler için ücretsizdir.

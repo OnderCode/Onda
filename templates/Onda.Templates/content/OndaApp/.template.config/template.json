@@ -1,0 +1,61 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "OnderCode",
+  "classifications": [ "Desktop", "WinForms", "Onda" ],
+  "identity": "Onda.Templates.App",
+  "groupIdentity": "Onda.App",
+  "name": "Onda WinForms uygulaması",
+  "description": "Yan menülü, temalı, hazır müşteri listesi ve kayıt formu olan modern WinForms uygulaması (Onda bileşenleriyle).",
+  "shortName": "onda-app",
+  "sourceName": "OndaApp",
+  "preferNameDirectory": true,
+  "defaultName": "OndaUygulama",
+  "tags": {
+    "language": "C#",
+    "type": "project"
+  },
+  "symbols": {
+    "Framework": {
+      "type": "parameter",
+      "description": "Hedef çatı.",
+      "datatype": "choice",
+      "choices": [
+        { "choice": "net10.0-windows", "description": ".NET 10" },
+        { "choice": "net8.0-windows", "description": ".NET 8 (LTS)" },
+        { "choice": "net48", "description": ".NET Framework 4.8" }
+      ],
+      "defaultValue": "net10.0-windows",
+      "replaces": "net10.0-windows"
+    },
+    "OndaVersion": {
+      "type": "parameter",
+      "description": "Kullanılacak Onda.WinForms paket sürümü.",
+      "datatype": "string",
+      "defaultValue": "1.4.0",
+      "replaces": "ONDA_VERSION"
+    },
+    "Company": {
+      "type": "parameter",
+      "description": "Yan menüde uygulama adının altında görünen şirket adı.",
+      "datatype": "string",
+      "defaultValue": "Şirketim",
+      "replaces": "COMPANY_NAME"
+    },
+    "skipRestore": {
+      "type": "parameter",
+      "datatype": "bool",
+      "description": "Proje oluşturulduktan sonra paketleri geri yükleme.",
+      "defaultValue": "false"
+    }
+  },
+  "primaryOutputs": [ { "path": "OndaApp.csproj" } ],
+  "postActions": [
+    {
+      "condition": "(!skipRestore)",
+      "description": "NuGet paketlerini geri yükler.",
+      "manualInstructions": [ { "text": "dotnet restore komutunu çalıştırın." } ],
+      "actionId": "210D431B-A78B-4D2F-B762-4ED3E3EA9025",
+      "continueOnError": true
+    }
+  ]
+}

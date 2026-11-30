@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- dotnet new şablon paketi: dotnet new install Onda.Templates -->
+  <PropertyGroup>
+    <PackageType>Template</PackageType>
+    <PackageId>Onda.Templates</PackageId>
+    <Title>Onda project templates</Title>
+    <Description>dotnet new templates for Onda: a modern WinForms application with a side menu, themes, a customer list and an edit form (dotnet new onda-app).</Description>
+    <PackageTags>dotnet-new;templates;winforms;onda;ui;erp</PackageTags>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <IncludeContentInPack>true</IncludeContentInPack>
+    <IncludeBuildOutput>false</IncludeBuildOutput>
+    <ContentTargetFolders>content</ContentTargetFolders>
+    <NoDefaultExcludes>true</NoDefaultExcludes>
+    <NoWarn>$(NoWarn);NU5128;NU5110;NU5111</NoWarn>
+    <EnableDefaultItems>false</EnableDefaultItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Content Include="content\**\*" Exclude="content\**\bin\**;content\**\obj\**;content\**\.vs\**" />
+  </ItemGroup>
+
+</Project>

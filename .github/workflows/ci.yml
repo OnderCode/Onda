@@ -34,6 +34,24 @@ jobs:
           dotnet pack src/Onda.Core/Onda.Core.csproj -c Release --no-build -o artifacts
           dotnet pack src/Onda.WinForms/Onda.WinForms.csproj -c Release --no-build -o artifacts
           dotnet pack src/Onda.Web/Onda.Web.csproj -c Release --no-build -o artifacts
+          dotnet pack templates/Onda.Templates/Onda.Templates.csproj -c Release -o artifacts
+
+      # Şablondan proje üretip derler (yerel paketlerle): şablon bozulursa CI düşer
+      - name: Template smoke test
+        shell: pwsh
+        run: |
+          dotnet new install artifacts/Onda.Templates.*.nupkg
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Select-Object -First 1
+          New-Item -ItemType Directory -Force tpl | Out-Null
+          Set-Location tpl
+          dotnet new nugetconfig
+          dotnet nuget add source (Resolve-Path ../artifacts) --name local --configfile nuget.config
+          foreach ($fw in 'net10.0-windows','net8.0-windows','net48') {
+            $name = 'App_' + $fw.Replace('.', '_').Replace('-', '_')
+            dotnet new onda-app -n $name --Framework $fw --OndaVersion $version --skipRestore
+            dotnet build $name -c Release
+            if ($LASTEXITCODE -ne 0) { throw "Şablon $fw için derlenmedi." }
+          }
 
       - uses: actions/upload-artifact@v4
         with:

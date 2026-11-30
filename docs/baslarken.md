@@ -4,6 +4,7 @@ Bu sayfa Onda'yı bir WinForms projesine eklemeyi, ilk ekranı kurmayı ve temay
 
 - [Gereksinimler](#gereksinimler)
 - [Kurulum](#kurulum)
+- [Hazır şablonla başlamak](#hazır-şablonla-başlamak)
 - [İlk pencere](#ilk-pencere)
 - [Uygulama kabuğu: yan menü ve sayfalar](#uygulama-kabuğu-yan-menü-ve-sayfalar)
 - [Tema](#tema)
@@ -61,6 +62,37 @@ Yeni bir .NET 10 projesi için en sade `csproj`:
 ```
 
 `ApplicationHighDpiMode` yüksek çözünürlüklü ekranlarda keskin görüntü için önerilir; Onda her kontrolü monitörün ölçeğine göre çizer (ayrıntı: [Tema ve yerelleştirme](tema-ve-yerellestirme.md)).
+
+## Hazır şablonla başlamak
+
+En hızlı yol `dotnet new` şablonudur. Tek komutla çalışan, düzenlenmeye hazır bir uygulama oluşturur:
+
+```powershell
+dotnet new install Onda.Templates
+dotnet new onda-app -n StokTakip --Company "Önder Ticaret"
+cd StokTakip
+dotnet run
+```
+
+| Seçenek | Varsayılan | Açıklama |
+|---|---|---|
+| `--Framework` | `net10.0-windows` | `net8.0-windows` ya da `net48` (.NET Framework 4.8) |
+| `--Company` | `Şirketim` | Yan menüde uygulama adının altında görünür |
+| `--OndaVersion` | şablonun sürümü | Kullanılacak `Onda.WinForms` paket sürümü |
+
+Oluşan proje:
+
+| Dosya | İçerik |
+|---|---|
+| `MainForm.cs` | Yan menü ve sayfa geçişi; yeni sayfa için menüye bir öğe, `CreatePage` içine bir satır |
+| `Pages/Page.cs` | Başlık + alt başlık + içerik alanı olan sayfa iskeleti |
+| `Pages/HomePage.cs` | Özet kartları, son hareketler (`OndaTimeline`), hızlı işlemler |
+| `Pages/CustomersPage.cs` | `OndaListView` + `OndaEditForm<T>` ile arama, filtre, yeni/düzenle/sil |
+| `Pages/SettingsPage.cs` | Tema, vurgu rengi, köşe ve animasyon ayarı; seçimler saklanır |
+| `Data/SampleData.cs` | Bellekteki örnek veriler; kendi veritabanı erişiminizle değiştirin |
+| `AppSettings.cs` | Tercihleri `%LOCALAPPDATA%` altında saklar |
+
+Paket nuget.org'da henüz görünmüyorsa `Onda.Templates`, `Onda.WinForms` ve `Onda.Core` `.nupkg` dosyalarını [GitHub Releases](https://github.com/OnderCode/Onda/releases) sayfasından indirip `dotnet new install <yol>\Onda.Templates.x.y.z.nupkg` ile kurun ve klasörü yukarıdaki gibi yerel paket kaynağı olarak ekleyin.
 
 ## İlk pencere
 

@@ -4,6 +4,9 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+- **Project template:** `dotnet new install Onda.Templates`, then `dotnet new onda-app -n MyApp` creates a ready-to-run WinForms application with a side menu, a dashboard (summary cards, activity timeline, quick actions), a customer list with search, filters and an edit form, and theme settings that are remembered. Options: `--Framework net10.0-windows | net8.0-windows | net48`, `--Company`, `--OndaVersion`. CI builds the template for all three frameworks.
+
 ## [1.4.0] — 2026-11-29
 
 Building blocks for modern business screens, two new Onda Pro showcase components, and a complete user guide.
