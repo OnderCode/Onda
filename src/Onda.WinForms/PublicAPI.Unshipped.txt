@@ -309,3 +309,62 @@ Onda.OndaTourStepEventArgs.Step.get -> Onda.OndaTourStep!
 static Onda.OndaTour.Reset(string! key) -> void
 static Onda.OndaTour.WasShown(string! key) -> bool
 Onda.OndaSignaturePad.LoadStrokes(System.Collections.Generic.IEnumerable<Onda.OndaSignatureStroke!>! strokes, float width, float height) -> void
+Onda.OndaPrintColumn
+Onda.OndaPrintColumn.Align.get -> System.Windows.Forms.HorizontalAlignment?
+Onda.OndaPrintColumn.Align.set -> void
+Onda.OndaPrintColumn.Format.get -> string?
+Onda.OndaPrintColumn.Format.set -> void
+Onda.OndaPrintColumn.Header.get -> string!
+Onda.OndaPrintColumn.Header.set -> void
+Onda.OndaPrintColumn.OndaPrintColumn() -> void
+Onda.OndaPrintColumn.OndaPrintColumn(string! header, float width = 1, System.Windows.Forms.HorizontalAlignment? align = null, string? format = null) -> void
+Onda.OndaPrintColumn.Width.get -> float
+Onda.OndaPrintColumn.Width.set -> void
+Onda.OndaPrintDocument
+Onda.OndaPrintDocument.AddHeading(string! text) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddImage(System.Drawing.Image! image, float widthMm) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddKeyValues(params (string! Key, string! Value)[]! items) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddPageBreak() -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddParagraph(string! text) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddSignatureLines(params string![]! labels) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddSpacer(float mm) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddTable(Onda.OndaPrintTable! table) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.FooterText.get -> string!
+Onda.OndaPrintDocument.FooterText.set -> void
+Onda.OndaPrintDocument.HeaderText.get -> string!
+Onda.OndaPrintDocument.HeaderText.set -> void
+Onda.OndaPrintDocument.Landscape.get -> bool
+Onda.OndaPrintDocument.Landscape.set -> void
+Onda.OndaPrintDocument.Margins.get -> System.Windows.Forms.Padding
+Onda.OndaPrintDocument.Margins.set -> void
+Onda.OndaPrintDocument.OndaPrintDocument() -> void
+Onda.OndaPrintDocument.Preview(System.Windows.Forms.IWin32Window? owner = null) -> void
+Onda.OndaPrintDocument.PrintedAt.get -> System.DateTime?
+Onda.OndaPrintDocument.PrintedAt.set -> void
+Onda.OndaPrintDocument.ShowPageNumbers.get -> bool
+Onda.OndaPrintDocument.ShowPageNumbers.set -> void
+Onda.OndaPrintDocument.ShowPrintDate.get -> bool
+Onda.OndaPrintDocument.ShowPrintDate.set -> void
+Onda.OndaPrintDocument.Subtitle.get -> string!
+Onda.OndaPrintDocument.Subtitle.set -> void
+Onda.OndaPrintDocument.Title.get -> string!
+Onda.OndaPrintDocument.Title.set -> void
+Onda.OndaPrintPreview
+Onda.OndaPrintPreview.OndaPrintPreview(Onda.OndaPrintDocument! doc) -> void
+Onda.OndaPrintTable
+Onda.OndaPrintTable.AddColumn(string! header, float width = 1, System.Windows.Forms.HorizontalAlignment? align = null, string? format = null) -> Onda.OndaPrintTable!
+Onda.OndaPrintTable.AddRow(params object?[]! cells) -> Onda.OndaPrintTable!
+Onda.OndaPrintTable.Columns.get -> System.Collections.Generic.List<Onda.OndaPrintColumn!>!
+Onda.OndaPrintTable.OndaPrintTable() -> void
+Onda.OndaPrintTable.RepeatHeader.get -> bool
+Onda.OndaPrintTable.RepeatHeader.set -> void
+Onda.OndaPrintTable.Rows.get -> System.Collections.Generic.List<object?[]!>!
+Onda.OndaPrintTable.TotalsRow.get -> object?[]?
+Onda.OndaPrintTable.TotalsRow.set -> void
+Onda.OndaPrintTable.Zebra.get -> bool
+Onda.OndaPrintTable.Zebra.set -> void
+static Onda.OndaPrintDocument.FromGrid(Onda.OndaGrid! grid, string! title, bool? landscape = null) -> Onda.OndaPrintDocument!
+static Onda.OndaPrintDocument.FromListView(Onda.OndaListView! list, bool? landscape = null) -> Onda.OndaPrintDocument!
+static Onda.OndaPrintPreview.Show(System.Windows.Forms.IWin32Window? owner, Onda.OndaPrintDocument! doc) -> void
+Onda.OndaPrintDocument.CountPages() -> int
+Onda.OndaPrintDocument.RenderPage(int pageIndex, int widthPx) -> System.Drawing.Bitmap!
