@@ -34,4 +34,9 @@
     <ProjectReference Include="..\..\src\Onda.WinForms\Onda.WinForms.csproj" />
   </ItemGroup>
 
+  <!-- Görsel regresyon testlerinin kayıtlı görüntüleri -->
+  <ItemGroup>
+    <None Include="Visual\Snapshots\*.png" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

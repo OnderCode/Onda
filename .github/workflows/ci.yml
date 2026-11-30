@@ -29,6 +29,14 @@ jobs:
       - name: Test
         run: dotnet test tests/Onda.Tests/Onda.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
 
+      # Görsel regresyon testi düşerse çizilen ve fark görüntüleri indirilebilir olsun
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: snapshot-failures
+          path: tests/Onda.Tests/bin/Release/*/snapshot-failures/
+          if-no-files-found: ignore
+
       - name: Pack
         run: |
           dotnet pack src/Onda.Core/Onda.Core.csproj -c Release --no-build -o artifacts
