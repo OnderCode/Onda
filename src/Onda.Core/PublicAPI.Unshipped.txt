@@ -63,3 +63,60 @@ Onda.OndaStrings.HeatmapPreviousMonth.get -> string!
 Onda.OndaStrings.HeatmapPreviousMonth.set -> void
 Onda.OndaStrings.HeatmapNextMonth.get -> string!
 Onda.OndaStrings.HeatmapNextMonth.set -> void
+
+Onda.OndaAddress
+Onda.OndaAddress.AddressLine.get -> string!
+Onda.OndaAddress.AddressLine.set -> void
+Onda.OndaAddress.District.get -> string!
+Onda.OndaAddress.District.set -> void
+Onda.OndaAddress.IsEmpty.get -> bool
+Onda.OndaAddress.Neighborhood.get -> string!
+Onda.OndaAddress.Neighborhood.set -> void
+Onda.OndaAddress.OndaAddress() -> void
+Onda.OndaAddress.PostalCode.get -> string!
+Onda.OndaAddress.PostalCode.set -> void
+Onda.OndaAddress.Province.get -> string!
+Onda.OndaAddress.Province.set -> void
+Onda.OndaAddress.ProvinceCode.get -> int?
+override Onda.OndaAddress.ToString() -> string!
+Onda.OndaProvince
+Onda.OndaProvince.Code.get -> int
+Onda.OndaProvince.Name.get -> string!
+override Onda.OndaProvince.ToString() -> string!
+Onda.OndaTurkey
+static Onda.OndaTurkey.DistrictCount.get -> int
+static Onda.OndaTurkey.Districts(int provinceCode) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Onda.OndaTurkey.Districts(string! provinceName) -> System.Collections.Generic.IReadOnlyList<string!>!
+static Onda.OndaTurkey.FindDistrict(int provinceCode, string? text) -> string?
+static Onda.OndaTurkey.FindProvince(string? text) -> Onda.OndaProvince?
+static Onda.OndaTurkey.IsValidPostalCode(string? postalCode, int? provinceCode = null) -> bool
+static Onda.OndaTurkey.ProvinceFromPostalCode(string? postalCode) -> Onda.OndaProvince?
+static Onda.OndaTurkey.Provinces.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaProvince!>!
+Onda.OndaStrings.AddressProvince.get -> string!
+Onda.OndaStrings.AddressProvince.set -> void
+Onda.OndaStrings.AddressDistrict.get -> string!
+Onda.OndaStrings.AddressDistrict.set -> void
+Onda.OndaStrings.AddressNeighborhood.get -> string!
+Onda.OndaStrings.AddressNeighborhood.set -> void
+Onda.OndaStrings.AddressLine.get -> string!
+Onda.OndaStrings.AddressLine.set -> void
+Onda.OndaStrings.AddressPostalCode.get -> string!
+Onda.OndaStrings.AddressPostalCode.set -> void
+Onda.OndaStrings.AddressProvincePlaceholder.get -> string!
+Onda.OndaStrings.AddressProvincePlaceholder.set -> void
+Onda.OndaStrings.AddressDistrictPlaceholder.get -> string!
+Onda.OndaStrings.AddressDistrictPlaceholder.set -> void
+Onda.OndaStrings.AddressDistrictFirst.get -> string!
+Onda.OndaStrings.AddressDistrictFirst.set -> void
+Onda.OndaStrings.AddressNeighborhoodPlaceholder.get -> string!
+Onda.OndaStrings.AddressNeighborhoodPlaceholder.set -> void
+Onda.OndaStrings.AddressLinePlaceholder.get -> string!
+Onda.OndaStrings.AddressLinePlaceholder.set -> void
+Onda.OndaStrings.AddressPostalPlaceholder.get -> string!
+Onda.OndaStrings.AddressPostalPlaceholder.set -> void
+Onda.OndaStrings.AddressPostalInvalid.get -> string!
+Onda.OndaStrings.AddressPostalInvalid.set -> void
+Onda.OndaStrings.AddressPostalMismatchFormat.get -> string!
+Onda.OndaStrings.AddressPostalMismatchFormat.set -> void
+Onda.OndaStrings.AddressNeighborhoodSuffix.get -> string!
+Onda.OndaStrings.AddressNeighborhoodSuffix.set -> void

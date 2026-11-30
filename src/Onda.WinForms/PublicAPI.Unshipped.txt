@@ -145,3 +145,39 @@ override Onda.OndaCalendarHeatmap.OnMouseLeave(System.EventArgs! e) -> void
 override Onda.OndaCalendarHeatmap.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
 override Onda.OndaCalendarHeatmap.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
 override Onda.OndaCalendarHeatmap.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+
+Onda.OndaAddressLayout
+Onda.OndaAddressLayout.Compact = 1 -> Onda.OndaAddressLayout
+Onda.OndaAddressLayout.Inline = 2 -> Onda.OndaAddressLayout
+Onda.OndaAddressLayout.Stacked = 0 -> Onda.OndaAddressLayout
+Onda.OndaAddressPicker
+Onda.OndaAddressPicker.AddressChanged -> System.EventHandler?
+Onda.OndaAddressPicker.AddressLayout.get -> Onda.OndaAddressLayout
+Onda.OndaAddressPicker.AddressLayout.set -> void
+Onda.OndaAddressPicker.AddressLine.get -> string!
+Onda.OndaAddressPicker.AddressLine.set -> void
+Onda.OndaAddressPicker.District.get -> string!
+Onda.OndaAddressPicker.District.set -> void
+Onda.OndaAddressPicker.Neighborhood.get -> string!
+Onda.OndaAddressPicker.Neighborhood.set -> void
+Onda.OndaAddressPicker.NeighborhoodProvider.get -> System.Func<string!, string!, System.Collections.Generic.IEnumerable<string!>!>?
+Onda.OndaAddressPicker.NeighborhoodProvider.set -> void
+Onda.OndaAddressPicker.OndaAddressPicker() -> void
+Onda.OndaAddressPicker.PostalCode.get -> string!
+Onda.OndaAddressPicker.PostalCode.set -> void
+Onda.OndaAddressPicker.Province.get -> string!
+Onda.OndaAddressPicker.Province.set -> void
+Onda.OndaAddressPicker.ProvinceCode.get -> int?
+Onda.OndaAddressPicker.ReadOnly.get -> bool
+Onda.OndaAddressPicker.ReadOnly.set -> void
+Onda.OndaAddressPicker.Required.get -> bool
+Onda.OndaAddressPicker.Required.set -> void
+Onda.OndaAddressPicker.ShowNeighborhood.get -> bool
+Onda.OndaAddressPicker.ShowNeighborhood.set -> void
+Onda.OndaAddressPicker.ShowPostalCode.get -> bool
+Onda.OndaAddressPicker.ShowPostalCode.set -> void
+Onda.OndaAddressPicker.Value.get -> Onda.OndaAddress!
+Onda.OndaAddressPicker.Value.set -> void
+override Onda.OndaAddressPicker.OnDpiScaleChanged() -> void
+override Onda.OndaAddressPicker.OnResize(System.EventArgs! e) -> void
+override Onda.OndaAddressPicker.SetBoundsCore(int x, int y, int width, int height, System.Windows.Forms.BoundsSpecified specified) -> void
