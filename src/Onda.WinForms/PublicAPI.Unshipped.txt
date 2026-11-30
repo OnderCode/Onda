@@ -69,3 +69,79 @@ override Onda.OndaNotificationBell.OnHandleDestroyed(System.EventArgs! e) -> voi
 override Onda.OndaNotificationBell.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
 override Onda.OndaNotificationBell.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
 override Onda.OndaNotificationBell.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+Onda.OndaCalendarHeatmap
+Onda.OndaCalendarHeatmap.Accent.get -> System.Drawing.Color
+Onda.OndaCalendarHeatmap.Accent.set -> void
+Onda.OndaCalendarHeatmap.AllowRangeSelect.get -> bool
+Onda.OndaCalendarHeatmap.AllowRangeSelect.set -> void
+Onda.OndaCalendarHeatmap.AutoFit.get -> bool
+Onda.OndaCalendarHeatmap.AutoFit.set -> void
+Onda.OndaCalendarHeatmap.CellGap.get -> int
+Onda.OndaCalendarHeatmap.CellGap.set -> void
+Onda.OndaCalendarHeatmap.CellSize.get -> int
+Onda.OndaCalendarHeatmap.CellSize.set -> void
+Onda.OndaCalendarHeatmap.Clear() -> void
+Onda.OndaCalendarHeatmap.ClearSelection() -> void
+Onda.OndaCalendarHeatmap.ColorScale.get -> System.Drawing.Color[]!
+Onda.OndaCalendarHeatmap.ColorScale.set -> void
+Onda.OndaCalendarHeatmap.DayClick -> System.EventHandler<Onda.OndaHeatmapDayEventArgs!>?
+Onda.OndaCalendarHeatmap.EndDate.get -> System.DateTime
+Onda.OndaCalendarHeatmap.EndDate.set -> void
+Onda.OndaCalendarHeatmap.GetLevel(System.DateTime date) -> int
+Onda.OndaCalendarHeatmap.GetValue(System.DateTime date) -> double
+Onda.OndaCalendarHeatmap.Mode.get -> Onda.OndaHeatmapMode
+Onda.OndaCalendarHeatmap.Mode.set -> void
+Onda.OndaCalendarHeatmap.OndaCalendarHeatmap() -> void
+Onda.OndaCalendarHeatmap.RangeSelected -> System.EventHandler<Onda.OndaHeatmapRangeEventArgs!>?
+Onda.OndaCalendarHeatmap.Replay() -> void
+Onda.OndaCalendarHeatmap.SelectedDate.get -> System.DateTime?
+Onda.OndaCalendarHeatmap.SelectedDate.set -> void
+Onda.OndaCalendarHeatmap.SelectedDateChanged -> System.EventHandler?
+Onda.OndaCalendarHeatmap.SelectedFrom.get -> System.DateTime?
+Onda.OndaCalendarHeatmap.SelectedTo.get -> System.DateTime?
+Onda.OndaCalendarHeatmap.SetValues(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<System.DateTime, double>>! values) -> void
+Onda.OndaCalendarHeatmap.ShowFooter.get -> bool
+Onda.OndaCalendarHeatmap.ShowFooter.set -> void
+Onda.OndaCalendarHeatmap.StartDate.get -> System.DateTime
+Onda.OndaCalendarHeatmap.StartDate.set -> void
+Onda.OndaCalendarHeatmap.SummaryFormat.get -> string?
+Onda.OndaCalendarHeatmap.SummaryFormat.set -> void
+Onda.OndaCalendarHeatmap.Thresholds.get -> double[]?
+Onda.OndaCalendarHeatmap.Thresholds.set -> void
+Onda.OndaCalendarHeatmap.Today.get -> System.DateTime
+Onda.OndaCalendarHeatmap.Today.set -> void
+Onda.OndaCalendarHeatmap.TooltipFormat.get -> string?
+Onda.OndaCalendarHeatmap.TooltipFormat.set -> void
+Onda.OndaCalendarHeatmap.Total.get -> double
+Onda.OndaCalendarHeatmap.ValueFormatter.get -> System.Func<System.DateTime, double, string!>?
+Onda.OndaCalendarHeatmap.ValueFormatter.set -> void
+Onda.OndaCalendarHeatmap.ValueUnit.get -> string?
+Onda.OndaCalendarHeatmap.ValueUnit.set -> void
+Onda.OndaCalendarHeatmap.Values.get -> System.Collections.Generic.IDictionary<System.DateTime, double>!
+Onda.OndaCalendarHeatmap.ViewMonth.get -> System.DateTime
+Onda.OndaCalendarHeatmap.ViewMonth.set -> void
+Onda.OndaHeatmapDayEventArgs
+Onda.OndaHeatmapDayEventArgs.Date.get -> System.DateTime
+Onda.OndaHeatmapDayEventArgs.OndaHeatmapDayEventArgs(System.DateTime date, double value) -> void
+Onda.OndaHeatmapDayEventArgs.Value.get -> double
+Onda.OndaHeatmapMode
+Onda.OndaHeatmapMode.Month = 1 -> Onda.OndaHeatmapMode
+Onda.OndaHeatmapMode.Year = 0 -> Onda.OndaHeatmapMode
+Onda.OndaHeatmapRangeEventArgs
+Onda.OndaHeatmapRangeEventArgs.From.get -> System.DateTime
+Onda.OndaHeatmapRangeEventArgs.OndaHeatmapRangeEventArgs(System.DateTime from, System.DateTime to, double total) -> void
+Onda.OndaHeatmapRangeEventArgs.To.get -> System.DateTime
+Onda.OndaHeatmapRangeEventArgs.Total.get -> double
+override Onda.OndaCalendarHeatmap.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaCalendarHeatmap.Dispose(bool disposing) -> void
+override Onda.OndaCalendarHeatmap.GetPreferredSize(System.Drawing.Size proposedSize) -> System.Drawing.Size
+override Onda.OndaCalendarHeatmap.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaCalendarHeatmap.OnAnimate() -> bool
+override Onda.OndaCalendarHeatmap.OnDpiScaleChanged() -> void
+override Onda.OndaCalendarHeatmap.OnHandleCreated(System.EventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
