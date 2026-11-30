@@ -23,7 +23,7 @@ sealed class PrintPage : PageBase
         _grid.Columns.Add(new OndaGridColumn("Code", "Kod", 84));
         _grid.Columns.Add(new OndaGridColumn("Name", "Ünvan", 200));
         _grid.Columns.Add(new OndaGridColumn("City", "Şehir", 92));
-        _grid.Columns.Add(new OndaGridColumn("Balance", "Bakiye", 120, OndaColumnKind.Money) { ShowTotal = true });
+        _grid.Columns.Add(new OndaGridColumn("Balance", "Bakiye", 150, OndaColumnKind.Money) { ShowTotal = true });
         _grid.Columns.Add(new OndaGridColumn("Group", "Grup", 90));
         _grid.Columns.Add(new OndaGridColumn("RepName", "Temsilci", 120));
         _grid.Columns.Add(new OndaGridColumn("Status", "Durum", 80));
@@ -66,6 +66,9 @@ sealed class PrintPage : PageBase
     }
 
     // ---------------- Örnek fatura ----------------
+
+    /// <summary>Ekran turu (--tour) için örnek fatura belgesi.</summary>
+    internal static OndaPrintDocument DemoInvoice() => BuildInvoice();
 
     static OndaPrintDocument BuildInvoice()
     {

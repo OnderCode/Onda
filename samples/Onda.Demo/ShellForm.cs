@@ -50,6 +50,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Hareket ve geri bildirim", "\uE945", "motion"));
         _menu.Items.Add(new OndaMenuItem("Yapı taşları", "\uE77B", "prims"));
         _menu.Items.Add(new OndaMenuItem("Takvim ısı haritası", "\uE787", "heatmap") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Yazdırma ve önizleme", "\uE749", "print") { Badge = "Yeni" });
 #if ONDA_PRO
         _menu.Items.Add(OndaMenuItem.Header("Onda Pro"));
         _menu.Items.Add(new OndaMenuItem("Randevu takvimi", "\uE163", "sched"));
@@ -126,6 +127,7 @@ sealed class ShellForm : OndaForm
                 "tour" => new TourPage(),
                 "notify" => new NotificationsPage(),
                 "heatmap" => new HeatmapPage(),
+                "print" => new PrintPage(),
 #if ONDA_PRO
                 "sched" => new SchedulerPage(),
                 "kanban" => new KanbanPage(),

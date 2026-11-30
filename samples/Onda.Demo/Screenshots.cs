@@ -102,6 +102,19 @@ static class Screenshots
             tp.DemoTour.Stop();
             await Task.Delay(300);
         }
+        else if (key == "print")
+        {
+            // Önizleme modal açılır; modal döngü sürerken bu async akış devam eder
+            f.BeginInvoke(new Action(() => OndaPrintPreview.Show(f, PrintPage.DemoInvoice())));
+            await Task.Delay(1500);
+            var pv = Application.OpenForms.Cast<Form>().FirstOrDefault(x => x != f && x.Visible);
+            if (pv != null)
+            {
+                Snap(pv, dir, name + "-preview");
+                pv.Close();
+                await Task.Delay(400);
+            }
+        }
         else if (key == "notify" && f.Page<NotificationsPage>(key) is { } np)
         {
             np.DemoBell.ShowPanel();
