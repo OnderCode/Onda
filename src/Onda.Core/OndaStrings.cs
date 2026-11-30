@@ -10,7 +10,7 @@ namespace Onda;
 /// </code>
 /// WinForms ve Blazor bileşenleri aynı metinleri kullanır.
 /// </summary>
-public sealed class OndaStrings
+public sealed partial class OndaStrings
 {
     static OndaStrings _current = new OndaStrings();
 
@@ -25,7 +25,22 @@ public sealed class OndaStrings
     public static OndaStrings Turkish() => new OndaStrings();
 
     /// <summary>İngilizce metinlerin yeni bir kopyası.</summary>
-    public static OndaStrings English() => new OndaStrings
+    public static OndaStrings English()
+    {
+        var s = EnglishCore();
+        // 1.5 bileşenleri metinlerini kendi kısmi dosyalarında (OndaStrings.<Bileşen>.cs) çevirir
+        s.EnglishTour(); s.EnglishAddress(); s.EnglishNotifications(); s.EnglishSignature(); s.EnglishHeatmap(); s.EnglishPrint();
+        return s;
+    }
+
+    partial void EnglishTour();
+    partial void EnglishAddress();
+    partial void EnglishNotifications();
+    partial void EnglishSignature();
+    partial void EnglishHeatmap();
+    partial void EnglishPrint();
+
+    static OndaStrings EnglishCore() => new OndaStrings
     {
         Save = "Save", New = "New", Edit = "Edit", Delete = "Delete", Cancel = "Cancel", Close = "Close", Ok = "OK",
         Search = "Search", Refresh = "Refresh", Print = "Print", Export = "Export", Excel = "Excel", Filter = "Filter",
