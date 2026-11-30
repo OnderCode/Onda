@@ -153,5 +153,59 @@ public class SnapshotTests
             return t;
         }, new Size(460, 340));
     }
+
+    [Fact]
+    public void Heatmap()
+    {
+        if (!CanRun()) return;
+        Snapshot.Verify("heatmap", () =>
+        {
+            var today = new DateTime(2026, 11, 30);
+            var h = new OndaCalendarHeatmap { Today = today, ValueUnit = "sipariş" };
+            var values = new List<KeyValuePair<DateTime, double>>();
+            for (int i = 0; i < 371; i++)
+            {
+                var d = today.AddDays(-i);
+                bool weekend = d.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday;
+                double v = weekend ? (i % 3) : 8 + (i * 37 % 29) + (d.Month == 11 ? 12 : 0);
+                if (i % 23 == 5) v = 0;
+                values.Add(new KeyValuePair<DateTime, double>(d, v));
+            }
+            h.SetValues(values);
+            return h;
+        }, new Size(860, 200));
+    }
+
+    [Fact]
+    public void Signature()
+    {
+        if (!CanRun()) return;
+        Snapshot.Verify("signature", () =>
+        {
+            var pad = new OndaSignaturePad { Caption = "Mehmet Demir • 30.11.2026 15:00" };
+            var pts = new List<OndaInkPoint>();
+            for (int i = 0; i <= 120; i++)
+            {
+                double u = i / 120.0, a = u * Math.PI * 6;
+                pts.Add(new OndaInkPoint((float)(50 + u * 260 + Math.Sin(a) * 12), (float)(80 - Math.Sin(a * 0.5) * 28 + Math.Cos(a) * 8), (int)(u * 700 + Math.Sin(a) * 40)));
+            }
+            var line = new List<OndaInkPoint>();
+            for (int i = 0; i <= 30; i++) line.Add(new OndaInkPoint(60 + i * 9, 120 - (float)Math.Sin(i / 30.0 * Math.PI) * 6, 800 + i * 12));
+            pad.LoadStrokes(new[] { new OndaSignatureStroke(pts), new OndaSignatureStroke(line) }, 420, 170);
+            return pad;
+        }, new Size(420, 170));
+    }
+
+    [Fact]
+    public void Address_picker()
+    {
+        if (!CanRun()) return;
+        Snapshot.Verify("address", () =>
+        {
+            var p = new OndaAddressPicker { AddressLayout = OndaAddressLayout.Compact, Required = true };
+            p.Value = new OndaAddress { Province = "Ankara", District = "Çankaya", Neighborhood = "Kızılay", AddressLine = "Atatürk Bulvarı No: 12", PostalCode = "06420" };
+            return p;
+        }, new Size(520, 260));
+    }
 #endif
 }
