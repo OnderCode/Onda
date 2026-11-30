@@ -18,6 +18,9 @@ sealed class TourPage : PageBase
 
     readonly OndaTour _tour = new();
 
+    /// <summary>Ekran turu (--tour) için: turu başlatır.</summary>
+    internal OndaTour DemoTour => _tour;
+
     public TourPage() : base("Ürün turu",
         "Yeni kullanıcıya ekranı adım adım tanıtır: karartma, yuvarlak vurgu deliği ve oklu balon. Adımlar arasında delik ve balon kayar.")
     {

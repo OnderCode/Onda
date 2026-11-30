@@ -7,6 +7,9 @@ sealed class NotificationsPage : PageBase
 
     readonly OndaNotificationCenter _center = new() { MaxItems = 60 };
     readonly OndaNotificationBell _bell = new() { Name = "bell" };
+
+    /// <summary>Ekran turu (--tour) için zil.</summary>
+    internal OndaNotificationBell DemoBell => _bell;
     readonly OndaCard _bar = new() { Name = "topBar" };
     readonly OndaLabel _barTitle = new() { Text = "Satın alma portalı", Style = OndaLabelStyle.Title };
     readonly OndaLabel _barHint = new() { Text = "Siparişler  ·  Faturalar  ·  Depo", Style = OndaLabelStyle.Muted };

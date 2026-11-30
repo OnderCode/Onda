@@ -71,7 +71,10 @@ static class Screenshots
                         f.ShowPage(key);
                         await Task.Delay(900);
                         string theme = mode == OndaThemeMode.Dark ? "koyu" : "acik";
-                        Snap(f, dir, docsOnly ? $"{key}-{theme}" : $"{theme}-{sz.Width}-{key}");
+                        string name = docsOnly ? $"{key}-{theme}" : $"{theme}-{sz.Width}-{key}";
+                        if (key == "signature") { f.Page<SignaturePage>(key)?.DemoSign(); await Task.Delay(300); }
+                        Snap(f, dir, name);
+                        await Extra(f, key, dir, name);
                     }
                 }
             }
@@ -82,6 +85,41 @@ static class Screenshots
             File.WriteAllText(Path.Combine(dir, "hata.txt"), ex.ToString());
         }
         f.Close();
+    }
+
+    /// <summary>Üst katman/açılır pencere gösteren sayfalar: ekranın kendisinden ikinci bir görüntü (…-acik.png).</summary>
+    static async Task Extra(ShellForm f, string key, string dir, string name)
+    {
+        f.Activate();   // önce öne getir: açılır panel sonradan odak kaybedip kapanmasın
+        await Task.Delay(200);
+        if (key == "tour" && f.Page<TourPage>(key) is { } tp)
+        {
+            tp.DemoTour.Start(f);
+            await Task.Delay(900);
+            tp.DemoTour.Next();
+            await Task.Delay(900);
+            SnapScreen(f, dir, name + "-run");
+            tp.DemoTour.Stop();
+            await Task.Delay(300);
+        }
+        else if (key == "notify" && f.Page<NotificationsPage>(key) is { } np)
+        {
+            np.DemoBell.ShowPanel();
+            await Task.Delay(700);
+            SnapScreen(f, dir, name + "-open");
+            np.DemoBell.HidePanel();
+            await Task.Delay(300);
+        }
+    }
+
+    /// <summary>Formun ekrandaki alanını (üstündeki katmanlarla birlikte) kaydeder.</summary>
+    static void SnapScreen(Form f, string dir, string name)
+    {
+        Application.DoEvents();
+        var b = f.Bounds;
+        using var bmp = new Bitmap(b.Width, b.Height);
+        using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(b.Location, Point.Empty, b.Size);
+        bmp.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
     }
 
     static void Snap(Control target, string dir, string name)

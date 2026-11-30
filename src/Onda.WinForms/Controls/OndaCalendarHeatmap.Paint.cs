@@ -168,12 +168,14 @@ public partial class OndaCalendarHeatmap
     void PaintYearMonthLabels(Graphics g, Geo geo, OndaStrings s, Font small, OndaPalette c)
     {
         int prevEnd = int.MinValue;
+        int gridRight = geo.GridX + geo.Cols * geo.Pitch - geo.Gap;
         foreach (var (col, m) in MonthLabels(geo.Start, geo.End))
         {
             int x = geo.GridX + col * geo.Pitch;
             string t = s.MonthNamesShort[m - 1];
             int w = Gfx.Measure(t, small).Width;
             if (x < prevEnd + Dpi(4)) continue;
+            if (x + w > gridRight) continue;   // son ayın etiketi ızgaranın sağına taşacaksa yazılmaz (yarım görünmesin)
             Gfx.Text(g, t, small, new Rectangle(x, geo.Pad, w + Dpi(6), geo.TextH + Dpi(2)), c.TextMuted, Gfx.Left & ~TextFormatFlags.EndEllipsis);
             prevEnd = x + w;
         }

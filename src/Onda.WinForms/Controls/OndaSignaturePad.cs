@@ -311,6 +311,25 @@ public class OndaSignaturePad : OndaControl, IOndaAccessible
         RaiseChanged();
     }
 
+    /// <summary>
+    /// Vuruşları dışarıdan yükler (ör. bir imza tabletinden ya da başka bir sistemden gelen noktalar).
+    /// Koordinatlar <paramref name="width"/> × <paramref name="height"/> mantıksal alana göredir; imza kontrol boyutuna orantılı sığdırılır.
+    /// </summary>
+    public void LoadStrokes(IEnumerable<OndaSignatureStroke> strokes, float width, float height)
+    {
+        if (strokes == null) throw new ArgumentNullException(nameof(strokes));
+        if (width <= 0f) throw new ArgumentOutOfRangeException(nameof(width));
+        if (height <= 0f) throw new ArgumentOutOfRangeException(nameof(height));
+        AbortStroke();
+        _strokes.Clear();
+        _strokes.AddRange(strokes.Where(s => s != null));
+        _refW = width; _refH = height;
+        _cleared = null;
+        if (_error.Length > 0 && _strokes.Count > 0) _error = "";
+        Dirty();
+        RaiseChanged();
+    }
+
     List<List<InkSample>> AllSamples()
     {
         var r = new List<List<InkSample>>(_strokes.Count);

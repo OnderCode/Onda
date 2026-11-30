@@ -35,16 +35,21 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Sayı ve saat girişi", "\uE823", "numtime"));
         _menu.Items.Add(new OndaMenuItem("Etiket girişi", "\uE8EC", "tagbox"));
         _menu.Items.Add(new OndaMenuItem("Açılır bölümler", "\uE8C4", "accordion"));
+        _menu.Items.Add(new OndaMenuItem("Adres girişi", "\uE81D", "address") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("İmza alanı", "\uE70F", "signature") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Gezinme ve düzen"));
         _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "\uE737", "tabs"));
         _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "\uE8B7", "tree"));
         _menu.Items.Add(new OndaMenuItem("Yan panel", "\uE8A0", "drawer"));
         _menu.Items.Add(new OndaMenuItem("Menü ve ipuçları", "\uE700", "menus"));
         _menu.Items.Add(new OndaMenuItem("Komut paleti", "\uE721", "palette") { Badge = "Ctrl+K" });
+        _menu.Items.Add(new OndaMenuItem("Ürün turu", "\uE897", "tour") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Bildirim merkezi", "\uEA8F", "notify") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Etkileşim"));
         _menu.Items.Add(new OndaMenuItem("Sürükle-bırak liste", "\uE8CB", "rowdrag"));
         _menu.Items.Add(new OndaMenuItem("Hareket ve geri bildirim", "\uE945", "motion"));
         _menu.Items.Add(new OndaMenuItem("Yapı taşları", "\uE77B", "prims"));
+        _menu.Items.Add(new OndaMenuItem("Takvim ısı haritası", "\uE787", "heatmap") { Badge = "Yeni" });
 #if ONDA_PRO
         _menu.Items.Add(OndaMenuItem.Header("Onda Pro"));
         _menu.Items.Add(new OndaMenuItem("Randevu takvimi", "\uE163", "sched"));
@@ -116,6 +121,11 @@ sealed class ShellForm : OndaForm
                 "tagbox" => new TagBoxPage(),
                 "drawer" => new DrawerPage(),
                 "accordion" => new AccordionPage(),
+                "address" => new AddressPage(),
+                "signature" => new SignaturePage(),
+                "tour" => new TourPage(),
+                "notify" => new NotificationsPage(),
+                "heatmap" => new HeatmapPage(),
 #if ONDA_PRO
                 "sched" => new SchedulerPage(),
                 "kanban" => new KanbanPage(),

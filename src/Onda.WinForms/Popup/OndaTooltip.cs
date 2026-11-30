@@ -192,7 +192,7 @@ public static class OndaTooltip
         bmp.SetResolution(dpi, dpi);
         using var g = Graphics.FromImage(bmp);
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using var fmt = StringFormat.GenericTypographic;
+        using var fmt = (StringFormat)StringFormat.GenericTypographic.Clone();   // paylaşılan GDI+ nesnesi: değiştirmeden önce kopyala
         int maxW = S(280);
         int y = S(7), w = 0;
         if (!string.IsNullOrEmpty(r.Title))
@@ -261,7 +261,7 @@ public static class OndaTooltip
         if (!light) using (var pen = new Pen(Color.FromArgb(40, 255, 255, 255))) g.DrawPath(pen, path);
 
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using var fmt = StringFormat.GenericTypographic;
+        using var fmt = (StringFormat)StringFormat.GenericTypographic.Clone();   // paylaşılan GDI+ nesnesi: değiştirmeden önce kopyala
         var org = origin;
         PointF P(Rectangle rc) => new(org.X + rc.X, org.Y + rc.Y);
         if (!string.IsNullOrEmpty(r.Title))

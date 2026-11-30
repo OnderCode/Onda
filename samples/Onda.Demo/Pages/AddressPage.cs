@@ -93,12 +93,13 @@ sealed class AddressPage : PageBase
         _bill.Width = billW - 36;
         _billCard.Height = innerTop + 42 + _bill.Height + 22;
 
-        int y = Math.Max(_shipCard.Bottom, _billCard.Bottom) + Gap;
-        if (!wide && _billCard.Bottom > y) y = _billCard.Bottom + Gap;
-        _previewCard.SetBounds(r.X, y, r.Width, 10);
-        _hint.MaximumSize = new Size(r.Width - 36, 0);
+        // Geniş ekranda önizleme sol sütunda sevk adresinin altında (sağdaki tek sütunlu fatura kartı uzun)
+        int y = wide ? _shipCard.Bottom + Gap : _billCard.Bottom + Gap;
+        int pw = wide ? shipW : r.Width;
+        _previewCard.SetBounds(r.X, y, pw, 10);
+        _hint.MaximumSize = new Size(pw - 36, 0);
         _hint.Location = new Point(18, innerTop);
-        _preview.MaximumSize = new Size(r.Width - 36, 0);
+        _preview.MaximumSize = new Size(pw - 36, 0);
         _preview.Location = new Point(18, _hint.Bottom + 10);
         _previewCard.Height = _preview.Bottom + 22;
 

@@ -16,6 +16,36 @@ sealed class SignaturePage : PageBase
     readonly OndaDatePicker _date = new() { Label = "Teslim tarihi", Value = DateTime.Today };
     readonly OndaLabel _padLabel = new() { Style = OndaLabelStyle.Caption, Text = "Teslim alanın imzası" };
     readonly OndaSignaturePad _pad = new() { Required = true, Height = 176 };
+
+    /// <summary>Ekran turu (--tour) için örnek imza çizer: el yazısı benzeri iki vuruş.</summary>
+    internal void DemoSign()
+    {
+        static OndaSignatureStroke Curve(Func<double, PointF> f, int n, int t0)
+        {
+            var pts = new List<OndaInkPoint>();
+            for (int i = 0; i <= n; i++)
+            {
+                double u = (double)i / n;
+                var p = f(u);
+                // hız değişsin diye zaman eşit aralıklı değil: ortada hızlı, uçlarda yavaş
+                int t = t0 + (int)(600 * (u - Math.Sin(2 * Math.PI * u) / (2 * Math.PI)));
+                pts.Add(new OndaInkPoint(p.X, p.Y, t));
+            }
+            return new OndaSignatureStroke(pts);
+        }
+        var first = Curve(u =>
+        {
+            double a = u * Math.PI * 7;
+            return new PointF((float)(60 + u * 230 + Math.Sin(a) * 14), (float)(95 - Math.Sin(a * 0.5 + 0.4) * 34 * (1 - u * 0.4) + Math.Cos(a) * 9));
+        }, 160, 0);
+        var second = Curve(u =>
+        {
+            double a = u * Math.PI * 2.2;
+            return new PointF((float)(300 + u * 120), (float)(72 + Math.Sin(a) * 22 + u * 20));
+        }, 60, 900);
+        var underline = Curve(u => new PointF((float)(70 + u * 330), (float)(128 - Math.Sin(u * Math.PI) * 8)), 40, 1500);
+        _pad.LoadStrokes(new[] { first, second, underline }, 470, 176);
+    }
     readonly OndaLabel _penLabel = new() { Style = OndaLabelStyle.Caption, Text = "Kalem kalınlığı" };
     readonly OndaLabel _colorLabel = new() { Style = OndaLabelStyle.Caption, Text = "Kalem rengi" };
     readonly OndaSegmented _penWidth = new() { Items = new[] { "İnce", "Orta", "Kalın" }, SelectedIndex = 1 };

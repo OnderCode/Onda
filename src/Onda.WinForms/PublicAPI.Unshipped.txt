@@ -308,3 +308,4 @@ Onda.OndaTourStepEventArgs.PreviousIndex.get -> int
 Onda.OndaTourStepEventArgs.Step.get -> Onda.OndaTourStep!
 static Onda.OndaTour.Reset(string! key) -> void
 static Onda.OndaTour.WasShown(string! key) -> bool
+Onda.OndaSignaturePad.LoadStrokes(System.Collections.Generic.IEnumerable<Onda.OndaSignatureStroke!>! strokes, float width, float height) -> void

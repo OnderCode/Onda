@@ -256,7 +256,7 @@ internal sealed class TourOverlay : Form, IMessageFilter
         bmp.SetResolution(_dpi, _dpi);
         using var g = Graphics.FromImage(bmp);
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
-        using var fmt = StringFormat.GenericTypographic;
+        using var fmt = (StringFormat)StringFormat.GenericTypographic.Clone();   // paylaşılan GDI+ nesnesi: değiştirmeden önce kopyala
 
         int Wid(string s, Font f) => (int)Math.Ceiling(g.MeasureString(s, f, PointF.Empty, fmt).Width) + 1;
         int Hei(string s, Font f, int w) => (int)Math.Ceiling(g.MeasureString(s, f, w, fmt).Height);
@@ -536,8 +536,8 @@ internal sealed class TourOverlay : Form, IMessageFilter
         var o = new Point((int)Math.Round(b.X), (int)Math.Round(b.Y));
         RectangleF R(Rectangle r) => new(o.X + r.X, o.Y + r.Y, r.Width, r.Height);
 
-        using var fmt = StringFormat.GenericTypographic;
-        using var center = StringFormat.GenericTypographic;
+        using var fmt = (StringFormat)StringFormat.GenericTypographic.Clone();   // paylaşılan GDI+ nesnesi: değiştirmeden önce kopyala
+        using var center = (StringFormat)StringFormat.GenericTypographic.Clone();   // paylaşılan GDI+ nesnesi: değiştirmeden önce kopyala
         center.Alignment = StringAlignment.Center;
         center.LineAlignment = StringAlignment.Center;
         center.FormatFlags |= StringFormatFlags.NoWrap;
