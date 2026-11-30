@@ -181,3 +181,62 @@ Onda.OndaAddressPicker.Value.set -> void
 override Onda.OndaAddressPicker.OnDpiScaleChanged() -> void
 override Onda.OndaAddressPicker.OnResize(System.EventArgs! e) -> void
 override Onda.OndaAddressPicker.SetBoundsCore(int x, int y, int width, int height, System.Windows.Forms.BoundsSpecified specified) -> void
+Onda.OndaInkPoint
+Onda.OndaInkPoint.OndaInkPoint() -> void
+Onda.OndaInkPoint.OndaInkPoint(float x, float y, int t) -> void
+Onda.OndaInkPoint.T.get -> int
+Onda.OndaInkPoint.X.get -> float
+Onda.OndaInkPoint.Y.get -> float
+Onda.OndaSignaturePad
+Onda.OndaSignaturePad.CanUndo.get -> bool
+Onda.OndaSignaturePad.Caption.get -> string!
+Onda.OndaSignaturePad.Caption.set -> void
+Onda.OndaSignaturePad.Clear() -> void
+Onda.OndaSignaturePad.ErrorText.get -> string!
+Onda.OndaSignaturePad.ExportPenColor.get -> System.Drawing.Color
+Onda.OndaSignaturePad.ExportPenColor.set -> void
+Onda.OndaSignaturePad.HasError.get -> bool
+Onda.OndaSignaturePad.Hint.get -> string!
+Onda.OndaSignaturePad.Hint.set -> void
+Onda.OndaSignaturePad.IsEmpty.get -> bool
+Onda.OndaSignaturePad.LoadData(string? data) -> void
+Onda.OndaSignaturePad.MaxPenWidth.get -> float
+Onda.OndaSignaturePad.MaxPenWidth.set -> void
+Onda.OndaSignaturePad.MinPenWidth.get -> float
+Onda.OndaSignaturePad.MinPenWidth.set -> void
+Onda.OndaSignaturePad.OndaSignaturePad() -> void
+Onda.OndaSignaturePad.PenColor.get -> System.Drawing.Color
+Onda.OndaSignaturePad.PenColor.set -> void
+Onda.OndaSignaturePad.ReadOnly.get -> bool
+Onda.OndaSignaturePad.ReadOnly.set -> void
+Onda.OndaSignaturePad.Required.get -> bool
+Onda.OndaSignaturePad.Required.set -> void
+Onda.OndaSignaturePad.SavePng(string! path, int width = 600, int height = 240) -> void
+Onda.OndaSignaturePad.SetError(string? message) -> void
+Onda.OndaSignaturePad.SignatureChanged -> System.EventHandler?
+Onda.OndaSignaturePad.StrokeCompleted -> System.EventHandler<Onda.OndaStrokeEventArgs!>?
+Onda.OndaSignaturePad.Strokes.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaSignatureStroke!>!
+Onda.OndaSignaturePad.ToData() -> string!
+Onda.OndaSignaturePad.ToImage(int width, int height, bool transparent = true, bool trim = true) -> System.Drawing.Bitmap!
+Onda.OndaSignaturePad.ToSvg() -> string!
+Onda.OndaSignaturePad.Undo() -> bool
+Onda.OndaSignaturePad.ValidateInput() -> bool
+Onda.OndaSignatureStroke
+Onda.OndaSignatureStroke.OndaSignatureStroke(System.Collections.Generic.IEnumerable<Onda.OndaInkPoint>! points) -> void
+Onda.OndaSignatureStroke.Points.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaInkPoint>!
+Onda.OndaStrokeEventArgs
+Onda.OndaStrokeEventArgs.OndaStrokeEventArgs(Onda.OndaSignatureStroke! stroke) -> void
+Onda.OndaStrokeEventArgs.Stroke.get -> Onda.OndaSignatureStroke!
+override Onda.OndaSignaturePad.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaSignaturePad.Dispose(bool disposing) -> void
+override Onda.OndaSignaturePad.IsInputKey(System.Windows.Forms.Keys k) -> bool
+override Onda.OndaSignaturePad.OnDpiScaleChanged() -> void
+override Onda.OndaSignaturePad.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnLostFocus(System.EventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseCaptureChanged(System.EventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnThemeChanged() -> void

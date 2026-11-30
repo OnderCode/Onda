@@ -120,3 +120,13 @@ Onda.OndaStrings.AddressPostalMismatchFormat.get -> string!
 Onda.OndaStrings.AddressPostalMismatchFormat.set -> void
 Onda.OndaStrings.AddressNeighborhoodSuffix.get -> string!
 Onda.OndaStrings.AddressNeighborhoodSuffix.set -> void
+Onda.OndaStrings.SignatureEmptyState.get -> string!
+Onda.OndaStrings.SignatureEmptyState.set -> void
+Onda.OndaStrings.SignatureHint.get -> string!
+Onda.OndaStrings.SignatureHint.set -> void
+Onda.OndaStrings.SignatureName.get -> string!
+Onda.OndaStrings.SignatureName.set -> void
+Onda.OndaStrings.SignatureRequired.get -> string!
+Onda.OndaStrings.SignatureRequired.set -> void
+Onda.OndaStrings.SignatureSignedState.get -> string!
+Onda.OndaStrings.SignatureSignedState.set -> void
