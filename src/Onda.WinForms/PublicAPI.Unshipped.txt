@@ -1,1 +1,71 @@
 #nullable enable
+Onda.OndaNotification
+Onda.OndaNotification.ActionText.get -> string!
+Onda.OndaNotification.ActionText.set -> void
+Onda.OndaNotification.Icon.get -> string!
+Onda.OndaNotification.Icon.set -> void
+Onda.OndaNotification.Id.get -> string!
+Onda.OndaNotification.Id.set -> void
+Onda.OndaNotification.IsRead.get -> bool
+Onda.OndaNotification.IsRead.set -> void
+Onda.OndaNotification.Kind.get -> Onda.OndaMessageKind
+Onda.OndaNotification.Kind.set -> void
+Onda.OndaNotification.OndaNotification() -> void
+Onda.OndaNotification.OndaNotification(string! title, string! text = "", Onda.OndaMessageKind kind = Onda.OndaMessageKind.Info, System.DateTime? time = null) -> void
+Onda.OndaNotification.Sender.get -> string!
+Onda.OndaNotification.Sender.set -> void
+Onda.OndaNotification.Tag.get -> object?
+Onda.OndaNotification.Tag.set -> void
+Onda.OndaNotification.Text.get -> string!
+Onda.OndaNotification.Text.set -> void
+Onda.OndaNotification.Time.get -> System.DateTime
+Onda.OndaNotification.Time.set -> void
+Onda.OndaNotification.Title.get -> string!
+Onda.OndaNotification.Title.set -> void
+Onda.OndaNotificationBell
+Onda.OndaNotificationBell.BadgeText.get -> string!
+Onda.OndaNotificationBell.Center.get -> Onda.OndaNotificationCenter?
+Onda.OndaNotificationBell.Center.set -> void
+Onda.OndaNotificationBell.CloseOnItemClick.get -> bool
+Onda.OndaNotificationBell.CloseOnItemClick.set -> void
+Onda.OndaNotificationBell.HidePanel() -> void
+Onda.OndaNotificationBell.IsOpen.get -> bool
+Onda.OndaNotificationBell.OndaNotificationBell() -> void
+Onda.OndaNotificationBell.PanelClosed -> System.EventHandler?
+Onda.OndaNotificationBell.PanelOpened -> System.EventHandler?
+Onda.OndaNotificationBell.PanelSize.get -> System.Drawing.Size
+Onda.OndaNotificationBell.PanelSize.set -> void
+Onda.OndaNotificationBell.ShowPanel() -> void
+Onda.OndaNotificationBell.TogglePanel() -> void
+Onda.OndaNotificationCenter
+Onda.OndaNotificationCenter.ActionClick -> System.EventHandler<Onda.OndaNotificationEventArgs!>?
+Onda.OndaNotificationCenter.Add(Onda.OndaNotification! notification) -> void
+Onda.OndaNotificationCenter.Added -> System.EventHandler<Onda.OndaNotificationEventArgs!>?
+Onda.OndaNotificationCenter.Changed -> System.EventHandler?
+Onda.OndaNotificationCenter.Clear() -> void
+Onda.OndaNotificationCenter.ItemClick -> System.EventHandler<Onda.OndaNotificationEventArgs!>?
+Onda.OndaNotificationCenter.Items.get -> Onda.OndaNotificationCollection!
+Onda.OndaNotificationCenter.MarkAllRead() -> void
+Onda.OndaNotificationCenter.MarkRead(Onda.OndaNotification! notification, bool read = true) -> void
+Onda.OndaNotificationCenter.MaxItems.get -> int
+Onda.OndaNotificationCenter.MaxItems.set -> void
+Onda.OndaNotificationCenter.Now.get -> System.DateTime
+Onda.OndaNotificationCenter.Now.set -> void
+Onda.OndaNotificationCenter.OndaNotificationCenter() -> void
+Onda.OndaNotificationCenter.Remove(Onda.OndaNotification! notification) -> bool
+Onda.OndaNotificationCenter.ShowToastOnAdd.get -> bool
+Onda.OndaNotificationCenter.ShowToastOnAdd.set -> void
+Onda.OndaNotificationCenter.UnreadCount.get -> int
+Onda.OndaNotificationCollection
+Onda.OndaNotificationEventArgs
+Onda.OndaNotificationEventArgs.Notification.get -> Onda.OndaNotification!
+Onda.OndaNotificationEventArgs.OndaNotificationEventArgs(Onda.OndaNotification! notification) -> void
+override Onda.OndaNotification.ToString() -> string!
+override Onda.OndaNotificationBell.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaNotificationBell.Dispose(bool disposing) -> void
+override Onda.OndaNotificationBell.IsInputKey(System.Windows.Forms.Keys k) -> bool
+override Onda.OndaNotificationBell.OnAnimate() -> bool
+override Onda.OndaNotificationBell.OnHandleDestroyed(System.EventArgs! e) -> void
+override Onda.OndaNotificationBell.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaNotificationBell.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaNotificationBell.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
