@@ -2,13 +2,13 @@
 
 <h1 align="center">Onda kullanım kılavuzu</h1>
 
-<p align="center">WinForms için modern, temalı, bağımlılıksız bileşen çatısı · sürüm 1.4</p>
+<p align="center">WinForms için modern, temalı, bağımlılıksız bileşen çatısı · sürüm 1.5</p>
 
 ![Onda](images/tiles-acik.png)
 
 Onda, iş yazılımı ekranlarını (cari, stok, fatura, servis, proje…) bugünün web uygulamaları kadar modern yapmanız için tasarlanmış bir bileşen çatısıdır. Standart WinForms kontrollerinin yerine geçer; tablo, giriş alanları, seçiciler, sekmeler, ağaç, yan panel, bildirimler ve tema motoru tek bir DLL içindedir.
 
-- **Açık çekirdek (MIT):** 45'ten fazla bileşen, ücretsiz, kaynağı açık.
+- **Açık çekirdek (MIT):** 50'den fazla bileşen, ücretsiz, kaynağı açık.
 - **Onda Pro:** takvim, kanban, pivot tablo, sürüklenebilir pano, Gantt ve grafikler.
 - **.NET Framework 4.8, .NET 8, .NET 10** — aynı API.
 - **Türkçe öncelikli:** TCKN, VKN, IBAN alanları, Türkçe duyarsız arama, Türkçe varsayılan metinler; İngilizce hazır.
@@ -20,12 +20,13 @@ Onda, iş yazılımı ekranlarını (cari, stok, fatura, servis, proje…) bugü
 | 1 | [Başlarken](baslarken.md) | Kurulum, ilk pencere, yan menülü uygulama kabuğu, tema, dil |
 | 2 | [Tablo (OndaGrid)](tablo.md) | Veri bağlama, kolon türleri, filtre ve arama, düzenleme, toplamlar, ana-detay, satır sürükleme |
 | 3 | [Liste ve form](liste-ve-form.md) | Hazır listele/düzenle ekranları (`OndaListView`, `OndaEditForm<T>`), form doğrulama |
-| 4 | [Giriş alanları](girisler.md) | Akıllı metin kutusu, lookup, tarih/saat/sayı, etiket girişi, seçim kontrolleri, dosya bırakma |
-| 5 | [Kabuk ve gezinme](kabuk-ve-gezinme.md) | Pencere, yan menü, kart, sekmeler, araç çubuğu, ağaç, sihirbaz, ayraç, açılır bölümler, yan panel, komut paleti, menü ve ipuçları |
-| 6 | [Geri bildirim](geri-bildirim.md) | Düğmeler, bildirimler, mesaj kutuları, iskelet, ilerleme, rozet, avatar, boş durum, zaman akışı, hareket |
+| 4 | [Giriş alanları](girisler.md) | Akıllı metin kutusu, lookup, tarih/saat/sayı, etiket girişi, seçim kontrolleri, dosya bırakma, adres girişi (`OndaAddressPicker`), imza alanı (`OndaSignaturePad`) |
+| 5 | [Kabuk ve gezinme](kabuk-ve-gezinme.md) | Pencere, yan menü, kart, sekmeler, araç çubuğu, ağaç, sihirbaz, ayraç, açılır bölümler, yan panel, komut paleti, menü ve ipuçları, ürün turu (`OndaTour`), bildirim merkezi (`OndaNotificationBell`) |
+| 6 | [Geri bildirim](geri-bildirim.md) | Düğmeler, bildirimler, mesaj kutuları, iskelet, ilerleme, rozet, avatar, boş durum, zaman akışı, takvim ısı haritası (`OndaCalendarHeatmap`), hareket |
 | 7 | [Tema ve yerelleştirme](tema-ve-yerellestirme.md) | Tema motoru, renk paleti, dil metinleri, yüksek DPI, erişilebilirlik, kendi kontrolünü yazma |
-| 8 | [Onda Pro](pro.md) | Randevu takvimi, kanban, pivot, yönetici panosu, Gantt, grafikler, gruplama ve Excel |
-| 9 | [Karşılaştırma](karsilastirma.md) | Onda, büyük ticari paketler ve görünüm kütüphaneleri: hangisi ne zaman? |
+| 8 | [Yazdırma ve önizleme](yazdirma.md) | Belge kurma (`OndaPrintDocument`, `OndaPrintTable`), tablodan yazdırma, baskı önizleme (`OndaPrintPreview`), PDF'e kaydetme |
+| 9 | [Onda Pro](pro.md) | Randevu takvimi, kanban, pivot, yönetici panosu, Gantt, grafikler, gruplama ve Excel |
+| 10 | [Karşılaştırma](karsilastirma.md) | Onda, büyük ticari paketler ve görünüm kütüphaneleri: hangisi ne zaman? |
 
 ## Bir bakışta
 

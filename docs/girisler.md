@@ -18,6 +18,8 @@ Onda'nın giriş bileşenleri aynı görünümü ve davranışı paylaşır: ba�
 - [OndaRating](#ondarating)
 - [OndaFileDrop](#ondafiledrop)
 - [OndaRules (Onda.Core)](#ondarules-ondacore)
+- [OndaAddressPicker, OndaAddress ve OndaTurkey](#ondaaddresspicker-ondaaddress-ve-ondaturkey)
+- [OndaSignaturePad](#ondasignaturepad)
 
 ![Giriş alanları ve seçimler](images/comp-acik.png)
 
@@ -959,6 +961,182 @@ if (!OndaRules.Email(model.Eposta))
 - `null` ya da boş metin her kontrolde `false` döner; boş alanı geçerli saymak istiyorsanız önce kendiniz denetleyin.
 - Doğrulama yalnızca biçim ve kontrol basamağını sınar; kişinin ya da şirketin gerçekten var olduğunu kanıtlamaz.
 - Hata metinlerini ayrıca `OndaStrings` içinde bulursunuz (`InvalidTckn`, `InvalidVkn`, `InvalidIban`, `InvalidPhone`, `InvalidEmail`); varsayılan dil Türkçedir, `OndaStrings.English()` ile İngilizceye geçer.
+
+---
+
+## OndaAddressPicker, OndaAddress ve OndaTurkey
+
+Türkiye adresi girişi: il (aramalı), ilçe (ile göre dolar), mahalle/semt, adres satırı ve posta kodu tek kontrolde. Seçili ilin ilçeleri otomatik gelir; posta kodu seçili ille uyuşmalıdır. `OndaAddress` adresi taşıyan veri sınıfı, `OndaTurkey` (Onda.Core) arayüzden bağımsız 81 il, 973 ilçe ve posta kodu kurallarıdır.
+
+![OndaAddressPicker](images/address-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var sevk = new OndaAddressPicker
+{
+    Required = true,                           // il ve ilçe boş bırakılamaz
+    AddressLayout = OndaAddressLayout.Compact, // il|ilçe, mahalle|posta kodu
+    Width = 480,
+};
+sevk.Value = new OndaAddress
+{
+    Province = "Ankara", District = "Çankaya", Neighborhood = "Kızılay",
+    AddressLine = "Atatürk Bulvarı No: 12", PostalCode = "06420",
+};
+
+// isteğe bağlı: mahalle önerileri
+sevk.NeighborhoodProvider = (il, ilce) => MahalleDeposu.Getir(il, ilce);
+
+sevk.AddressChanged += (_, _) => onizleme.Text = sevk.Value.ToString();
+
+kaydetButonu.Click += (_, _) =>
+{
+    if (!OndaValidate.All(this)) return;       // il, ilçe ve posta kodu denetlenir
+    cari.Adres = sevk.Value;
+};
+```
+
+### Önemli özellikler
+`OndaAddressPicker`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Value` | `OndaAddress` | boş adres | Bütün alanlar tek nesne olarak. Atanınca alanlar topluca güncellenir, `AddressChanged` bir kez tetiklenir. |
+| `Province` | `string` | `""` | İl adı. Listede olmayan değer il alanını boşaltır; il değişince ilçe temizlenir. |
+| `District` | `string` | `""` | İlçe adı. Seçili ilin ilçesi değilse yok sayılır. |
+| `Neighborhood` | `string` | `""` | Mahalle ya da semt (serbest metin). |
+| `AddressLine` | `string` | `""` | Cadde, sokak, bina ve daire no (en çok 200 karakter). |
+| `PostalCode` | `string` | `""` | 5 haneli posta kodu. |
+| `ProvinceCode` | `int?` | — | Seçili ilin plaka kodu; il yoksa `null` (salt okunur). |
+| `Required` | `bool` | `false` | İl ve ilçe zorunlu olur. |
+| `ReadOnly` | `bool` | `false` | Alanlar değiştirilemez. |
+| `ShowNeighborhood` | `bool` | `true` | Mahalle alanı görünsün mü. |
+| `ShowPostalCode` | `bool` | `true` | Posta kodu alanı görünsün mü. |
+| `AddressLayout` | `OndaAddressLayout` | `Stacked` | `Stacked`: tek sütun. `Compact`: il\|ilçe, mahalle\|posta kodu, altta adres satırı. `Inline`: il ve ilçe yan yana, diğerleri altta. Dar alanda iki sütunlu düzenler tek sütuna düşer. |
+| `NeighborhoodProvider` | `Func<string, string, IEnumerable<string>>?` | `null` | (il, ilçe) verilince mahalle önerilerini döndürür. Alana odaklanınca çağrılır; listede olmayan yazı da kabul edilir. |
+
+Kontrolün yüksekliğini düzen belirler; genişliği verin, yükseklik kendiliğinden ayarlanır.
+
+`OndaAddress` (sınıf):
+
+| Üye | Açıklama |
+|---|---|
+| `Province`, `District`, `Neighborhood`, `AddressLine`, `PostalCode` | `string`, varsayılan `""`. |
+| `IsEmpty` | Bütün alanlar boş mu. |
+| `ProvinceCode` | İl adından plaka kodu; bulunamazsa `null`. |
+| `ToString()` | Tek satır adres: `Atatürk Bulvarı No: 12, Kızılay Mah., Çankaya / Ankara 06420`. Boş parçalar atlanır; mahalle adı zaten "Mah." ya da "Mahallesi" ile bitiyorsa ek eklenmez. |
+
+`OndaTurkey` (statik, Onda.Core):
+
+| Üye | Açıklama |
+|---|---|
+| `Provinces` | 81 il (`OndaProvince`: `Code`, `Name`), plaka sırasıyla. |
+| `DistrictCount` | Toplam ilçe sayısı (973). |
+| `Districts(int provinceCode)` / `Districts(string provinceName)` | İlin ilçeleri, Türkçe alfabe sırasıyla; bulunamazsa boş liste. |
+| `FindProvince(string?)` | Adından il bulur. Harf ve büyük/küçük harf duyarsızdır (`istanbul`, `ISTANBUL`); `Afyon`, `Maraş`, `Antep`, `Urfa`, `İçel` gibi kısa adlar da tanınır. Bulunamazsa `null`. |
+| `FindDistrict(int provinceCode, string?)` | İlçeyi harf duyarsız bulur ve doğru yazımını döndürür; yoksa `null`. |
+| `IsValidPostalCode(string?, int? provinceCode = null)` | 5 hane ve ilk iki hane 01–81 mi; il verilirse ilkiyle uyuşmalı. |
+| `ProvinceFromPostalCode(string?)` | İlk iki haneden ili verir. |
+
+```csharp
+var il = OndaTurkey.FindProvince("izmir");           // İzmir, Code = 35
+var ilceler = OndaTurkey.Districts(il!.Code);
+bool tamam = OndaTurkey.IsValidPostalCode("35220", il.Code);
+```
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `AddressChanged` | Herhangi bir alan değişince. |
+
+### İpuçları
+- İl listesinde yazarak arayın (`izm`, `istanbul`). İl boşken 5 haneli posta kodu girilirse il kendiliğinden seçilir.
+- Posta kodu seçili ille uyuşmuyorsa hata gösterilir ("Bu posta kodu … iline ait değil"). İl değişince dolu posta kodu yeniden denetlenir.
+- İç alanlar Onda giriş alanları olduğundan `OndaValidate.All(...)` hepsini doğrular. `Required` yalnız il ve ilçeyi zorunlu yapar; adres satırı ve mahalle için kendi kuralınızı ekleyin.
+- Alan başlıkları ve hata metinleri `OndaStrings` içindedir (`AddressProvince`, `AddressDistrict`, `AddressPostalInvalid`, `AddressPostalMismatchFormat` vb.); `OndaStrings.English()` ile İngilizceye geçer.
+
+---
+
+## OndaSignaturePad
+
+Teslim fişi, servis formu ve sözleşme onayı için imza alanı. Fare ya da kalem hareketi yumuşatılır, çizgi hıza göre kalınlaşır (hızlı: ince, yavaş: kalın). İmza PNG, SVG ya da veritabanına yazılabilir kompakt metin olarak alınır.
+
+![OndaSignaturePad](images/signature-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var imza = new OndaSignaturePad
+{
+    Required = true,
+    Height = 176,
+    Caption = "Mehmet Demir • 01.12.2026",
+};
+imza.SignatureChanged += (_, _) => onayButonu.Enabled = !imza.IsEmpty;
+
+onayButonu.Click += (_, _) =>
+{
+    if (!OndaValidate.All(this)) return;       // boşsa "Lütfen imzalayın."
+
+    string kayit = imza.ToData();              // veritabanına yazın
+    imza.SavePng(@"C:\Teslimler\FTR-001-imza.png");   // saydam, kırpılmış PNG
+};
+
+// kayıtlı imzayı salt okunur göstermek için
+var gosterim = new OndaSignaturePad { ReadOnly = true };
+gosterim.LoadData(teslim.ImzaVerisi);   // daha önce ToData() ile kaydedilen metin
+```
+
+### Önemli özellikler
+| Özellik / metot | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Required` | `bool` | `false` | Boş bırakılamaz; `ValidateInput()` ve `OndaValidate.All` boşsa hata gösterir. |
+| `ReadOnly` | `bool` | `false` | Çizilemez, düğmeler gizlenir (kayıtlı imzayı göstermek için). `OndaValidate.All` salt okunur alanı atlar. |
+| `Caption` | `string` | `""` | Çizginin altındaki alt yazı. |
+| `Hint` | `string` | `""` | Boşken ortada görünen ipucu; boşsa `OndaStrings.SignatureHint` ("Buraya imzalayın"). |
+| `PenColor` | `Color` | boş | Kalem rengi; boşsa temanın metin rengi. |
+| `ExportPenColor` | `Color` | koyu lacivert | PNG ve SVG çıktısındaki renk, temadan bağımsız. |
+| `MinPenWidth` / `MaxPenWidth` | `float` | `1.1` / `3.4` | En ince ve en kalın kalem (mantıksal piksel). |
+| `IsEmpty`, `CanUndo` | `bool` | — | Hiç vuruş yok mu; geri alınacak bir şey var mı. |
+| `Strokes` | `IReadOnlyList<OndaSignatureStroke>` | — | Vuruşlar. Her vuruş `Points` (`OndaInkPoint`: `X`, `Y`, `T` ms) taşır; koordinatlar mantıksaldır. |
+| `HasError`, `ErrorText` | — | — | Gösterilen hata durumu. |
+| `Clear()` | metot | | İmzayı siler; hemen ardından `Undo()` geri getirir. |
+| `Undo()` | `bool` | | Son vuruşu ya da az önce yapılan temizlemeyi geri alır. |
+| `ValidateInput()` | `bool` | | Zorunluysa ve boşsa hata gösterir. |
+| `SetError(string?)` | metot | | Hatayı elle gösterir; boş metin kaldırır. |
+| `ToImage(width, height, transparent = true, trim = true)` | `Bitmap` | | İmzayı bitmap yapar. `trim` imzayı kırpıp kenar boşluğuyla ortalar. Bitmap'i çağıran yok eder. |
+| `SavePng(path, width = 600, height = 240)` | metot | | Saydam, kırpılmış PNG kaydeder. |
+| `ToSvg()` | `string` | | Hıza göre değişen kalınlığı koruyan SVG. |
+| `ToData()` / `LoadData(string?)` | `string` / metot | | Kompakt metin (`OSG1.` ile başlar; imza boşsa boş metin). Boş metin yüklemek imzayı siler; bozuk veride `FormatException`. |
+| `LoadStrokes(strokes, width, height)` | metot | | Vuruşları dışarıdan yükler (imza tableti gibi). Koordinatlar `width` × `height` mantıksal alanına göredir; imza kontrole orantılı sığdırılır. |
+
+Dış kaynaktan vuruş yüklemek:
+
+```csharp
+var noktalar = new[] { new OndaInkPoint(10, 40, 0), new OndaInkPoint(60, 20, 80), new OndaInkPoint(120, 50, 160) };
+imza.LoadStrokes(new[] { new OndaSignatureStroke(noktalar) }, 300, 120);
+```
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `SignatureChanged` | İmza değişince (vuruş bitti, geri alındı, temizlendi, veri yüklendi). |
+| `StrokeCompleted` | Bir vuruş bitince (`e.Stroke`). |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Ctrl+Z` | Geri alır. |
+| `Delete` / `Backspace` | İmzayı siler. |
+
+### İpuçları
+- Sağ üstteki "Geri al" ve "Temizle" düğmeleri imza varken çıkar; ilk imza boşken görünmez.
+- Veritabanına PNG yerine `ToData()` metnini yazarsanız imza her DPI ve boyutta orantılı yeniden çizilir; PNG ve SVG'yi yalnız belgeye yerleştirmek için üretin.
+- Çıktı rengi temadan bağımsızdır (`ExportPenColor`); koyu temada çizilen imza belgede koyu lacivert çıkar.
+- Zorunlu imza için `Required = true` verip kaydederken `OndaValidate.All(this)` çağırın; imza yoksa alan kırmızıya döner ve odak ona gider. Yeni vuruş hatayı temizler.
 
 ---
 

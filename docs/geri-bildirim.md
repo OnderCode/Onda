@@ -11,6 +11,7 @@ Kullanıcıya işlemin sonucunu, bekleme durumunu ve kayıtların durumunu göst
 - [OndaAvatar ve OndaAvatarGroup](#ondaavatar-ve-ondaavatargroup)
 - [OndaEmptyState](#ondaemptystate)
 - [OndaTimeline](#ondatimeline)
+- [OndaCalendarHeatmap](#ondacalendarheatmap)
 - [Hareket ve animasyonlar](#hareket-ve-animasyonlar)
 
 ---
@@ -584,6 +585,96 @@ Zamanın üzerine gelince tam tarih ipucunda görünür.
 - Kayıtların sırası `Time` değerinden gelir; ekleme sırasının önemi yoktur.
 - Kullanıcı aşağıda eski kayıtları okurken yeni kayıt gelirse görünüm kaymaz; yeni kayıt animasyonsuz eklenir ve okunan yer sabit kalır.
 - Ekran okuyucuda akış "liste", her kayıt "liste öğesi" olarak okunur (başlık, göreli zaman, kişi ve açıklama).
+
+---
+
+## OndaCalendarHeatmap
+
+Yıllık yoğunluk takvimi: günlük sipariş, satış, devam ya da giriş sayısı gibi değerleri 5 seviyeli renk ölçeğiyle gösterir (sütun hafta, satır gün). Üstte ay etiketleri, altta özet ve lejant bulunur; üzerine gelince ipucu çıkar, tıklayınca gün seçilir, sürükleyince tarih aralığı seçilir. `Mode` ile tek aylık büyük takvim görünümüne geçilir.
+
+![OndaCalendarHeatmap](images/heatmap-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var siparisler = new OndaCalendarHeatmap
+{
+    ValueUnit = "sipariş",
+    AllowRangeSelect = true,
+    Width = 780,
+};
+
+// günlük sipariş sayıları (aynı güne gelen değerler toplanır)
+siparisler.SetValues(SiparisDeposu.GunlukSayilar()
+    .Select(g => new KeyValuePair<DateTime, double>(g.Tarih, g.Adet)));
+
+siparisler.DayClick += (_, e) =>
+    bilgi.Text = $"{e.Date:d MMMM yyyy}: {e.Value:N0} sipariş";
+siparisler.RangeSelected += (_, e) =>
+    bilgi.Text = $"{e.From:d MMMM} – {e.To:d MMMM}: toplam {e.Total:N0} sipariş";
+
+// tek aylık takvim, yeşil ölçek
+var devam = new OndaCalendarHeatmap
+{
+    Mode = OndaHeatmapMode.Month,
+    ViewMonth = DateTime.Today,
+    AutoFit = false,
+    CellSize = 28,
+    ShowFooter = false,
+    Accent = OndaTheme.Colors.Success,
+    ValueUnit = "giriş",
+};
+```
+
+### Önemli özellikler
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Values` | `IDictionary<DateTime, double>` | boş | Günlük değerler (yalnız tarih kısmı esastır). Ekleyip çıkarmak görünümü günceller. |
+| `SetValues(...)` | metot | | Bütün değerleri değiştirir; aynı güne gelenleri toplar; hücreler soldan sağa dalgayla belirir. |
+| `Clear()`, `Replay()` | metot | | Değerleri siler; giriş dalgasını yeniden oynatır. |
+| `GetValue(date)`, `GetLevel(date)` | metot | | Günün değeri (veri yoksa 0) ve renk seviyesi (0 boş, 1–4 koyulaşan). |
+| `Total` | `double` | — | Görüntülenen aralıktaki toplam (negatifler sayılmaz). |
+| `Mode` | `OndaHeatmapMode` | `Year` | `Year`: yıllık görünüm. `Month`: tek ay, gün numaralı. |
+| `StartDate` / `EndDate` | `DateTime` | bitişten 53 hafta geri, Pazartesiye hizalı / bugün | Yıl görünümünün ilk ve son günü. |
+| `ViewMonth` | `DateTime` | bu ay | Ay görünümünde gösterilen ay. Ay görünümünde `‹ ›` düğmeleri değiştirir. |
+| `CellSize` | `int` | `12` | Hücre boyutu (6 – 40). `AutoFit` kapalıyken ve ay görünümünde alt sınır olarak kullanılır. |
+| `CellGap` | `int` | `3` | Hücre boşluğu (1 – 8). |
+| `AutoFit` | `bool` | `true` | Yıl görünümünde hücre boyutu genişliğe göre 8 – 18 px arasında ayarlanır. |
+| `ShowFooter` | `bool` | `true` | Alt özet ve lejant satırı. |
+| `Accent` | `Color` | tema vurgusu | Tek renkli ölçeğin rengi; açıktan koyuya 4 ton üretilir. |
+| `ColorScale` | `Color[]` | otomatik | 5 renk: [0] boş hücre, [1]–[4] açıktan koyuya. `null` atamak varsayılana döner; 5 renkten farklı uzunluk `ArgumentException` verir. |
+| `Thresholds` | `double[]?` | `null` | 1.–3. seviyenin üst sınırları (3 artan değer); üstü 4. seviye. `null` ise sıfır olmayan değerlerin dörtte bir dilimleri kullanılır. |
+| `ValueUnit` | `string?` | `null` | Birim ("sipariş", "TL"). `null` ise `OndaStrings.HeatmapUnit` ("kayıt"); boş metin birimi gizler. |
+| `SummaryFormat`, `TooltipFormat` | `string?` | `null` | Özet (`{0}` toplam, `{1}` birim, `{2}` dönem) ve ipucu (`{0}` değer, `{1}` birim, `{2}` tarih) kalıpları; `null` ise `OndaStrings`. |
+| `ValueFormatter` | `Func<DateTime, double, string>?` | `null` | İpucu metnini tamamen üretir; verilirse `TooltipFormat` yok sayılır. |
+| `AllowRangeSelect` | `bool` | `false` | Sürükleyerek (ya da `Shift` + oklar) tarih aralığı seçmeye izin verir. |
+| `SelectedDate` | `DateTime?` | `null` | Seçili gün. |
+| `SelectedFrom`, `SelectedTo` | `DateTime?` | `null` | Seçili aralığın ilk ve son günü. |
+| `ClearSelection()` | metot | | Gün ve aralık seçimini kaldırır. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `DayClick` | Bir güne tıklanınca ya da seçili günde `Enter`'a basılınca (`e.Date`, `e.Value`). |
+| `RangeSelected` | Aralık seçilince (`e.From`, `e.To`, `e.Total`); `AllowRangeSelect` gerekir. |
+| `SelectedDateChanged` | `SelectedDate` değişince. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `←` `→` `↑` `↓` | Güne göre gezinir (yıl görünümünde `←`/`→` hafta, `↑`/`↓` gün; ay görünümünde tersi). |
+| `Home` / `End` | Haftanın ilk / son gününe gider; `Ctrl` ile görünümün ilk / son gününe. |
+| `PageUp` / `PageDown` | Bir ay geri / ileri. |
+| `Shift` + gezinme | Aralık seçer (`AllowRangeSelect` açıkken). |
+| `Enter` | Seçili gün için `DayClick`. |
+| `Esc` | Seçimi kaldırır. |
+
+### İpuçları
+- Değerleri günlük toplam olarak hazırlayıp `SetValues` ile tek seferde verin; tek tek `Values[...]` atamak her seferinde yeniden çizer.
+- Seviye sınırları varsayılan olarak veriye göre belirlenir; iki farklı haritayı karşılaştıracaksanız aynı `Thresholds` değerlerini verin.
+- Koyu temada vurgu rengi temaya uyar. `Accent` için `OndaTheme.Colors` değerlerini kullanıyorsanız tema değişince yeniden atayın (`OndaTheme.Changed`).
+- Testte ya da ekran görüntüsünde sabit görünüm için `Today` ve `StartDate`/`EndDate` değerlerini verin.
 
 ---
 

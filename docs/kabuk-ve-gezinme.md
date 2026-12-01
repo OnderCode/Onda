@@ -19,6 +19,8 @@ Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır
 - [OndaCommandPalette](#ondacommandpalette)
 - [OndaContextMenu](#ondacontextmenu)
 - [OndaTooltip](#ondatooltip)
+- [OndaTour](#ondatour)
+- [OndaNotificationBell ve OndaNotificationCenter](#ondanotificationbell-ve-ondanotificationcenter)
 
 ---
 
@@ -1041,6 +1043,211 @@ protected override void OnMouseMove(MouseEventArgs e)
 - Balon en çok 280 px genişliktedir, uzun metin alt satıra sarılır. Kısa ve eylem odaklı yazın.
 - Form etkin değilken ya da fare alanın dışına çıktıysa ipucu gösterilmez; tıklamak ipucunu gizler.
 - `OndaTabs`, `OndaToolbar` (`Hint`), `OndaSideMenu` (daralmış hâl) gibi bileşenler ipucunu kendileri yönetir; ayrıca bir şey yapmanız gerekmez.
+
+---
+
+## OndaTour
+
+Uygulama içi ürün turu: yeni kullanıcıya ekranı adım adım tanıtır. Sahip formun üstünde karartma açar, her adımda bir kontrolü yuvarlak bir "delik"le vurgular ve yanında oklu bir balon gösterir. Adım değişince delik ve balon kayar. `Component` olduğundan formda alan olarak tutulur.
+
+![Çalışan tur](images/tour-acik-run.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+readonly OndaTour _tur = new();
+
+void TuruKur()
+{
+    _tur.Steps.Add(new OndaTourStep(null, "Müşteriler ekranına hoş geldiniz",
+        "Bu kısa tur listeyi bulmanın ve dışa aktarmanın yollarını gösterir."));   // hedef yok: balon ortada
+    _tur.Steps.Add(new OndaTourStep(_arama, "Arama",
+        "Ünvan, şehir ya da kodun bir parçasını yazın.", OndaTourPlacement.Bottom));
+    _tur.Steps.Add(new OndaTourStep(_tablo, "Müşteri listesi",
+        "Satıra çift tıklayarak kartı açın.", OndaTourPlacement.Top) { Padding = 4 });
+    _tur.Steps.Add(new OndaTourStep(_disaAktar, "Dışa aktarma", "Görünen listeyi tek tıkla dışa aktarın."));
+
+    _tur.Finished += (_, e) =>
+    {
+        if (e.Completed) OndaToast.Success("Tur tamamlandı.");
+    };
+}
+
+// yalnız ilk açılışta göster
+protected override void OnShown(EventArgs e)
+{
+    base.OnShown(e);
+    _tur.ShowOnce(this, "musteriler-turu");
+}
+
+// "Yardım > Turu yeniden başlat" düğmesi
+void TuruTekrarla() => _tur.Start(this);
+```
+
+### Önemli özellikler
+`OndaTour`:
+
+| Üye | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Steps` | `List<OndaTourStep>` | boş | Adımlar. Tur çalışırken değiştirmeyin. |
+| `ShowProgress` | `bool` | `true` | Balonda nokta göstergesi ve "2 / 5" metni. |
+| `AllowSkip` | `bool` | `true` | "Turu atla" bağlantısı (son adımda gösterilmez). |
+| `CloseOnOverlayClick` | `bool` | `false` | Karartmaya (delik ve balon dışına) tıklayınca tur kapanır. |
+| `AllowTargetInteraction` | `bool` | `false` | Delik tıklamayı vurgulanan kontrole geçirir (ör. kullanıcıya düğmeye basmasını söylemek için). |
+| `DimOpacity` | `float` | `0.55` | Karartmanın koyuluğu (0 – 0,95). |
+| `NextText`, `BackText`, `FinishText`, `SkipText` | `string?` | `null` | Düğme metinleri; boşsa `OndaStrings` ("İleri", "Geri", "Bitir", "Turu atla"). |
+| `IsRunning` | `bool` | — | Tur gösteriliyor mu. |
+| `CurrentIndex` | `int` | — | Gösterilen adımın sırası; çalışmıyorsa `-1`. |
+| `Start(Form owner)` | metot | | Turu ilk adımdan başlatır. Çalışıyorsa önce kapatılır; adım yoksa bir şey yapmaz. |
+| `Next()`, `Back()`, `GoTo(int)`, `Stop()` | metot | | Sonraki, önceki, verilen adım, kapat. Son adımda `Next()` turu "tamamlandı" diye bitirir. |
+| `ShowOnce(Form owner, string key)` | `bool` | | Anahtar için tur daha önce bitmediyse başlatır ve `true` döner. |
+| `WasShown(string key)` | statik `bool` | | Anahtar için tur daha önce tamamlandı ya da atlandı mı. |
+| `Reset(string key)` | statik | | Anahtarın kaydını siler; `ShowOnce` turu yeniden gösterir. |
+
+`OndaTourStep`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Target` | `Control?` | `null` | Vurgulanacak kontrol. `null` ya da görünmezse balon formun ortasında, deliksiz karartmayla gösterilir. |
+| `Title`, `Text` | `string` | `""` | Balonun başlığı ve açıklaması. |
+| `Placement` | `OndaTourPlacement` | `Auto` | `Auto`, `Top`, `Bottom`, `Left`, `Right`. Sığmazsa karşı yön, o da sığmazsa en uygun yön seçilir. |
+| `Padding` | `int` | `6` | Hedefin çevresindeki vurgu boşluğu (mantıksal piksel). |
+| `Icon` | `string` | `""` | Başlığın yanındaki Segoe Fluent Icons karakteri; boşsa simge yok. |
+| `BeforeShow` | `Action?` | `null` | Adım gösterilmeden hemen önce çalışır (ör. ilgili sekmeyi açmak). Hedef bundan sonra ölçülür. |
+| `Tag` | `object?` | `null` | Serbest nesne. |
+
+Kurucu: `new OndaTourStep(target, title, text = "", placement = Auto)`.
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `StepChanged` | Adım değişince, ilk adım dahil. `e.Index`, `e.PreviousIndex` (ilkinde `-1`), `e.Step`. |
+| `Finished` | Tur bitince. `e.Completed` (son adımda "Bitir"e basıldı), `e.Skipped` (atlandı ya da kapatıldı), `e.OwnerClosed` (sahip form kapandı), `e.LastIndex`. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `→` / `Enter` | Sonraki adım (son adımda turu bitirir). |
+| `←` | Önceki adım. |
+| `Esc` | Turu kapatır. |
+
+`Ctrl` ya da `Alt` basılıyken tuşlar turu etkilemez. `AllowTargetInteraction` açıkken kullanıcı bir metin kutusuna yazıyorsa ok ve `Enter` tuşları kutuya kalır.
+
+### İpuçları
+- `ShowOnce` tur kullanıcı kararıyla biterse (bitir, atla, kapat) anahtarı `%LOCALAPPDATA%\Onda\tours.txt` dosyasına yazar. Sahip form turun ortasında kapanırsa anahtar yazılmaz, tur bir sonraki açılışta yine görünür.
+- Hedef kontrol görünür ve yerleşmiş olmalıdır. Başka bir sekmedeki kontrolü vurgulayacaksanız o sekmeyi `BeforeShow` içinde açın.
+- Anahtarı turun sürümüne göre adlandırın (`musteriler-turu-v2`); yeni özellik eklenince kullanıcılar turu yeniden görür.
+- Tur `Component` olduğu için form kapanırken `Dispose` edin; çalışan tur kapatılır.
+
+---
+
+## OndaNotificationBell ve OndaNotificationCenter
+
+Bildirim merkezi iki parçadan oluşur: `OndaNotificationCenter` bildirim verisini ve olaylarını tutar, `OndaNotificationBell` üst çubukta duran zil düğmesidir. Zil okunmamış sayısını rozetle gösterir, yeni bildirim gelince sallanır ve tıklanınca bildirim panelini açar. Panelde Tümü/Okunmamış sekmeleri, Bugün/Dün/Bu hafta/Daha önce grupları, satır üstü "okundu" ve "kaldır" düğmeleri bulunur. Kısa ömürlü ekran bildirimleri için [`OndaToast`](geri-bildirim.md#ondatoast) kullanılır; bu bileşen kalıcı bildirim listesidir.
+
+![Bildirim paneli](images/notify-acik-open.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+readonly OndaNotificationCenter _merkez = new() { MaxItems = 60, ShowToastOnAdd = true };
+readonly OndaNotificationBell _zil = new();
+
+void BildirimleriKur()
+{
+    _zil.Center = _merkez;                       // zili merkeze bağlayın
+    ustCubuk.Controls.Add(_zil);
+
+    _merkez.Add(new OndaNotification("Yeni sipariş: SS-2026-001224",
+        "Anadolu Metal Sanayi 48 kalem sipariş verdi.", OndaMessageKind.Info)
+    {
+        Sender = "Ayşe Kaya",
+        ActionText = "Siparişi aç",
+    });
+    _merkez.Add(new OndaNotification("Ödeme gecikti",
+        "FTR-2026-004102 faturasının vadesi 6 gün geçti.", OndaMessageKind.Error, DateTime.Now.AddHours(-3)));
+
+    _merkez.ItemClick += (_, e) => KayitAc(e.Notification.Tag);
+    _merkez.ActionClick += (_, e) => SiparisiAc(e.Notification.Tag);
+}
+```
+
+### Önemli özellikler
+`OndaNotificationCenter`:
+
+| Üye | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Items` | `OndaNotificationCollection` | boş | Bildirimler (panel zamana göre sıralar). |
+| `MaxItems` | `int` | `100` | Listede tutulacak en çok bildirim (1 – 10.000). Aşılınca zamanı en eski olanlar atılır. |
+| `ShowToastOnAdd` | `bool` | `false` | Yeni bildirim ayrıca köşede toast olarak da gösterilir. |
+| `Now` | `DateTime` | sistem saati | Gruplama ve göreli zaman için "şimdi"; demo ve test için sabitlenebilir. |
+| `UnreadCount` | `int` | — | Okunmamış sayısı. |
+| `Add(n)`, `Remove(n)`, `Clear()` | metot | | Ekler, kaldırır (`bool` döner), hepsini siler. |
+| `MarkRead(n, read = true)`, `MarkAllRead()` | metot | | Okundu ya da okunmadı yapar; `MarkAllRead` tek `Changed` olayı üretir. |
+
+`OndaNotification`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Title` | `string` | `""` | Kalın başlık satırı. |
+| `Text` | `string` | `""` | Ayrıntı; panelde en çok 2 satır. |
+| `Kind` | `OndaMessageKind` | `Info` | Tür: ikon rengini ve varsayılan ikonu belirler. |
+| `Time` | `DateTime` | oluşturma anı | Gruplama ve göreli zaman buradan gelir. |
+| `IsRead` | `bool` | `false` | Okunmamış bildirim kalın başlık, nokta ve zil rozetiyle öne çıkar. |
+| `Sender` | `string` | `""` | Doluysa satırda küçük avatar ve ad görünür. |
+| `Icon` | `string` | `""` | Segoe Fluent ikon glifi; boşsa türe göre. |
+| `ActionText` | `string` | `""` | Doluysa satırın altında bu metinle bir eylem düğmesi çıkar (ör. "Onayla"). |
+| `Id` | `string` | yeni Guid | Bildirim kimliği. |
+| `Tag` | `object?` | `null` | Uygulamanın ilişkilendirdiği nesne. |
+
+Kurucu: `new OndaNotification(title, text = "", kind = Info, time = null)`.
+
+`OndaNotificationBell`:
+
+| Özellik | Tür | Varsayılan | Açıklama |
+|---|---|---|---|
+| `Center` | `OndaNotificationCenter?` | `null` | Bağlı merkez; rozet ve panel buradan beslenir. Birden çok zil aynı merkeze bağlanabilir. |
+| `PanelSize` | `Size` | `380, 480` | Panel boyutu (mantıksal piksel; ekrana sığmazsa küçülür). |
+| `CloseOnItemClick` | `bool` | `true` | Bildirime tıklayınca panel kapanır. Eylem düğmesi paneli kapatmaz. |
+| `IsOpen` | `bool` | — | Panel açık mı. |
+| `BadgeText` | `string` | — | Rozet metni: 0 boş, 1–9 sayı, 10 ve üstü `9+`. |
+| `ShowPanel()`, `HidePanel()`, `TogglePanel()` | metot | | Paneli açar, kapatır, değiştirir. Merkez bağlı değilse açmaz. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `OndaNotificationCenter.Added` | Yeni bildirim eklenince (zil bu olayla sallanır). |
+| `OndaNotificationCenter.Changed` | Liste ya da bir bildirimin içeriği/okundu durumu değişince. |
+| `OndaNotificationCenter.ItemClick` | Kullanıcı bir bildirime tıklayınca ya da `Enter`'a basınca; bildirim okundu olarak işaretlenmiştir. |
+| `OndaNotificationCenter.ActionClick` | Kullanıcı eylem düğmesine basınca; bildirim okundu işaretlenmiştir. |
+| `OndaNotificationBell.PanelOpened`, `PanelClosed` | Panel açılınca ve kapanınca. |
+
+### Klavye
+Zil odaktayken:
+
+| Tuş | İşlev |
+|---|---|
+| `Enter` / `Boşluk` / `↓` | Paneli açar ve ilk bildirimi seçer. |
+| `Esc` | Paneli kapatır. |
+
+Panel açıkken:
+
+| Tuş | İşlev |
+|---|---|
+| `↑` / `↓`, `PageUp` / `PageDown`, `Home` / `End` | Bildirimler arasında gezinir. |
+| `→` / `←` | "Okunmamış" ve "Tümü" sekmeleri arasında geçer. |
+| `Enter` | Seçili bildirimi tıklar (`ItemClick`). |
+| `Boşluk` | Seçiliyi okundu/okunmadı yapar. |
+| `Delete` | Seçiliyi kaldırır. |
+| `Esc` | Paneli kapatır. |
+
+### İpuçları
+- Bildirimleri uygulamanın ortak bir `OndaNotificationCenter` nesnesinde tutun; ayrı sayfalardaki zilleri aynı merkeze bağlamak yeterlidir.
+- `ItemClick` içinde `Tag`'e koyduğunuz kayıt nesnesiyle ilgili ekrana gidin; bildirim zaten okundu sayılmıştır.
+- Çok sık bildirim üreten kaynaklarda `MaxItems` ile listeyi sınırlayın; `ShowToastOnAdd` her bildirimde ekranı kalabalıklaştırabilir.
+- Panel metinleri (`NotifTitle`, `NotifMarkAllRead`, `NotifEmptyTitle` vb.) `OndaStrings` içindedir. Ekran okuyucuda zil, okunmamış sayısıyla birlikte okunur.
 
 ---
 

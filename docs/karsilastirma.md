@@ -35,8 +35,7 @@ Bu sayfa hangi durumda hangisinin daha uygun olduğunu dürüstçe anlatır. Ond
 | Hedef çatılar | .NET Framework 4.8, .NET 8, .NET 10 | Aynı | Geniş | Ürüne göre | Çoğu .NET Framework döneminden; bazıları güncel |
 | Etkin geliştirme | Evet | Evet | Evet | Evet | Projeye göre değişir; bazıları yıllardır güncellenmiyor |
 | Veri tablosu (filtre, düzenleme, toplam, ana-detay) | Var | + gruplama, Excel | Çok kapsamlı | Temel ya da yok | Standart DataGridView'e tema |
-| Takvim, kanban, pivot, Gantt, pano | — | Var | Var (geniş) | Yok | Yok |
-| Raporlama / Ribbon / hesap tablosu | — | — | Var | Yok | Krypton'da Ribbon var |
+| Takvim, kanban, pivot, Gantt, pano | — | Var | Var (geniş) | Yok | Yok || Raporlama / Ribbon / hesap tablosu | — | — | Var | Yok | Krypton'da Ribbon var |
 | Türkiye'ye özel giriş ve doğrulama (TCKN, VKN, IBAN, telefon) | Hazır | Hazır | Maske ile elle | Yok | Yok |
 | Türkçe duyarsız arama (ı/İ, aksan) | Hazır, her yerde | Hazır | Ayara ve kültüre bağlı | Yok | Yok |
 | Varsayılan arayüz dili | Türkçe (İngilizce hazır, değiştirilebilir) | Aynı | İngilizce (yerelleştirme paketleri var) | İngilizce | İngilizce |
@@ -93,6 +92,19 @@ Ayrıntı: [Liste ve form](liste-ve-form.md).
 - 700'e yakın otomatik test (açık çekirdek + Pro), her değişiklikte .NET Framework 4.8 ve .NET 10'da koşar.
 - Public API kilitlidir (`PublicApiAnalyzers`): bir sürümden diğerine kodunuzu kıracak değişiklik bilinçsizce giremez.
 - Ekran okuyucular için doğru roller ve adlar, tam klavye kullanımı.
+
+### 8. İş ekranları için hazır küçük bileşenler (1.5)
+
+Onda'nın çekirdeğinde, ek paket ya da lisans gerektirmeden gelen ve iş yazılımlarında sık ihtiyaç duyulan bileşenler:
+
+- **Ürün turu (`OndaTour`):** karartma, vurgu deliği ve oklu balonla ekran tanıtımı; `ShowOnce` ile yalnız ilk açılışta gösterim. [Kabuk ve gezinme](kabuk-ve-gezinme.md#ondatour)
+- **Bildirim merkezi (`OndaNotificationBell`, `OndaNotificationCenter`):** rozetli zil, okundu/okunmadı, gruplanmış panel, eylem düğmeli bildirimler. [Kabuk ve gezinme](kabuk-ve-gezinme.md#ondanotificationbell-ve-ondanotificationcenter)
+- **Türkiye adres girişi (`OndaAddressPicker`, `OndaTurkey`):** 81 il, 973 ilçe, posta kodu denetimi; arayüzden bağımsız veri `Onda.Core`'dadır. [Giriş alanları](girisler.md#ondaaddresspicker-ondaaddress-ve-ondaturkey)
+- **İmza alanı (`OndaSignaturePad`):** hıza göre kalınlaşan kalem; PNG, SVG ve veritabanı metni olarak dışa aktarma. [Giriş alanları](girisler.md#ondasignaturepad)
+- **Takvim ısı haritası (`OndaCalendarHeatmap`):** yıllık ve aylık yoğunluk takvimi, aralık seçimi. [Geri bildirim](geri-bildirim.md#ondacalendarheatmap)
+- **Yazdırma ve önizleme (`OndaPrintDocument`, `OndaPrintPreview`):** tablodan ya da elle kurulan belgeden A4 önizleme, yazıcı ve PDF çıktısı. Rapor tasarımcısı değildir. [Yazdırma ve önizleme](yazdirma.md)
+
+Bu bileşenlerin başka paketlerdeki karşılıkları burada karşılaştırılmaz; kendi ihtiyacınıza göre üreticilerin güncel ürün sayfalarına bakın.
 
 ## Büyük paketlerin önde olduğu yerler
 
