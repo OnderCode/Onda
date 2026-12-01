@@ -33,6 +33,14 @@ public class OndaCard : Panel
         ControlAdded += (_, e) => Hook(e.Control!);
     }
 
+    /// <inheritdoc />
+    public override Color BackColor { get => base.BackColor; set => base.BackColor = value; }
+
+    bool ShouldSerializeBackColor() => base.BackColor != Color.Transparent;   // saydam varsayılan: tasarımcı yazmasın
+
+    /// <inheritdoc />
+    public override void ResetBackColor() => base.BackColor = Color.Transparent;
+
     [Category("Onda"), DefaultValue("")]
     public string Title { get => _title; set { _title = value ?? ""; PerformLayout(); Invalidate(); } }
 

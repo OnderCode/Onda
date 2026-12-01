@@ -85,6 +85,8 @@ public class OndaListView : OndaPanel
     /// <summary>Arama kutusunun ipucu metni.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string SearchPlaceholder { get => _search.Placeholder; set => _search.Placeholder = value ?? ""; }
+    bool ShouldSerializeSearchPlaceholder() => SearchPlaceholder != OndaStrings.Current.SearchPlaceholder;
+    void ResetSearchPlaceholder() => SearchPlaceholder = OndaStrings.Current.SearchPlaceholder;
 
     /// <summary>Silmeden önce onay sorulsun (varsayılan açık).</summary>
     [Category("Onda"), DefaultValue(true)]
@@ -93,15 +95,21 @@ public class OndaListView : OndaPanel
     /// <summary>Silme onayı metni.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string DeleteMessage { get => _deleteMessage ?? OndaStrings.Current.DeleteConfirm; set => _deleteMessage = value; }
+    bool ShouldSerializeDeleteMessage() => _deleteMessage != null;   // varsayılan dil metni koda yazılmasın
+    void ResetDeleteMessage() => _deleteMessage = null;
     string? _deleteMessage, _deleteTitle, _excelName;
 
     /// <summary>Silme onayı başlığı.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string DeleteTitle { get => _deleteTitle ?? OndaStrings.Current.DeleteConfirmTitle; set => _deleteTitle = value; }
+    bool ShouldSerializeDeleteTitle() => _deleteTitle != null;   // varsayılan dil metni koda yazılmasın
+    void ResetDeleteTitle() => _deleteTitle = null;
 
     /// <summary>Excel dosyasının varsayılan adı (yalnız Pro).</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string ExcelFileName { get => _excelName ?? OndaStrings.Current.ListFileName; set => _excelName = value; }
+    bool ShouldSerializeExcelFileName() => _excelName != null;   // varsayılan dil metni koda yazılmasın
+    void ResetExcelFileName() => _excelName = null;
 
     [Browsable(false)] public OndaButton NewButton => _new;
     [Browsable(false)] public OndaButton EditButton => _edit;

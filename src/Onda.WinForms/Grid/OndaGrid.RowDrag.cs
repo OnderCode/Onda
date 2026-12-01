@@ -54,12 +54,15 @@ public partial class OndaGrid
     public event EventHandler<OndaRowMoveEventArgs>? RowsReordered;
 
     /// <summary>Sürükleme engelliyken kullanıcıya gösterilecek neden; boşsa varsayılan Türkçe metin.</summary>
-    [Category("Onda"), DefaultValue("")]
+    [Category("Onda")]
     public string RowReorderBlockedText
     {
         get => _blockedText ?? OndaStrings.Current.RowReorderBlocked;
         set => _blockedText = string.IsNullOrEmpty(value) ? null : value;
     }
+
+    bool ShouldSerializeRowReorderBlockedText() => _blockedText != null;   // varsayılan dil metni koda yazılmasın
+    void ResetRowReorderBlockedText() => _blockedText = null;
 
     /// <summary>AllowRowReorder açıkken sürüklemeyi engelleyen neden (sıralama/filtre/arama/gruplama); engel yoksa null.</summary>
     [Browsable(false)]

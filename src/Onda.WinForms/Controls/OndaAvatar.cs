@@ -327,6 +327,9 @@ public class OndaAvatarGroup : OndaControl
         set => Items = (value ?? Array.Empty<string>()).Select(n => new OndaAvatarItem(n)).ToArray();
     }
 
+    bool ShouldSerializeNames() => _items.Count > 0;   // boş liste koda yazılmasın
+    void ResetNames() => Items = Array.Empty<OndaAvatarItem>();
+
     /// <summary>Listede olmayan ama sayılacak ek kişi sayısı (ör. toplam 12 kişi, 4'ü listede).</summary>
     [Category("Onda"), DefaultValue(0)]
     public int ExtraCount

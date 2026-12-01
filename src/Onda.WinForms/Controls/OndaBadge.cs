@@ -44,6 +44,8 @@ public class OndaBadge : OndaControl
     Color _custom = Color.Empty;
     float _phaseMs;
 
+    private protected override Font DefaultThemeFont => OndaTheme.FontSemiboldSmall;
+
     /// <summary>Rozeti oluşturur.</summary>
     public OndaBadge()
     {

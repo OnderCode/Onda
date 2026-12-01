@@ -26,18 +26,50 @@ public class OndaLabel : Label
 
     void Apply()
     {
-        var c = OndaTheme.Colors;
-        Font = _style switch
-        {
-            OndaLabelStyle.Header => OndaTheme.FontHeader,
-            OndaLabelStyle.Title => OndaTheme.FontTitle,
-            OndaLabelStyle.Strong => OndaTheme.FontSemibold,
-            OndaLabelStyle.Caption => OndaTheme.FontSmall,
-            OndaLabelStyle.Code => OndaTheme.FontMono,
-            _ => OndaTheme.Font,
-        };
-        ForeColor = _style is OndaLabelStyle.Muted or OndaLabelStyle.Caption ? c.TextMuted : c.Text;
+        base.Font = StyleFont;
+        base.ForeColor = StyleColor;
     }
+
+    Font StyleFont => _style switch
+    {
+        OndaLabelStyle.Header => OndaTheme.FontHeader,
+        OndaLabelStyle.Title => OndaTheme.FontTitle,
+        OndaLabelStyle.Strong => OndaTheme.FontSemibold,
+        OndaLabelStyle.Caption => OndaTheme.FontSmall,
+        OndaLabelStyle.Code => OndaTheme.FontMono,
+        _ => OndaTheme.Font,
+    };
+
+    Color StyleColor => _style is OndaLabelStyle.Muted or OndaLabelStyle.Caption ? OndaTheme.Colors.TextMuted : OndaTheme.Colors.Text;
+
+    // ---------------- Tasarımcı ----------------
+    // Yazı tipi ve renk Style ile temadan gelir; Visual Studio bunları koda yazarsa uygulama koyu temada
+    // açıldığında etiket açık temanın rengiyle kalırdı. Yalnız elle değiştirilmişse yazılır.
+
+    /// <inheritdoc />
+    [System.Diagnostics.CodeAnalysis.AllowNull]
+    public override Font Font { get => base.Font; set => base.Font = value; }
+
+    bool ShouldSerializeFont() => !OndaDesign.SameFont(base.Font, StyleFont);
+
+    /// <inheritdoc />
+    public override void ResetFont() => base.Font = StyleFont;
+
+    /// <inheritdoc />
+    public override Color ForeColor { get => base.ForeColor; set => base.ForeColor = value; }
+
+    bool ShouldSerializeForeColor() => base.ForeColor != StyleColor;
+
+    /// <inheritdoc />
+    public override void ResetForeColor() => base.ForeColor = StyleColor;
+
+    /// <inheritdoc />
+    public override Color BackColor { get => base.BackColor; set => base.BackColor = value; }
+
+    bool ShouldSerializeBackColor() => base.BackColor != Color.Transparent;
+
+    /// <inheritdoc />
+    public override void ResetBackColor() => base.BackColor = Color.Transparent;
 
     protected override void Dispose(bool disposing)
     {

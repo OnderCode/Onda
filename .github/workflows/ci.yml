@@ -61,10 +61,25 @@ jobs:
             if ($LASTEXITCODE -ne 0) { throw "Şablon $fw için derlenmedi." }
           }
 
+      # Visual Studio'da doğrudan başvuru olarak eklemek isteyenler için DLL paketi (net48 / net8 / net10)
+      - name: Package DLLs
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Select-Object -First 1
+          $dir = "dll/Onda-$version-dll"
+          foreach ($tf in 'net48','net8.0-windows','net10.0-windows') {
+            $src = "src/Onda.WinForms/bin/Release/$tf"
+            New-Item -ItemType Directory -Force "$dir/$tf" | Out-Null
+            Copy-Item "$src/Onda.WinForms.dll","$src/Onda.WinForms.xml","$src/Onda.Core.dll","$src/Onda.Core.xml" "$dir/$tf/"
+          }
+          Compress-Archive -Path "$dir/*" -DestinationPath "artifacts/Onda-$version-dll.zip" -Force
+
       - uses: actions/upload-artifact@v4
         with:
           name: packages
-          path: artifacts/*.nupkg
+          path: |
+            artifacts/*.nupkg
+            artifacts/*-dll.zip
 
       # Etiket (v1.0.0 gibi) gönderilince nuget.org'a yayınlar. NUGET_API_KEY gizli değişkeni yoksa adım atlanır.
       - name: Publish to NuGet
@@ -88,6 +103,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           body_path: release-notes.md
-          files: artifacts/*.nupkg
+          files: |
+            artifacts/*.nupkg
+            artifacts/*-dll.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

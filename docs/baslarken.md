@@ -37,9 +37,27 @@ dotnet nuget add source C:\Paketler --name OndaYerel
 dotnet add package Onda.WinForms --source OndaYerel
 ```
 
-### DLL ile
+### DLL ile (Visual Studio)
 
-`Onda.WinForms.dll` ve `Onda.Core.dll` dosyalarını projenize başvuru olarak ekleyin. Onda Pro kullanıyorsanız yalnız `Onda.WinForms.dll` dosyasını Pro sürümüyle değiştirin; assembly adı aynıdır, kodunuz değişmez.
+[GitHub Releases](https://github.com/OnderCode/Onda/releases) sayfasındaki `Onda-x.y.z-dll.zip` dosyasında her hedef için ayrı klasör vardır: `net48`, `net8.0-windows`, `net10.0-windows`. Projenizin hedefine uyan klasördeki **iki** dosyayı birlikte kullanın: `Onda.WinForms.dll` ve `Onda.Core.dll`. Yanlarındaki `.xml` dosyaları IntelliSense açıklamalarıdır; aynı klasörde dururlarsa Visual Studio onları kendiliğinden bulur.
+
+1. DLL'leri çözümünüzün içinde bir klasöre kopyalayın (ör. `lib\Onda`), böylece projeyle birlikte kaynak denetimine girer.
+2. **Çözüm Gezgini → Bağımlılıklar** (.NET Framework projesinde **Başvurular**) **→ sağ tık → Proje Başvurusu Ekle… → Gözat** ile iki DLL'i seçin.
+3. Projeyi bir kez derleyip formu tasarımcıda açın. .NET 8/10 projelerinde araç kutusu, başvurulardaki kontrolleri kendisi listeler. .NET Framework projesinde ya da kontroller görünmüyorsa: **Araç Kutusu → sağ tık → Sekme Ekle** ("Onda") **→ sekmede sağ tık → Öğeleri Seç… → Gözat** ile `Onda.WinForms.dll` dosyasını seçin.
+4. Kontrolleri forma sürükleyin. Tasarımcı yalnız sizin değiştirdiğiniz özellikleri koda yazar. Temadan gelen yazı tipi ve renkler, varsayılan dil metinleri koda yazılmaz; bu yüzden uygulama koyu temada ya da İngilizce açıldığında da doğru görünür.
+
+Proje dosyasında başvuru şöyle görünür:
+
+```xml
+<ItemGroup>
+  <Reference Include="Onda.WinForms"><HintPath>..\lib\Onda\Onda.WinForms.dll</HintPath></Reference>
+  <Reference Include="Onda.Core"><HintPath>..\lib\Onda\Onda.Core.dll</HintPath></Reference>
+</ItemGroup>
+```
+
+> **Formun tabanı:** Formunuzu `Form` yerine `OndaForm`'dan türetirseniz pencere Windows 11 görünümlü başlık çubuğunu kendisi çizer. Bu başlık çubuğu formun istemci alanının üst kısmındadır (yaklaşık 42 piksel). Kontrolleri tasarımcıda bu şeridin altına yerleştirin ya da içeriği `Dock = Fill` bir `OndaPanel` içine koyun.
+
+Onda Pro kullanıyorsanız yalnız `Onda.WinForms.dll` dosyasını Pro sürümüyle değiştirin; assembly adı aynıdır, kodunuz değişmez.
 
 ### Proje dosyası
 

@@ -283,8 +283,10 @@ public class OndaTreeView : OndaControl, IOndaAccessible
     public int Indent { get => _indentL; set { _indentL = Math.Max(8, value); Invalidate(); } }
 
     /// <summary>Aramada sonuç çıkmazsa gösterilen metin.</summary>
-    [Category("Onda"), DefaultValue("Eşleşen kayıt yok")]
+    [Category("Onda")]
     public string EmptyText { get => _emptyText ?? OndaStrings.Current.NoMatches; set => _emptyText = value; }
+    bool ShouldSerializeEmptyText() => _emptyText != null;   // varsayılan dil metni koda yazılmasın
+    void ResetEmptyText() => _emptyText = null;
     string? _emptyText;
 
     /// <summary>Arama metni. Türkçe harf duyarsız; eşleşen düğümler ve ataları görünür, eşleşen kısım vurgulanır.</summary>

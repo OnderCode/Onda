@@ -37,7 +37,18 @@ public class OndaPanel : Panel
     }
 
     void ThemeChanged(object? s, EventArgs e) { if (!IsDisposed) { Apply(); Invalidate(true); } }
-    void Apply() => BackColor = _surface ? OndaTheme.Colors.Surface : OndaTheme.Colors.Background;
+    void Apply() => base.BackColor = ThemeBack;
+
+    Color ThemeBack => _surface ? OndaTheme.Colors.Surface : OndaTheme.Colors.Background;
+
+    /// <inheritdoc />
+    public override Color BackColor { get => base.BackColor; set => base.BackColor = value; }
+
+    // Zemin rengi temadan gelir: tasarımcı yazarsa uygulama koyu temada açılınca panel açık renkte kalırdı
+    bool ShouldSerializeBackColor() => base.BackColor != ThemeBack;
+
+    /// <inheritdoc />
+    public override void ResetBackColor() => Apply();
 
     protected override void Dispose(bool disposing)
     {

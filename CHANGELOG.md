@@ -4,6 +4,19 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.5.1] — 2026-12-01
+
+Visual Studio designer fixes for projects that reference the DLLs directly.
+
+### Fixed
+- The designer no longer writes theme-driven values into `InitializeComponent`: the transparent background and theme font of every control, and the theme colours of `OndaLabel` and `OndaPanel`. Previously an app that started in dark theme showed designer-placed labels and panels in light-theme colours.
+- Default texts that come from `OndaStrings` (placeholders of date, time, lookup and combo inputs; `OndaFileDrop`, `OndaListView`, `OndaTreeView` and `OndaGrid` texts; the `OndaEmptyState` accessible name) are no longer frozen into designer code, so `OndaStrings.English()` also changes controls placed in the designer.
+- `OndaAvatarGroup` no longer serializes an empty `Names` list.
+
+### Added
+- Designer tests: every toolbox control is added to a `DesignSurface`, and theme and language defaults must not be serialized.
+- User guide: using the DLLs in Visual Studio (references, toolbox, `OndaForm` title bar area).
+
 ## [1.5.0] — 2026-12-01
 
 Six new components that the big suites and skin libraries do not ship ready-made, a project template and visual regression tests.

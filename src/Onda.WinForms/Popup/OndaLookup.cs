@@ -23,6 +23,9 @@ public class OndaLookup : OndaDropDownBase
 
     public event EventHandler? SelectedValueChanged;
 
+    private protected override string DefaultPlaceholder => OndaStrings.Current.LookupPlaceholder;
+
+
     public OndaLookup()
     {
         Grid.AutoGenerateColumns = false;
@@ -198,6 +201,8 @@ public class OndaLookup : OndaDropDownBase
 [ToolboxItem(true)]
 public class OndaComboBox : OndaLookup
 {
+    private protected override string DefaultPlaceholder => OndaStrings.Current.SelectPlaceholder;
+
     public OndaComboBox()
     {
         ReadOnly = true;

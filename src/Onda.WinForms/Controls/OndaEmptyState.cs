@@ -70,9 +70,21 @@ public class OndaEmptyState : OndaControl
     [Category("Onda"), DefaultValue(false)]
     public bool ShowBorder { get => _border; set { _border = value; Invalidate(); } }
 
-    void UpdateAccessibleName()
+    // Ad, AccessibleName'e yazılmaz (tasarımcı onu koda yazardı ve dil değişince eski metin kalırdı);
+    // ekran okuyucuya erişilebilirlik nesnesi üzerinden verilir. Kullanıcı AccessibleName verirse o kullanılır.
+    string ComputedAccessibleName => _desc.Length == 0 ? Title : Title + ". " + _desc;
+
+    void UpdateAccessibleName() => A11yNotify(AccessibleEvents.NameChange);
+
+    /// <inheritdoc />
+    protected override AccessibleObject CreateAccessibilityInstance() => new EmptyStateAccessible(this);
+
+    sealed class EmptyStateAccessible : ControlAccessibleObject
     {
-        AccessibleName = _desc.Length == 0 ? Title : Title + ". " + _desc;
+        readonly OndaEmptyState _owner;
+        public EmptyStateAccessible(OndaEmptyState owner) : base(owner) => _owner = owner;
+        public override string? Name { get => _owner.AccessibleName ?? _owner.ComputedAccessibleName; set => _owner.AccessibleName = value; }
+        public override AccessibleRole Role => _owner.AccessibleRole == AccessibleRole.Default ? AccessibleRole.StaticText : _owner.AccessibleRole;
     }
 
     // ---------------- Yerleşim ----------------

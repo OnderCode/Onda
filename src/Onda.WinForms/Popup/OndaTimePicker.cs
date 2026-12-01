@@ -24,6 +24,9 @@ public class OndaTimePicker : OndaDropDownBase
     /// <summary>Değer değişince oluşur (yazarken değil; odak çıkınca, Enter, liste ya da ↑/↓ ile).</summary>
     public event EventHandler? ValueChanged;
 
+    private protected override string DefaultPlaceholder => OndaStrings.Current.TimePlaceholder;
+
+
     public OndaTimePicker()
     {
         Placeholder = OndaStrings.Current.TimePlaceholder;

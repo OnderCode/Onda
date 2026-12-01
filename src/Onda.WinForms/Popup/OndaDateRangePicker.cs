@@ -31,6 +31,9 @@ public class OndaDateRangePicker : OndaDropDownBase
     /// <summary>Aralık değişince (seçimle, yazıyla ya da kodla).</summary>
     public event EventHandler? RangeChanged;
 
+    private protected override string DefaultPlaceholder => OndaStrings.Current.RangePlaceholder;
+
+
     public OndaDateRangePicker()
     {
         Placeholder = OndaStrings.Current.RangePlaceholder;

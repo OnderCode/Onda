@@ -178,8 +178,15 @@ public abstract class OndaInputBase : OndaControl
     [Category("Onda"), DefaultValue(""), Description("Kutunun üstündeki başlık.")]
     public string Label { get => _label; set { _label = value ?? ""; Height = PreferredH; SyncA11y(); LayoutInput(); Invalidate(); } }
 
-    [Category("Onda"), DefaultValue(""), Description("Kutu boşken görünen silik yazı.")]
+    [Category("Onda"), Description("Kutu boşken görünen silik yazı.")]
     public string Placeholder { get => GetPlaceholder(Input); set { SetPlaceholder(Input, value ?? ""); SyncA11y(); } }
+
+    /// <summary>Bu kontrolün kendi varsayılan ipucu (tarih biçimi, "Seçin" gibi; dil metinlerinden gelir).</summary>
+    private protected virtual string DefaultPlaceholder => "";
+
+    // Varsayılan ipucu dil metninden gelir: tasarımcı yazarsa uygulama İngilizceye geçince Türkçe kalırdı
+    bool ShouldSerializePlaceholder() => Placeholder != DefaultPlaceholder;
+    void ResetPlaceholder() => Placeholder = DefaultPlaceholder;
 
     [Category("Onda"), DefaultValue(""), Description("Kutunun altındaki açıklama (hata yoksa görünür).")]
     public string HelperText { get => _helper; set { _helper = value ?? ""; SyncA11y(); Invalidate(); } }

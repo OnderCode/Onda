@@ -2276,3 +2276,25 @@ static Onda.OndaPrintDocument.FromListView(Onda.OndaListView! list, bool? landsc
 static Onda.OndaPrintPreview.Show(System.Windows.Forms.IWin32Window? owner, Onda.OndaPrintDocument! doc) -> void
 Onda.OndaPrintDocument.CountPages() -> int
 Onda.OndaPrintDocument.RenderPage(int pageIndex, int widthPx) -> System.Drawing.Bitmap!
+override Onda.OndaCard.BackColor.get -> System.Drawing.Color
+override Onda.OndaCard.BackColor.set -> void
+override Onda.OndaCard.ResetBackColor() -> void
+override Onda.OndaControl.BackColor.get -> System.Drawing.Color
+override Onda.OndaControl.BackColor.set -> void
+override Onda.OndaControl.Font.get -> System.Drawing.Font!
+override Onda.OndaControl.Font.set -> void
+override Onda.OndaControl.ResetBackColor() -> void
+override Onda.OndaControl.ResetFont() -> void
+override Onda.OndaLabel.BackColor.get -> System.Drawing.Color
+override Onda.OndaLabel.BackColor.set -> void
+override Onda.OndaLabel.Font.get -> System.Drawing.Font!
+override Onda.OndaLabel.Font.set -> void
+override Onda.OndaLabel.ForeColor.get -> System.Drawing.Color
+override Onda.OndaLabel.ForeColor.set -> void
+override Onda.OndaLabel.ResetBackColor() -> void
+override Onda.OndaLabel.ResetFont() -> void
+override Onda.OndaLabel.ResetForeColor() -> void
+override Onda.OndaPanel.BackColor.get -> System.Drawing.Color
+override Onda.OndaPanel.BackColor.set -> void
+override Onda.OndaPanel.ResetBackColor() -> void
+override Onda.OndaEmptyState.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!

@@ -36,6 +36,30 @@ public abstract class OndaControl : Control
     /// <summary>Tema değiştiğinde çağrılır.</summary>
     protected virtual void OnThemeChanged() { }
 
+    // ---------------- Tasarımcı ----------------
+    // Saydam arka plan ve temanın yazı tipi varsayılandır: Visual Studio bunları InitializeComponent'e yazmasın
+    // (yazarsa yazı tipi o değere sabitlenir ve kod gereksiz satırlarla dolar).
+
+    /// <inheritdoc />
+    public override Color BackColor { get => base.BackColor; set => base.BackColor = value; }
+
+    bool ShouldSerializeBackColor() => base.BackColor != Color.Transparent;
+
+    /// <inheritdoc />
+    public override void ResetBackColor() => base.BackColor = Color.Transparent;
+
+    /// <inheritdoc />
+    [System.Diagnostics.CodeAnalysis.AllowNull]
+    public override Font Font { get => base.Font; set => base.Font = value; }
+
+    /// <summary>Bu kontrolün temadan gelen varsayılan yazı tipi.</summary>
+    private protected virtual Font DefaultThemeFont => OndaTheme.Font;
+
+    bool ShouldSerializeFont() => !OndaDesign.SameFont(base.Font, DefaultThemeFont);
+
+    /// <inheritdoc />
+    public override void ResetFont() => base.Font = DefaultThemeFont;
+
     // ---------------- Animasyon ----------------
 
     /// <summary>Animasyonu başlatır; OnAnimate true döndükçe her karede çağrılır.</summary>

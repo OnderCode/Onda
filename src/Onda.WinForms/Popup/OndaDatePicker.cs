@@ -16,6 +16,9 @@ public class OndaDatePicker : OndaDropDownBase
 
     public event EventHandler? ValueChanged;
 
+    private protected override string DefaultPlaceholder => "gg.aa.yyyy";
+
+
     public OndaDatePicker()
     {
         Placeholder = "gg.aa.yyyy";
