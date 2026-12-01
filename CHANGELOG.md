@@ -4,6 +4,10 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.5.0] — 2026-12-01
+
+Six new components that the big suites and skin libraries do not ship ready-made, a project template and visual regression tests.
+
 ### Added
 - **`OndaTour`:** in-app product tours. A layered overlay dims the window and cuts a rounded spotlight around the target; an arrowed balloon with title, text, progress dots and Back/Next/Finish moves smoothly between steps. Automatic placement that stays on screen, keyboard (→/Enter, ←, Esc), `BeforeShow` per step, optional target interaction, and `ShowOnce(form, key)` to show a tour only once.
 - **Notification center:** `OndaNotificationBell` (bell with unread badge, shake on new items) and `OndaNotificationCenter` with a popup panel — Today / Yesterday / This week / Earlier groups, All / Unread tabs, mark read, remove, inline action button, relative times, virtual drawing, full keyboard support and optional toasts.
@@ -15,6 +19,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - **Project template:** `dotnet new install Onda.Templates`, then `dotnet new onda-app -n MyApp` creates a ready-to-run WinForms application with a side menu, a dashboard (summary cards, activity timeline, quick actions), a customer list with search, filters and an edit form, and theme settings that are remembered. Options: `--Framework net10.0-windows | net8.0-windows | net48`, `--Company`, `--OndaVersion`. CI builds the template for all three frameworks.
 
 ### Fixed
+- `OndaGantt` (Onda Pro): adding the first tasks after the control has been sized no longer scrolls the timeline away from them.
 - `OndaTooltip` and the tour balloon no longer change the process-wide `StringFormat.GenericTypographic` object (centering and no-wrap could leak into other text drawn with it).
 
 ## [1.4.0] — 2026-11-29

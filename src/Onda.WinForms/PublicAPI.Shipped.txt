@@ -1908,3 +1908,371 @@ virtual Onda.OndaInputBase.ReadOnly.get -> bool
 virtual Onda.OndaInputBase.ReadOnly.set -> void
 virtual Onda.OndaListView.AskDelete() -> bool
 virtual Onda.OndaPanel.OnDpiScaleChanged() -> void
+Onda.OndaNotification
+Onda.OndaNotification.ActionText.get -> string!
+Onda.OndaNotification.ActionText.set -> void
+Onda.OndaNotification.Icon.get -> string!
+Onda.OndaNotification.Icon.set -> void
+Onda.OndaNotification.Id.get -> string!
+Onda.OndaNotification.Id.set -> void
+Onda.OndaNotification.IsRead.get -> bool
+Onda.OndaNotification.IsRead.set -> void
+Onda.OndaNotification.Kind.get -> Onda.OndaMessageKind
+Onda.OndaNotification.Kind.set -> void
+Onda.OndaNotification.OndaNotification() -> void
+Onda.OndaNotification.OndaNotification(string! title, string! text = "", Onda.OndaMessageKind kind = Onda.OndaMessageKind.Info, System.DateTime? time = null) -> void
+Onda.OndaNotification.Sender.get -> string!
+Onda.OndaNotification.Sender.set -> void
+Onda.OndaNotification.Tag.get -> object?
+Onda.OndaNotification.Tag.set -> void
+Onda.OndaNotification.Text.get -> string!
+Onda.OndaNotification.Text.set -> void
+Onda.OndaNotification.Time.get -> System.DateTime
+Onda.OndaNotification.Time.set -> void
+Onda.OndaNotification.Title.get -> string!
+Onda.OndaNotification.Title.set -> void
+Onda.OndaNotificationBell
+Onda.OndaNotificationBell.BadgeText.get -> string!
+Onda.OndaNotificationBell.Center.get -> Onda.OndaNotificationCenter?
+Onda.OndaNotificationBell.Center.set -> void
+Onda.OndaNotificationBell.CloseOnItemClick.get -> bool
+Onda.OndaNotificationBell.CloseOnItemClick.set -> void
+Onda.OndaNotificationBell.HidePanel() -> void
+Onda.OndaNotificationBell.IsOpen.get -> bool
+Onda.OndaNotificationBell.OndaNotificationBell() -> void
+Onda.OndaNotificationBell.PanelClosed -> System.EventHandler?
+Onda.OndaNotificationBell.PanelOpened -> System.EventHandler?
+Onda.OndaNotificationBell.PanelSize.get -> System.Drawing.Size
+Onda.OndaNotificationBell.PanelSize.set -> void
+Onda.OndaNotificationBell.ShowPanel() -> void
+Onda.OndaNotificationBell.TogglePanel() -> void
+Onda.OndaNotificationCenter
+Onda.OndaNotificationCenter.ActionClick -> System.EventHandler<Onda.OndaNotificationEventArgs!>?
+Onda.OndaNotificationCenter.Add(Onda.OndaNotification! notification) -> void
+Onda.OndaNotificationCenter.Added -> System.EventHandler<Onda.OndaNotificationEventArgs!>?
+Onda.OndaNotificationCenter.Changed -> System.EventHandler?
+Onda.OndaNotificationCenter.Clear() -> void
+Onda.OndaNotificationCenter.ItemClick -> System.EventHandler<Onda.OndaNotificationEventArgs!>?
+Onda.OndaNotificationCenter.Items.get -> Onda.OndaNotificationCollection!
+Onda.OndaNotificationCenter.MarkAllRead() -> void
+Onda.OndaNotificationCenter.MarkRead(Onda.OndaNotification! notification, bool read = true) -> void
+Onda.OndaNotificationCenter.MaxItems.get -> int
+Onda.OndaNotificationCenter.MaxItems.set -> void
+Onda.OndaNotificationCenter.Now.get -> System.DateTime
+Onda.OndaNotificationCenter.Now.set -> void
+Onda.OndaNotificationCenter.OndaNotificationCenter() -> void
+Onda.OndaNotificationCenter.Remove(Onda.OndaNotification! notification) -> bool
+Onda.OndaNotificationCenter.ShowToastOnAdd.get -> bool
+Onda.OndaNotificationCenter.ShowToastOnAdd.set -> void
+Onda.OndaNotificationCenter.UnreadCount.get -> int
+Onda.OndaNotificationCollection
+Onda.OndaNotificationEventArgs
+Onda.OndaNotificationEventArgs.Notification.get -> Onda.OndaNotification!
+Onda.OndaNotificationEventArgs.OndaNotificationEventArgs(Onda.OndaNotification! notification) -> void
+override Onda.OndaNotification.ToString() -> string!
+override Onda.OndaNotificationBell.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaNotificationBell.Dispose(bool disposing) -> void
+override Onda.OndaNotificationBell.IsInputKey(System.Windows.Forms.Keys k) -> bool
+override Onda.OndaNotificationBell.OnAnimate() -> bool
+override Onda.OndaNotificationBell.OnHandleDestroyed(System.EventArgs! e) -> void
+override Onda.OndaNotificationBell.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaNotificationBell.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaNotificationBell.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+Onda.OndaCalendarHeatmap
+Onda.OndaCalendarHeatmap.Accent.get -> System.Drawing.Color
+Onda.OndaCalendarHeatmap.Accent.set -> void
+Onda.OndaCalendarHeatmap.AllowRangeSelect.get -> bool
+Onda.OndaCalendarHeatmap.AllowRangeSelect.set -> void
+Onda.OndaCalendarHeatmap.AutoFit.get -> bool
+Onda.OndaCalendarHeatmap.AutoFit.set -> void
+Onda.OndaCalendarHeatmap.CellGap.get -> int
+Onda.OndaCalendarHeatmap.CellGap.set -> void
+Onda.OndaCalendarHeatmap.CellSize.get -> int
+Onda.OndaCalendarHeatmap.CellSize.set -> void
+Onda.OndaCalendarHeatmap.Clear() -> void
+Onda.OndaCalendarHeatmap.ClearSelection() -> void
+Onda.OndaCalendarHeatmap.ColorScale.get -> System.Drawing.Color[]!
+Onda.OndaCalendarHeatmap.ColorScale.set -> void
+Onda.OndaCalendarHeatmap.DayClick -> System.EventHandler<Onda.OndaHeatmapDayEventArgs!>?
+Onda.OndaCalendarHeatmap.EndDate.get -> System.DateTime
+Onda.OndaCalendarHeatmap.EndDate.set -> void
+Onda.OndaCalendarHeatmap.GetLevel(System.DateTime date) -> int
+Onda.OndaCalendarHeatmap.GetValue(System.DateTime date) -> double
+Onda.OndaCalendarHeatmap.Mode.get -> Onda.OndaHeatmapMode
+Onda.OndaCalendarHeatmap.Mode.set -> void
+Onda.OndaCalendarHeatmap.OndaCalendarHeatmap() -> void
+Onda.OndaCalendarHeatmap.RangeSelected -> System.EventHandler<Onda.OndaHeatmapRangeEventArgs!>?
+Onda.OndaCalendarHeatmap.Replay() -> void
+Onda.OndaCalendarHeatmap.SelectedDate.get -> System.DateTime?
+Onda.OndaCalendarHeatmap.SelectedDate.set -> void
+Onda.OndaCalendarHeatmap.SelectedDateChanged -> System.EventHandler?
+Onda.OndaCalendarHeatmap.SelectedFrom.get -> System.DateTime?
+Onda.OndaCalendarHeatmap.SelectedTo.get -> System.DateTime?
+Onda.OndaCalendarHeatmap.SetValues(System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<System.DateTime, double>>! values) -> void
+Onda.OndaCalendarHeatmap.ShowFooter.get -> bool
+Onda.OndaCalendarHeatmap.ShowFooter.set -> void
+Onda.OndaCalendarHeatmap.StartDate.get -> System.DateTime
+Onda.OndaCalendarHeatmap.StartDate.set -> void
+Onda.OndaCalendarHeatmap.SummaryFormat.get -> string?
+Onda.OndaCalendarHeatmap.SummaryFormat.set -> void
+Onda.OndaCalendarHeatmap.Thresholds.get -> double[]?
+Onda.OndaCalendarHeatmap.Thresholds.set -> void
+Onda.OndaCalendarHeatmap.Today.get -> System.DateTime
+Onda.OndaCalendarHeatmap.Today.set -> void
+Onda.OndaCalendarHeatmap.TooltipFormat.get -> string?
+Onda.OndaCalendarHeatmap.TooltipFormat.set -> void
+Onda.OndaCalendarHeatmap.Total.get -> double
+Onda.OndaCalendarHeatmap.ValueFormatter.get -> System.Func<System.DateTime, double, string!>?
+Onda.OndaCalendarHeatmap.ValueFormatter.set -> void
+Onda.OndaCalendarHeatmap.ValueUnit.get -> string?
+Onda.OndaCalendarHeatmap.ValueUnit.set -> void
+Onda.OndaCalendarHeatmap.Values.get -> System.Collections.Generic.IDictionary<System.DateTime, double>!
+Onda.OndaCalendarHeatmap.ViewMonth.get -> System.DateTime
+Onda.OndaCalendarHeatmap.ViewMonth.set -> void
+Onda.OndaHeatmapDayEventArgs
+Onda.OndaHeatmapDayEventArgs.Date.get -> System.DateTime
+Onda.OndaHeatmapDayEventArgs.OndaHeatmapDayEventArgs(System.DateTime date, double value) -> void
+Onda.OndaHeatmapDayEventArgs.Value.get -> double
+Onda.OndaHeatmapMode
+Onda.OndaHeatmapMode.Month = 1 -> Onda.OndaHeatmapMode
+Onda.OndaHeatmapMode.Year = 0 -> Onda.OndaHeatmapMode
+Onda.OndaHeatmapRangeEventArgs
+Onda.OndaHeatmapRangeEventArgs.From.get -> System.DateTime
+Onda.OndaHeatmapRangeEventArgs.OndaHeatmapRangeEventArgs(System.DateTime from, System.DateTime to, double total) -> void
+Onda.OndaHeatmapRangeEventArgs.To.get -> System.DateTime
+Onda.OndaHeatmapRangeEventArgs.Total.get -> double
+override Onda.OndaCalendarHeatmap.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaCalendarHeatmap.Dispose(bool disposing) -> void
+override Onda.OndaCalendarHeatmap.GetPreferredSize(System.Drawing.Size proposedSize) -> System.Drawing.Size
+override Onda.OndaCalendarHeatmap.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaCalendarHeatmap.OnAnimate() -> bool
+override Onda.OndaCalendarHeatmap.OnDpiScaleChanged() -> void
+override Onda.OndaCalendarHeatmap.OnHandleCreated(System.EventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCalendarHeatmap.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+Onda.OndaAddressLayout
+Onda.OndaAddressLayout.Compact = 1 -> Onda.OndaAddressLayout
+Onda.OndaAddressLayout.Inline = 2 -> Onda.OndaAddressLayout
+Onda.OndaAddressLayout.Stacked = 0 -> Onda.OndaAddressLayout
+Onda.OndaAddressPicker
+Onda.OndaAddressPicker.AddressChanged -> System.EventHandler?
+Onda.OndaAddressPicker.AddressLayout.get -> Onda.OndaAddressLayout
+Onda.OndaAddressPicker.AddressLayout.set -> void
+Onda.OndaAddressPicker.AddressLine.get -> string!
+Onda.OndaAddressPicker.AddressLine.set -> void
+Onda.OndaAddressPicker.District.get -> string!
+Onda.OndaAddressPicker.District.set -> void
+Onda.OndaAddressPicker.Neighborhood.get -> string!
+Onda.OndaAddressPicker.Neighborhood.set -> void
+Onda.OndaAddressPicker.NeighborhoodProvider.get -> System.Func<string!, string!, System.Collections.Generic.IEnumerable<string!>!>?
+Onda.OndaAddressPicker.NeighborhoodProvider.set -> void
+Onda.OndaAddressPicker.OndaAddressPicker() -> void
+Onda.OndaAddressPicker.PostalCode.get -> string!
+Onda.OndaAddressPicker.PostalCode.set -> void
+Onda.OndaAddressPicker.Province.get -> string!
+Onda.OndaAddressPicker.Province.set -> void
+Onda.OndaAddressPicker.ProvinceCode.get -> int?
+Onda.OndaAddressPicker.ReadOnly.get -> bool
+Onda.OndaAddressPicker.ReadOnly.set -> void
+Onda.OndaAddressPicker.Required.get -> bool
+Onda.OndaAddressPicker.Required.set -> void
+Onda.OndaAddressPicker.ShowNeighborhood.get -> bool
+Onda.OndaAddressPicker.ShowNeighborhood.set -> void
+Onda.OndaAddressPicker.ShowPostalCode.get -> bool
+Onda.OndaAddressPicker.ShowPostalCode.set -> void
+Onda.OndaAddressPicker.Value.get -> Onda.OndaAddress!
+Onda.OndaAddressPicker.Value.set -> void
+override Onda.OndaAddressPicker.OnDpiScaleChanged() -> void
+override Onda.OndaAddressPicker.OnResize(System.EventArgs! e) -> void
+override Onda.OndaAddressPicker.SetBoundsCore(int x, int y, int width, int height, System.Windows.Forms.BoundsSpecified specified) -> void
+Onda.OndaInkPoint
+Onda.OndaInkPoint.OndaInkPoint() -> void
+Onda.OndaInkPoint.OndaInkPoint(float x, float y, int t) -> void
+Onda.OndaInkPoint.T.get -> int
+Onda.OndaInkPoint.X.get -> float
+Onda.OndaInkPoint.Y.get -> float
+Onda.OndaSignaturePad
+Onda.OndaSignaturePad.CanUndo.get -> bool
+Onda.OndaSignaturePad.Caption.get -> string!
+Onda.OndaSignaturePad.Caption.set -> void
+Onda.OndaSignaturePad.Clear() -> void
+Onda.OndaSignaturePad.ErrorText.get -> string!
+Onda.OndaSignaturePad.ExportPenColor.get -> System.Drawing.Color
+Onda.OndaSignaturePad.ExportPenColor.set -> void
+Onda.OndaSignaturePad.HasError.get -> bool
+Onda.OndaSignaturePad.Hint.get -> string!
+Onda.OndaSignaturePad.Hint.set -> void
+Onda.OndaSignaturePad.IsEmpty.get -> bool
+Onda.OndaSignaturePad.LoadData(string? data) -> void
+Onda.OndaSignaturePad.MaxPenWidth.get -> float
+Onda.OndaSignaturePad.MaxPenWidth.set -> void
+Onda.OndaSignaturePad.MinPenWidth.get -> float
+Onda.OndaSignaturePad.MinPenWidth.set -> void
+Onda.OndaSignaturePad.OndaSignaturePad() -> void
+Onda.OndaSignaturePad.PenColor.get -> System.Drawing.Color
+Onda.OndaSignaturePad.PenColor.set -> void
+Onda.OndaSignaturePad.ReadOnly.get -> bool
+Onda.OndaSignaturePad.ReadOnly.set -> void
+Onda.OndaSignaturePad.Required.get -> bool
+Onda.OndaSignaturePad.Required.set -> void
+Onda.OndaSignaturePad.SavePng(string! path, int width = 600, int height = 240) -> void
+Onda.OndaSignaturePad.SetError(string? message) -> void
+Onda.OndaSignaturePad.SignatureChanged -> System.EventHandler?
+Onda.OndaSignaturePad.StrokeCompleted -> System.EventHandler<Onda.OndaStrokeEventArgs!>?
+Onda.OndaSignaturePad.Strokes.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaSignatureStroke!>!
+Onda.OndaSignaturePad.ToData() -> string!
+Onda.OndaSignaturePad.ToImage(int width, int height, bool transparent = true, bool trim = true) -> System.Drawing.Bitmap!
+Onda.OndaSignaturePad.ToSvg() -> string!
+Onda.OndaSignaturePad.Undo() -> bool
+Onda.OndaSignaturePad.ValidateInput() -> bool
+Onda.OndaSignatureStroke
+Onda.OndaSignatureStroke.OndaSignatureStroke(System.Collections.Generic.IEnumerable<Onda.OndaInkPoint>! points) -> void
+Onda.OndaSignatureStroke.Points.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaInkPoint>!
+Onda.OndaStrokeEventArgs
+Onda.OndaStrokeEventArgs.OndaStrokeEventArgs(Onda.OndaSignatureStroke! stroke) -> void
+Onda.OndaStrokeEventArgs.Stroke.get -> Onda.OndaSignatureStroke!
+override Onda.OndaSignaturePad.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaSignaturePad.Dispose(bool disposing) -> void
+override Onda.OndaSignaturePad.IsInputKey(System.Windows.Forms.Keys k) -> bool
+override Onda.OndaSignaturePad.OnDpiScaleChanged() -> void
+override Onda.OndaSignaturePad.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnLostFocus(System.EventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseCaptureChanged(System.EventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaSignaturePad.OnThemeChanged() -> void
+Onda.OndaTour
+Onda.OndaTour.AllowSkip.get -> bool
+Onda.OndaTour.AllowSkip.set -> void
+Onda.OndaTour.AllowTargetInteraction.get -> bool
+Onda.OndaTour.AllowTargetInteraction.set -> void
+Onda.OndaTour.Back() -> void
+Onda.OndaTour.BackText.get -> string?
+Onda.OndaTour.BackText.set -> void
+Onda.OndaTour.CloseOnOverlayClick.get -> bool
+Onda.OndaTour.CloseOnOverlayClick.set -> void
+Onda.OndaTour.CurrentIndex.get -> int
+Onda.OndaTour.DimOpacity.get -> float
+Onda.OndaTour.DimOpacity.set -> void
+Onda.OndaTour.FinishText.get -> string?
+Onda.OndaTour.FinishText.set -> void
+Onda.OndaTour.Finished -> System.EventHandler<Onda.OndaTourFinishedEventArgs!>?
+Onda.OndaTour.GoTo(int index) -> void
+Onda.OndaTour.IsRunning.get -> bool
+Onda.OndaTour.Next() -> void
+Onda.OndaTour.NextText.get -> string?
+Onda.OndaTour.NextText.set -> void
+Onda.OndaTour.OndaTour() -> void
+Onda.OndaTour.OndaTour(System.ComponentModel.IContainer! container) -> void
+Onda.OndaTour.ShowOnce(System.Windows.Forms.Form! owner, string! key) -> bool
+Onda.OndaTour.ShowProgress.get -> bool
+Onda.OndaTour.ShowProgress.set -> void
+Onda.OndaTour.SkipText.get -> string?
+Onda.OndaTour.SkipText.set -> void
+Onda.OndaTour.Start(System.Windows.Forms.Form! owner) -> void
+Onda.OndaTour.StepChanged -> System.EventHandler<Onda.OndaTourStepEventArgs!>?
+Onda.OndaTour.Steps.get -> System.Collections.Generic.List<Onda.OndaTourStep!>!
+Onda.OndaTour.Stop() -> void
+Onda.OndaTourFinishedEventArgs
+Onda.OndaTourFinishedEventArgs.Completed.get -> bool
+Onda.OndaTourFinishedEventArgs.LastIndex.get -> int
+Onda.OndaTourFinishedEventArgs.OwnerClosed.get -> bool
+Onda.OndaTourFinishedEventArgs.Skipped.get -> bool
+Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Auto = 0 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Bottom = 2 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Left = 3 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Right = 4 -> Onda.OndaTourPlacement
+Onda.OndaTourPlacement.Top = 1 -> Onda.OndaTourPlacement
+Onda.OndaTourStep
+Onda.OndaTourStep.BeforeShow.get -> System.Action?
+Onda.OndaTourStep.BeforeShow.set -> void
+Onda.OndaTourStep.Icon.get -> string!
+Onda.OndaTourStep.Icon.set -> void
+Onda.OndaTourStep.OndaTourStep() -> void
+Onda.OndaTourStep.OndaTourStep(System.Windows.Forms.Control? target, string! title, string! text = "", Onda.OndaTourPlacement placement = Onda.OndaTourPlacement.Auto) -> void
+Onda.OndaTourStep.Padding.get -> int
+Onda.OndaTourStep.Padding.set -> void
+Onda.OndaTourStep.Placement.get -> Onda.OndaTourPlacement
+Onda.OndaTourStep.Placement.set -> void
+Onda.OndaTourStep.Tag.get -> object?
+Onda.OndaTourStep.Tag.set -> void
+Onda.OndaTourStep.Target.get -> System.Windows.Forms.Control?
+Onda.OndaTourStep.Target.set -> void
+Onda.OndaTourStep.Text.get -> string!
+Onda.OndaTourStep.Text.set -> void
+Onda.OndaTourStep.Title.get -> string!
+Onda.OndaTourStep.Title.set -> void
+Onda.OndaTourStepEventArgs
+Onda.OndaTourStepEventArgs.Index.get -> int
+Onda.OndaTourStepEventArgs.PreviousIndex.get -> int
+Onda.OndaTourStepEventArgs.Step.get -> Onda.OndaTourStep!
+static Onda.OndaTour.Reset(string! key) -> void
+static Onda.OndaTour.WasShown(string! key) -> bool
+Onda.OndaSignaturePad.LoadStrokes(System.Collections.Generic.IEnumerable<Onda.OndaSignatureStroke!>! strokes, float width, float height) -> void
+Onda.OndaPrintColumn
+Onda.OndaPrintColumn.Align.get -> System.Windows.Forms.HorizontalAlignment?
+Onda.OndaPrintColumn.Align.set -> void
+Onda.OndaPrintColumn.Format.get -> string?
+Onda.OndaPrintColumn.Format.set -> void
+Onda.OndaPrintColumn.Header.get -> string!
+Onda.OndaPrintColumn.Header.set -> void
+Onda.OndaPrintColumn.OndaPrintColumn() -> void
+Onda.OndaPrintColumn.OndaPrintColumn(string! header, float width = 1, System.Windows.Forms.HorizontalAlignment? align = null, string? format = null) -> void
+Onda.OndaPrintColumn.Width.get -> float
+Onda.OndaPrintColumn.Width.set -> void
+Onda.OndaPrintDocument
+Onda.OndaPrintDocument.AddHeading(string! text) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddImage(System.Drawing.Image! image, float widthMm) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddKeyValues(params (string! Key, string! Value)[]! items) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddPageBreak() -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddParagraph(string! text) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddSignatureLines(params string![]! labels) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddSpacer(float mm) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.AddTable(Onda.OndaPrintTable! table) -> Onda.OndaPrintDocument!
+Onda.OndaPrintDocument.FooterText.get -> string!
+Onda.OndaPrintDocument.FooterText.set -> void
+Onda.OndaPrintDocument.HeaderText.get -> string!
+Onda.OndaPrintDocument.HeaderText.set -> void
+Onda.OndaPrintDocument.Landscape.get -> bool
+Onda.OndaPrintDocument.Landscape.set -> void
+Onda.OndaPrintDocument.Margins.get -> System.Windows.Forms.Padding
+Onda.OndaPrintDocument.Margins.set -> void
+Onda.OndaPrintDocument.OndaPrintDocument() -> void
+Onda.OndaPrintDocument.Preview(System.Windows.Forms.IWin32Window? owner = null) -> void
+Onda.OndaPrintDocument.PrintedAt.get -> System.DateTime?
+Onda.OndaPrintDocument.PrintedAt.set -> void
+Onda.OndaPrintDocument.ShowPageNumbers.get -> bool
+Onda.OndaPrintDocument.ShowPageNumbers.set -> void
+Onda.OndaPrintDocument.ShowPrintDate.get -> bool
+Onda.OndaPrintDocument.ShowPrintDate.set -> void
+Onda.OndaPrintDocument.Subtitle.get -> string!
+Onda.OndaPrintDocument.Subtitle.set -> void
+Onda.OndaPrintDocument.Title.get -> string!
+Onda.OndaPrintDocument.Title.set -> void
+Onda.OndaPrintPreview
+Onda.OndaPrintPreview.OndaPrintPreview(Onda.OndaPrintDocument! doc) -> void
+Onda.OndaPrintTable
+Onda.OndaPrintTable.AddColumn(string! header, float width = 1, System.Windows.Forms.HorizontalAlignment? align = null, string? format = null) -> Onda.OndaPrintTable!
+Onda.OndaPrintTable.AddRow(params object?[]! cells) -> Onda.OndaPrintTable!
+Onda.OndaPrintTable.Columns.get -> System.Collections.Generic.List<Onda.OndaPrintColumn!>!
+Onda.OndaPrintTable.OndaPrintTable() -> void
+Onda.OndaPrintTable.RepeatHeader.get -> bool
+Onda.OndaPrintTable.RepeatHeader.set -> void
+Onda.OndaPrintTable.Rows.get -> System.Collections.Generic.List<object?[]!>!
+Onda.OndaPrintTable.TotalsRow.get -> object?[]?
+Onda.OndaPrintTable.TotalsRow.set -> void
+Onda.OndaPrintTable.Zebra.get -> bool
+Onda.OndaPrintTable.Zebra.set -> void
+static Onda.OndaPrintDocument.FromGrid(Onda.OndaGrid! grid, string! title, bool? landscape = null) -> Onda.OndaPrintDocument!
+static Onda.OndaPrintDocument.FromListView(Onda.OndaListView! list, bool? landscape = null) -> Onda.OndaPrintDocument!
+static Onda.OndaPrintPreview.Show(System.Windows.Forms.IWin32Window? owner, Onda.OndaPrintDocument! doc) -> void
+Onda.OndaPrintDocument.CountPages() -> int
+Onda.OndaPrintDocument.RenderPage(int pageIndex, int widthPx) -> System.Drawing.Bitmap!
