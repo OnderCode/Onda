@@ -109,6 +109,12 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 | `OndaTimeline` | Activity feed with relative times, day groups and virtual drawing |
 | `OndaAvatar`, `OndaBadge`, `OndaProgress`, `OndaEmptyState`, `OndaRating` | Building blocks: avatars with presence, status badges, bar/ring progress, empty states, star ratings |
 | `OndaContextMenu`, `OndaTooltip`, `OndaSkeleton` | Right-click menus, modern tooltips, loading skeletons |
+| `OndaTour` | In-app product tours: dimmed overlay with a spotlight on the target, arrowed balloon, progress dots, show-once |
+| `OndaNotificationBell`, `OndaNotificationCenter` | Bell with unread badge and a notification panel: day groups, unread tab, mark read, inline actions |
+| `OndaAddressPicker` | Turkish address input: 81 provinces and 973 districts with Turkish-aware search, neighbourhood suggestions, postal code checks |
+| `OndaSignaturePad` | Smooth, speed-sensitive signature ink; PNG/SVG export and a compact text format for databases |
+| `OndaCalendarHeatmap` | GitHub-style yearly heatmap and month view of daily values, with tooltips and range selection |
+| `OndaPrintDocument`, `OndaPrintPreview` | Dependency-free printing: A4 pagination with repeated table headers, print preview with thumbnails and zoom, print or save as PDF; `FromGrid` prints any grid |
 | `OndaTheme`, `OndaValidate` | Theme engine (mode, accent, corner radius) and form-wide validation |
 
 | Blazor (`Onda.Web`) | |
