@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Visual Studio: NuGet paketi kurulunca bu kontroller Araç Kutusu'nda "Onda" sekmesine eklenir -->
+<FileList>
+  <File Reference="Onda.WinForms.dll">
+    <ToolboxItems VSCategory="Onda" BlendCategory="Onda">
+      <Item Type="Onda.OndaAccordion" />
+      <Item Type="Onda.OndaAddressPicker" />
+      <Item Type="Onda.OndaAvatar" />
+      <Item Type="Onda.OndaAvatarGroup" />
+      <Item Type="Onda.OndaBadge" />
+      <Item Type="Onda.OndaButton" />
+      <Item Type="Onda.OndaCalendar" />
+      <Item Type="Onda.OndaCalendarHeatmap" />
+      <Item Type="Onda.OndaCard" />
+      <Item Type="Onda.OndaCheckBox" />
+      <Item Type="Onda.OndaComboBox" />
+      <Item Type="Onda.OndaDatePicker" />
+      <Item Type="Onda.OndaDateRangePicker" />
+      <Item Type="Onda.OndaEmptyState" />
+      <Item Type="Onda.OndaFileDrop" />
+      <Item Type="Onda.OndaGrid" />
+      <Item Type="Onda.OndaLabel" />
+      <Item Type="Onda.OndaListView" />
+      <Item Type="Onda.OndaLookup" />
+      <Item Type="Onda.OndaNotificationBell" />
+      <Item Type="Onda.OndaNumericUpDown" />
+      <Item Type="Onda.OndaPanel" />
+      <Item Type="Onda.OndaProgress" />
+      <Item Type="Onda.OndaRadio" />
+      <Item Type="Onda.OndaRating" />
+      <Item Type="Onda.OndaSegmented" />
+      <Item Type="Onda.OndaSideMenu" />
+      <Item Type="Onda.OndaSignaturePad" />
+      <Item Type="Onda.OndaSkeleton" />
+      <Item Type="Onda.OndaSplitContainer" />
+      <Item Type="Onda.OndaSwitch" />
+      <Item Type="Onda.OndaTabs" />
+      <Item Type="Onda.OndaTagBox" />
+      <Item Type="Onda.OndaTextBox" />
+      <Item Type="Onda.OndaTimeline" />
+      <Item Type="Onda.OndaTimePicker" />
+      <Item Type="Onda.OndaToolbar" />
+      <Item Type="Onda.OndaTour" />
+      <Item Type="Onda.OndaTreeView" />
+      <Item Type="Onda.OndaWizard" />
+    </ToolboxItems>
+  </File>
+</FileList>

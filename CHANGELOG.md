@@ -14,6 +14,7 @@ Visual Studio designer fixes for projects that reference the DLLs directly.
 - `OndaAvatarGroup` no longer serializes an empty `Names` list.
 
 ### Added
+- NuGet package: Visual Studio adds the controls to an "Onda" toolbox tab when the package is installed (`tools/VisualStudioToolsManifest.xml`).
 - Designer tests: every toolbox control is added to a `DesignSurface`, and theme and language defaults must not be serialized.
 - User guide: using the DLLs in Visual Studio (references, toolbox, `OndaForm` title bar area).
 
