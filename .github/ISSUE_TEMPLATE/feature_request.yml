@@ -1,0 +1,21 @@
+name: Feature request / Özellik önerisi
+description: A new component or an improvement / Yeni bileşen ya da iyileştirme
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would it solve? / Hangi sorunu çözer?
+      description: Describe the screen or workflow. / Ekranı ya da iş akışını anlatın.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API or behaviour / Önerilen API ya da davranış
+      render: csharp
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives / Alternatifler
+      description: How do you solve it today, or how do other libraries do it? / Bugün nasıl çözüyorsunuz?

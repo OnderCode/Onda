@@ -1,0 +1,43 @@
+name: Bug report / Hata bildirimi
+description: Something does not work as documented / Bir şey belgelendiği gibi çalışmıyor
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Ne oldu?
+      description: Include a screenshot if it is a visual problem. / Görsel bir sorunsa ekran görüntüsü ekleyin.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Steps to reproduce / Nasıl tekrarlanır?
+      description: The smallest code that shows the problem. / Sorunu gösteren en kısa kod.
+      render: csharp
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Onda version / Onda sürümü
+      placeholder: "1.6.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: framework
+    attributes:
+      label: Target framework / Hedef çatı
+      options: [".NET 10", ".NET 8", ".NET Framework 4.8", "Blazor (Onda.Web)"]
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How is Onda referenced? / Onda nasıl ekli?
+      options: ["NuGet", "DLL reference / DLL başvurusu", "Project reference / Proje başvurusu"]
+  - type: input
+    id: env
+    attributes:
+      label: Windows version, display scale, theme / Windows sürümü, ekran ölçeği, tema
+      placeholder: "Windows 11 24H2, 150%, dark"

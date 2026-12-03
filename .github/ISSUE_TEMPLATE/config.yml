@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: User guide / Kullanım kılavuzu
+    url: https://github.com/OnderCode/Onda/tree/main/docs
+    about: Most questions are answered in the guide. / Çoğu sorunun cevabı kılavuzda.
+  - name: Security vulnerability / Güvenlik açığı
+    url: https://github.com/OnderCode/Onda/security/advisories/new
+    about: Please report security problems privately. / Güvenlik sorunlarını gizli bildirin.
