@@ -30,6 +30,7 @@ public sealed partial class OndaStrings
         var s = EnglishCore();
         // 1.5 bileşenleri metinlerini kendi kısmi dosyalarında (OndaStrings.<Bileşen>.cs) çevirir
         s.EnglishTour(); s.EnglishAddress(); s.EnglishNotifications(); s.EnglishSignature(); s.EnglishHeatmap(); s.EnglishPrint();
+        s.EnglishServerMode(); s.EnglishUndo(); s.EnglishThemeEditor(); s.EnglishCodeEditor(); s.EnglishMention(); s.EnglishStatusFlow(); s.EnglishColorPicker(); s.EnglishSplitButton();
         return s;
     }
 
@@ -39,6 +40,14 @@ public sealed partial class OndaStrings
     partial void EnglishSignature();
     partial void EnglishHeatmap();
     partial void EnglishPrint();
+    partial void EnglishServerMode();
+    partial void EnglishUndo();
+    partial void EnglishThemeEditor();
+    partial void EnglishCodeEditor();
+    partial void EnglishMention();
+    partial void EnglishStatusFlow();
+    partial void EnglishColorPicker();
+    partial void EnglishSplitButton();
 
     static OndaStrings EnglishCore() => new OndaStrings
     {
