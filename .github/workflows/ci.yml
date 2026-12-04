@@ -29,6 +29,20 @@ jobs:
       - name: Test
         run: dotnet test tests/Onda.Tests/Onda.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
 
+      # Düşen testleri iş özetinde ve uyarılarda göster (günlüğü açmadan görülebilsin)
+      - name: Report failed tests
+        if: failure()
+        shell: pwsh
+        run: |
+          foreach ($f in Get-ChildItem TestResults -Filter *.trx -Recurse) {
+            [xml]$x = Get-Content $f.FullName
+            foreach ($r in $x.TestRun.Results.UnitTestResult | Where-Object outcome -eq 'Failed') {
+              $msg = ($r.Output.ErrorInfo.Message -replace '\r?\n', ' ')
+              if ($msg.Length -gt 600) { $msg = $msg.Substring(0, 600) }
+              Write-Output "::error title=$($r.testName)::$msg"
+            }
+          }
+
       - name: Generator tests
         run: dotnet test tests/Onda.Generators.Tests/Onda.Generators.Tests.csproj -c Release --no-build
 
