@@ -4,6 +4,10 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-04
+
+Developer tools for large business applications: server-mode grid for millions of rows, a source generator for forms and columns, undo/redo, theme files and a code editor, plus four new components.
+
 ### Added
 - **Server mode for `OndaGrid`:** `SetDataProvider(IOndaDataProvider<T>)` shows millions of rows without loading them: pages are fetched asynchronously as you scroll, missing rows are drawn as skeletons, and the filter row, header sorting and search become queries. `OndaQueryableDataProvider<T>` turns them into an `IQueryable` expression tree (Where / OrderBy / Skip / Take with parameterised values), so EF Core and other LINQ providers run them in the database; `OndaListDataProvider<T>` works on in-memory lists; `OndaPageCache<T>` caches pages, prefetches in the scroll direction and cancels stale requests. Error row with "Retry", `DataLoading` / `DataLoaded` / `DataError` events and live statistics. Benchmarks in `tests/Onda.Benchmarks` (BenchmarkDotNet).
 - **Onda Source Generator:** put `[OndaForm]`, `[OndaField]` and `[OndaColumn]` on a plain class and an edit form (`XOndaForm.Edit`) and grid/list columns (`XOndaForm.Configure`) are generated at compile time: no reflection, AOT- and trimming-friendly, C# 7.3 compatible output, smart defaults from property types and names, eleven diagnostics (ONDA001–ONDA011). Shipped inside the `Onda.WinForms` package as an analyzer.
@@ -15,6 +19,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - **`OndaColorPicker`:** colour input with saturation/value square, hue and alpha bars, hex/RGB/HSL entry, palettes, recent colours and an eyedropper.
 - **`OndaSplitButton`:** main action plus a drop-down menu, optionally remembering the last choice.
 - Demo: theme editor, undo, server mode, source generator, code editor, mention, status flow and colour picker pages.
+- User guide: new "Geliştirici araçları" page (server mode, source generator, undo/redo, theme files, code editor) and sections for `OndaMentionBox`, `OndaColorPicker`, `OndaStatusFlow` and `OndaSplitButton`.
 - Project health: code of conduct, security policy, issue and pull request templates; SourceLink and symbol packages (`.snupkg`).
 
 ### Changed

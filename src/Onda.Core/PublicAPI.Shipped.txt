@@ -779,3 +779,454 @@ Onda.OndaStrings.PrintUntitled.get -> string!
 Onda.OndaStrings.PrintUntitled.set -> void
 Onda.OndaStrings.PrintZoomFormat.get -> string!
 Onda.OndaStrings.PrintZoomFormat.set -> void
+const Onda.OndaThemeColor.MinTextContrast = 4.5 -> double
+Onda.IOndaMergeableUndoable
+Onda.IOndaMergeableUndoable.TryMerge(Onda.IOndaUndoable! next) -> bool
+Onda.IOndaUndoable
+Onda.IOndaUndoable.Name.get -> string!
+Onda.IOndaUndoable.Redo() -> void
+Onda.IOndaUndoable.Undo() -> void
+Onda.OndaContrastIssue
+Onda.OndaContrastIssue.BackgroundToken.get -> string!
+Onda.OndaContrastIssue.ForegroundToken.get -> string!
+Onda.OndaContrastIssue.Ratio.get -> double
+Onda.OndaDensity
+Onda.OndaDensity.Comfortable = 2 -> Onda.OndaDensity
+Onda.OndaDensity.Compact = 0 -> Onda.OndaDensity
+Onda.OndaDensity.Normal = 1 -> Onda.OndaDensity
+Onda.OndaStrings.Redo.get -> string!
+Onda.OndaStrings.Redo.set -> void
+Onda.OndaStrings.RedoFormat.get -> string!
+Onda.OndaStrings.RedoFormat.set -> void
+Onda.OndaStrings.ThemeContrastLow.get -> string!
+Onda.OndaStrings.ThemeContrastLow.set -> void
+Onda.OndaStrings.ThemeCopied.get -> string!
+Onda.OndaStrings.ThemeCopied.set -> void
+Onda.OndaStrings.ThemeFileFilter.get -> string!
+Onda.OndaStrings.ThemeFileFilter.set -> void
+Onda.OndaStrings.ThemeLoadFailed.get -> string!
+Onda.OndaStrings.ThemeLoadFailed.set -> void
+Onda.OndaStrings.ThemeSaved.get -> string!
+Onda.OndaStrings.ThemeSaved.set -> void
+Onda.OndaStrings.UndoChangeFormat.get -> string!
+Onda.OndaStrings.UndoChangeFormat.set -> void
+Onda.OndaStrings.UndoFormat.get -> string!
+Onda.OndaStrings.UndoFormat.set -> void
+Onda.OndaStrings.UndoHistoryEmpty.get -> string!
+Onda.OndaStrings.UndoHistoryEmpty.set -> void
+Onda.OndaStrings.UndoRowMove.get -> string!
+Onda.OndaStrings.UndoRowMove.set -> void
+Onda.OndaThemeColor
+Onda.OndaThemePalette
+Onda.OndaThemePalette.Background.get -> int
+Onda.OndaThemePalette.Background.set -> void
+Onda.OndaThemePalette.Border.get -> int
+Onda.OndaThemePalette.Border.set -> void
+Onda.OndaThemePalette.BorderStrong.get -> int
+Onda.OndaThemePalette.BorderStrong.set -> void
+Onda.OndaThemePalette.Clone() -> Onda.OndaThemePalette!
+Onda.OndaThemePalette.ContrastIssues() -> System.Collections.Generic.IReadOnlyList<Onda.OndaContrastIssue!>!
+Onda.OndaThemePalette.Danger.get -> int
+Onda.OndaThemePalette.Danger.set -> void
+Onda.OndaThemePalette.Info.get -> int
+Onda.OndaThemePalette.Info.set -> void
+Onda.OndaThemePalette.OndaThemePalette() -> void
+Onda.OndaThemePalette.OnPrimary.get -> int
+Onda.OndaThemePalette.OnPrimary.set -> void
+Onda.OndaThemePalette.Primary.get -> int
+Onda.OndaThemePalette.Primary.set -> void
+Onda.OndaThemePalette.SameAs(Onda.OndaThemePalette? other) -> bool
+Onda.OndaThemePalette.Success.get -> int
+Onda.OndaThemePalette.Success.set -> void
+Onda.OndaThemePalette.Surface.get -> int
+Onda.OndaThemePalette.Surface.set -> void
+Onda.OndaThemePalette.SurfaceAlt.get -> int
+Onda.OndaThemePalette.SurfaceAlt.set -> void
+Onda.OndaThemePalette.Text.get -> int
+Onda.OndaThemePalette.Text.set -> void
+Onda.OndaThemePalette.TextMuted.get -> int
+Onda.OndaThemePalette.TextMuted.set -> void
+Onda.OndaThemePalette.this[string! token].get -> int
+Onda.OndaThemePalette.this[string! token].set -> void
+Onda.OndaThemePalette.Warning.get -> int
+Onda.OndaThemePalette.Warning.set -> void
+Onda.OndaThemeTokens
+Onda.OndaThemeTokens.Active.get -> Onda.OndaThemePalette!
+Onda.OndaThemeTokens.Clone() -> Onda.OndaThemeTokens!
+Onda.OndaThemeTokens.Dark.get -> Onda.OndaThemePalette!
+Onda.OndaThemeTokens.Dark.set -> void
+Onda.OndaThemeTokens.Density.get -> Onda.OndaDensity
+Onda.OndaThemeTokens.Density.set -> void
+Onda.OndaThemeTokens.FontFamily.get -> string!
+Onda.OndaThemeTokens.FontFamily.set -> void
+Onda.OndaThemeTokens.FontSize.get -> float
+Onda.OndaThemeTokens.FontSize.set -> void
+Onda.OndaThemeTokens.IsDark.get -> bool
+Onda.OndaThemeTokens.IsDark.set -> void
+Onda.OndaThemeTokens.Light.get -> Onda.OndaThemePalette!
+Onda.OndaThemeTokens.Light.set -> void
+Onda.OndaThemeTokens.Name.get -> string!
+Onda.OndaThemeTokens.Name.set -> void
+Onda.OndaThemeTokens.OndaThemeTokens() -> void
+Onda.OndaThemeTokens.Radius.get -> int
+Onda.OndaThemeTokens.Radius.set -> void
+Onda.OndaThemeTokens.SameAs(Onda.OndaThemeTokens? o) -> bool
+Onda.OndaThemeTokens.ToJson() -> string!
+Onda.OndaUndoCommand
+Onda.OndaUndoCommand.Name.get -> string!
+Onda.OndaUndoCommand.OndaUndoCommand(string! name, System.Action! undo, System.Action! redo, object? mergeKey = null) -> void
+Onda.OndaUndoCommand.Redo() -> void
+Onda.OndaUndoCommand.TryMerge(Onda.IOndaUndoable! next) -> bool
+Onda.OndaUndoCommand.Undo() -> void
+Onda.OndaUndoEntry
+Onda.OndaUndoEntry.IsUndone.get -> bool
+Onda.OndaUndoEntry.Name.get -> string!
+Onda.OndaUndoEntry.Time.get -> System.DateTime
+Onda.OndaUndoStack
+Onda.OndaUndoStack.BeginGroup(string! name) -> System.IDisposable!
+Onda.OndaUndoStack.CanRedo.get -> bool
+Onda.OndaUndoStack.CanUndo.get -> bool
+Onda.OndaUndoStack.Changed -> System.EventHandler?
+Onda.OndaUndoStack.Clear() -> void
+Onda.OndaUndoStack.Do(Onda.IOndaUndoable! command) -> void
+Onda.OndaUndoStack.EndGroup() -> void
+Onda.OndaUndoStack.History.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaUndoEntry!>!
+Onda.OndaUndoStack.InGroup.get -> bool
+Onda.OndaUndoStack.IsApplying.get -> bool
+Onda.OndaUndoStack.IsDirty.get -> bool
+Onda.OndaUndoStack.Limit.get -> int
+Onda.OndaUndoStack.Limit.set -> void
+Onda.OndaUndoStack.MarkSaved() -> void
+Onda.OndaUndoStack.MergeWindow.get -> System.TimeSpan
+Onda.OndaUndoStack.MergeWindow.set -> void
+Onda.OndaUndoStack.OndaUndoStack() -> void
+Onda.OndaUndoStack.Record(Onda.IOndaUndoable! command) -> void
+Onda.OndaUndoStack.Redo() -> bool
+Onda.OndaUndoStack.RedoCount.get -> int
+Onda.OndaUndoStack.RedoText.get -> string!
+Onda.OndaUndoStack.Undo() -> bool
+Onda.OndaUndoStack.UndoCount.get -> int
+Onda.OndaUndoStack.UndoText.get -> string!
+static Onda.OndaThemeColor.Contrast(int a, int b) -> double
+static Onda.OndaThemeColor.IsReadable(int foreground, int background) -> bool
+static Onda.OndaThemeColor.Luminance(int rgb) -> double
+static Onda.OndaThemeColor.ToHex(int rgb) -> string!
+static Onda.OndaThemeColor.TryParse(string? text, out int rgb) -> bool
+static Onda.OndaThemePalette.DefaultDark() -> Onda.OndaThemePalette!
+static Onda.OndaThemePalette.DefaultLight() -> Onda.OndaThemePalette!
+static Onda.OndaThemeTokens.Default() -> Onda.OndaThemeTokens!
+static Onda.OndaThemeTokens.DensityScale(Onda.OndaDensity d) -> float
+static Onda.OndaThemeTokens.FromJson(string? json) -> Onda.OndaThemeTokens!
+static Onda.OndaThemeTokens.TryFromJson(string? json, out Onda.OndaThemeTokens! tokens) -> bool
+static readonly Onda.OndaThemePalette.TokenNames -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaCellKind
+Onda.OndaCellKind.Auto = 0 -> Onda.OndaCellKind
+Onda.OndaCellKind.Badge = 5 -> Onda.OndaCellKind
+Onda.OndaCellKind.Check = 6 -> Onda.OndaCellKind
+Onda.OndaCellKind.Date = 4 -> Onda.OndaCellKind
+Onda.OndaCellKind.Money = 3 -> Onda.OndaCellKind
+Onda.OndaCellKind.Number = 2 -> Onda.OndaCellKind
+Onda.OndaCellKind.Progress = 7 -> Onda.OndaCellKind
+Onda.OndaCellKind.Text = 1 -> Onda.OndaCellKind
+Onda.OndaColumnAttribute
+Onda.OndaColumnAttribute.Fill.get -> bool
+Onda.OndaColumnAttribute.Fill.set -> void
+Onda.OndaColumnAttribute.Format.get -> string?
+Onda.OndaColumnAttribute.Format.set -> void
+Onda.OndaColumnAttribute.Header.get -> string?
+Onda.OndaColumnAttribute.Header.set -> void
+Onda.OndaColumnAttribute.Hidden.get -> bool
+Onda.OndaColumnAttribute.Hidden.set -> void
+Onda.OndaColumnAttribute.Kind.get -> Onda.OndaCellKind
+Onda.OndaColumnAttribute.Kind.set -> void
+Onda.OndaColumnAttribute.OndaColumnAttribute() -> void
+Onda.OndaColumnAttribute.OndaColumnAttribute(string! header) -> void
+Onda.OndaColumnAttribute.Order.get -> int
+Onda.OndaColumnAttribute.Order.set -> void
+Onda.OndaColumnAttribute.Total.get -> bool
+Onda.OndaColumnAttribute.Total.set -> void
+Onda.OndaColumnAttribute.Width.get -> int
+Onda.OndaColumnAttribute.Width.set -> void
+Onda.OndaFieldAttribute
+Onda.OndaFieldAttribute.Choices.get -> string![]?
+Onda.OndaFieldAttribute.Choices.set -> void
+Onda.OndaFieldAttribute.Group.get -> string?
+Onda.OndaFieldAttribute.Group.set -> void
+Onda.OndaFieldAttribute.Help.get -> string?
+Onda.OndaFieldAttribute.Help.set -> void
+Onda.OndaFieldAttribute.Kind.get -> Onda.OndaFieldKind
+Onda.OndaFieldAttribute.Kind.set -> void
+Onda.OndaFieldAttribute.Label.get -> string?
+Onda.OndaFieldAttribute.Label.set -> void
+Onda.OndaFieldAttribute.OndaFieldAttribute() -> void
+Onda.OndaFieldAttribute.OndaFieldAttribute(string! label) -> void
+Onda.OndaFieldAttribute.Order.get -> int
+Onda.OndaFieldAttribute.Order.set -> void
+Onda.OndaFieldAttribute.ReadOnly.get -> bool
+Onda.OndaFieldAttribute.ReadOnly.set -> void
+Onda.OndaFieldAttribute.Required.get -> bool
+Onda.OndaFieldAttribute.Required.set -> void
+Onda.OndaFieldAttribute.Span.get -> bool
+Onda.OndaFieldAttribute.Span.set -> void
+Onda.OndaFieldAttribute.Suffix.get -> string?
+Onda.OndaFieldAttribute.Suffix.set -> void
+Onda.OndaFieldKind
+Onda.OndaFieldKind.Auto = 0 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Bool = 11 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Choice = 12 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Date = 10 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Decimal = 8 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Email = 6 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Iban = 4 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Integer = 7 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Money = 9 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Multiline = 13 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Password = 14 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Phone = 5 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Tckn = 2 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Text = 1 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Vkn = 3 -> Onda.OndaFieldKind
+Onda.OndaFormAttribute
+Onda.OndaFormAttribute.Columns.get -> int
+Onda.OndaFormAttribute.Columns.set -> void
+Onda.OndaFormAttribute.OndaFormAttribute() -> void
+Onda.OndaFormAttribute.OndaFormAttribute(string! title) -> void
+Onda.OndaFormAttribute.Title.get -> string?
+Onda.OndaFormAttribute.Title.set -> void
+Onda.OndaIgnoreAttribute
+Onda.OndaIgnoreAttribute.OndaIgnoreAttribute() -> void
+Onda.OndaStrings.ColorPickerCustom.get -> string!
+Onda.OndaStrings.ColorPickerCustom.set -> void
+Onda.OndaStrings.ColorPickerEyedropper.get -> string!
+Onda.OndaStrings.ColorPickerEyedropper.set -> void
+Onda.OndaStrings.ColorPickerEyedropperHint.get -> string!
+Onda.OndaStrings.ColorPickerEyedropperHint.set -> void
+Onda.OndaStrings.ColorPickerInvalid.get -> string!
+Onda.OndaStrings.ColorPickerInvalid.set -> void
+Onda.OndaStrings.ColorPickerName.get -> string!
+Onda.OndaStrings.ColorPickerName.set -> void
+Onda.OndaStrings.ColorPickerOpacity.get -> string!
+Onda.OndaStrings.ColorPickerOpacity.set -> void
+Onda.OndaStrings.ColorPickerPlaceholder.get -> string!
+Onda.OndaStrings.ColorPickerPlaceholder.set -> void
+Onda.OndaStrings.ColorPickerRecent.get -> string!
+Onda.OndaStrings.ColorPickerRecent.set -> void
+Onda.OndaStrings.ColorPickerSwatches.get -> string!
+Onda.OndaStrings.ColorPickerSwatches.set -> void
+Onda.OndaStrings.MentionCounterFormat.get -> string!
+Onda.OndaStrings.MentionCounterFormat.set -> void
+Onda.OndaStrings.MentionName.get -> string!
+Onda.OndaStrings.MentionName.set -> void
+Onda.OndaStrings.MentionNoResults.get -> string!
+Onda.OndaStrings.MentionNoResults.set -> void
+Onda.OndaStrings.MentionPlaceholder.get -> string!
+Onda.OndaStrings.MentionPlaceholder.set -> void
+Onda.OndaStrings.MentionSend.get -> string!
+Onda.OndaStrings.MentionSend.set -> void
+Onda.OndaStrings.MentionSendTip.get -> string!
+Onda.OndaStrings.MentionSendTip.set -> void
+Onda.OndaStrings.SplitButtonMore.get -> string!
+Onda.OndaStrings.SplitButtonMore.set -> void
+Onda.OndaStrings.StatusFlowCurrent.get -> string!
+Onda.OndaStrings.StatusFlowCurrent.set -> void
+Onda.OndaStrings.StatusFlowDone.get -> string!
+Onda.OndaStrings.StatusFlowDone.set -> void
+Onda.OndaStrings.StatusFlowFailed.get -> string!
+Onda.OndaStrings.StatusFlowFailed.set -> void
+Onda.OndaStrings.StatusFlowName.get -> string!
+Onda.OndaStrings.StatusFlowName.set -> void
+Onda.OndaStrings.StatusFlowPending.get -> string!
+Onda.OndaStrings.StatusFlowPending.set -> void
+Onda.OndaStrings.StatusFlowSkipped.get -> string!
+Onda.OndaStrings.StatusFlowSkipped.set -> void
+Onda.OndaStrings.CodeEditorName.get -> string!
+Onda.OndaStrings.CodeEditorName.set -> void
+Onda.OndaStrings.CodeFindPlaceholder.get -> string!
+Onda.OndaStrings.CodeFindPlaceholder.set -> void
+Onda.OndaStrings.CodeReplacePlaceholder.get -> string!
+Onda.OndaStrings.CodeReplacePlaceholder.set -> void
+Onda.OndaStrings.CodeGoToPlaceholder.get -> string!
+Onda.OndaStrings.CodeGoToPlaceholder.set -> void
+Onda.OndaStrings.CodeNoResults.get -> string!
+Onda.OndaStrings.CodeNoResults.set -> void
+Onda.OndaStrings.CodeMatchCaseTip.get -> string!
+Onda.OndaStrings.CodeMatchCaseTip.set -> void
+Onda.OndaStrings.CodeNextTip.get -> string!
+Onda.OndaStrings.CodeNextTip.set -> void
+Onda.OndaStrings.CodePreviousTip.get -> string!
+Onda.OndaStrings.CodePreviousTip.set -> void
+Onda.OndaStrings.CodeToggleReplaceTip.get -> string!
+Onda.OndaStrings.CodeToggleReplaceTip.set -> void
+Onda.OndaStrings.CodeReplace.get -> string!
+Onda.OndaStrings.CodeReplace.set -> void
+Onda.OndaStrings.CodeReplaceAll.get -> string!
+Onda.OndaStrings.CodeReplaceAll.set -> void
+Onda.OndaStrings.CodeReplaceAllTip.get -> string!
+Onda.OndaStrings.CodeReplaceAllTip.set -> void
+Onda.OndaStrings.CodeCut.get -> string!
+Onda.OndaStrings.CodeCut.set -> void
+Onda.OndaStrings.CodePaste.get -> string!
+Onda.OndaStrings.CodePaste.set -> void
+Onda.OndaStrings.CodeSelectAll.get -> string!
+Onda.OndaStrings.CodeSelectAll.set -> void
+Onda.OndaStrings.CodeRedo.get -> string!
+Onda.OndaStrings.CodeRedo.set -> void
+Onda.IOndaDataProvider<T>
+Onda.IOndaDataProvider<T>.FetchAsync(Onda.OndaDataQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>!>!
+Onda.OndaDataLoadEventArgs
+Onda.OndaDataLoadEventArgs.ElapsedMs.get -> double
+Onda.OndaDataLoadEventArgs.Error.get -> System.Exception?
+Onda.OndaDataLoadEventArgs.OndaDataLoadEventArgs(Onda.OndaDataQuery! query, int page, int rows, int totalCount, double elapsedMs, System.Exception? error) -> void
+Onda.OndaDataLoadEventArgs.Page.get -> int
+Onda.OndaDataLoadEventArgs.Query.get -> Onda.OndaDataQuery!
+Onda.OndaDataLoadEventArgs.Rows.get -> int
+Onda.OndaDataLoadEventArgs.TotalCount.get -> int
+Onda.OndaDataPage<T>
+Onda.OndaDataPage<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>!
+Onda.OndaDataPage<T>.OndaDataPage(System.Collections.Generic.IReadOnlyList<T>? items, int totalCount, System.Collections.Generic.IReadOnlyDictionary<string!, double>? totals = null) -> void
+Onda.OndaDataPage<T>.TotalCount.get -> int
+Onda.OndaDataPage<T>.Totals.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>?
+Onda.OndaDataQuery
+Onda.OndaDataQuery.Equals(Onda.OndaDataQuery? other) -> bool
+Onda.OndaDataQuery.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Onda.OndaDataQuery.OndaDataQuery() -> void
+Onda.OndaDataQuery.OndaDataQuery(int skip, int take, System.Collections.Generic.IEnumerable<Onda.OndaSortField!>? sorts = null, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>? filters = null, string? search = null, System.Collections.Generic.IEnumerable<string!>? searchColumns = null, System.Collections.Generic.IEnumerable<string!>? totalColumns = null) -> void
+Onda.OndaDataQuery.SameShape(Onda.OndaDataQuery? other) -> bool
+Onda.OndaDataQuery.Search.get -> string!
+Onda.OndaDataQuery.SearchColumns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaDataQuery.SearchWords.get -> string![]!
+Onda.OndaDataQuery.ShapeKey.get -> string!
+Onda.OndaDataQuery.Skip.get -> int
+Onda.OndaDataQuery.Sorts.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaSortField!>!
+Onda.OndaDataQuery.Take.get -> int
+Onda.OndaDataQuery.ThenBy(string! column, bool descending = false) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.TotalColumns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaDataQuery.WithFilter(string! column, string? expression) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithPage(int skip, int take) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithSearch(string? search, System.Collections.Generic.IEnumerable<string!>? columns = null) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithSort(string? column, bool descending = false) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithTotals(System.Collections.Generic.IEnumerable<string!>? columns) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithoutFilters() -> Onda.OndaDataQuery!
+Onda.OndaFilterKind
+Onda.OndaFilterKind.Boolean = 5 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.Compare = 2 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.DateRange = 4 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.None = 0 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.Range = 3 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.Text = 1 -> Onda.OndaFilterKind
+Onda.OndaFilterTerm
+Onda.OndaFilterTerm.Boolean.get -> bool
+Onda.OndaFilterTerm.From.get -> System.DateTime?
+Onda.OndaFilterTerm.High.get -> double?
+Onda.OndaFilterTerm.Kind.get -> Onda.OndaFilterKind
+Onda.OndaFilterTerm.Low.get -> double?
+Onda.OndaFilterTerm.Matches(object? value, System.Globalization.CultureInfo? culture = null) -> bool
+Onda.OndaFilterTerm.Negate.get -> bool
+Onda.OndaFilterTerm.Number.get -> double
+Onda.OndaFilterTerm.Op.get -> Onda.OndaCompare
+Onda.OndaFilterTerm.Text.get -> string!
+Onda.OndaFilterTerm.TextMatch.get -> Onda.OndaTextMatch
+Onda.OndaFilterTerm.To.get -> System.DateTime?
+Onda.OndaFilterTerm.ValueType.get -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Boolean = 3 -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Date = 2 -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Number = 1 -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Text = 0 -> Onda.OndaFilterValueType
+Onda.OndaListDataProvider<T>
+Onda.OndaListDataProvider<T>.Culture.get -> System.Globalization.CultureInfo!
+Onda.OndaListDataProvider<T>.Culture.set -> void
+Onda.OndaListDataProvider<T>.FetchAsync(Onda.OndaDataQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>!>!
+Onda.OndaListDataProvider<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>!
+Onda.OndaListDataProvider<T>.OndaListDataProvider(System.Collections.Generic.IEnumerable<T>? items, System.Func<T, string!, object?>? value = null) -> void
+Onda.OndaListDataProvider<T>.SetItems(System.Collections.Generic.IEnumerable<T>? items) -> void
+Onda.OndaPageCache<T>
+Onda.OndaPageCache<T>.Capacity.get -> int
+Onda.OndaPageCache<T>.Dispose() -> void
+Onda.OndaPageCache<T>.EnsureRange(int firstIndex, int lastIndex) -> int
+Onda.OndaPageCache<T>.GetPageAsync(int page) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>?>!
+Onda.OndaPageCache<T>.IndexOf(T item, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> int
+Onda.OndaPageCache<T>.Invalidate() -> void
+Onda.OndaPageCache<T>.IsBusy.get -> bool
+Onda.OndaPageCache<T>.IsPageLoaded(int page) -> bool
+Onda.OndaPageCache<T>.IsPageLoading(int page) -> bool
+Onda.OndaPageCache<T>.LastError.get -> System.Exception?
+Onda.OndaPageCache<T>.OndaPageCache(Onda.IOndaDataProvider<T>! provider, int pageSize = 100, int capacity = 12, int maxConcurrentFetches = 1) -> void
+Onda.OndaPageCache<T>.PageAge(int page) -> long
+Onda.OndaPageCache<T>.PageFailed -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaPageCache<T>.PageLoaded -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaPageCache<T>.PageLoading -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaPageCache<T>.PageOf(int index) -> int
+Onda.OndaPageCache<T>.PageSize.get -> int
+Onda.OndaPageCache<T>.Provider.get -> Onda.IOndaDataProvider<T>!
+Onda.OndaPageCache<T>.Query.get -> Onda.OndaDataQuery!
+Onda.OndaPageCache<T>.Retry() -> void
+Onda.OndaPageCache<T>.SetQuery(Onda.OndaDataQuery! query) -> bool
+Onda.OndaPageCache<T>.Stats.get -> Onda.OndaPageCacheStats
+Onda.OndaPageCache<T>.TotalCount.get -> int?
+Onda.OndaPageCache<T>.Totals.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>?
+Onda.OndaPageCache<T>.TryGetItem(int index, out T item) -> bool
+Onda.OndaPageCacheStats
+Onda.OndaPageCacheStats.Cancelled.get -> long
+Onda.OndaPageCacheStats.Fetches.get -> long
+Onda.OndaPageCacheStats.Hits.get -> long
+Onda.OndaPageCacheStats.LastFetchMs.get -> double
+Onda.OndaPageCacheStats.LoadedPages.get -> int
+Onda.OndaPageCacheStats.OndaPageCacheStats() -> void
+Onda.OndaPageCacheStats.OndaPageCacheStats(int loadedPages, int pendingRequests, long fetches, long hits, long cancelled, double lastFetchMs) -> void
+Onda.OndaPageCacheStats.PendingRequests.get -> int
+Onda.OndaQueryValue<TValue>
+Onda.OndaQueryValue<TValue>.OndaQueryValue(TValue value) -> void
+Onda.OndaQueryableDataProvider<T>
+Onda.OndaQueryableDataProvider<T>.Apply(Onda.OndaDataQuery! query) -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.ApplyFilters(System.Linq.IQueryable<T>! source, Onda.OndaDataQuery! query) -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.ApplySort(System.Linq.IQueryable<T>! source, Onda.OndaDataQuery! query) -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.BuildPredicate(Onda.OndaDataQuery! query) -> System.Linq.Expressions.Expression<System.Func<T, bool>!>?
+Onda.OndaQueryableDataProvider<T>.CacheTotalCount.get -> bool
+Onda.OndaQueryableDataProvider<T>.CacheTotalCount.set -> void
+Onda.OndaQueryableDataProvider<T>.Culture.get -> System.Globalization.CultureInfo!
+Onda.OndaQueryableDataProvider<T>.Culture.set -> void
+Onda.OndaQueryableDataProvider<T>.Invalidate() -> void
+Onda.OndaQueryableDataProvider<T>.KeyColumn.get -> string?
+Onda.OndaQueryableDataProvider<T>.KeyColumn.set -> void
+Onda.OndaQueryableDataProvider<T>.OndaQueryableDataProvider(System.Linq.IQueryable<T>! source) -> void
+Onda.OndaQueryableDataProvider<T>.Source.get -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.SumSelector(string! column) -> System.Linq.Expressions.Expression<System.Func<T, double?>!>!
+Onda.OndaQueryableDataProvider<T>.TextMode.get -> Onda.OndaTextMode
+Onda.OndaQueryableDataProvider<T>.TextMode.set -> void
+Onda.OndaQueryableDataProvider<T>.UsesFoldedText.get -> bool
+Onda.OndaSortField
+Onda.OndaSortField.Column.get -> string!
+Onda.OndaSortField.Descending.get -> bool
+Onda.OndaSortField.Equals(Onda.OndaSortField? other) -> bool
+Onda.OndaSortField.OndaSortField(string! column, bool descending = false) -> void
+Onda.OndaStrings.ServerLoadFailed.get -> string!
+Onda.OndaStrings.ServerLoadFailed.set -> void
+Onda.OndaStrings.ServerLoadingPage.get -> string!
+Onda.OndaStrings.ServerLoadingPage.set -> void
+Onda.OndaStrings.ServerRetry.get -> string!
+Onda.OndaStrings.ServerRetry.set -> void
+Onda.OndaStrings.ServerRowLoading.get -> string!
+Onda.OndaStrings.ServerRowLoading.set -> void
+Onda.OndaTextMatch
+Onda.OndaTextMatch.Contains = 0 -> Onda.OndaTextMatch
+Onda.OndaTextMatch.Equals = 2 -> Onda.OndaTextMatch
+Onda.OndaTextMatch.StartsWith = 1 -> Onda.OndaTextMatch
+Onda.OndaTextMode
+Onda.OndaTextMode.Auto = 0 -> Onda.OndaTextMode
+Onda.OndaTextMode.Database = 1 -> Onda.OndaTextMode
+Onda.OndaTextMode.Folded = 2 -> Onda.OndaTextMode
+override Onda.OndaDataQuery.Equals(object? obj) -> bool
+override Onda.OndaDataQuery.GetHashCode() -> int
+override Onda.OndaDataQuery.ToString() -> string!
+override Onda.OndaFilterTerm.ToString() -> string!
+override Onda.OndaSortField.Equals(object? obj) -> bool
+override Onda.OndaSortField.GetHashCode() -> int
+override Onda.OndaSortField.ToString() -> string!
+readonly Onda.OndaQueryValue<TValue>.Value -> TValue
+static Onda.OndaFilterTerm.Parse(string? expression, Onda.OndaFilterValueType type, System.Globalization.CultureInfo? culture = null) -> Onda.OndaFilterTerm!
+static Onda.OndaFilterTerm.ValueTypeOf(System.Type? type) -> Onda.OndaFilterValueType
+virtual Onda.OndaQueryableDataProvider<T>.CountAsync(System.Linq.IQueryable<T>! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+virtual Onda.OndaQueryableDataProvider<T>.FetchAsync(Onda.OndaDataQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>!>!
+virtual Onda.OndaQueryableDataProvider<T>.SumAsync(System.Linq.IQueryable<T>! query, string! column, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<double?>!
+virtual Onda.OndaQueryableDataProvider<T>.ToListAsync(System.Linq.IQueryable<T>! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.List<T>!>!
