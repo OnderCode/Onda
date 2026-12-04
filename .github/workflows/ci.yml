@@ -54,12 +54,27 @@ jobs:
           path: tests/Onda.Tests/bin/Release/*/snapshot-failures/
           if-no-files-found: ignore
 
+      # Her paket ayrı denetlenir: çok satırlı adım yalnız son komutun çıkış koduna bakıyordu (bir paket sessizce eksik kalabiliyordu)
       - name: Pack
+        shell: pwsh
         run: |
-          dotnet pack src/Onda.Core/Onda.Core.csproj -c Release --no-build -o artifacts
-          dotnet pack src/Onda.WinForms/Onda.WinForms.csproj -c Release --no-build -o artifacts
-          dotnet pack src/Onda.Web/Onda.Web.csproj -c Release --no-build -o artifacts
-          dotnet pack templates/Onda.Templates/Onda.Templates.csproj -c Release -o artifacts
+          $projects = @(
+            @('src/Onda.Core/Onda.Core.csproj', '--no-build'),
+            @('src/Onda.WinForms/Onda.WinForms.csproj', '--no-build'),
+            @('src/Onda.Web/Onda.Web.csproj', '--no-build'),
+            @('templates/Onda.Templates/Onda.Templates.csproj', '')
+          )
+          foreach ($p in $projects) {
+            $packArgs = @('pack', $p[0], '-c', 'Release', '-o', 'artifacts')
+            if ($p[1]) { $packArgs += $p[1] }
+            $out = & dotnet @packArgs 2>&1
+            $out | Write-Output
+            if ($LASTEXITCODE -ne 0) {
+              $out | Select-String -Pattern 'error' | Select-Object -First 8 | ForEach-Object { Write-Output "::error title=Pack $($p[0])::$($_.Line)" }
+              throw "$($p[0]) paketlenemedi."
+            }
+          }
+          Get-ChildItem artifacts | ForEach-Object { Write-Output "::notice title=Package::$($_.Name)" }
 
       # Şablondan proje üretip derler (yerel paketlerle): şablon bozulursa CI düşer
       - name: Template smoke test
