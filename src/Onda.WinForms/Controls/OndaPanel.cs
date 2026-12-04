@@ -36,7 +36,29 @@ public class OndaPanel : Panel
         Invalidate();
     }
 
-    void ThemeChanged(object? s, EventArgs e) { if (!IsDisposed) { Apply(); Invalidate(true); } }
+    void ThemeChanged(object? s, EventArgs e) { if (!IsDisposed) { Apply(); ApplyScrollBarTheme(); Invalidate(true); } }
+
+    /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        ApplyScrollBarTheme();
+    }
+
+    // AutoScroll'un Windows kaydırma çubukları koyu temada da açık renkli kalıyordu: pencere temasını moda göre seç
+    void ApplyScrollBarTheme()
+    {
+        if (!IsHandleCreated || !AutoScroll) return;
+        // SetWindowTheme pencereye eşzamanlı mesaj gönderir: başka iş parçacığından çağrılırsa (tema arka planda
+        // değişirse) o iş parçacığının mesaj döngüsünü bekleyip kilitlenebilir; bu yüzden yalnız kendi iş parçacığında
+        if (InvokeRequired) { try { BeginInvoke(new Action(ApplyScrollBarTheme)); } catch (InvalidOperationException) { } return; }
+        try { SetWindowTheme(Handle, OndaTheme.Mode == OndaThemeMode.Dark ? "DarkMode_Explorer" : "Explorer", null); }
+        catch (EntryPointNotFoundException) { }
+        catch (DllNotFoundException) { }
+    }
+
+    [System.Runtime.InteropServices.DllImport("uxtheme.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    static extern int SetWindowTheme(IntPtr hwnd, string? subAppName, string? subIdList);
     void Apply() => base.BackColor = ThemeBack;
 
     Color ThemeBack => _surface ? OndaTheme.Colors.Surface : OndaTheme.Colors.Background;

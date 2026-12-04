@@ -213,9 +213,29 @@ public static class OndaTheme
               Hex(0x111827), Hex(0x6B7280), a, Color.White,
               Hex(0x16A34A), Hex(0xD97706), Hex(0xDC2626), Hex(0x2563EB))
         : new(Hex(0x0F1115), Hex(0x181B21), Hex(0x21252D), Hex(0x2D323C), Hex(0x4A5160),
-              Hex(0xE8EAED), Hex(0x9AA1AC), ColorX.Shade(a, 0.10f), Color.White,
+              Hex(0xE8EAED), Hex(0x9AA1AC), DarkPrimary(a), Color.White,
               Hex(0x22C55E), Hex(0xF59E0B), Hex(0xEF4444), Hex(0x3B82F6));
 
+    /// <summary>
+    /// Koyu temada vurgu rengi zeminde seçilsin diye biraz açılır; ama üstündeki beyaz yazının kontrastı
+    /// WCAG 4,5:1'in altına inmeyecek kadar (en çok %10).
+    /// </summary>
+    internal static Color DarkPrimary(Color a)
+    {
+        for (float t = 0.10f; t > 0f; t -= 0.01f)
+        {
+            var c = ColorX.Shade(a, t);
+            if (ContrastWithWhite(c) >= 4.5) return c;
+        }
+        return a;
+    }
+
+    internal static double ContrastWithWhite(Color c)
+    {
+        static double Lin(int v) { double s = v / 255.0; return s <= 0.03928 ? s / 12.92 : Math.Pow((s + 0.055) / 1.055, 2.4); }
+        double l = 0.2126 * Lin(c.R) + 0.7152 * Lin(c.G) + 0.0722 * Lin(c.B);
+        return 1.05 / (l + 0.05);
+    }
     static Color Hex(int rgb) => Color.FromArgb(255, (rgb >> 16) & 255, (rgb >> 8) & 255, rgb & 255);
 
     static string FindIconFamily()

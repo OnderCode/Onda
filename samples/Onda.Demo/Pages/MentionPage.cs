@@ -7,7 +7,7 @@ sealed class MentionPage : PageBase
     readonly OndaCard _info = new() { Title = "Nasıl çalışır", Icon = "" };
     readonly OndaTimeline _timeline = new() { NewestFirst = true, ShowUser = true, MaxDescriptionLines = 3 };
     readonly OndaMentionBox _box = new() { MaxLength = 400 };
-    readonly OndaLabel _help = new() { Style = OndaLabelStyle.Muted };
+    readonly OndaLabel _help = new() { Style = OndaLabelStyle.Muted, AutoSize = false };
     readonly OndaLabel _markupTitle = new() { Style = OndaLabelStyle.Strong, Text = "Son gönderilenin saklanan biçimi" };
     readonly OndaLabel _markup = new() { Style = OndaLabelStyle.Code, Text = "Henüz yorum gönderilmedi." };
     readonly OndaLabel _mentions = new() { Style = OndaLabelStyle.Caption, Text = "" };
@@ -73,13 +73,13 @@ sealed class MentionPage : PageBase
         _box.SetBounds(18, _card.Height - boxH - 18, left - 36, boxH);
         _timeline.SetBounds(6, top, left - 12, Math.Max(100, _box.Top - top - 12));
 
-        _info.SetBounds(r.X + left + Gap, r.Y, right, Math.Min(r.Height, 470));
+        _info.SetBounds(r.X + left + Gap, r.Y, right, Math.Min(r.Height, 490));
         int it = _info.ContentTop, iw = right - 36;
-        _help.SetBounds(18, it, iw, 112);
-        _readOnly.Location = new Point(18, it + 124);
-        _fill.Location = new Point(18 + 170, it + 120);
-        _markupTitle.Location = new Point(18, it + 172);
-        _markup.SetBounds(18, it + 198, iw, 90);
-        _mentions.SetBounds(18, it + 296, iw, 60);
+        _help.SetBounds(18, it, iw, 132);
+        _readOnly.Location = new Point(18, it + 144);
+        _fill.Location = new Point(18 + 170, it + 140);
+        _markupTitle.Location = new Point(18, it + 192);
+        _markup.SetBounds(18, it + 218, iw, 90);
+        _mentions.SetBounds(18, it + 316, iw, 60);
     }
 }

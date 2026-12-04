@@ -9,15 +9,15 @@ sealed class ColorPickerPage : PageBase
     readonly OndaColorPicker _label = new() { Label = "Etiket rengi", Value = Color.FromArgb(37, 99, 235), HelperText = "Kutuya #hex yazabilir ya da paneli açabilirsiniz." };
     readonly OndaColorPicker _fill = new() { Label = "Arka plan (saydamlıklı)", AllowAlpha = true, Value = Color.FromArgb(160, 5, 150, 105) };
     readonly OndaColorPicker _brand = new() { Label = "Kurumsal palet", HelperText = "Panele özel renkler eklenmiş." };
-    readonly OndaLabel _preview = new() { Text = "VIP müşteri", Style = OndaLabelStyle.Strong, TextAlign = ContentAlignment.MiddleCenter };
-    readonly OndaLabel _previewHint = new() { Style = OndaLabelStyle.Muted };
-    readonly OndaLabel _keys = new() { Style = OndaLabelStyle.Muted };
+    readonly OndaLabel _preview = new() { Text = "VIP müşteri", Style = OndaLabelStyle.Strong, TextAlign = ContentAlignment.MiddleCenter, AutoSize = false };
+    readonly OndaLabel _previewHint = new() { Style = OndaLabelStyle.Muted, AutoSize = false };
+    readonly OndaLabel _keys = new() { Style = OndaLabelStyle.Muted, AutoSize = false };
 
     readonly OndaSplitButton _split = new() { Text = "Kaydet", Icon = "", Width = 170 };
     readonly OndaSplitButton _splitMem = new() { Text = "Kaydet", Icon = "", Kind = OndaButtonKind.Soft, Width = 220, RememberLast = true };
     readonly OndaSplitButton _splitOut = new() { Text = "Dışa aktar", Kind = OndaButtonKind.Secondary, Icon = "", Width = 170 };
-    readonly OndaLabel _result = new() { Style = OndaLabelStyle.Caption };
-    readonly OndaLabel _saveHint = new() { Style = OndaLabelStyle.Muted };
+    readonly OndaLabel _result = new() { Style = OndaLabelStyle.Caption, AutoSize = false };
+    readonly OndaLabel _saveHint = new() { Style = OndaLabelStyle.Muted, AutoSize = false };
 
     public ColorPickerPage() : base("Renk seçici ve bölünmüş düğme",
         "Renk seçici: kare, ton ve saydamlık çubukları, hex/RGB/HSL, hazır ve son kullanılan renkler, ekrandan renk alma. Bölünmüş düğme: ana eylem + menü.")
@@ -88,7 +88,7 @@ sealed class ColorPickerPage : PageBase
         int sx = r.X + cw + Gap;
         int sw = Math.Max(300, r.Width - cw - Gap);
         int st = _save.ContentTop;
-        _save.SetBounds(sx, r.Y, sw, st + 190);
+        _save.SetBounds(sx, r.Y, sw, st + 240);
         _split.Location = new Point(18, st);
         _splitMem.Location = new Point(18, st + 56);
         _splitOut.Location = new Point(18, st + 112);

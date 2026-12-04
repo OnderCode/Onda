@@ -63,6 +63,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Proje planı", "\uE7C4", "gantt"));
 #endif
         _menu.Items.Add(OndaMenuItem.Header("Geliştirici araçları"));
+        _menu.Items.Add(new OndaMenuItem("Sunucu modu (1M satır)", "\uE968", "server") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Kaynak üretici", "\uE943", "generator") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Kod düzenleyici", "\uE70F", "code") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Geri al ve yinele", "\uE7A7", "undo") { Badge = "Yeni" });
@@ -139,6 +140,7 @@ sealed class ShellForm : OndaForm
                 "color" => new ColorPickerPage(),
                 "flow" => new StatusFlowPage(),
                 "generator" => new GeneratorPage(),
+                "server" => new ServerModePage(),
                 "code" => new CodeEditorPage(),
                 "undo" => new UndoPage(),
                 "themeedit" => new ThemeEditorPage(),

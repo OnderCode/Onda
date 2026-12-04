@@ -371,3 +371,4 @@ Onda.OndaGrid.ServerQuery.get -> Onda.OndaDataQuery?
 Onda.OndaGrid.ServerStats.get -> Onda.OndaPageCacheStats
 Onda.OndaGrid.SetDataProvider<T>(Onda.IOndaDataProvider<T>! provider, int pageSize = 100) -> void
 override Onda.OndaGrid.Dispose(bool disposing) -> void
+override Onda.OndaPanel.OnHandleCreated(System.EventArgs! e) -> void
