@@ -212,7 +212,10 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
 
     // ---------------- Çizim ----------------
 
-    float Radius => _shape switch
+    /// <summary>İçeriğin ortalanacağı alandan sağda ayrılan genişlik (bölünmüş düğmenin ok alanı).</summary>
+    private protected virtual int ContentReserve => 0;
+
+    private protected float Radius => _shape switch
     {
         OndaButtonShape.Pill => Height / 2f,
         OndaButtonShape.Sharp => Dpi(2f),
@@ -227,9 +230,9 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         _ => C.Primary,
     };
 
-    bool IsFilled => _kind is OndaButtonKind.Primary or OndaButtonKind.Danger or OndaButtonKind.Success or OndaButtonKind.Warning;
+    private protected bool IsFilled => _kind is OndaButtonKind.Primary or OndaButtonKind.Danger or OndaButtonKind.Success or OndaButtonKind.Warning;
 
-    (Color bg, Color fg, Color border) Colors()
+    private protected (Color bg, Color fg, Color border) Colors()
     {
         var c = C;
         var b = BaseColor;
@@ -317,7 +320,7 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         int textW = text.Length > 0 ? Gfx.Measure(text, font).Width : 0;
         int hintW = hint.Length > 0 ? Gfx.Measure(hint, OndaTheme.FontSmall).Width + Dpi(10) : 0;
         int gap = hasIcon && textW > 0 ? Dpi(8) : 0;
-        int x = (Width - (iconW + gap + textW + hintW)) / 2;
+        int x = (Width - ContentReserve - (iconW + gap + textW + hintW)) / 2;
 
         if (_busy)
         {

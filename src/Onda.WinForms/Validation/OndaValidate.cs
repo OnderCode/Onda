@@ -46,14 +46,21 @@ public static class OndaValidate
             if (!input.ValidateInput()) firstInvalid ??= input;
         }
         OndaSignaturePad? firstPad = null;
+        OndaMentionBox? firstMention = null;
+        foreach (var mb in Descendants<OndaMentionBox>(root))
+        {
+            if (!mb.Enabled || mb.ReadOnly) continue;
+            if (!mb.ValidateInput()) firstMention ??= mb;
+        }
         foreach (var pad in Descendants<OndaSignaturePad>(root))
         {
             if (!pad.Enabled || pad.ReadOnly) continue;
             if (!pad.ValidateInput()) firstPad ??= pad;
         }
         if (firstInvalid is not null) firstInvalid.FocusInput();
+        else if (firstMention is not null) firstMention.FocusInput();
         else firstPad?.Focus();
-        return firstInvalid is null && firstPad is null;
+        return firstInvalid is null && firstPad is null && firstMention is null;
     }
 
     public static IEnumerable<T> Descendants<T>(Control root) where T : Control

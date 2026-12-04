@@ -13,6 +13,7 @@
       <Item Type="Onda.OndaCalendarHeatmap" />
       <Item Type="Onda.OndaCard" />
       <Item Type="Onda.OndaCheckBox" />
+      <Item Type="Onda.OndaColorPicker" />
       <Item Type="Onda.OndaComboBox" />
       <Item Type="Onda.OndaDatePicker" />
       <Item Type="Onda.OndaDateRangePicker" />
@@ -22,6 +23,7 @@
       <Item Type="Onda.OndaLabel" />
       <Item Type="Onda.OndaListView" />
       <Item Type="Onda.OndaLookup" />
+      <Item Type="Onda.OndaMentionBox" />
       <Item Type="Onda.OndaNotificationBell" />
       <Item Type="Onda.OndaNumericUpDown" />
       <Item Type="Onda.OndaPanel" />
@@ -32,7 +34,9 @@
       <Item Type="Onda.OndaSideMenu" />
       <Item Type="Onda.OndaSignaturePad" />
       <Item Type="Onda.OndaSkeleton" />
+      <Item Type="Onda.OndaSplitButton" />
       <Item Type="Onda.OndaSplitContainer" />
+      <Item Type="Onda.OndaStatusFlow" />
       <Item Type="Onda.OndaSwitch" />
       <Item Type="Onda.OndaTabs" />
       <Item Type="Onda.OndaTagBox" />
