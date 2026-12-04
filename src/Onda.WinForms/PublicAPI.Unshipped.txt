@@ -1,1 +1,211 @@
 #nullable enable
+Onda.OndaFlowOrientation
+Onda.OndaFlowOrientation.Auto = 0 -> Onda.OndaFlowOrientation
+Onda.OndaFlowOrientation.Horizontal = 1 -> Onda.OndaFlowOrientation
+Onda.OndaFlowOrientation.Vertical = 2 -> Onda.OndaFlowOrientation
+Onda.OndaSplitButton
+Onda.OndaSplitButton.AddItem(string! text, string! icon = "", System.Action? onClick = null, string! shortcut = "") -> Onda.OndaContextMenuItem!
+Onda.OndaSplitButton.AddSeparator() -> void
+Onda.OndaSplitButton.ButtonClick -> System.EventHandler?
+Onda.OndaSplitButton.IsMenuOpen.get -> bool
+Onda.OndaSplitButton.ItemClick -> System.EventHandler<Onda.OndaContextMenuItemEventArgs!>?
+Onda.OndaSplitButton.Items.get -> System.Collections.ObjectModel.Collection<Onda.OndaContextMenuItem!>!
+Onda.OndaSplitButton.LastItem.get -> Onda.OndaContextMenuItem?
+Onda.OndaSplitButton.MoreText.get -> string!
+Onda.OndaSplitButton.MoreText.set -> void
+Onda.OndaSplitButton.OndaSplitButton() -> void
+Onda.OndaSplitButton.RememberLast.get -> bool
+Onda.OndaSplitButton.RememberLast.set -> void
+Onda.OndaSplitButton.ResetLast() -> void
+Onda.OndaSplitButton.ShowMenu() -> void
+Onda.OndaStatusFlow
+Onda.OndaStatusFlow.AccessibleListName.get -> string!
+Onda.OndaStatusFlow.AccessibleListName.set -> void
+Onda.OndaStatusFlow.AddStep(string! text, string! caption = "", string! icon = "", Onda.OndaStepState state = Onda.OndaStepState.Pending) -> Onda.OndaStatusStep!
+Onda.OndaStatusFlow.Advance() -> bool
+Onda.OndaStatusFlow.AllowStepClick.get -> bool
+Onda.OndaStatusFlow.AllowStepClick.set -> void
+Onda.OndaStatusFlow.CurrentChanged -> System.EventHandler?
+Onda.OndaStatusFlow.CurrentIndex.get -> int
+Onda.OndaStatusFlow.CurrentIndex.set -> void
+Onda.OndaStatusFlow.Fail() -> bool
+Onda.OndaStatusFlow.GoBack() -> bool
+Onda.OndaStatusFlow.IsVertical.get -> bool
+Onda.OndaStatusFlow.MinStepWidth.get -> int
+Onda.OndaStatusFlow.MinStepWidth.set -> void
+Onda.OndaStatusFlow.OndaStatusFlow() -> void
+Onda.OndaStatusFlow.Orientation.get -> Onda.OndaFlowOrientation
+Onda.OndaStatusFlow.Orientation.set -> void
+Onda.OndaStatusFlow.PerformStepClick(int index) -> void
+Onda.OndaStatusFlow.PreferredHeightFor(int width) -> int
+Onda.OndaStatusFlow.Reset() -> void
+Onda.OndaStatusFlow.StepClick -> System.EventHandler<Onda.OndaStatusStepEventArgs!>?
+Onda.OndaStatusFlow.Steps.get -> Onda.OndaStatusStepCollection!
+Onda.OndaStatusStep
+Onda.OndaStatusStep.Caption.get -> string!
+Onda.OndaStatusStep.Caption.set -> void
+Onda.OndaStatusStep.Icon.get -> string!
+Onda.OndaStatusStep.Icon.set -> void
+Onda.OndaStatusStep.OndaStatusStep() -> void
+Onda.OndaStatusStep.OndaStatusStep(string! text, string! caption = "", string! icon = "", Onda.OndaStepState state = Onda.OndaStepState.Pending) -> void
+Onda.OndaStatusStep.State.get -> Onda.OndaStepState
+Onda.OndaStatusStep.State.set -> void
+Onda.OndaStatusStep.Tag.get -> object?
+Onda.OndaStatusStep.Tag.set -> void
+Onda.OndaStatusStep.Text.get -> string!
+Onda.OndaStatusStep.Text.set -> void
+Onda.OndaStatusStepCollection
+Onda.OndaStatusStepCollection.AddRange(System.Collections.Generic.IEnumerable<Onda.OndaStatusStep!>! steps) -> void
+Onda.OndaStatusStepEventArgs
+Onda.OndaStatusStepEventArgs.Index.get -> int
+Onda.OndaStatusStepEventArgs.OndaStatusStepEventArgs(Onda.OndaStatusStep! step, int index) -> void
+Onda.OndaStatusStepEventArgs.Step.get -> Onda.OndaStatusStep!
+Onda.OndaStepState
+Onda.OndaStepState.Current = 1 -> Onda.OndaStepState
+Onda.OndaStepState.Done = 2 -> Onda.OndaStepState
+Onda.OndaStepState.Failed = 4 -> Onda.OndaStepState
+Onda.OndaStepState.Pending = 0 -> Onda.OndaStepState
+Onda.OndaStepState.Skipped = 3 -> Onda.OndaStepState
+override Onda.OndaSplitButton.Dispose(bool disposing) -> void
+override Onda.OndaSplitButton.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaSplitButton.OnClick(System.EventArgs! e) -> void
+override Onda.OndaSplitButton.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaSplitButton.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSplitButton.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaSplitButton.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaSplitButton.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaStatusFlow.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaStatusFlow.GetPreferredSize(System.Drawing.Size proposedSize) -> System.Drawing.Size
+override Onda.OndaStatusFlow.IsInputKey(System.Windows.Forms.Keys k) -> bool
+override Onda.OndaStatusFlow.OnAnimate() -> bool
+override Onda.OndaStatusFlow.OnGotFocus(System.EventArgs! e) -> void
+override Onda.OndaStatusFlow.OnHandleCreated(System.EventArgs! e) -> void
+override Onda.OndaStatusFlow.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaStatusFlow.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaStatusFlow.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaStatusFlow.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaStatusFlow.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaStatusFlow.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaStatusFlow.OnVisibleChanged(System.EventArgs! e) -> void
+override Onda.OndaStatusStep.ToString() -> string!
+Onda.OndaColorPicker
+Onda.OndaColorPicker.AllowAlpha.get -> bool
+Onda.OndaColorPicker.AllowAlpha.set -> void
+Onda.OndaColorPicker.CustomColors.get -> System.Drawing.Color[]!
+Onda.OndaColorPicker.CustomColors.set -> void
+Onda.OndaColorPicker.Icon.get -> string!
+Onda.OndaColorPicker.Icon.set -> void
+Onda.OndaColorPicker.OndaColorPicker() -> void
+Onda.OndaColorPicker.Value.get -> System.Drawing.Color
+Onda.OndaColorPicker.Value.set -> void
+Onda.OndaColorPicker.ValueChanged -> System.EventHandler?
+override Onda.OndaColorPicker.Clear() -> void
+override Onda.OndaColorPicker.CreatePopupContent() -> System.Windows.Forms.Control!
+override Onda.OndaColorPicker.DropGlyph.get -> string!
+override Onda.OndaColorPicker.GetError(string! text) -> string?
+override Onda.OndaColorPicker.OnInputEnter() -> void
+override Onda.OndaColorPicker.OnInputKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaColorPicker.OnInputKeyPress(System.Windows.Forms.KeyPressEventArgs! e) -> void
+override Onda.OndaColorPicker.OnInputLeave() -> void
+override Onda.OndaColorPicker.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaColorPicker.OnPopupClosed() -> void
+override Onda.OndaColorPicker.OnPopupKey(System.Windows.Forms.KeyEventArgs! e) -> bool
+override Onda.OndaColorPicker.OnPopupOpening() -> void
+override Onda.OndaColorPicker.PopupSize.get -> System.Drawing.Size
+static Onda.OndaColorPicker.ClearRecentColors() -> void
+static Onda.OndaColorPicker.RecentColors.get -> System.Collections.Generic.IReadOnlyList<System.Drawing.Color>!
+Onda.OndaMention
+Onda.OndaMention.Display.get -> string!
+Onda.OndaMention.Id.get -> string!
+Onda.OndaMention.Length.get -> int
+Onda.OndaMention.OndaMention(char trigger, string! id, string! text, int start, int length) -> void
+Onda.OndaMention.Start.get -> int
+Onda.OndaMention.Text.get -> string!
+Onda.OndaMention.Trigger.get -> char
+Onda.OndaMentionBox
+Onda.OndaMentionBox.AddSource(char trigger, System.Collections.Generic.IEnumerable<Onda.OndaMentionItem!>! items) -> void
+Onda.OndaMentionBox.AddSource(char trigger, System.Func<string!, System.Collections.Generic.IEnumerable<Onda.OndaMentionItem!>!>! provider) -> void
+Onda.OndaMentionBox.CaretIndex.get -> int
+Onda.OndaMentionBox.CaretIndex.set -> void
+Onda.OndaMentionBox.Clear() -> void
+Onda.OndaMentionBox.ErrorText.get -> string!
+Onda.OndaMentionBox.FocusInput() -> void
+Onda.OndaMentionBox.FromMarkup(string? markup) -> void
+Onda.OndaMentionBox.HasError.get -> bool
+Onda.OndaMentionBox.InsertText(string? text) -> void
+Onda.OndaMentionBox.MaxLength.get -> int
+Onda.OndaMentionBox.MaxLength.set -> void
+Onda.OndaMentionBox.MentionAdded -> System.EventHandler<Onda.OndaMentionEventArgs!>?
+Onda.OndaMentionBox.Mentions.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaMention!>!
+Onda.OndaMentionBox.MentionSources.get -> System.Collections.Generic.IDictionary<char, System.Func<string!, System.Collections.Generic.IEnumerable<Onda.OndaMentionItem!>!>!>!
+Onda.OndaMentionBox.OndaMentionBox() -> void
+Onda.OndaMentionBox.PerformSubmit() -> bool
+Onda.OndaMentionBox.Placeholder.get -> string!
+Onda.OndaMentionBox.Placeholder.set -> void
+Onda.OndaMentionBox.PlainText.get -> string!
+Onda.OndaMentionBox.PlainText.set -> void
+Onda.OndaMentionBox.ReadOnly.get -> bool
+Onda.OndaMentionBox.ReadOnly.set -> void
+Onda.OndaMentionBox.Required.get -> bool
+Onda.OndaMentionBox.Required.set -> void
+Onda.OndaMentionBox.SelectionLength.get -> int
+Onda.OndaMentionBox.SelectionStart.get -> int
+Onda.OndaMentionBox.SendText.get -> string!
+Onda.OndaMentionBox.SendText.set -> void
+Onda.OndaMentionBox.SetError(string? message) -> void
+Onda.OndaMentionBox.ShowCounter.get -> bool
+Onda.OndaMentionBox.ShowCounter.set -> void
+Onda.OndaMentionBox.ShowSendButton.get -> bool
+Onda.OndaMentionBox.ShowSendButton.set -> void
+Onda.OndaMentionBox.Submit -> System.EventHandler<Onda.OndaMentionSubmitEventArgs!>?
+Onda.OndaMentionBox.SuggestionRows.get -> int
+Onda.OndaMentionBox.SuggestionRows.set -> void
+Onda.OndaMentionBox.ToMarkup() -> string!
+Onda.OndaMentionBox.ValidateInput() -> bool
+Onda.OndaMentionBox.ValidateValue -> System.EventHandler<Onda.OndaValidateEventArgs!>?
+Onda.OndaMentionEventArgs
+Onda.OndaMentionEventArgs.Mention.get -> Onda.OndaMention!
+Onda.OndaMentionEventArgs.OndaMentionEventArgs(Onda.OndaMention! mention) -> void
+Onda.OndaMentionItem
+Onda.OndaMentionItem.Icon.get -> string!
+Onda.OndaMentionItem.Icon.set -> void
+Onda.OndaMentionItem.Id.get -> string!
+Onda.OndaMentionItem.Id.set -> void
+Onda.OndaMentionItem.Image.get -> System.Drawing.Image?
+Onda.OndaMentionItem.Image.set -> void
+Onda.OndaMentionItem.OndaMentionItem() -> void
+Onda.OndaMentionItem.OndaMentionItem(string! id, string! text, string! subtitle = "", string! icon = "") -> void
+Onda.OndaMentionItem.Subtitle.get -> string!
+Onda.OndaMentionItem.Subtitle.set -> void
+Onda.OndaMentionItem.Tag.get -> object?
+Onda.OndaMentionItem.Tag.set -> void
+Onda.OndaMentionItem.Text.get -> string!
+Onda.OndaMentionItem.Text.set -> void
+Onda.OndaMentionSubmitEventArgs
+Onda.OndaMentionSubmitEventArgs.Markup.get -> string!
+Onda.OndaMentionSubmitEventArgs.Mentions.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaMention!>!
+Onda.OndaMentionSubmitEventArgs.OndaMentionSubmitEventArgs(string! plainText, string! markup, System.Collections.Generic.IReadOnlyList<Onda.OndaMention!>! mentions) -> void
+Onda.OndaMentionSubmitEventArgs.PlainText.get -> string!
+override Onda.OndaMention.ToString() -> string!
+override Onda.OndaMentionBox.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaMentionBox.Dispose(bool disposing) -> void
+override Onda.OndaMentionBox.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaMentionBox.OnAnimate() -> bool
+override Onda.OndaMentionBox.OnDpiScaleChanged() -> void
+override Onda.OndaMentionBox.OnEnabledChanged(System.EventArgs! e) -> void
+override Onda.OndaMentionBox.OnGotFocus(System.EventArgs! e) -> void
+override Onda.OndaMentionBox.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaMentionBox.OnKeyPress(System.Windows.Forms.KeyPressEventArgs! e) -> void
+override Onda.OndaMentionBox.OnLostFocus(System.EventArgs! e) -> void
+override Onda.OndaMentionBox.OnMouseDoubleClick(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaMentionBox.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaMentionBox.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaMentionBox.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaMentionBox.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaMentionBox.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaMentionBox.OnResize(System.EventArgs! e) -> void
+override Onda.OndaMentionBox.OnThemeChanged() -> void
+override Onda.OndaMentionBox.ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaMentionBox.ResetText() -> void
+override Onda.OndaMentionBox.Text.get -> string!
+override Onda.OndaMentionBox.Text.set -> void
