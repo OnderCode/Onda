@@ -1,1 +1,12 @@
 #nullable enable
+Onda.OndaGrid.ClearDataProvider() -> void
+Onda.OndaGrid.DataError -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaGrid.DataLoaded -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaGrid.DataLoading -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaGrid.DataProvider.get -> object?
+Onda.OndaGrid.IsServerMode.get -> bool
+Onda.OndaGrid.RetryDataLoad() -> void
+Onda.OndaGrid.ServerQuery.get -> Onda.OndaDataQuery?
+Onda.OndaGrid.ServerStats.get -> Onda.OndaPageCacheStats
+Onda.OndaGrid.SetDataProvider<T>(Onda.IOndaDataProvider<T>! provider, int pageSize = 100) -> void
+override Onda.OndaGrid.Dispose(bool disposing) -> void

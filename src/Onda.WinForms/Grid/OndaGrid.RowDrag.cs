@@ -83,7 +83,7 @@ public partial class OndaGrid
     internal bool RowDragActive => _rdActive;
     internal int RowDragSource => _rdSrc;
     internal int RowDragTarget => _rdTarget;
-    internal int RowHandleW => _allowRowReorder ? Dpi(20) : 0;
+    internal int RowHandleW => _allowRowReorder && !ServerMode ? Dpi(20) : 0;
 
     int RowDragOffset(int i) => i >= 0 && i < _rdOff.Length ? (int)Math.Round(_rdOff[i]) : 0;
     bool RowDragPainting => _rdActive || _rdOff.Length > 0;

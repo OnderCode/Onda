@@ -162,7 +162,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     public List<OndaGridColumn> Columns { get; } = new();
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public object? DataSource { get => _source; set { _source = value; ClearDetails(false); RefreshData(); } }
+    public object? DataSource { get => _source; set { DetachServer(); _source = value; ClearDetails(false); RefreshData(); } }
 
     bool _showFilter = true, _showFooter = true, _showBorder = true, _striped = true, _showHeader = true, _allowEdit;
     int _rowH = 38, _headerH = 42;
@@ -220,8 +220,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Filtre ve aramadan geçen kayıtlar (grup başlıkları hariç).</summary>
     [Browsable(false)] public IReadOnlyList<object> VisibleRows => _view;
     /// <summary>Filtre ve aramadan geçen kayıt sayısı.</summary>
-    [Browsable(false)] public int RowCount => _view.Count;
-    [Browsable(false)] public int TotalCount => _all.Count;
+    [Browsable(false)] public int RowCount => ServerMode ? ServerTotal : _view.Count;
+    [Browsable(false)] public int TotalCount => ServerMode ? ServerTotal : _all.Count;
     [Browsable(false)] public IReadOnlyList<object> AllRows => _all;
     /// <summary>Kaydedilmemiş hücre değişikliği var mı.</summary>
     [Browsable(false)] public bool HasChanges => _changed.Count > 0;
@@ -234,8 +234,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         get => _sel;
         set
         {
-            int v = _rows.Count == 0 ? -1 : MathX.Clamp(value, -1, _rows.Count - 1);
-            if (v >= 0 && _rows[v].Detail != null) v = SkipDetail(v, -1); // detay alanı seçilmez, ana satıra gider
+            int v = SlotCount == 0 ? -1 : MathX.Clamp(value, -1, SlotCount - 1);
+            if (v >= 0 && Slot(v).Detail != null) v = SkipDetail(v, -1); // detay alanı seçilmez, ana satıra gider
             if (v == _sel) return;
             EndEdit();
             _sel = v;
@@ -250,12 +250,13 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? SelectedItem
     {
-        get => _sel >= 0 && _sel < _rows.Count ? _rows[_sel].Item : null;
+        get => _sel >= 0 && _sel < SlotCount ? Slot(_sel).Item : null;
         set => SelectedIndex = value == null ? -1 : IndexOfItem(value);
     }
 
     int IndexOfItem(object item)
     {
+        if (ServerMode) return ServerIndexOf(item);
         for (int i = 0; i < _rows.Count; i++) if (ReferenceEquals(_rows[i].Item, item) || Equals(_rows[i].Item, item)) return i;
         return -1;
     }
@@ -291,7 +292,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     public Action<OndaGrid>? DetailGridSetup { get; set; }
 
     /// <summary>Ana-detay açık mı (<see cref="DetailSource"/> atanmış mı).</summary>
-    [Browsable(false)] public bool HasDetails => _detailSource != null;
+    [Browsable(false)] public bool HasDetails => _detailSource != null && !ServerMode;
 
     int Gutter => Dpi(28);
 
@@ -484,8 +485,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     int SkipDetail(int i, int dir)
     {
-        while (i >= 0 && i < _rows.Count && _rows[i].Detail != null) i += dir;
-        return i >= 0 && i < _rows.Count ? i : -1;
+        while (i >= 0 && i < SlotCount && Slot(i).Detail != null) i += dir;
+        return i >= 0 && i < SlotCount ? i : -1;
     }
 
     /// <summary>Verilen x ilk kolondaki ok yuvasının üstünde mi.</summary>
@@ -499,8 +500,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     // Test yardımcıları
     internal int HitRow(int y) => RowAt(y);
-    internal bool IsDetailRow(int index) => index >= 0 && index < _rows.Count && _rows[index].Detail != null;
-    internal int RowSlotCount => _rows.Count;
+    internal bool IsDetailRow(int index) => index >= 0 && index < SlotCount && Slot(index).Detail != null;
+    internal int RowSlotCount => SlotCount;
     internal int RowIndexOf(object item) => IndexOfItem(item);
     internal int DetailRowsOf(object item) => _details.TryGetValue(item, out var s) ? s.Rows : 0;
     internal OndaGrid? DetailGridOf(object item) => _details.TryGetValue(item, out var s) ? s.Grid : null;
@@ -512,6 +513,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Veri kaynağını yeniden okur (kayıt ekleyip sildikten sonra çağırın).</summary>
     public void RefreshData()
     {
+        if (ServerMode) { ServerRefresh(); return; }
         CancelEdit();
         IEnumerable? list = _source switch
         {
@@ -614,6 +616,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Filtre, arama, sıralama ve gruplamayı yeniden uygular.</summary>
     public void ApplyView()
     {
+        if (ServerMode) { ServerApplyView(); return; }
         if (_editCol != null) CancelEdit();
         if (_rdActive) RowDragEnd(false, false);
         var selItem = SelectedItem;
@@ -668,7 +671,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         SearchText = "";
     }
 
-    public double Sum(OndaGridColumn col) => _data.Sum(col);
+    public double Sum(OndaGridColumn col) => ServerMode ? ServerSum(col) : _data.Sum(col);
 
     /// <summary>Değişiklik işaretlerini temizler (kaydettikten sonra çağırın).</summary>
     public void AcceptChanges() { _changed.Clear(); Invalidate(); }
@@ -681,7 +684,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     int DataTop => HeaderH + FilterH;
     int DataBottom => Height - FooterH;
     int DataHeight => Math.Max(0, DataBottom - DataTop);
-    int ContentH => _loading ? 0 : _rows.Count * RowPx;
+    int ContentH => _loading ? 0 : ServerMode ? ServerContentH : _rows.Count * RowPx;
     int TotalW => VisibleColumns.Sum(ColW);
     float MaxScrollY => Math.Max(0, ContentH - DataHeight);
     int MaxScrollX => Math.Max(0, TotalW + ScrollW - Width);
@@ -698,7 +701,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         int header = ShowHeader ? Sc(HeaderHeight) : 0;
         int filter = ShowFilterRow && ShowHeader ? Sc(38) : 0;
         int footer = ShowFooter ? Sc(38) : 0;
-        return header + filter + footer + Math.Max(1, Math.Min(maxRows, _rows.Count)) * RowHeightFor(_rowH, dpi) + (ShowBorder ? Sc(2) : 0);
+        return header + filter + footer + Math.Max(1, Math.Min(maxRows, SlotCount)) * RowHeightFor(_rowH, dpi) + (ShowBorder ? Sc(2) : 0);
     }
 
     void ClampScroll()
@@ -722,7 +725,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         bool more = RowDragStep() | LoadingAnimationWanted;
         if (Math.Abs(_scrollY - _targetY) < 0.5f) { _scrollY = _targetY; LayoutDetails(); return more; }
-        _scrollY += (_targetY - _scrollY) * 0.3f;
+        float next = _scrollY + (_targetY - _scrollY) * 0.3f;
+        _scrollY = next == _scrollY ? _targetY : next; // çok büyük kaydırmada (milyon satır) float adımı yutabilir
         LayoutDetails();
         return true;
     }
@@ -740,9 +744,9 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     public void MoveSelection(int delta)
     {
-        if (_rows.Count == 0) return;
-        int t = _sel < 0 ? (delta > 0 ? 0 : _rows.Count - 1) : MathX.Clamp(_sel + delta, 0, _rows.Count - 1);
-        if (_rows[t].Detail != null) // detay alanını atla
+        if (SlotCount == 0) return;
+        int t = _sel < 0 ? (delta > 0 ? 0 : SlotCount - 1) : MathX.Clamp(_sel + delta, 0, SlotCount - 1);
+        if (Slot(t).Detail != null) // detay alanını atla
         {
             int d = delta >= 0 ? 1 : -1, n = SkipDetail(t, d);
             t = n >= 0 ? n : SkipDetail(t, -d);
@@ -810,7 +814,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         if (y < DataTop || y >= DataBottom || _loading) return -1;
         int i = (int)((y - DataTop + _scrollY) / RowPx);
-        return i >= 0 && i < _rows.Count ? i : -1;
+        return i >= 0 && i < SlotCount ? i : -1;
     }
 
     internal OndaGridColumn? ColumnAt(int x)
@@ -928,7 +932,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     // ---------------- Satır içi düzenleme ----------------
 
-    bool IsEditable(OndaGridColumn col) => AllowEdit && !col.ReadOnly && col.Prop is { IsReadOnly: false };
+    bool IsEditable(OndaGridColumn col) => AllowEdit && !ServerMode && !col.ReadOnly && col.Prop is { IsReadOnly: false };
 
     /// <summary>Seçili satırın geçerli hücresini düzenlemeye başlar.</summary>
     public bool BeginEdit(char? firstChar = null)
@@ -1109,8 +1113,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     void MoveToItemRow(int dir)
     {
         int i = _sel + dir;
-        while (i >= 0 && i < _rows.Count && _rows[i].Item == null) i += dir;
-        if (i >= 0 && i < _rows.Count) SelectedIndex = i;
+        while (i >= 0 && i < SlotCount && Slot(i).Item == null) i += dir;
+        if (i >= 0 && i < SlotCount) SelectedIndex = i;
     }
 
     void MoveCell(int dir, bool wrap)
@@ -1211,13 +1215,13 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (hr != _hoverRow || hh != _hoverHeader || ov != _overVBar || oh != _overHBar)
         {
             _hoverRow = hr; _hoverHeader = hh; _overVBar = ov; _overHBar = oh;
-            if (HoverSelect && hr >= 0 && hr != _sel && _rows[hr].Detail == null) { _sel = hr; SelectionChanged?.Invoke(this, EventArgs.Empty); } // kaydırmadan seç
+            if (HoverSelect && hr >= 0 && hr != _sel && Slot(hr).Detail == null) { _sel = hr; SelectionChanged?.Invoke(this, EventArgs.Empty); } // kaydırmadan seç
             Invalidate();
         }
         UpdateCellTip(e.Location);
         Cursor = ResizeEdgeAt(e.Location) != null ? Cursors.VSplit
             : (e.Y >= HeaderH && e.Y < DataTop) ? Cursors.IBeam
-            : e.Y < HeaderH || (hr >= 0 && _rows[hr].Group != null) || (hr >= 0 && _rows[hr].Item != null && ArrowHit(e.X)) ? Cursors.Hand : Cursors.Default;
+            : e.Y < HeaderH || (hr >= 0 && Slot(hr).Group != null) || (hr >= 0 && Slot(hr).Item != null && ArrowHit(e.X)) ? Cursors.Hand : Cursors.Default;
         RowDragHover(e.Location);
     }
 
@@ -1226,7 +1230,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         int row = RowAt(p.Y);
         var col = row >= 0 ? ColumnAt(p.X) : null;
-        if (col != null && _rows[row].Item is { } item && col.Kind is not (OndaColumnKind.Check or OndaColumnKind.Badge or OndaColumnKind.Progress))
+        if (col != null && Slot(row).Item is { } item && col.Kind is not (OndaColumnKind.Check or OndaColumnKind.Badge or OndaColumnKind.Progress))
         {
             string text = GetText(col, item);
             var cr = CellRect(row, col);
@@ -1250,6 +1254,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (e.Button != MouseButtons.Left) return;
         EndFilterEdit();
         EndEdit();
+        if (ServerMouseDown(e.Location)) return;
 
         if (VBar && e.X >= Width - ScrollW - Dpi(4) && e.Y >= DataTop && e.Y < DataBottom)
         {
@@ -1282,9 +1287,9 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         }
         int row = RowAt(e.Y);
         if (row < 0) return;
-        if (_rows[row].Detail != null) return; // detay alanının boşluğu
-        if (HasDetails && _rows[row].Item is { } owner && ArrowHit(e.X)) { SelectedIndex = row; ToggleRow(owner); return; }
-        if (_rows[row].Group is { } g) { SelectedIndex = row; ToggleGroup(g); return; }
+        if (Slot(row).Detail != null) return; // detay alanının boşluğu
+        if (HasDetails && Slot(row).Item is { } owner && ArrowHit(e.X)) { SelectedIndex = row; ToggleRow(owner); return; }
+        if (Slot(row).Group is { } g) { SelectedIndex = row; ToggleGroup(g); return; }
         SelectedIndex = row;
         RowDragArm(row, e.Location);
         if (AllowEdit && ColumnAt(e.X) is { } cc)
@@ -1324,7 +1329,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         base.OnMouseClick(e);
         // açılır listede tek tık seçimi onaylar
-        if (HoverSelect && e.Button == MouseButtons.Left && RowAt(e.Y) is int r && r >= 0 && _rows[r].Item is { } it)
+        if (HoverSelect && e.Button == MouseButtons.Left && RowAt(e.Y) is int r && r >= 0 && Slot(r).Item is { } it)
             RowActivated?.Invoke(this, new OndaRowEventArgs(it, r));
     }
 
@@ -1334,7 +1339,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (e.Y < HeaderH && ResizeEdgeAt(e.Location) is { } col) { AutoFit(col); return; }
         if (HoverSelect) return;
         int row = RowAt(e.Y);
-        if (row < 0 || _rows[row].Item is not { } it) return;
+        if (row < 0 || Slot(row).Item is not { } it) return;
         if (AllowEdit && ColumnAt(e.X) is { } cc && IsEditable(cc))
         {
             if (cc.Kind != OndaColumnKind.Check) BeginEdit();
@@ -1390,7 +1395,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         base.OnKeyDown(e);
         if (RowDragKey(e)) { e.Handled = true; return; }
-        var group = _sel >= 0 && _sel < _rows.Count ? _rows[_sel].Group : null;
+        var group = _sel >= 0 && _sel < SlotCount ? Slot(_sel).Group : null;
         switch (e.KeyCode)
         {
             case Keys.Up: MoveSelection(-1); break;
@@ -1398,7 +1403,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             case Keys.PageUp: MoveSelection(-PageRows); break;
             case Keys.PageDown: MoveSelection(PageRows); break;
             case Keys.Home when e.Control: SelectedIndex = 0; break;
-            case Keys.End when e.Control: SelectedIndex = SkipDetail(_rows.Count - 1, -1); break;
+            case Keys.End when e.Control: SelectedIndex = SkipDetail(SlotCount - 1, -1); break;
             case Keys.Left when group != null: if (!group.Collapsed) ToggleGroup(group); break;
             case Keys.Right when group != null: if (group.Collapsed) ToggleGroup(group); break;
             case Keys.Right when e.Control && HasDetails && SelectedItem is { } expandItem: ExpandRow(expandItem); break;
@@ -1413,6 +1418,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             case Keys.Space when AllowEdit && SelectedItem != null && _curCol < VisCols.Count && VisCols[_curCol].Kind == OndaColumnKind.Check:
                 BeginEdit(); break;
             case Keys.F2 when AllowEdit: BeginEdit(); break;
+            case Keys.F5 when ServerMode: ServerRefresh(); break;
             case Keys.Enter:
                 if (group != null) ToggleGroup(group);
                 else if (AllowEdit) BeginEdit();
@@ -1537,15 +1543,23 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         var dataRect = new Rectangle(0, DataTop, Width, DataHeight);
         if (_loading) { PaintSkeleton(g, c); return; }
-        if (_rows.Count == 0)
+        if (ServerMode) { PaintServerRows(g, c); return; }
+        if (_rows.Count == 0) { PaintEmpty(g, c); return; }
+        PaintRowsCore(g, c, dataRect);
+    }
+
+    void PaintEmpty(Graphics g, OndaPalette c)
+    {
         {
             int cy = DataTop + DataHeight / 2;
             Gfx.FillRound(g, ColorX.Alpha(c.Primary, 22), new RectangleF(Width / 2f - Dpi(26), cy - Dpi(44), Dpi(52), Dpi(52)), Dpi(26f));
             Gfx.Text(g, _searchWords.Length > 0 || Columns.Any(x => x.FilterText.Length > 0) ? "" : "", OndaTheme.IconFontLarge, new Rectangle(Width / 2 - Dpi(26), cy - Dpi(44), Dpi(52), Dpi(52)), c.Primary, Gfx.Center);
             Gfx.Text(g, EmptyText.Length > 0 ? EmptyText : OndaStrings.Current.NoRecords, OndaTheme.FontSemibold, new Rectangle(0, cy + Dpi(14), Width, Dpi(22)), c.TextMuted, Gfx.Center);
-            return;
         }
+    }
 
+    void PaintRowsCore(Graphics g, OndaPalette c, Rectangle dataRect)
+    {
         var state = g.Save();
         g.IntersectClip(dataRect);
         int first = (int)(_scrollY / RowPx);
@@ -1734,7 +1748,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         using (var line = new Pen(c.Border)) g.DrawLine(line, 0, top, Width, top);
 
         var str = OndaStrings.Current;
-        string count = _loading ? LoadingText : _view.Count == _all.Count ? OndaStrings.Format(str.RecordsFormat, _view.Count) : OndaStrings.Format(str.FilteredRecordsFormat, _view.Count, _all.Count);
+        string count = _loading ? LoadingText : ServerMode ? ServerCountText() : _view.Count == _all.Count ? OndaStrings.Format(str.RecordsFormat, _view.Count) : OndaStrings.Format(str.FilteredRecordsFormat, _view.Count, _all.Count);
         if (_changed.Count > 0 && !_loading) count += "  •  " + OndaStrings.Format(str.ChangesFormat, _changed.Count);
         int countW = Gfx.Measure(count, OndaTheme.FontSemiboldSmall).Width;
         Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(10), top, Dpi(16), FooterH), c.TextMuted, Gfx.Center);
@@ -1820,10 +1834,10 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Satırın ekran okuyucudaki adı: görünen hücre metinlerinin virgülle birleşimi (grup satırında grup başlığı).</summary>
     internal string RowAccessibleName(int index)
     {
-        if (index < 0 || index >= _rows.Count) return "";
-        var row = _rows[index];
+        if (index < 0 || index >= SlotCount) return "";
+        var row = Slot(index);
         if (row.Group is { } g) return g.Text;
-        if (row.Item == null) return "";
+        if (row.Item == null) return ServerMode ? OndaStrings.Current.ServerRowLoading : "";
         return string.Join(", ", VisibleColumns.Select(c => GetText(c, row.Item!)).Where(s => s.Length > 0));
     }
 
@@ -1835,30 +1849,30 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     AccessibleStates IOndaAccessible.A11yState => _loading ? AccessibleStates.Busy : AccessibleStates.None;
     AccessibleRole IOndaAccessible.A11yRole => AccessibleRole.Table;
     string IOndaAccessible.A11yName => string.IsNullOrEmpty(AccessibleName) ? OndaStrings.Current.A11yTable : AccessibleName;
-    string? IOndaAccessible.A11yValue => _loading ? LoadingText : OndaStrings.Format(OndaStrings.Current.RecordsFormat, _view.Count);
-    int IOndaAccessible.A11yChildCount => _loading ? 0 : _rows.Count;
+    string? IOndaAccessible.A11yValue => _loading ? LoadingText : OndaStrings.Format(OndaStrings.Current.RecordsFormat, RowCount);
+    int IOndaAccessible.A11yChildCount => _loading ? 0 : SlotCount;
 
     OndaA11yChild IOndaAccessible.A11yChild(int i)
     {
         var st = AccessibleStates.Selectable | AccessibleStates.Focusable;
         if (i == _sel) st |= AccessibleStates.Selected | AccessibleStates.Focused;
         var bounds = new Rectangle(0, DataTop + i * RowPx - (int)_scrollY, Width, RowPx);
-        if (_rows[i].Detail != null) return new("", AccessibleRole.None, AccessibleStates.Invisible | AccessibleStates.Unavailable, bounds, null, null);
+        if (Slot(i).Detail != null) return new("", AccessibleRole.None, AccessibleStates.Invisible | AccessibleStates.Unavailable, bounds, null, null);
         var str = OndaStrings.Current;
-        bool group = _rows[i].Group != null;
-        if (group) st |= _rows[i].Group!.Collapsed ? AccessibleStates.Collapsed : AccessibleStates.Expanded;
-        bool owner = HasDetails && !group && _rows[i].Item != null;
-        bool open = owner && IsExpanded(_rows[i].Item!);
+        bool group = Slot(i).Group != null;
+        if (group) st |= Slot(i).Group!.Collapsed ? AccessibleStates.Collapsed : AccessibleStates.Expanded;
+        bool owner = HasDetails && !group && Slot(i).Item != null;
+        bool open = owner && IsExpanded(Slot(i).Item!);
         if (owner) st |= open ? AccessibleStates.Expanded : AccessibleStates.Collapsed;
         return new(RowAccessibleName(i), AccessibleRole.Row, st, bounds, null, group ? str.ActionToggle : owner ? (open ? str.ActionCollapse : str.ActionExpand) : str.ActionSelect);
     }
 
     void IOndaAccessible.A11yChildAction(int i)
     {
-        if (i < 0 || i >= _rows.Count) return;
+        if (i < 0 || i >= SlotCount) return;
         SelectedIndex = i;
-        if (_rows[i].Group is { } g) ToggleGroup(g);
-        else if (HasDetails && _rows[i].Item is { } owner) ToggleRow(owner);
+        if (Slot(i).Group is { } g) ToggleGroup(g);
+        else if (HasDetails && Slot(i).Item is { } owner) ToggleRow(owner);
     }
 }
 
