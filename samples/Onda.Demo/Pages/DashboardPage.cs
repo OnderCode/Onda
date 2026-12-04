@@ -26,6 +26,8 @@ sealed class DashboardPage : PageBase
 
     readonly OndaChart _trend = new() { Title = "Aylık satış", Subtitle = "2025 ile 2026 karşılaştırması (₺)", ChartType = OndaChartType.Area };
     readonly OndaChart _cats = new() { Title = "Kategori bazında", Subtitle = "Bu ay, bin ₺", ChartType = OndaChartType.Bar };
+    readonly OndaPieChart _channels = new() { Title = "Satış kanalları", Donut = true, ValuePrefix = "₺" };
+    readonly OndaPieChart _share = new() { Title = "Kategori payı", Donut = false, LegendPosition = OndaLegendPosition.Right };
     readonly OndaLabel _gridTitle = new() { Text = "Son faturalar", Style = OndaLabelStyle.Title };
     readonly OndaButton _allInvoices = new() { Text = "Tümünü gör", Kind = OndaButtonKind.Ghost, Icon = "", ButtonSize = OndaButtonSize.Small, Width = 120 };
     readonly OndaGrid _grid = new() { ShowFilterRow = false, RowHeight = 36 };
@@ -41,6 +43,9 @@ sealed class DashboardPage : PageBase
         _cats.Series.Add(new OndaSeries("Hedef", new double[] { 750, 700, 650, 850, 600, 450 }, Color.FromArgb(20, 184, 166)));
         _cats.ValueFormat = v => v.ToString("N0");
 
+        _channels.SetData(new[] { ("Mağaza", 1_240_000.0), ("Web", 860_000.0), ("Bayi", 540_000.0), ("Telefon", 210_000.0), ("Kurumsal", 120_000.0), ("Pazar yeri", 60_000.0), ("Diğer", 24_000.0) });
+        _share.SetData(new[] { ("Gıda", 820.0), ("Tekstil", 640.0), ("Yapı", 710.0), ("Elektronik", 930.0), ("Otomotiv", 560.0) });
+
         _grid.Columns.Add(new OndaGridColumn("No", "Fatura no", 170));
         _grid.Columns.Add(new OndaGridColumn("Customer", "Müşteri", 340));
         _grid.Columns.Add(new OndaGridColumn("Date", "Tarih", 150, OndaColumnKind.Date) { Format = "dd.MM.yyyy HH:mm" });
@@ -49,7 +54,7 @@ sealed class DashboardPage : PageBase
         _grid.DataSource = DemoData.Invoices;
         _allInvoices.Click += (_, _) => OndaToast.Info("Bu demo sayfası henüz yok; ama Grid'in tamamını Müşteriler'de görebilirsiniz.");
 
-        Controls.AddRange(new Control[] { _sales, _orders, _collect, _returns, _trend, _cats, _gridTitle, _allInvoices, _grid });
+        Controls.AddRange(new Control[] { _sales, _orders, _collect, _returns, _trend, _cats, _channels, _share, _gridTitle, _allInvoices, _grid });
     }
 
     static Color StatusColor(object? v) => DemoData.StatusColor(v);
@@ -67,6 +72,11 @@ sealed class DashboardPage : PageBase
         _cats.SetBounds(r.X + leftW + Gap, y, r.Width - leftW - Gap, chartH);
 
         y += chartH + Gap;
+        int pieH = 260;
+        int halfW = (r.Width - Gap) / 2;
+        _channels.SetBounds(r.X, y, halfW, pieH);
+        _share.SetBounds(r.X + halfW + Gap, y, r.Width - halfW - Gap, pieH);
+        y += pieH + Gap;
         _gridTitle.Location = new Point(r.X - 2, y + 4);
         _allInvoices.Location = new Point(r.Right - _allInvoices.Width, y);
         y += 40;

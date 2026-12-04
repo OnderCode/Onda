@@ -378,3 +378,7 @@ Onda.OndaMask.SlotCount.get -> int
 Onda.OndaMask.Strip(string? text) -> string!
 Onda.OndaStrings.MaskIncomplete.get -> string!
 Onda.OndaStrings.MaskIncomplete.set -> void
+Onda.OndaStrings.PieOther.get -> string!
+Onda.OndaStrings.PieOther.set -> void
+Onda.OndaStrings.PieTotal.get -> string!
+Onda.OndaStrings.PieTotal.set -> void
