@@ -74,8 +74,12 @@ jobs:
           foreach ($fw in 'net10.0-windows','net8.0-windows','net48') {
             $name = 'App_' + $fw.Replace('.', '_').Replace('-', '_')
             dotnet new onda-app -n $name --Framework $fw --OndaVersion $version --skipRestore
-            dotnet build $name -c Release
-            if ($LASTEXITCODE -ne 0) { throw "Şablon $fw için derlenmedi." }
+            $out = dotnet build $name -c Release 2>&1
+            $out | Write-Output
+            if ($LASTEXITCODE -ne 0) {
+              $out | Select-String -Pattern ': error ' | Select-Object -First 8 | ForEach-Object { Write-Output "::error title=Template $fw::$($_.Line)" }
+              throw "Şablon $fw için derlenmedi."
+            }
           }
 
       # Visual Studio'da doğrudan başvuru olarak eklemek isteyenler için DLL paketi (net48 / net8 / net10)
