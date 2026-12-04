@@ -110,6 +110,38 @@ jobs:
           }
           Compress-Archive -Path "$dir/*" -DestinationPath "artifacts/Onda-$version-dll.zip" -Force
 
+      # Denemek için tek dosyalık demo (açık çekirdek; Pro sayfaları yok), .NET kurulu olmayan makinede de çalışır
+      - name: Package demo
+        if: github.event_name == 'push'
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Select-Object -First 1
+          $dir = "demo/Onda-Demo-$version"
+          $out = dotnet publish samples/Onda.Demo/Onda.Demo.csproj -c Release -f net10.0-windows -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=none -o $dir 2>&1
+          $out | Write-Output
+          if ($LASTEXITCODE -ne 0) {
+            $out | Select-String -Pattern ': error ' | Select-Object -First 8 | ForEach-Object { Write-Output "::error title=Demo::$($_.Line)" }
+            throw "Demo yayımlanamadı."
+          }
+          Copy-Item samples/Onda.Demo/BENIOKU.txt $dir/
+          Compress-Archive -Path "$dir/*" -DestinationPath "artifacts/Onda-Demo-$version.zip" -Force
+
+      # Sürüm zaten yayımlanmışsa ve demosu yoksa ekler (sürüm sonradan demoya kavuşur; var olan dosyanın üstüne yazmaz)
+      - name: Attach demo to existing release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $version = ([xml](Get-Content Directory.Build.props)).Project.PropertyGroup.Version | Select-Object -First 1
+          $assets = gh release view "v$version" --json assets --jq '.assets[].name' 2>$null
+          if ($LASTEXITCODE -ne 0) { Write-Output "v$version henüz yayımlanmadı."; exit 0 }
+          if ($assets -contains "Onda-Demo-$version.zip") { Write-Output "Demo zaten ekli."; exit 0 }
+          gh release upload "v$version" "artifacts/Onda-Demo-$version.zip"
+          if ($LASTEXITCODE -ne 0) { throw "Demo sürüme eklenemedi." }
+          Write-Output "::notice title=Demo::Onda-Demo-$version.zip v$version sürümüne eklendi."
+
       - uses: actions/upload-artifact@v4
         with:
           name: packages
@@ -142,5 +174,6 @@ jobs:
           files: |
             artifacts/*.nupkg
             artifacts/*-dll.zip
+            artifacts/Onda-Demo-*.zip
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

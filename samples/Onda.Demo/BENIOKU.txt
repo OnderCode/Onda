@@ -1,5 +1,5 @@
-ONDA DEMO  v0.3
-WinForms için modern bileşen çatısı — ondercode.com
+﻿ONDA DEMO (açık çekirdek)
+WinForms için modern bileşen çatısı · ondercode.com/projeler/onda
 
 NASIL ÇALIŞTIRILIR
   1. Bu klasördeki "Onda.Demo.exe" dosyasına çift tıklayın.
@@ -10,13 +10,15 @@ NASIL ÇALIŞTIRILIR
   "Ek bilgi" > "Yine de çalıştır" seçeneğine tıklayın.
 
 DEMODA NELER VAR
-  - Gösterge paneli: KPI kartları ve animasyonlu grafikler
-  - Müşteriler: filtreli, aramalı, Excel'e aktarılabilen grid; müşteri kartı
-  - Ürünler ve stok: satır içi düzenleme, gruplama, değişiklik takibi
-  - Bileşenler: bütün butonlar, giriş alanları, seçimler, bildirimler
+  - Örnek ERP: gösterge paneli, müşteriler, ürünler ve stok, faturalar (ana-detay)
+  - Veri girişi, gezinme, etkileşim ve yazdırma ekranları
+  - Geliştirici araçları: 1.000.000 satırlık sunucu modu, kaynak üretici,
+    geri al / yinele, tema düzenleyici, kod düzenleyici
   - Görünüm: açık/koyu tema, vurgu rengi, köşe yuvarlaklığı
+
+Bu demo Onda'nın açık (MIT) çekirdeğiyle derlenmiştir. Onda Pro ekranları
+(randevu takvimi, iş panosu, pivot, yönetici panosu, Gantt) ondercode.com'daki
+demoda yer alır.
 
 Demodaki bütün firma, kişi ve tutarlar uydurmadır; gerçek kişi ya da kurumlarla
 ilgisi yoktur. Uygulama internete bağlanmaz ve hiçbir veri göndermez.
-
-© 2026 Abdurrahman Önder · ondercode.com
