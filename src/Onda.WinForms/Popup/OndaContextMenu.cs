@@ -21,11 +21,13 @@ public sealed class OndaContextMenuItem
     /// <summary>Soluk küçük başlık öğesi.</summary>
     public static OndaContextMenuItem Header(string text) => new() { _header = true, Text = text ?? "" };
 
+    /// <summary>Öğenin yazısı.</summary>
     public string Text { get; set; } = "";
     /// <summary>Segoe Fluent/MDL2 ikon glifi.</summary>
     public string Icon { get; set; } = "";
     /// <summary>Sağda gösterilen kısayol metni (örn. "Ctrl+C").</summary>
     public string Shortcut { get; set; } = "";
+    /// <summary>Öğe seçilebilir mi; false ise soluk çizilir.</summary>
     public bool Enabled { get; set; } = true;
     /// <summary>Solda onay işareti gösterir.</summary>
     public bool Checked { get; set; }
@@ -33,8 +35,11 @@ public sealed class OndaContextMenuItem
     public bool CheckOnClick { get; set; }
     /// <summary>Tehlikeli işlem (Sil gibi): Danger renginde çizilir.</summary>
     public bool Danger { get; set; }
+    /// <summary>Öğeye iliştirilen serbest veri.</summary>
     public object? Tag { get; set; }
+    /// <summary>Öğe ayırıcı çizgi mi.</summary>
     public bool IsSeparator => _sep;
+    /// <summary>Öğe başlık mı.</summary>
     public bool IsHeader => _header;
     /// <summary>Alt menü öğeleri; doluysa öğe ▸ ile alt menü açar.</summary>
     public Collection<OndaContextMenuItem> SubItems { get; } = new();
@@ -82,11 +87,15 @@ public sealed class OndaContextMenu : IMessageFilter
 
     /// <summary>Bir öğe çalıştırıldığında (menü kapandıktan sonra).</summary>
     public event EventHandler<OndaContextMenuItemEventArgs>? ItemClicked;
+    /// <summary>Menü açılınca.</summary>
     public event EventHandler? Opened;
+    /// <summary>Menü kapanınca.</summary>
     public event EventHandler? Closed;
 
+    /// <summary>Menü şu an açık mı.</summary>
     public bool IsOpen => _nav != null;
 
+    /// <summary>Menüye öğe ekler; <paramref name="onClick"/> öğe seçilince çalışır, <paramref name="shortcut"/> sağda gösterilen kısayol metnidir.</summary>
     public OndaContextMenuItem Add(string text, string icon = "", Action? onClick = null, string shortcut = "")
     {
         var it = new OndaContextMenuItem(text, icon, onClick, shortcut);
@@ -106,7 +115,9 @@ public sealed class OndaContextMenu : IMessageFilter
         return it;
     }
 
+    /// <summary>Ayırıcı çizgi ekler.</summary>
     public OndaContextMenuItem AddSeparator() { var s = OndaContextMenuItem.Separator(); Items.Add(s); return s; }
+    /// <summary>Soluk küçük başlık öğesi ekler.</summary>
     public OndaContextMenuItem AddHeader(string text) { var h = OndaContextMenuItem.Header(text); Items.Add(h); return h; }
 
     // ---------------- Açma ----------------

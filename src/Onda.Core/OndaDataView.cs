@@ -89,7 +89,9 @@ public sealed class OndaDataView<TItem, TColumn> where TColumn : class
 
     // ---------------- Sıralama ----------------
 
+    /// <summary>Etkin sıralama kolonu; null ise kaynak sırası.</summary>
     public TColumn? SortColumn { get; private set; }
+    /// <summary>Sıralama azalan mı; kolon yoksa her zaman false.</summary>
     public bool SortDescending { get; private set; }
 
     /// <summary>Kolona göre sıralar (null: kaynak sırasına döner). Eşit değerler kaynak sırasını korur.</summary>

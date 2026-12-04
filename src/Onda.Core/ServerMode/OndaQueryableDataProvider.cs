@@ -332,6 +332,7 @@ public class OndaQueryableDataProvider<T> : IOndaDataProvider<T>
 
     // ---------------- Çalıştırma ----------------
 
+    /// <summary>Sorguyu <see cref="IQueryable{T}"/> kaynağına uygular (süzme, sıralama, sayfalama) ve sayfayı döndürür.</summary>
     /// <inheritdoc />
     public virtual async Task<OndaDataPage<T>> FetchAsync(OndaDataQuery query, CancellationToken cancellationToken)
     {

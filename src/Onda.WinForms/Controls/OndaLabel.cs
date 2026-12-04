@@ -2,7 +2,23 @@ using System.ComponentModel;
 
 namespace Onda;
 
-public enum OndaLabelStyle { Body, Strong, Muted, Caption, Title, Header, Code }
+public enum OndaLabelStyle
+{
+    /// <summary>Normal gövde yazısı.</summary>
+    Body,
+    /// <summary>Yarı kalın vurgulu yazı.</summary>
+    Strong,
+    /// <summary>Soluk (ikincil) renkte yazı.</summary>
+    Muted,
+    /// <summary>Küçük, soluk açıklama yazısı.</summary>
+    Caption,
+    /// <summary>Başlık yazı tipi.</summary>
+    Title,
+    /// <summary>Büyük sayfa başlığı yazı tipi.</summary>
+    Header,
+    /// <summary>Sabit aralıklı (kod) yazı tipi.</summary>
+    Code,
+}
 
 /// <summary>Temaya uyan yazı. Style ile başlık, alt yazı vb. seçilir.</summary>
 [ToolboxItem(true)]
@@ -19,6 +35,7 @@ public class OndaLabel : Label
         Apply();
     }
 
+    /// <summary>Etiketin görünümü: yazı tipi ve rengi temadan bu stile göre seçilir.</summary>
     [Category("Onda"), DefaultValue(OndaLabelStyle.Body)]
     public OndaLabelStyle Style { get => _style; set { _style = value; Apply(); } }
 

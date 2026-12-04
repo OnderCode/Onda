@@ -1,6 +1,18 @@
 ﻿namespace Onda;
 
-public enum OndaMessageKind { Info, Success, Warning, Error, Question }
+public enum OndaMessageKind
+{
+    /// <summary>Bilgi mesajı.</summary>
+    Info,
+    /// <summary>Başarı mesajı.</summary>
+    Success,
+    /// <summary>Uyarı mesajı.</summary>
+    Warning,
+    /// <summary>Hata mesajı.</summary>
+    Error,
+    /// <summary>Soru; onay istemek için.</summary>
+    Question
+}
 
 /// <summary>Temalı mesaj kutusu. <c>if (OndaMessageBox.Ask(this, "Silinsin mi?")) ...</c></summary>
 public static class OndaMessageBox
@@ -19,12 +31,17 @@ public static class OndaMessageBox
         return owner is null ? f.ShowDialog() : f.ShowDialog(owner);
     }
 
+    /// <summary>Evet/Hayır sorusu sorar; Evet seçilirse <c>true</c> döner. Başlık verilmezse "Onay" başlığı kullanılır.</summary>
     public static bool Ask(IWin32Window? owner, string text, string? title = null)
         => Show(owner, text, title ?? OndaStrings.Current.Confirm, OndaMessageKind.Question, MessageBoxButtons.YesNo) == DialogResult.Yes;
 
+    /// <summary>Bilgi mesajı gösterir.</summary>
     public static void Info(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Info);
+    /// <summary>Başarı mesajı gösterir.</summary>
     public static void Success(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Success);
+    /// <summary>Uyarı mesajı gösterir.</summary>
     public static void Warning(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Warning);
+    /// <summary>Hata mesajı gösterir.</summary>
     public static void Error(IWin32Window? owner, string text, string? title = null) => Show(owner, text, title, OndaMessageKind.Error);
 
     /// <summary>Mesaj türünün varsayılan başlığı (Bilgi, Başarılı, Uyarı, Hata, Soru).</summary>

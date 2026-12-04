@@ -2,9 +2,28 @@ using System.Drawing.Text;
 
 namespace Onda;
 
-public enum OndaThemeMode { Light, Dark }
+public enum OndaThemeMode
+{
+    /// <summary>Açık tema.</summary>
+    Light,
+    /// <summary>Koyu tema.</summary>
+    Dark
+}
 
 /// <summary>Temanın renk paleti. Tüm Onda bileşenleri renklerini buradan alır.</summary>
+/// <param name="Background">Sayfa/pencere zemin rengi.</param>
+/// <param name="Surface">Kart, panel ve giriş alanı yüzey rengi.</param>
+/// <param name="SurfaceAlt">Yüzeyin alternatif (biraz farklı tonlu) rengi; başlık şeritleri ve ikincil alanlar için.</param>
+/// <param name="Border">Normal kenarlık rengi.</param>
+/// <param name="BorderStrong">Vurgulu (daha belirgin) kenarlık rengi.</param>
+/// <param name="Text">Ana yazı rengi.</param>
+/// <param name="TextMuted">Soluk, ikincil yazı rengi.</param>
+/// <param name="Primary">Vurgu (ana) rengi.</param>
+/// <param name="OnPrimary">Vurgu rengi üstündeki yazı rengi.</param>
+/// <param name="Success">Başarı rengi.</param>
+/// <param name="Warning">Uyarı rengi.</param>
+/// <param name="Danger">Tehlike/hata rengi.</param>
+/// <param name="Info">Bilgi rengi.</param>
 public sealed record OndaPalette(
     Color Background, Color Surface, Color SurfaceAlt, Color Border, Color BorderStrong,
     Color Text, Color TextMuted,
@@ -22,8 +41,11 @@ public static class OndaTheme
     /// <summary>Tema veya vurgu rengi değiştiğinde tetiklenir.</summary>
     public static event EventHandler? Changed;
 
+    /// <summary>Geçerli tema kipi (açık/koyu); değiştirmek için <see cref="Apply(OndaThemeMode, Color?)"/> ya da <see cref="Toggle"/> kullanılır.</summary>
     public static OndaThemeMode Mode { get; private set; } = OndaThemeMode.Light;
+    /// <summary>Geçerli vurgu (ana) rengi.</summary>
     public static Color Accent { get; private set; } = DefaultAccent;
+    /// <summary>Geçerli renk paleti; bileşenler renklerini buradan alır.</summary>
     public static OndaPalette Colors { get; private set; } = Build(OndaThemeMode.Light, DefaultAccent);
 
     static int _radius = 8;
@@ -58,14 +80,23 @@ public static class OndaTheme
     static OndaThemeTokens? _tokens;
     static OndaDensity _density = OndaDensity.Normal;
 
+    /// <summary>Varsayılan yazı tipi (9,75 pt).</summary>
     public static Font Font { get; private set; } = MakeFont(BaseFamily, 9.75f, false);
+    /// <summary>Varsayılan boyutta kalın yazı tipi.</summary>
     public static Font FontSemibold { get; private set; } = MakeFont(BaseFamily, 9.75f, true);
+    /// <summary>Küçük yazı tipi (8,25 pt); ipucu ve ikincil metinler için.</summary>
     public static Font FontSmall { get; private set; } = MakeFont(BaseFamily, 8.25f, false);
+    /// <summary>Küçük boyutta kalın yazı tipi.</summary>
     public static Font FontSemiboldSmall { get; private set; } = MakeFont(BaseFamily, 8.75f, true);
+    /// <summary>Büyük boyutta kalın yazı tipi.</summary>
     public static Font FontSemiboldLarge { get; private set; } = MakeFont(BaseFamily, 11f, true);
+    /// <summary>Büyük sayısal değerler için iri kalın yazı tipi (istatistik kartları).</summary>
     public static Font FontValue { get; private set; } = MakeFont(BaseFamily, 20f, true);
+    /// <summary>Başlıklar için kalın yazı tipi (11,25 pt).</summary>
     public static Font FontTitle { get; private set; } = MakeFont(BaseFamily, 11.25f, true);
+    /// <summary>Sayfa üst başlığı için iri kalın yazı tipi (18 pt).</summary>
     public static Font FontHeader { get; private set; } = MakeFont(BaseFamily, 18f, true);
+    /// <summary>Sabit genişlikli (Consolas) yazı tipi; kod ve numaralar için.</summary>
     public static Font FontMono { get; } = new("Consolas", 10.5f);
 
     static Font MakeFont(string family, float pt, bool semibold)
@@ -122,10 +153,14 @@ public static class OndaTheme
 
     /// <summary>Windows 11'de Segoe Fluent Icons, Windows 10'da Segoe MDL2 Assets.</summary>
     public static string IconFamily { get; } = FindIconFamily();
+    /// <summary>Simge yazı tipi (Segoe Fluent Icons), orta boy.</summary>
     public static Font IconFont { get; } = new(IconFamily, 10.5f);
+    /// <summary>Simge yazı tipi, küçük boy.</summary>
     public static Font IconFontSmall { get; } = new(IconFamily, 8f);
+    /// <summary>Simge yazı tipi, büyük boy.</summary>
     public static Font IconFontLarge { get; } = new(IconFamily, 16f);
 
+    /// <summary>Temayı ve isteğe bağlı vurgu rengini uygular; vurgu verilirse özel belirteç paleti bırakılır. Açık ekranlar <see cref="Changed"/> ile anında güncellenir.</summary>
     public static void Apply(OndaThemeMode mode, Color? accent = null)
     {
         Mode = mode;
@@ -206,6 +241,7 @@ public static class OndaTheme
         Warning = ToRgb(c.Warning), Danger = ToRgb(c.Danger), Info = ToRgb(c.Info),
     };
 
+    /// <summary>Açık ve koyu tema arasında geçiş yapar.</summary>
     public static void Toggle() => Apply(Mode == OndaThemeMode.Light ? OndaThemeMode.Dark : OndaThemeMode.Light);
 
     static OndaPalette Build(OndaThemeMode m, Color a) => m == OndaThemeMode.Light

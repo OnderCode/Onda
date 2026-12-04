@@ -40,6 +40,7 @@ public class OndaNumericUpDown : OndaInputBase
         set => SetValue(value, true);
     }
 
+    /// <summary>İzin verilen en küçük değer; <see cref="Maximum"/>'un üstüne çıkarsa o da yükselir.</summary>
     [Category("Onda"), DefaultValue(typeof(decimal), "0"), Description("En küçük değer.")]
     public decimal Minimum
     {
@@ -47,6 +48,7 @@ public class OndaNumericUpDown : OndaInputBase
         set { _min = value; if (_max < _min) _max = _min; Reclamp(); }
     }
 
+    /// <summary>İzin verilen en büyük değer; <see cref="Minimum"/>'un altına inerse o da düşer.</summary>
     [Category("Onda"), DefaultValue(typeof(decimal), "1000000"), Description("En büyük değer.")]
     public decimal Maximum
     {
@@ -54,9 +56,11 @@ public class OndaNumericUpDown : OndaInputBase
         set { _max = value; if (_min > _max) _min = _max; Reclamp(); }
     }
 
+    /// <summary>Ok tuşları ve ▲▼ düğmeleriyle değişim adımı (mutlak değeri alınır).</summary>
     [Category("Onda"), DefaultValue(typeof(decimal), "1"), Description("Ok tuşu ve düğmelerle değişim adımı.")]
     public decimal Increment { get => _inc; set => _inc = Math.Abs(value); }
 
+    /// <summary>Ondalık hane sayısı (0-10).</summary>
     [Category("Onda"), DefaultValue(0), Description("Ondalık hane sayısı (0-10).")]
     public int DecimalPlaces
     {
@@ -64,9 +68,11 @@ public class OndaNumericUpDown : OndaInputBase
         set { _places = MathX.Clamp(value, 0, 10); Reclamp(); }
     }
 
+    /// <summary>Odakta değilken binlik ayırıcıyı gösterir (1.250,50).</summary>
     [Category("Onda"), DefaultValue(true), Description("Odakta değilken binlik ayırıcı gösterilir (1.250,50).")]
     public bool ThousandsSeparator { get => _thousands; set { _thousands = value; SyncText(); } }
 
+    /// <summary>Açıksa alan boş bırakılabilir (<c>Value</c> null olur); kapalıyken boşsa <see cref="Minimum"/> değerine döner.</summary>
     [Category("Onda"), DefaultValue(false), Description("Açıksa alan boş bırakılabilir (Value null). Kapalıyken boşsa Minimum'a döner.")]
     public bool AllowEmpty
     {

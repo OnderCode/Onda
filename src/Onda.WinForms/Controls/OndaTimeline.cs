@@ -4,7 +4,19 @@ using System.ComponentModel;
 namespace Onda;
 
 /// <summary>Etkinliğin türü: düğümün rengini ve varsayılan ikonunu belirler.</summary>
-public enum OndaTimelineKind { Info, Success, Warning, Danger, Neutral }
+public enum OndaTimelineKind
+{
+    /// <summary>Bilgi (vurgu rengi).</summary>
+    Info,
+    /// <summary>Başarı (yeşil).</summary>
+    Success,
+    /// <summary>Uyarı (sarı/turuncu).</summary>
+    Warning,
+    /// <summary>Hata ya da tehlike (kırmızı).</summary>
+    Danger,
+    /// <summary>Nötr (soluk gri).</summary>
+    Neutral,
+}
 
 /// <summary>Etkinlik akışındaki tek kayıt (oluşturuldu, onaylandı, ödeme alındı…).</summary>
 [ToolboxItem(false)]
@@ -161,6 +173,7 @@ public class OndaTimeline : OndaControl, IOndaAccessible
         TabStop = true;
     }
 
+    /// <summary>Akıştaki etkinlik kayıtları.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public OndaTimelineItemCollection Items => _items;
 

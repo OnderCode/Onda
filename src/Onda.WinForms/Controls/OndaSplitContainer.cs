@@ -4,7 +4,15 @@ using System.Globalization;
 namespace Onda;
 
 /// <summary>Pencere büyüyüp küçülünce hangi bölmenin boyutunun sabit kalacağı.</summary>
-public enum OndaFixedPanel { None, Panel1, Panel2 }
+public enum OndaFixedPanel
+{
+    /// <summary>Hiçbiri sabit değil; boyut iki bölmeye orantılı dağılır.</summary>
+    None,
+    /// <summary>Birinci bölme (sol/üst) sabit kalır.</summary>
+    Panel1,
+    /// <summary>İkinci bölme (sağ/alt) sabit kalır.</summary>
+    Panel2,
+}
 
 /// <summary>Ayraç ve daraltma düğmesi olan iki bölmeli kap (sol|sağ ya da üst/alt).</summary>
 [ToolboxItem(true), DefaultEvent("SplitterMoved")]

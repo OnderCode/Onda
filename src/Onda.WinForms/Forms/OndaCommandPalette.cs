@@ -31,6 +31,8 @@ public sealed class OndaCommand
 }
 
 /// <summary>Arama sonucu satırı: komut ve ekranda görünecek grup başlığı.</summary>
+/// <param name="Command">Satırdaki komut.</param>
+/// <param name="Group">Satırın altında göründüğü grup başlığı.</param>
 public sealed record OndaPaletteItem(OndaCommand Command, string Group);
 
 /// <summary><see cref="OndaCommandPalette.Executed"/> olayının verisi.</summary>

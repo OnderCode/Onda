@@ -2,7 +2,24 @@ using System.ComponentModel;
 
 namespace Onda;
 
-public enum OndaColumnKind { Text, Number, Money, Date, Check, Badge, Progress }
+/// <summary>OndaGrid kolonunun veri türü; gösterim ve hizayı belirler.</summary>
+public enum OndaColumnKind
+{
+    /// <summary>Düz metin.</summary>
+    Text,
+    /// <summary>Sayı: sağa yaslı, binlik ayraçlı.</summary>
+    Number,
+    /// <summary>Tutar: sağa yaslı, iki ondalık ve para birimi simgesi.</summary>
+    Money,
+    /// <summary>Tarih (saat varsa saatiyle).</summary>
+    Date,
+    /// <summary>Onay kutusu (bool); ortalı, tek tıkla değişir.</summary>
+    Check,
+    /// <summary>Renkli rozet olarak çizilen metin.</summary>
+    Badge,
+    /// <summary>İlerleme çubuğu (değer 0 ile ProgressMax arasında).</summary>
+    Progress,
+}
 
 /// <summary>OndaGrid kolonu.</summary>
 public sealed class OndaGridColumn
@@ -16,19 +33,27 @@ public sealed class OndaGridColumn
 
     /// <summary>Bağlanan özellik/kolon adı. Boşsa satırın kendisi (string listeleri için).</summary>
     public string Field { get; set; } = "";
+    /// <summary>Kolon başlığında görünen yazı.</summary>
     public string Caption { get; set; } = "";
+    /// <summary>Kolon genişliği (piksel).</summary>
     public int Width { get; set; } = 120;
+    /// <summary>Kolonun sürüklenerek daraltılabileceği en küçük genişlik (piksel).</summary>
     public int MinWidth { get; set; } = 48;
     /// <summary>Kolon, grid genişledikçe artan alanı doldurur (birden çok Fill kolonu eşit paylaşır). Width bu durumda en küçük genişliktir.</summary>
     public bool Fill { get; set; }
+    /// <summary>Kolonun veri türü; gösterimi ve hizayı belirler.</summary>
     public OndaColumnKind Kind { get; set; }
     /// <summary>.NET biçim dizesi. Örn: "N2", "dd.MM.yyyy", "P0".</summary>
     public string? Format { get; set; }
+    /// <summary>Hücre yazısının hizası; boşsa kolon türüne göre belirlenir (sayılar sağa, onay kutusu ortaya).</summary>
     public HorizontalAlignment? Align { get; set; }
+    /// <summary>Kolon görünür mü.</summary>
     public bool Visible { get; set; } = true;
     /// <summary>Alt satırda toplamı göster (sayısal kolonlar).</summary>
     public bool ShowTotal { get; set; }
+    /// <summary>Başlığa tıklayınca kolona göre sıralanabilir.</summary>
     public bool Sortable { get; set; } = true;
+    /// <summary>Kolonun filtre satırında filtre yazılabilir.</summary>
     public bool Filterable { get; set; } = true;
     /// <summary>Grid düzenlenebilirken (AllowEdit) bu kolon kilitli kalsın.</summary>
     public bool ReadOnly { get; set; }

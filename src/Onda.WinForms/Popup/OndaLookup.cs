@@ -21,6 +21,7 @@ public class OndaLookup : OndaDropDownBase
     object? _source, _selected;
     bool _syncing;
 
+    /// <summary>Seçili kayıt değişince.</summary>
     public event EventHandler? SelectedValueChanged;
 
     private protected override string DefaultPlaceholder => OndaStrings.Current.LookupPlaceholder;
@@ -36,6 +37,7 @@ public class OndaLookup : OndaDropDownBase
 
     // ---------------- Özellikler ----------------
 
+    /// <summary>Seçilecek kayıtların kaynağı (liste, <c>DataTable</c> vb.).</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? DataSource
     {
@@ -55,6 +57,7 @@ public class OndaLookup : OndaDropDownBase
     /// <summary>Listede gösterilecek kolonlar. Boşsa yalnızca DisplayMember gösterilir.</summary>
     [Browsable(false)] public List<OndaGridColumn> Columns => Grid.Columns;
 
+    /// <summary>Seçili kayıt; seçim yoksa null. Değişince <see cref="SelectedValueChanged"/> oluşur.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? SelectedItem
     {
@@ -69,6 +72,7 @@ public class OndaLookup : OndaDropDownBase
         }
     }
 
+    /// <summary>Seçili kaydın <see cref="ValueMember"/> değeri (boşsa kaydın kendisi); atanınca eşleşen kayıt seçilir.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? SelectedValue
     {
@@ -94,6 +98,7 @@ public class OndaLookup : OndaDropDownBase
     static object? Read(object item, string member)
         => TypeDescriptor.GetProperties(item).Find(member, true)?.GetValue(item);
 
+    /// <summary>Kaydın kutuda görünecek metnini döndürür (<see cref="DisplayMember"/>, boşsa ToString).</summary>
     public string DisplayOf(object? item)
     {
         if (item == null) return "";
@@ -212,6 +217,7 @@ public class OndaComboBox : OndaLookup
         Input.MouseDown += (_, e) => { if (e.Button == MouseButtons.Left) TogglePopup(); };
     }
 
+    /// <summary>Açılır listede gösterilen öğeler.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public List<object> Items { get; } = new();
 

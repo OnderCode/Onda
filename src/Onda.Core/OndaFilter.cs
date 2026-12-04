@@ -5,14 +5,30 @@ using System.Text.RegularExpressions;
 namespace Onda;
 
 /// <summary>Filtre satırındaki sayı karşılaştırması: &gt;, &lt;, &gt;=, &lt;=, &lt;&gt;, =.</summary>
-public enum OndaCompare { Equal, NotEqual, Greater, GreaterOrEqual, Less, LessOrEqual }
+public enum OndaCompare
+{
+    /// <summary>Eşit (=).</summary>
+    Equal,
+    /// <summary>Eşit değil (<c>&lt;&gt;</c>).</summary>
+    NotEqual,
+    /// <summary>Büyük (<c>&gt;</c>).</summary>
+    Greater,
+    /// <summary>Büyük ya da eşit (<c>&gt;=</c>).</summary>
+    GreaterOrEqual,
+    /// <summary>Küçük (<c>&lt;</c>).</summary>
+    Less,
+    /// <summary>Küçük ya da eşit (<c>&lt;=</c>).</summary>
+    LessOrEqual,
+}
 
 /// <summary>Çözülmüş sayısal filtre ifadesi: <c>&gt;1000</c> → (Greater, 1000).</summary>
 public readonly struct OndaNumberFilter
 {
     public OndaNumberFilter(OndaCompare op, double value) { Op = op; Value = value; }
 
+    /// <summary>Karşılaştırma türü.</summary>
     public OndaCompare Op { get; }
+    /// <summary>Karşılaştırılacak sayı.</summary>
     public double Value { get; }
 
     /// <summary>Değer filtreye uyuyor mu. Boş değer hiçbir sayısal filtreye uymaz.</summary>

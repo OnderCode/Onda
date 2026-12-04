@@ -111,9 +111,13 @@ public class OndaListView : OndaPanel
     bool ShouldSerializeExcelFileName() => _excelName != null;   // varsayılan dil metni koda yazılmasın
     void ResetExcelFileName() => _excelName = null;
 
+    /// <summary>"Yeni" düğmesi (görünürlük, metin gibi ayarlar için).</summary>
     [Browsable(false)] public OndaButton NewButton => _new;
+    /// <summary>"Düzenle" düğmesi.</summary>
     [Browsable(false)] public OndaButton EditButton => _edit;
+    /// <summary>"Sil" düğmesi.</summary>
     [Browsable(false)] public OndaButton DeleteButton => _delete;
+    /// <summary>Üstteki arama kutusu.</summary>
     [Browsable(false)] public OndaTextBox SearchBox => _search;
 
     // ---------------- İşlemler ----------------

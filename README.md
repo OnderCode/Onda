@@ -216,6 +216,8 @@ Onda açık çekirdeklidir: yukarıdaki her şey MIT lisanslıdır. **Onda Pro**
 
 **Kullanım kılavuzu:** [docs/README.md](docs/README.md) — başlarken, bütün bileşenler, Onda Pro ve [diğer kütüphanelerle karşılaştırma](docs/karsilastirma.md).
 
+**API başvurusu:** [docs/api](docs/api/README.md) — her bileşenin bütün özellikleri, olayları ve metotları (128 sayfa, koddan üretilir).
+
 Demo indirme ve ayrıntılar: [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda)
 
 ---

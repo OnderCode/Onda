@@ -3,15 +3,89 @@ using System.Drawing.Drawing2D;
 
 namespace Onda;
 
-public enum OndaButtonKind { Primary, Secondary, Outline, Ghost, Soft, Danger, Success, Warning }
-public enum OndaButtonShape { Rounded, Pill, Sharp }
-public enum OndaButtonSize { Small, Medium, Large }
+public enum OndaButtonKind
+{
+    /// <summary>Dolu ana renk; sayfanın asıl işlemi.</summary>
+    Primary,
+    /// <summary>Yüzey renginde, kenarlıklı yardımcı buton.</summary>
+    Secondary,
+    /// <summary>Saydam zemin, renkli kenarlık ve yazı.</summary>
+    Outline,
+    /// <summary>Kenarlıksız; yalnız üzerine gelince hafif zemin alır.</summary>
+    Ghost,
+    /// <summary>Rengin yumuşak, açık tonlu zemini.</summary>
+    Soft,
+    /// <summary>Dolu kırmızı; silme gibi geri alınamaz işlemler.</summary>
+    Danger,
+    /// <summary>Dolu yeşil; onay ve başarı işlemleri.</summary>
+    Success,
+    /// <summary>Dolu turuncu; dikkat gerektiren işlemler.</summary>
+    Warning
+}
+public enum OndaButtonShape
+{
+    /// <summary>Tema köşe yuvarlaklığında yuvarlatılmış köşeler.</summary>
+    Rounded,
+    /// <summary>Tam yuvarlak uçlu hap şekli.</summary>
+    Pill,
+    /// <summary>Neredeyse köşeli, çok hafif yuvarlatılmış.</summary>
+    Sharp
+}
+public enum OndaButtonSize
+{
+    /// <summary>Küçük buton (30 px yükseklik, mantıksal).</summary>
+    Small,
+    /// <summary>Orta buton (36 px yükseklik, varsayılan).</summary>
+    Medium,
+    /// <summary>Büyük buton (44 px yükseklik).</summary>
+    Large
+}
 
 /// <summary>Hazır işlem tipleri: metni, ikonu ve rengi otomatik ayarlar.</summary>
 public enum OndaAction
 {
-    None, Save, New, Edit, Delete, Cancel, Close, Ok, Search, Refresh, Print,
-    Export, Excel, Filter, Back, Next, Send, Upload, Download, Settings, Copy,
+    /// <summary>Hazır işlem yok; metin ve ikon elle verilir.</summary>
+    None,
+    /// <summary>Kaydet.</summary>
+    Save,
+    /// <summary>Yeni kayıt.</summary>
+    New,
+    /// <summary>Düzenle.</summary>
+    Edit,
+    /// <summary>Sil.</summary>
+    Delete,
+    /// <summary>İptal.</summary>
+    Cancel,
+    /// <summary>Kapat.</summary>
+    Close,
+    /// <summary>Tamam.</summary>
+    Ok,
+    /// <summary>Ara.</summary>
+    Search,
+    /// <summary>Yenile.</summary>
+    Refresh,
+    /// <summary>Yazdır.</summary>
+    Print,
+    /// <summary>Dışa aktar.</summary>
+    Export,
+    /// <summary>Excel'e aktar.</summary>
+    Excel,
+    /// <summary>Filtrele.</summary>
+    Filter,
+    /// <summary>Geri.</summary>
+    Back,
+    /// <summary>İleri.</summary>
+    Next,
+    /// <summary>Gönder.</summary>
+    Send,
+    /// <summary>Yükle.</summary>
+    Upload,
+    /// <summary>İndir.</summary>
+    Download,
+    /// <summary>Ayarlar.</summary>
+    Settings,
+    /// <summary>Kopyala.</summary>
+    Copy,
     /// <summary>Geri al.</summary>
     Undo,
     /// <summary>Yinele.</summary>
@@ -50,6 +124,7 @@ public static class OndaActions
         _ => ("", "", OndaButtonKind.Primary),
     };
 
+    /// <summary>Tuş birleşimini okunur metne çevirir (örn. Ctrl+Shift+N, Del, Enter); <see cref="Keys.None"/> için boş döner.</summary>
     public static string KeyText(Keys k)
     {
         if (k == Keys.None) return "";
@@ -98,6 +173,7 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
 
     // ---------------- Özellikler ----------------
 
+    /// <summary>Butonun görünüm türü (renk ve doluluk).</summary>
     [Category("Onda"), DefaultValue(OndaButtonKind.Primary)]
     public OndaButtonKind Kind { get => _kind; set { _kind = value; Invalidate(); } }
 
@@ -121,9 +197,11 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         }
     }
 
+    /// <summary>Köşe şekli: yuvarlatılmış, hap ya da köşeli.</summary>
     [Category("Onda"), DefaultValue(OndaButtonShape.Rounded)]
     public OndaButtonShape Shape { get => _shape; set { _shape = value; Invalidate(); } }
 
+    /// <summary>Buton boyutu; seçilince yükseklik ve yazı tipi de değişir.</summary>
     [Category("Onda"), DefaultValue(OndaButtonSize.Medium)]
     public OndaButtonSize ButtonSize
     {
@@ -153,9 +231,11 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
     [Category("Onda"), DefaultValue(Keys.None)]
     public Keys Shortcut { get => _shortcut; set { _shortcut = value; Invalidate(); } }
 
+    /// <summary>Kısayol tuşu (<see cref="Shortcut"/>) buton üzerinde ipucu olarak gösterilsin mi?</summary>
     [Category("Onda"), DefaultValue(true)]
     public bool ShowShortcut { get => _showShortcut; set { _showShortcut = value; Invalidate(); } }
 
+    /// <summary>Yükleniyor durumu: döner halka gösterilir, tıklama yok sayılır ve imleç bekleme imleci olur.</summary>
     [Category("Onda"), DefaultValue(false)]
     public bool Busy
     {
@@ -163,11 +243,14 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         set { _busy = value; Cursor = value ? Cursors.WaitCursor : Cursors.Hand; if (value) Animate(); Invalidate(); }
     }
 
+    /// <summary>Tıklanınca bulunduğu formun <see cref="Form.DialogResult"/> değeri olarak atanır; <see cref="DialogResult.None"/> ise atanmaz.</summary>
     [Category("Behavior"), DefaultValue(DialogResult.None)]
     public DialogResult DialogResult { get; set; }
 
+    /// <summary><see cref="IButtonControl"/> gereği; bu butonda bir işlem yapmaz.</summary>
     public void NotifyDefault(bool value) { }
 
+    /// <summary>Butona tıklanmış gibi <c>Click</c> olayını tetikler; seçilemiyorsa, devre dışıysa ya da <see cref="Busy"/> ise bir şey yapmaz.</summary>
     public void PerformClick()
     {
         if (CanSelect && !_busy && Enabled) OnClick(EventArgs.Empty);

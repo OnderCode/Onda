@@ -1,0 +1,414 @@
+# OndaStrings
+
+Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçedir; uygulama başında tek satırla değiştirilir: `OndaStrings.Current = OndaStrings.English(); // hazır İngilizce OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat"); // tek metni değiştir` WinForms ve Blazor bileşenleri aynı metinleri kullanır.
+
+**Paket:** `Onda.Core`  
+**Kılavuz:** [tema-ve-yerellestirme › OndaStrings](../tema-ve-yerellestirme.md#ondastrings)
+
+## Özellikler
+
+| Metin | Türkçe varsayılan |
+|---|---|
+| `A11yMenu` | Başlığı olmayan menünün erişilebilirlik adı. "Menü" |
+| `A11yTable` | Adı verilmemiş tablonun erişilebilirlik adı. "Tablo" |
+| `A11yTabs` | Sekme kontrolünün erişilebilirlik adı. "Sekmeler" |
+| `A11yToolbar` | Araç çubuğunun erişilebilirlik adı. "Araç çubuğu" |
+| `A11yTree` | Ağaç görünümünün erişilebilirlik adı. "Ağaç" |
+| `AccordionCollapse` | "Kapat" |
+| `AccordionEmptyText` | "Bölümler eklendiğinde burada gruplanmış olarak listelenir." |
+| `AccordionEmptyTitle` | "Gösterilecek bölüm yok" |
+| `AccordionExpand` | "Aç" |
+| `AccordionListName` | "Açılır bölümler" |
+| `ActionClick` | Erişilebilirlik varsayılan eylem adı: tıklama. "Tıkla" |
+| `ActionCollapse` | Erişilebilirlik varsayılan eylem adı: daraltma. "Daralt" |
+| `ActionExpand` | Erişilebilirlik varsayılan eylem adı: genişletme. "Genişlet" |
+| `ActionOpen` | Erişilebilirlik varsayılan eylem adı: açma. "Aç" |
+| `ActionRun` | Erişilebilirlik varsayılan eylem adı: çalıştırma. "Çalıştır" |
+| `ActionSelect` | Erişilebilirlik varsayılan eylem adı: seçme. "Seç" |
+| `ActionToggle` | Erişilebilirlik varsayılan eylem adı: grubu aç/kapat. "Aç/kapat" |
+| `AddressDistrict` | Adres kutusu: ilçe alanının başlığı. "İlçe" |
+| `AddressDistrictFirst` | Adres kutusu: il seçilmeden ilçe alanında görünen ipucu. "Önce il seçin" |
+| `AddressDistrictPlaceholder` | Adres kutusu: ilçe alanı boşken görünen ipucu. "İlçe seçin veya yazın" |
+| `AddressLine` | Adres kutusu: cadde, sokak, numara alanının başlığı. "Adres" |
+| `AddressLinePlaceholder` | Adres kutusu: adres satırı boşken görünen ipucu. "Cadde, sokak, bina ve daire no" |
+| `AddressNeighborhood` | Adres kutusu: mahalle/semt alanının başlığı. "Mahalle / Semt" |
+| `AddressNeighborhoodPlaceholder` | Adres kutusu: mahalle alanı boşken görünen ipucu. "Mahalle adı" |
+| `AddressNeighborhoodSuffix` | Biçimlenmiş adres metninde mahalle adından sonra gelen ek. "Mah." |
+| `AddressPostalCode` | Adres kutusu: posta kodu alanının başlığı. "Posta kodu" |
+| `AddressPostalInvalid` | Posta kodu 5 haneli ve geçerli bir il koduyla başlamıyorsa hata metni. "Geçerli bir posta kodu girin (5 hane)." |
+| `AddressPostalMismatchFormat` | Posta kodu seçili ille uyuşmuyorsa hata metni; {0} = il adı. "Bu posta kodu {0} iline ait değil." |
+| `AddressPostalPlaceholder` | Adres kutusu: posta kodu boşken görünen ipucu. "5 haneli" |
+| `AddressProvince` | Adres kutusu: il alanının başlığı. "İl" |
+| `AddressProvincePlaceholder` | Adres kutusu: il alanı boşken görünen ipucu. "İl seçin veya yazın" |
+| `AllFiles` | "Tüm dosyalar" |
+| `Apply` | "Uygula" |
+| `AvatarGroupMoreFormat` | Avatar grubundaki "+N" yuvarlağının ipucu: {0} kalan kişi sayısı. "{0} kişi daha" |
+| `AvatarPresenceAway` | "Uzakta" |
+| `AvatarPresenceBusy` | "Meşgul" |
+| `AvatarPresenceOffline` | "Çevrimdışı" |
+| `AvatarPresenceOnline` | "Çevrimiçi" |
+| `Back` | "Geri" |
+| `Cancel` | "Vazgeç" |
+| `ChangesFormat` | {0}: kaydedilmemiş değişiklik sayısı. "{0:N0} değişiklik" |
+| `Clear` | "Temizle" |
+| `Close` | "Kapat" |
+| `CloseWithEsc` | "Kapat (Esc)" |
+| `CodeCut` | Sağ tık menüsünde "Kes". "Kes" |
+| `CodeEditorName` | Kod düzenleyicinin ekran okuyucu adı. "Kod düzenleyici" |
+| `CodeFindPlaceholder` | Bul kutusundaki ipucu metni. "Bul" |
+| `CodeGoToPlaceholder` | Satıra git kutusundaki ipucu; {0} = son satır numarası. "Satıra git (1–{0})" |
+| `CodeMatchCaseTip` | Büyük/küçük harf duyarlılığı düğmesinin ipucu. "Büyük/küçük harf duyarlı" |
+| `CodeNextTip` | Sonraki eşleşme düğmesinin ipucu. "Sonraki eşleşme" |
+| `CodeNoResults` | Bul çubuğunda eşleşme yokken görünen metin. "Sonuç yok" |
+| `CodePaste` | Sağ tık menüsünde "Yapıştır". "Yapıştır" |
+| `CodePreviousTip` | Önceki eşleşme düğmesinin ipucu. "Önceki eşleşme" |
+| `CodeRedo` | Sağ tık menüsünde "Yinele". "Yinele" |
+| `CodeReplace` | Tek eşleşmeyi değiştiren düğmenin yazısı. "Değiştir" |
+| `CodeReplaceAll` | Bütün eşleşmeleri değiştiren düğmenin yazısı. "Tümü" |
+| `CodeReplaceAllTip` | Bütün eşleşmeleri değiştiren düğmenin ipucu. "Tümünü değiştir" |
+| `CodeReplacePlaceholder` | Değiştir kutusundaki ipucu metni. "Değiştir" |
+| `CodeSelectAll` | Sağ tık menüsünde "Tümünü seç". "Tümünü seç" |
+| `CodeToggleReplaceTip` | Değiştirme satırını açıp kapatan düğmenin ipucu. "Değiştirmeyi aç/kapat" |
+| `CollapseMenu` | "Menüyü daralt" |
+| `CollapsePanel` | "Paneli daralt" |
+| `ColorPickerCustom` | Renk seçici: uygulamanın eklediği özel renkler başlığı. "Özel renkler" |
+| `ColorPickerEyedropper` | Renk seçici: damlalık düğmesinin ipucu. "Ekrandan renk al" |
+| `ColorPickerEyedropperHint` | Renk seçici: damlalık açıkken ekranda görünen yönerge. "Rengi almak için tıklayın · Esc ile vazgeçin" |
+| `ColorPickerInvalid` | Renk seçici: geçersiz renk yazıldığında hata metni. "Geçerli bir renk girin (örn. #2563EB)" |
+| `ColorPickerName` | Renk seçici: ekran okuyucular için kontrol adı. "Renk seçici" |
+| `ColorPickerOpacity` | Renk seçici: saydamlık alanının adı. "Saydamlık" |
+| `ColorPickerPlaceholder` | Renk seçici: renk yokken kutuda görünen ipucu. "Renk seçin" |
+| `ColorPickerRecent` | Renk seçici: son kullanılan renkler başlığı. "Son kullanılanlar" |
+| `ColorPickerSwatches` | Renk seçici: hazır renkler başlığı. "Hazır renkler" |
+| `Confirm` | "Onay" |
+| `Copy` | "Kopyala" |
+| `Current` *(statik)* | [OndaStrings](OndaStrings.md) |  | Bileşenlerin kullandığı metinler. null verilirse Türkçeye döner. |
+| `DashboardA11yName` | "Pano" |
+| `DashboardEmptyHint` | "Kutucuk eklediğinizde burada görünür." |
+| `DashboardEmptyTitle` | "Panoda kutucuk yok" |
+| `DashboardMenuExitFullscreen` | "Tam ekrandan çık" |
+| `DashboardMenuFullscreen` | "Tam ekran" |
+| `DashboardMenuRefresh` | "Yenile" |
+| `DashboardMenuRemove` | "Kaldır" |
+| `DashboardTileA11yFormat` | {0}: başlık, {1}: sütun, {2}: satır. "{0}, {1}. sütun, {2}. satır" |
+| `DateMaxFormat` | {0}: en geç tarih. "Tarih {0:dd.MM.yyyy} veya öncesi olmalı." |
+| `DateMinFormat` | {0}: en erken tarih. "Tarih {0:dd.MM.yyyy} veya sonrası olmalı." |
+| `DayNames` | `string[]` |  | Pazardan başlayarak 7 gün adı (DayOfWeek sırası). |
+| `DayNamesShort` | `string[]` |  | Pazartesiden başlayarak 7 kısa gün adı. |
+| `Delete` | "Sil" |
+| `DeleteConfirm` | "Seçili kayıt silinsin mi? Bu işlem geri alınamaz." |
+| `DeleteConfirmTitle` | "Silme onayı" |
+| `Download` | "İndir" |
+| `DrawerClose` | "Kapat" |
+| `DrawerPin` | "Sabitle" |
+| `DrawerResize` | "Boyutu ayarla" |
+| `DrawerUnpin` | "Sabitlemeyi kaldır" |
+| `Edit` | "Düzenle" |
+| `EmptyGroup` | "(Boş)" |
+| `EmptyStateTitle` | OndaEmptyState varsayılan başlığı. "Henüz kayıt yok" |
+| `Error` | "Hata" |
+| `Excel` | "Excel" |
+| `ExcelExportedFormat` | {0}: aktarılan kayıt sayısı. "{0:N0} kayıt Excel'e aktarıldı." |
+| `ExcelReady` | "Excel hazır" |
+| `ExpandMenu` | "Menüyü genişlet" |
+| `ExpandPanel` | "Paneli genişlet" |
+| `Export` | "Dışa aktar" |
+| `ExportVisibleRows` | "Görünen satırları Excel'e aktar" |
+| `FileDropMaxSize` | {0}: en büyük dosya boyutu. "en fazla {0}" |
+| `FileDropPick` | "seçin" |
+| `FileDropText` | "Dosyaları buraya sürükleyin ya da " |
+| `FileNotFound` | "Dosya bulunamadı" |
+| `FileTooLarge` | {0}: en büyük dosya boyutu. "Dosya çok büyük (en fazla {0})" |
+| `FileTooMany` | {0}: en fazla dosya sayısı. "En fazla {0} dosya eklenebilir" |
+| `FileTypeRejected` | "Bu dosya türü desteklenmiyor" |
+| `Filter` | "Filtrele" |
+| `FilterHint` | "Filtre" |
+| `FilteredRecordsFormat` | {0}: görünen, {1}: toplam kayıt. "{0:N0} / {1:N0} kayıt" |
+| `Finish` | "Bitir" |
+| `FixInvalidFields` | "Kırmızı işaretli alanları düzeltin." |
+| `FolderRejected` | "Klasörler eklenemez" |
+| `GanttA11yName` | "Gantt" |
+| `GanttAssigneeHeader` | "Sorumlu" |
+| `GanttCollapse` | "Daralt" |
+| `GanttDay` | "Gün" |
+| `GanttDayUnit` | "gün" |
+| `GanttDurationHeader` | "Süre" |
+| `GanttEmptyText` | "Zaman çizelgesine görev ekleyin; çubukları sürükleyerek planlayın." |
+| `GanttEmptyTitle` | "Henüz görev yok" |
+| `GanttExpand` | "Genişlet" |
+| `GanttMonth` | "Ay" |
+| `GanttSummaryFormat` | {0}: görev sayısı, {1}: tamamlanma yüzdesi. "{0} görev · %{1} tamamlandı" |
+| `GanttTaskHeader` | "Görev" |
+| `GanttToday` | "Bugün" |
+| `GanttTodayTip` | "Bugüne git" |
+| `GanttWeek` | "Hafta" |
+| `GanttWorkDayUnit` | "iş günü" |
+| `GanttZoomInTip` | "Yakınlaştır" |
+| `GanttZoomOutTip` | "Uzaklaştır" |
+| `GanttZoomShortcut` | "Ctrl + tekerlek" |
+| `HeatmapDateFormat` | Tarih metni. {0} = gün, {1} = ay adı, {2} = yıl, {3} = haftanın günü. "{0} {1} {2} {3}" |
+| `HeatmapLess` | Lejanttaki "az" ucu. "Az" |
+| `HeatmapMore` | Lejanttaki "çok" ucu. "Çok" |
+| `HeatmapName` | Takvim ısı haritasının erişilebilirlik adı. "Takvim ısı haritası" |
+| `HeatmapNextMonth` | Ay görünümünde sonraki ay düğmesinin adı. "Sonraki ay" |
+| `HeatmapNoValueFormat` | Değeri olmayan gün için ipucu. {0} = tarih. "Kayıt yok · {0}" |
+| `HeatmapPreviousMonth` | Ay görünümünde önceki ay düğmesinin adı. "Önceki ay" |
+| `HeatmapRangeFormat` | Aralık metni. {0} = başlangıç, {1} = bitiş (kısa tarihler). "{0} – {1}" |
+| `HeatmapSummaryFormat` | Özet (yıl görünümü). {0} = toplam, {1} = birim. "Son bir yılda {0} {1}" |
+| `HeatmapSummaryMonthFormat` | Özet (ay görünümü). {0} = toplam, {1} = birim, {2} = ay ve yıl. "{2} ayında {0} {1}" |
+| `HeatmapSummaryRangeFormat` | Özet (belirli tarih aralığı). {0} = toplam, {1} = birim, {2} = aralık. "{2} arasında {0} {1}" |
+| `HeatmapTooltipFormat` | Gün ipucu. {0} = değer, {1} = birim, {2} = tarih. "{0} {1} · {2}" |
+| `HeatmapUnit` | Değerlerin varsayılan birimi ("12 kayıt"); `OndaCalendarHeatmap.ValueUnit` verilmezse kullanılır. "kayıt" |
+| `Info` | "Bilgi" |
+| `InvalidDate` | "Geçerli bir tarih girin (gg.aa.yyyy)." |
+| `InvalidEmail` | "Geçerli bir e-posta adresi girin." |
+| `InvalidIban` | "Geçerli bir IBAN girin." |
+| `InvalidInteger` | "Tam sayı girin." |
+| `InvalidNumber` | "Geçerli bir sayı girin." |
+| `InvalidPhone` | "Geçerli bir telefon numarası girin." |
+| `InvalidRange` | "Geçerli bir tarih aralığı girin (gg.aa.yyyy – gg.aa.yyyy)." |
+| `InvalidTckn` | "Geçerli bir T.C. kimlik numarası girin." |
+| `InvalidTime` | "Geçerli bir saat girin (örn. 09:30)" |
+| `InvalidVkn` | "Geçerli bir vergi numarası girin." |
+| `KanbanBlocked` | "Buraya bırakılamaz" |
+| `KanbanBoardA11yName` | "İş panosu" |
+| `KanbanColumnA11yFormat` | "{0}, {1} kart" |
+| `KanbanDueFormat` | "son tarih {0}" |
+| `KanbanEmptyBoard` | "Henüz kolon eklenmedi" |
+| `KanbanEmptyHint` | "Buraya sürükleyin" |
+| `KanbanEmptyTitle` | "Kart yok" |
+| `KanbanNoMatch` | "Eşleşen kart yok" |
+| `KanbanPositionFormat` | "{0} kolonunda {1}/{2}" |
+| `KanbanPriorityHigh` | "Yüksek öncelik" |
+| `KanbanPriorityLow` | "Düşük öncelik" |
+| `KanbanPriorityUrgent` | "Acil öncelik" |
+| `KanbanWipFull` | "Limit dolu" |
+| `ListFileName` | "Liste" |
+| `Loading` | "Yükleniyor" |
+| `LookupPlaceholder` | "Seçin veya yazıp arayın…" |
+| `MentionCounterFormat` | Etiketleme kutusu: karakter sayacı; {0} yazılan, {1} en çok. "{0} / {1}" |
+| `MentionName` | Etiketleme kutusu: ekran okuyucular için kontrol adı. "Yorum kutusu" |
+| `MentionNoResults` | Etiketleme kutusu: öneri listesinde eşleşme yoksa görünen metin. "Eşleşen sonuç yok" |
+| `MentionPlaceholder` | Etiketleme kutusu: boşken görünen ipucu. "Yorum yazın… @ ile kişi, # ile kayıt etiketleyin" |
+| `MentionSend` | Etiketleme kutusu: gönder düğmesinin metni. "Gönder" |
+| `MentionSendTip` | Etiketleme kutusu: gönder düğmesinin ipucu (kısayol dahil). "Gönder (Ctrl+Enter)" |
+| `MonthNames` | `string[]` |  | Ocak'tan başlayarak 12 ay adı. |
+| `MonthNamesShort` | `string[]` |  | Ocak'tan başlayarak 12 kısa ay adı. |
+| `New` | "Yeni" |
+| `Next` | "İleri" |
+| `No` | "Hayır" |
+| `NoMatches` | "Aramaya uyan kayıt yok" |
+| `NoMatchesForFormat` | {0}: arama metni. "“{0}” için sonuç bulunamadı." |
+| `NoMatchingTime` | "Eşleşen saat yok" |
+| `NoRecords` | "Kayıt bulunamadı" |
+| `NoResults` | "Sonuç yok" |
+| `NotifBellName` | Zil düğmesinin ekran okuyucu adı (okunmamış yokken). "Bildirimler" |
+| `NotifBellNameFormat` | Zil düğmesinin ekran okuyucu adı; {0} yerine okunmamış sayısı gelir. "Bildirimler, {0} okunmamış" |
+| `NotifEmptyText` | Hiç bildirim yokken açıklama. "Yeni bir gelişme olduğunda burada görünecek." |
+| `NotifEmptyTitle` | Hiç bildirim yokken başlık. "Yeni bildirim yok" |
+| `NotifEmptyUnreadText` | Okunmamış sekmesi boşken açıklama. "Hepsini okudunuz." |
+| `NotifEmptyUnreadTitle` | Okunmamış sekmesi boşken başlık. "Okunmamış bildirim yok" |
+| `NotifGroupEarlier` | Daha eski bildirimlerin grup başlığı. "Daha önce" |
+| `NotifGroupThisWeek` | Son bir haftanın grup başlığı. "Bu hafta" |
+| `NotifGroupToday` | Bugünün grup başlığı. "Bugün" |
+| `NotifGroupYesterday` | Dünün grup başlığı. "Dün" |
+| `NotifListName` | Bildirim listesinin ekran okuyucu adı. "Bildirim listesi" |
+| `NotifMarkAllRead` | "Tümünü okundu say" bağlantısı. "Tümünü okundu say" |
+| `NotifMarkRead` | Satırdaki "okundu işaretle" düğmesinin ipucu. "Okundu işaretle" |
+| `NotifMarkUnread` | Satırdaki "okunmadı işaretle" düğmesinin ipucu. "Okunmadı işaretle" |
+| `NotifRemove` | Satırdaki "kaldır" düğmesinin ipucu. "Kaldır" |
+| `NotifTabAll` | "Tümü" sekmesi. "Tümü" |
+| `NotifTabUnreadFormat` | "Okunmamış" sekmesi; {0} yerine okunmamış sayısı gelir. "Okunmamış ({0})" |
+| `NotifTitle` | Bildirim panelinin başlığı. "Bildirimler" |
+| `NotifUnreadState` | Okunmamış satırın ekran okuyucu eki. "okunmamış" |
+| `NumericFilterHint` | "örn. >1000" |
+| `Ok` | "Tamam" |
+| `OperationFailed` | "İşlem yapılamadı" |
+| `PaletteFooter` | "↑↓ gezin    Enter seç    Esc kapat" |
+| `PalettePlaceholder` | "Komut, sayfa ya da kayıt arayın…" |
+| `PivotA11yName` | "Pivot" |
+| `PivotAverage` | "Ortalama" |
+| `PivotClearSelection` | "Temizle" |
+| `PivotClosePanel` | "Alan panelini kapat" |
+| `PivotColumnsTitle` | "Kolonlar" |
+| `PivotCount` | "Adet" |
+| `PivotDistinctCount` | "Benzersiz" |
+| `PivotDropHere` | "Alanı buraya bırakın" |
+| `PivotDropToRemove` | "Kaldırmak için buraya bırakın" |
+| `PivotEmptyHint` | "Alan panelini Ctrl+Boşluk ile açabilirsiniz." |
+| `PivotEmptyText` | "Satırlar ve Değerler bölgelerine alan sürükleyerek özet tabloyu oluşturun." |
+| `PivotEmptyTitle` | "Pivot tablosu boş" |
+| `PivotFieldPanelA11yName` | "Alan paneli" |
+| `PivotFieldsTitle` | "Alanlar" |
+| `PivotFiltersTitle` | "Filtreler" |
+| `PivotGrandTotal` | "Genel toplam" |
+| `PivotMax` | "En çok" |
+| `PivotMin` | "En az" |
+| `PivotNoData` | "Gösterilecek veri yok" |
+| `PivotNoDataText` | "Filtreler tüm kayıtları eledi ya da kaynak boş." |
+| `PivotPercentOfColumn` | "kolon %" |
+| `PivotPercentOfGrand` | "genel %" |
+| `PivotPercentOfRow` | "satır %" |
+| `PivotQuarterFormat` | "Ç{0} {1}" |
+| `PivotRowsTitle` | "Satırlar" |
+| `PivotSelectAll` | "Tümünü seç" |
+| `PivotSelectedCountFormat` | "{0:N0} / {1:N0} seçili" |
+| `PivotShowAsHeader` | "Göster" |
+| `PivotShowAsPercentOfColumn` | "Kolon toplamının %'si" |
+| `PivotShowAsPercentOfGrand` | "Genel toplamın %'si" |
+| `PivotShowAsPercentOfRow` | "Satır toplamının %'si" |
+| `PivotShowAsValue` | "Değer" |
+| `PivotSum` | "Toplam" |
+| `PivotSummarizeHeader` | "Özetle" |
+| `PivotValuesTitle` | "Değerler" |
+| `Print` | "Yazdır" |
+| `PrintActualSize` | Gerçek boyut (yüzde yüz) yakınlaştırma. "%100" |
+| `PrintFailedFormat` | Yazdırma ya da PDF kaydı başarısız olunca. {0}: hata iletisi. "Yazdırılamadı: {0}" |
+| `PrintFitPage` | Sayfanın tamamını gösteren yakınlaştırma. "Sayfaya sığdır" |
+| `PrintFitWidth` | Sayfayı pencere genişliğine sığdıran yakınlaştırma. "Genişliğe sığdır" |
+| `PrintLandscape` | Yatay sayfa yönü. "Yatay" |
+| `PrintNextPageTip` | Sonraki sayfa düğmesinin ipucu. "Sonraki sayfa (PageDown)" |
+| `PrintNoPdfPrinter` | PDF yazıcısı bulunamadığında gösterilen uyarı. "Bu bilgisayarda “Microsoft Print to PDF” yazıcısı bulunamadı. Yazdır düğmesiyle başka bir PDF yazıcısı seçebilirsiniz." |
+| `PrintNoPrinter` | Hiç yazıcı kurulu değilken gösterilen uyarı. "Bu bilgisayarda kurulu bir yazıcı yok. Belgeyi PDF olarak kaydedebilirsiniz." |
+| `PrintPageOfFormat` | Sayfa altbilgisindeki sayfa numarası. {0}: sayfa, {1}: toplam sayfa. "Sayfa {0} / {1}" |
+| `PrintPdfFilter` | PDF kayıt penceresinin dosya türü süzgeci. "PDF dosyası (*.pdf)\|*.pdf" |
+| `PrintPdfSavedFormat` | PDF kaydedilince gösterilen bildirim. {0}: dosya adı. "PDF kaydedildi: {0}" |
+| `PrintPortrait` | Dikey sayfa yönü. "Dikey" |
+| `PrintPrevPageTip` | Önceki sayfa düğmesinin ipucu. "Önceki sayfa (PageUp)" |
+| `PrintPreviewTitle` | Baskı önizleme penceresinin başlığı (belgenin başlığı yoksa). "Baskı önizleme" |
+| `PrintSavePdf` | "PDF olarak kaydet" düğmesi ve kayıt penceresinin başlığı. "PDF olarak kaydet" |
+| `PrintUntitled` | Belgenin başlığı boşsa önizleme penceresinde ve PDF dosya adında kullanılan ad. "Adsız belge" |
+| `PrintZoomFormat` | Yakınlaştırma yüzdesi. {0}: yüzde sayısı. "%{0}" |
+| `Question` | "Soru" |
+| `RangeCalendar` | "Tarih aralığı takvimi" |
+| `RangeCustom` | "Özel" |
+| `RangeEnd` | "bitiş" |
+| `RangeLast30Days` | "Son 30 gün" |
+| `RangeLast7Days` | "Son 7 gün" |
+| `RangeLastMonth` | "Geçen ay" |
+| `RangeLastWeek` | "Geçen hafta" |
+| `RangeLastYear` | "Geçen yıl" |
+| `RangePlaceholder` | "gg.aa.yyyy – gg.aa.yyyy" |
+| `RangePresets` | "Hazır aralıklar" |
+| `RangeStart` | "başlangıç" |
+| `RangeThisMonth` | "Bu ay" |
+| `RangeThisQuarter` | "Bu çeyrek" |
+| `RangeThisWeek` | "Bu hafta" |
+| `RangeThisYear` | "Bu yıl" |
+| `RangeYesterday` | "Dün" |
+| `RatingName` | Derecelendirme kontrolünün erişilebilirlik adı. "Puan" |
+| `RecentGroup` | "Son kullanılanlar" |
+| `RecordsFormat` | {0}: kayıt sayısı. "{0:N0} kayıt" |
+| `RecordsSuffix` | "kayıt" |
+| `Redo` | Yinele düğmesi ve menü metni. "Yinele" |
+| `RedoFormat` | Yinele ipucu: {0} = adımın adı. "Yinele: {0}" |
+| `Refresh` | "Yenile" |
+| `Remove` | "Kaldır" |
+| `Required` | "Bu alan zorunludur." |
+| `Retry` | "Tekrar dene" |
+| `RowReorderBlocked` | "Sıralama, filtre veya arama açıkken satırlar yeniden sıralanamaz." |
+| `Save` | "Kaydet" |
+| `SaveFailed` | "Kaydedilemedi" |
+| `SchedulerAllDay` | "Tüm gün" |
+| `SchedulerCalendar` | "Takvim" |
+| `SchedulerDayView` | "Gün" |
+| `SchedulerEmptyHint` | "Eklemek için boş bir zaman aralığını sürükleyerek seçin." |
+| `SchedulerEmptyTitle` | "Bu dönemde randevu yok" |
+| `SchedulerMonthView` | "Ay" |
+| `SchedulerMoreFormat` | "+{0} daha" |
+| `SchedulerNext` | "Sonraki" |
+| `SchedulerPrevious` | "Önceki" |
+| `SchedulerResourceHeader` | "Kaynaklar" |
+| `SchedulerTimelineView` | "Kaynak" |
+| `SchedulerUnassigned` | "Atanmamış" |
+| `SchedulerWeekView` | "Hafta" |
+| `Search` | "Ara" |
+| `SearchPlaceholder` | "Ara…" |
+| `SelectFiles` | "Dosya seç" |
+| `SelectPlaceholder` | "Seçin" |
+| `Send` | "Gönder" |
+| `ServerLoadFailed` | Sunucu modu: sağlayıcı hata verince grid'de görünen başlık. "Veriler yüklenemedi" |
+| `ServerLoadingPage` | Sunucu modu: sayfa beklenirken alt bilgide kayıt sayısının yanına eklenen yazı. "sayfa yükleniyor…" |
+| `ServerRetry` | Sunucu modu: hata satırındaki yeniden deneme düğmesi. "Yeniden dene" |
+| `ServerRowLoading` | Sunucu modu: ekran okuyucu için yüklenmemiş satırın adı. "Satır yükleniyor" |
+| `Settings` | "Ayarlar" |
+| `SheetName` | "Sayfa1" |
+| `SignatureEmptyState` | İmza alanı boşken ekran okuyucuya bildirilen değer (ve salt okunur boş alanın yazısı). "İmzalanmadı" |
+| `SignatureHint` | İmza alanı boşken ortada görünen ipucu. "Buraya imzalayın" |
+| `SignatureName` | İmza alanının ekran okuyucu adı. "İmza alanı" |
+| `SignatureRequired` | Zorunlu imza alanı boş bırakılınca gösterilen hata. "Lütfen imzalayın." |
+| `SignatureSignedState` | İmza atılmışken ekran okuyucuya bildirilen değer. "İmzalandı" |
+| `SplitButtonMore` | Bölünmüş düğme: ok düğmesinin ipucu ve ekran okuyucu adı. "Diğer seçenekler" |
+| `Splitter` | "Ayraç" |
+| `StatusFlowCurrent` | Durum akışı: süren adımın durum metni. "Sürüyor" |
+| `StatusFlowDone` | Durum akışı: tamamlanan adımın durum metni. "Tamamlandı" |
+| `StatusFlowFailed` | Durum akışı: hata veren adımın durum metni. "Başarısız" |
+| `StatusFlowName` | Durum akışı: ekran okuyucular için kontrol adı. "İş akışı" |
+| `StatusFlowPending` | Durum akışı: sırası gelmemiş adımın durum metni. "Bekliyor" |
+| `StatusFlowSkipped` | Durum akışı: atlanan adımın durum metni. "Atlandı" |
+| `StepAnnouncementFormat` | Ekran okuyucunun okuduğu adım metni: {0} sıra, {1} toplam, {2} adım adı. "Adım {0} / {1}: {2}" |
+| `Success` | "Başarılı" |
+| `SupportedFiles` | "Desteklenen dosyalar" |
+| `TagBoxCreateFormat` | {0}: yazılan metin. "“{0}” oluştur" |
+| `TagBoxEnterKey` | Öneri listesindeki Enter tuşu ipucu. "Enter" |
+| `TagBoxInputName` | "Etiket ekle" |
+| `TagBoxListName` | "Etiketler" |
+| `TagBoxMaxReachedFormat` | {0}: en fazla etiket sayısı. "En fazla {0} etiket eklenebilir" |
+| `TagBoxNoMatch` | "Eşleşen etiket yok" |
+| `TagBoxPlaceholder` | "Etiket ekle…" |
+| `TagBoxRemove` | "Kaldır" |
+| `ThemeContrastLow` | Tema düzenleyici: düşük kontrast uyarısı; {0} = ölçülen oran. "Düşük kontrast ({0}:1) — en az 4,5:1 önerilir" |
+| `ThemeCopied` | JSON panoya kopyalanınca. "Tema JSON'u panoya kopyalandı" |
+| `ThemeFileFilter` | Tema dosyası aç/kaydet penceresinin süzgeci. "Onda teması (*.json)\|*.json" |
+| `ThemeLoadFailed` | Dosya geçerli bir tema değilse. "Dosya geçerli bir Onda teması değil" |
+| `ThemeSaved` | Tema dosyaya yazılınca. "Tema dosyaya kaydedildi" |
+| `TimePlaceholder` | "ss:dd" |
+| `TimeRangeFormat` | {0}: en erken, {1}: en geç saat. "Saat {0} ile {1} arasında olmalı" |
+| `TimelineDateFormat` | Yıl göstermeyen tarih: {0} gün, {1} ay adı. "{0} {1}" |
+| `TimelineDateYearFormat` | Yıllı tarih: {0} gün, {1} ay adı, {2} yıl. "{0} {1} {2}" |
+| `TimelineEmptyText` | "Bu kayıtla ilgili işlemler gerçekleştikçe burada sıralanır." |
+| `TimelineEmptyTitle` | "Henüz etkinlik yok" |
+| `TimelineFullDateFormat` | İpucundaki tam tarih: {0} gün, {1} ay adı, {2} yıl, {3} gün adı, {4} saat. "{0} {1} {2} {3}, {4}" |
+| `TimelineHoursAgoFormat` | {0}: saat. "{0} sa önce" |
+| `TimelineJustNow` | "şimdi" |
+| `TimelineLess` | "Daha az göster" |
+| `TimelineListName` | "Etkinlik akışı" |
+| `TimelineMinutesAgoFormat` | {0}: dakika. "{0} dk önce" |
+| `TimelineMore` | "Devamını göster" |
+| `TimelineToday` | "Bugün" |
+| `TimelineTodayAtFormat` | {0}: saat (örn. 14:20). "bugün {0}" |
+| `TimelineYesterday` | "Dün" |
+| `TimelineYesterdayAtFormat` | {0}: saat (örn. 14:20). "dün {0}" |
+| `ToastOverflowFormat` | {0}: gizlenen bildirim sayısı. "+{0} bildirim" |
+| `ToastOverflowHint` | "Kapatmak için tıklayın" |
+| `Today` | "Bugün" |
+| `ToggleTheme` | "Açık / koyu tema" |
+| `Total` | "Toplam" |
+| `TourBack` | Ürün turu: önceki adıma dönen düğme. "Geri" |
+| `TourFinish` | Ürün turu: son adımdaki bitirme düğmesi. "Bitir" |
+| `TourName` | Ürün turu: ekran okuyucular için pencere adı. "Ürün turu" |
+| `TourNext` | Ürün turu: sonraki adıma geçen (birincil) düğme. "İleri" |
+| `TourSkip` | Ürün turu: turu erken kapatan bağlantı. "Turu atla" |
+| `TourStepFormat` | Ürün turu: ilerleme metni; {0} geçerli adım, {1} toplam adım. "{0} / {1}" |
+| `Undo` | "Geri al" |
+| `UndoChangeFormat` | Bir alanın değişikliğinin adı: {0} = alanın başlığı (örn. "Ünvan değişikliği"). "{0} değişikliği" |
+| `UndoFormat` | Geri al ipucu: {0} = adımın adı (örn. "Geri al: Ünvan değişikliği"). "Geri al: {0}" |
+| `UndoHistoryEmpty` | Geri al/yinele geçmişi boşken gösterilen metin. "Henüz değişiklik yok" |
+| `UndoRowMove` | Tablo satırının sürükleyerek taşınmasının adı. "Satır taşıma" |
+| `UnsavedChanges` | "Kaydedilmemiş değişiklikler var. Çıkılsın mı?" |
+| `Upload` | "Yükle" |
+| `Value` | "Değer" |
+| `Warning` | "Uyarı" |
+| `WriteFailed` | "Değer yazılamadı" |
+| `Yes` | "Evet" |
+
+## Metotlar
+
+| Metot | Açıklama |
+|---|---|
+| `English() → OndaStrings` *(statik)* | İngilizce metinlerin yeni bir kopyası. |
+| `Format(string format, params object[] args) → string` *(statik)* | Biçim metnini o anki kültürle doldurur. |
+| `Turkish() → OndaStrings` *(statik)* | Türkçe metinlerin yeni bir kopyası (varsayılan). |
+| `With(Action<OndaStrings> change) → OndaStrings` | Kopyayı değiştirip döner: `OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat")`. |
+
+[← API başvurusu](README.md) · [Kılavuz](../README.md)

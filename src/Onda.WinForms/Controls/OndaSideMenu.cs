@@ -8,13 +8,18 @@ public sealed class OndaMenuItem
     public OndaMenuItem() { }
     public OndaMenuItem(string text, string icon, object? tag = null) { Text = text; Icon = icon; Tag = tag; }
 
+    /// <summary>Menü satırında görünen metin.</summary>
     public string Text { get; set; } = "";
+    /// <summary>Satırın solundaki Segoe Fluent Icons glifi.</summary>
     public string Icon { get; set; } = "";
     /// <summary>Sağdaki sayaç rozeti. Örn: "12".</summary>
     public string? Badge { get; set; }
+    /// <summary>Öğeye bağlanan kullanıcı verisi.</summary>
     public object? Tag { get; set; }
+    /// <summary>Doluysa öğe tıklanamayan bir grup başlığıdır (seçilemez).</summary>
     public bool IsHeader { get; set; }
 
+    /// <summary>Verilen metinle bir grup başlığı öğesi oluşturur.</summary>
     public static OndaMenuItem Header(string text) => new() { Text = text, IsHeader = true };
 }
 
@@ -36,6 +41,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
     bool _collapsed;
     float _scrollY, _targetY;   // öğe listesinin dikey kaydırması (cihaz pikseli)
 
+    /// <summary>Seçili menü öğesi değişince.</summary>
     public event EventHandler? SelectedChanged;
 
     public OndaSideMenu()
@@ -48,17 +54,26 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         MouseWheel += OnWheel;
     }
 
+    /// <summary>Menü öğeleri (başlıklar dahil), görünme sırasıyla.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public List<OndaMenuItem> Items { get; } = new();
 
+    /// <summary>Marka alanındaki ana başlık.</summary>
     [Category("Onda"), DefaultValue("Onda")] public string Title { get; set; } = "Onda";
+    /// <summary>Marka alanında başlığın altındaki küçük yazı.</summary>
     [Category("Onda"), DefaultValue("ERP")] public string Subtitle { get; set; } = "ERP";
+    /// <summary>Alttaki kullanıcı kartında görünen ad; boşsa kart gösterilmez.</summary>
     [Category("Onda"), DefaultValue("")] public string UserName { get; set; } = "";
+    /// <summary>Kullanıcı kartında adın altında görünen rol/unvan.</summary>
     [Category("Onda"), DefaultValue("")] public string UserRole { get; set; } = "";
+    /// <summary>Açık/koyu tema düğmesini gösterir.</summary>
     [Category("Onda"), DefaultValue(true)] public bool ShowThemeToggle { get; set; } = true;
+    /// <summary>Menü açıkken genişlik (mantıksal px).</summary>
     [Category("Onda"), DefaultValue(256)] public int ExpandedWidth { get; set; } = 256;
+    /// <summary>Menü daraltılmışken genişlik (mantıksal px).</summary>
     [Category("Onda"), DefaultValue(72)] public int CollapsedWidth { get; set; } = 72;
 
+    /// <summary>Menü daraltılmış (yalnız ikon) mı; değişim kayarak animasyonla olur.</summary>
     [Category("Onda"), DefaultValue(false)]
     public bool Collapsed
     {
@@ -66,6 +81,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         set { _collapsed = value; if (IsHandleCreated) Animate(); else Width = value ? CollapsedPx : ExpandedPx; A11yNotify(AccessibleEvents.StateChange); }
     }
 
+    /// <summary>Seçili menü öğesi; başlık öğeleri seçilemez. Değişince <see cref="SelectedChanged"/> tetiklenir.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public OndaMenuItem? SelectedItem
     {

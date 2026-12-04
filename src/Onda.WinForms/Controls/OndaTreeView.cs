@@ -37,7 +37,15 @@ public sealed class OndaTreeNodeDropEventArgs : EventArgs
 }
 
 /// <summary>Onay kutusunun üç durumu (ebeveynde çocukların bir kısmı işaretliyse ara durum).</summary>
-public enum OndaCheckState { Unchecked, Checked, Indeterminate }
+public enum OndaCheckState
+{
+    /// <summary>İşaretli değil.</summary>
+    Unchecked,
+    /// <summary>İşaretli.</summary>
+    Checked,
+    /// <summary>Alt düğümlerin bir kısmı işaretli.</summary>
+    Indeterminate,
+}
 
 /// <summary>Ağaç düğümü. Hesap planı, klasör, menü gibi hiyerarşilerde kullanılır.</summary>
 public sealed class OndaTreeNode
@@ -68,8 +76,10 @@ public sealed class OndaTreeNode
     /// <summary>Düğmeye bağlanan kullanıcı verisi.</summary>
     public object? Tag { get; set; }
 
+    /// <summary>Üst düğüm; kök düğümlerde null.</summary>
     public OndaTreeNode? Parent { get; internal set; }
 
+    /// <summary>Alt düğümler.</summary>
     public OndaTreeNodeCollection Children { get; }
 
     /// <summary>Alt düğümler açık mı? (Arama sırasında eşleşenin ataları kendiliğinden açık görünür.)</summary>
@@ -231,6 +241,7 @@ public class OndaTreeView : OndaControl, IOndaAccessible
     bool _dragBar, _overBar;
     OndaTreeNode? _selected;
 
+    /// <summary>Seçili düğüm değişince.</summary>
     public event EventHandler? SelectedNodeChanged;
     /// <summary>Çift tık ya da Enter.</summary>
     public event EventHandler<OndaTreeNodeEventArgs>? NodeActivated;
@@ -256,8 +267,10 @@ public class OndaTreeView : OndaControl, IOndaAccessible
 
     // ---------------- Özellikler ----------------
 
+    /// <summary>Kök düğümler.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public OndaTreeNodeCollection Nodes { get; }
 
+    /// <summary>Seçili düğüm; atanınca görünür alana kaydırılır ve <see cref="SelectedNodeChanged"/> tetiklenir.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public OndaTreeNode? SelectedNode
     {
@@ -273,12 +286,15 @@ public class OndaTreeView : OndaControl, IOndaAccessible
         }
     }
 
+    /// <summary>Her satırın başında onay kutusu gösterir.</summary>
     [Category("Onda"), DefaultValue(false), Description("Her satırın başında onay kutusu.")]
     public bool CheckBoxes { get => _checkBoxes; set { _checkBoxes = value; Invalidate(); } }
 
+    /// <summary>Satır yüksekliği (mantıksal px, en az 20).</summary>
     [Category("Onda"), DefaultValue(32)]
     public int RowHeight { get => _rowHL; set { _rowHL = Math.Max(20, value); ClampScroll(); Invalidate(); } }
 
+    /// <summary>Her düzeyin sağa girinti miktarı (mantıksal px, en az 8).</summary>
     [Category("Onda"), DefaultValue(20), Description("Her düzeyin sağa girinti miktarı (px).")]
     public int Indent { get => _indentL; set { _indentL = Math.Max(8, value); Invalidate(); } }
 
@@ -310,16 +326,20 @@ public class OndaTreeView : OndaControl, IOndaAccessible
 
     // ---------------- Dış API ----------------
 
+    /// <summary>Toplu değişiklik başlar; <see cref="EndUpdate"/> çağrılana kadar yeniden hesaplama ve çizim ertelenir.</summary>
     public void BeginUpdate() => _update++;
 
+    /// <summary><see cref="BeginUpdate"/> ile başlayan toplu değişikliği bitirir ve görünümü yeniler.</summary>
     public void EndUpdate()
     {
         if (_update > 0) _update--;
         if (_update == 0) { ClampScroll(); Invalidate(); }
     }
 
+    /// <summary>Alt düğümü olan bütün düğümleri açar.</summary>
     public void ExpandAll() => SetAllExpanded(true);
 
+    /// <summary>Bütün düğümleri kapatır; seçili düğüm gizlenirse seçim kök düğüme taşınır.</summary>
     public void CollapseAll()
     {
         SetAllExpanded(false);

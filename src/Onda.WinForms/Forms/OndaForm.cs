@@ -33,15 +33,19 @@ public class OndaForm : Form
 
     // ---------------- Özellikler ----------------
 
+    /// <summary>Başlık çubuğu yüksekliği (mantıksal piksel; en az 28).</summary>
     [Category("Onda"), DefaultValue(42)]
     public int CaptionHeight { get => _capL; set { _capL = Math.Max(28, value); PerformLayout(); Invalidate(); } }
 
+    /// <summary>Başlık çubuğunda simge durumuna küçült düğmesi gösterilsin mi?</summary>
     [Category("Onda"), DefaultValue(true)]
     public bool ShowMinimizeButton { get => _showMin; set { _showMin = value; Invalidate(); } }
 
+    /// <summary>Başlık çubuğunda büyüt/geri yükle düğmesi gösterilsin mi? (<see cref="Resizable"/> kapalıysa gösterilmez.)</summary>
     [Category("Onda"), DefaultValue(true)]
     public bool ShowMaximizeButton { get => _showMax; set { _showMax = value; Invalidate(); } }
 
+    /// <summary>Pencere kenarından sürüklenerek yeniden boyutlandırılabilsin mi? Kapalıysa büyüt düğmesi de gizlenir.</summary>
     [Category("Onda"), DefaultValue(true)]
     public bool Resizable { get => _resizable; set { _resizable = value; PerformLayout(); } }
 
@@ -49,6 +53,7 @@ public class OndaForm : Form
     [Category("Onda"), DefaultValue("")]
     public string TitleIcon { get => _titleIcon; set { _titleIcon = value ?? ""; Invalidate(); } }
 
+    /// <summary>Esc tuşuna basılınca pencere kapatılsın mı?</summary>
     [Category("Onda"), DefaultValue(false), Description("Esc tuşu pencereyi kapatsın.")]
     public bool CloseOnEscape { get; set; }
 

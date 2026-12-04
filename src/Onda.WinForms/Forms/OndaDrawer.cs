@@ -4,7 +4,15 @@ using System.Diagnostics;
 namespace Onda;
 
 /// <summary>Çekmecenin açıldığı kenar.</summary>
-public enum OndaDrawerSide { Right, Left, Bottom }
+public enum OndaDrawerSide
+{
+    /// <summary>Sağ kenar (varsayılan).</summary>
+    Right,
+    /// <summary>Sol kenar.</summary>
+    Left,
+    /// <summary>Alt kenar; çekmecenin yüksekliği kullanılır.</summary>
+    Bottom
+}
 
 /// <summary>
 /// Kayan yan panel (detay çekmecesi): sahip formun kenarından kayarak açılır, arkası kararır,

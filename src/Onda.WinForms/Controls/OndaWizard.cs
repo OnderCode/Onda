@@ -103,6 +103,7 @@ public class OndaWizard : OndaPanel
         UpdateButtons();
     }
 
+    /// <summary>Sihirbaz adımları, sırasıyla.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public OndaWizardStepCollection Steps { get; }
 
     /// <summary>Son adımdaki onay düğmesinin metni.</summary>
@@ -132,8 +133,10 @@ public class OndaWizard : OndaPanel
         public override string? Value => owner.CurrentStep?.Title;
     }
 
+    /// <summary>Etkin adım son adım mı.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public bool IsLast => _index >= Steps.Count - 1;
 
+    /// <summary>Etkin adım; adım yoksa null.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public OndaWizardStep? CurrentStep => _index >= 0 && _index < Steps.Count ? Steps[_index] : null;
 
     /// <summary>Etkin adımın sırası. Doğrulama yapmadan atlar; ileri gitmek için <see cref="Next"/>.</summary>

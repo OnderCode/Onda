@@ -161,9 +161,11 @@ public class OndaTabs : OndaControl, IOndaAccessible
         TabStop = true;
     }
 
+    /// <summary>Sekme sayfaları.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public OndaTabPageCollection TabPages => _pages;
 
+    /// <summary>Seçili sekmenin sırası (-1: sekme yok); aralık dışı değerler sınırlanır.</summary>
     [Category("Onda"), DefaultValue(-1)]
     public int SelectedIndex
     {
@@ -184,6 +186,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
         }
     }
 
+    /// <summary>Seçili sekme sayfası; atanan sayfa koleksiyonda yoksa yok sayılır.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public OndaTabPage? SelectedTab
     {

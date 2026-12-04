@@ -4,6 +4,9 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Added
+- **API reference (`docs/api`):** one Turkish page per public type with every property (type, default value), event, method and related enum/EventArgs, generated from the XML docs by `tools/Onda.DocGen`; every public member of the open core now has an XML summary.
+
 ## [1.6.0] — 2026-12-04
 
 Developer tools for large business applications: server-mode grid for millions of rows, a source generator for forms and columns, undo/redo, theme files and a code editor, plus four new components.

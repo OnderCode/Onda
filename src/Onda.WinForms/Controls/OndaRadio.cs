@@ -10,6 +10,7 @@ public class OndaRadio : OndaCheckableControl
 
     protected override AccessibleRole A11yRole => AccessibleRole.RadioButton;
 
+    /// <summary>Aynı kapsayıcıda aynı grup adına sahip radiolardan yalnız biri seçili olur.</summary>
     [Category("Onda"), DefaultValue("")]
     public string GroupName { get; set; } = "";
 

@@ -142,6 +142,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     /// <summary>Satıra çift tıklanınca veya Enter'a basılınca (düzenleme kapalıyken).</summary>
     public event EventHandler<OndaRowEventArgs>? RowActivated;
+    /// <summary>Seçili satır değişince.</summary>
     public event EventHandler? SelectionChanged;
     /// <summary>Filtre/arama/sıralama/gruplama sonrası görünen satırlar değişince.</summary>
     public event EventHandler? ViewChanged;
@@ -158,22 +159,32 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     // ---------------- Özellikler ----------------
 
+    /// <summary>Grid kolonları; veri bağlanmadan önce doldurulur.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public List<OndaGridColumn> Columns { get; } = new();
 
+    /// <summary>Gösterilecek kayıtlar (liste, <c>DataTable</c> vb.); atanınca grid yenilenir.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? DataSource { get => _source; set { DetachServer(); _source = value; ClearDetails(false); RefreshData(); } }
 
     bool _showFilter = true, _showFooter = true, _showBorder = true, _striped = true, _showHeader = true, _allowEdit;
     int _rowH = 38, _headerH = 42;
 
+    /// <summary>Kolon tanımlanmamışsa veri kaynağının özelliklerinden kolonları kendiliğinden üretir.</summary>
     [Category("Onda"), DefaultValue(true)] public bool AutoGenerateColumns { get; set; } = true;
+    /// <summary>Kolon başlığının altındaki filtre satırını gösterir.</summary>
     [Category("Onda"), DefaultValue(true)] public bool ShowFilterRow { get => _showFilter; set { _showFilter = value; EndFilterEdit(); Invalidate(); } }
+    /// <summary>Altta satır sayısı ve kolon toplamlarının göründüğü şeridi gösterir.</summary>
     [Category("Onda"), DefaultValue(true)] public bool ShowFooter { get => _showFooter; set { _showFooter = value; Invalidate(); } }
+    /// <summary>Gridin dış çerçevesini çizer.</summary>
     [Category("Onda"), DefaultValue(true)] public bool ShowBorder { get => _showBorder; set { _showBorder = value; Invalidate(); } }
+    /// <summary>Tek ve çift satırlara dönüşümlü arka plan verir.</summary>
     [Category("Onda"), DefaultValue(true)] public bool Striped { get => _striped; set { _striped = value; Invalidate(); } }
+    /// <summary>Kolon başlık satırını gösterir.</summary>
     [Category("Onda"), DefaultValue(true)] public bool ShowHeader { get => _showHeader; set { _showHeader = value; Invalidate(); } }
+    /// <summary>Satır yüksekliği (piksel); en az 20.</summary>
     [Category("Onda"), DefaultValue(38)] public int RowHeight { get => _rowH; set { _rowH = Math.Max(20, value); if (_details.Count > 0) RebuildRows(); ClampScroll(); Invalidate(); } }
+    /// <summary>Kolon başlık satırının yüksekliği (piksel).</summary>
     [Category("Onda"), DefaultValue(42)] public int HeaderHeight { get => _headerH; set { _headerH = value; Invalidate(); } }
     /// <summary>
     /// Soldaki ilk N görünür kolon yatay kaydırmada yerinde kalır (çok geniş kullanılırsa
@@ -186,6 +197,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     public bool AllowColumnReorder { get => _allowReorder; set => _allowReorder = value; }
     /// <summary>Boş listede görünen yazı; boş bırakılırsa <see cref="OndaStrings.NoRecords"/>.</summary>
     [Category("Onda"), DefaultValue("")] public string EmptyText { get; set; } = "";
+    /// <summary><see cref="OndaColumnKind.Money"/> kolonlarında tutarın yanında gösterilen para birimi simgesi; boşsa simge yazılmaz.</summary>
     [Category("Onda"), DefaultValue("₺")] public string CurrencySymbol { get; set; } = "₺";
     /// <summary>Fare üzerindeki satırı seçer (açılır listeler için).</summary>
     [Category("Onda"), DefaultValue(false)] public bool HoverSelect { get; set; }
@@ -221,10 +233,13 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     [Browsable(false)] public IReadOnlyList<object> VisibleRows => _view;
     /// <summary>Filtre ve aramadan geçen kayıt sayısı.</summary>
     [Browsable(false)] public int RowCount => ServerMode ? ServerTotal : _view.Count;
+    /// <summary>Filtre ve aramadan bağımsız toplam kayıt sayısı (sunucu kipinde sunucunun bildirdiği toplam).</summary>
     [Browsable(false)] public int TotalCount => ServerMode ? ServerTotal : _all.Count;
+    /// <summary>Filtreden bağımsız, gridin tuttuğu bütün kayıtlar.</summary>
     [Browsable(false)] public IReadOnlyList<object> AllRows => _all;
     /// <summary>Kaydedilmemiş hücre değişikliği var mı.</summary>
     [Browsable(false)] public bool HasChanges => _changed.Count > 0;
+    /// <summary>Kaydedilmemiş hücre değişikliği olan satır sayısı.</summary>
     [Browsable(false)] public int ChangeCount => _changed.Count;
 
     /// <summary>Ekrandaki satır sırası (grup başlıkları dahil).</summary>
@@ -576,12 +591,14 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         }
     }
 
+    /// <summary>Satırdan kolonun ham değerini okur; alan adı boşsa satırın kendisini döndürür.</summary>
     public object? GetValue(OndaGridColumn col, object item)
     {
         if (col.Prop != null) return col.Prop.GetValue(item);
         return col.Field.Length == 0 ? item : null;
     }
 
+    /// <summary>Hücrenin kolon biçimine göre ekranda görünen metnini döndürür.</summary>
     public string GetText(OndaGridColumn col, object item) => FormatValue(col, GetValue(col, item));
 
     string FormatValue(OndaGridColumn col, object? v)
@@ -671,6 +688,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         SearchText = "";
     }
 
+    /// <summary>Kolonun filtreden geçen satırlardaki toplamı (sunucu kipinde sunucudan gelen toplam).</summary>
     public double Sum(OndaGridColumn col) => ServerMode ? ServerSum(col) : _data.Sum(col);
 
     /// <summary>Değişiklik işaretlerini temizler (kaydettikten sonra çağırın).</summary>
@@ -731,6 +749,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         return true;
     }
 
+    /// <summary><paramref name="index"/> sıralı satırı görünür alana kaydırır; zaten görünüyorsa kaydırmaz. <paramref name="smooth"/> animasyonlu kaydırmayı belirler.</summary>
     public void EnsureVisible(int index, bool smooth = true)
     {
         if (index < 0) return;
@@ -742,6 +761,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Satır sayısı kadar kaydırır (pozitif: aşağı).</summary>
     public void ScrollRows(int rows) => ScrollTo(_targetY + rows * RowPx);
 
+    /// <summary>Seçimi <paramref name="delta"/> satır kaydırır (pozitif: aşağı), liste sınırlarında durur ve detay alanlarını atlar.</summary>
     public void MoveSelection(int delta)
     {
         if (SlotCount == 0) return;
@@ -1001,6 +1021,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         return true;
     }
 
+    /// <summary>Açık hücre düzenlemesini değeri yazmadan kapatır; düzenleme yoksa bir şey yapmaz.</summary>
     public void CancelEdit()
     {
         if (_editCol == null) return;

@@ -246,6 +246,7 @@ public class OndaAccordion : OndaControl, IOndaAccessible
         TabStop = true;
     }
 
+    /// <summary>Akordeon bölümleri, yukarıdan aşağıya.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Content)]
     public OndaAccordionSectionCollection Sections => _sections;
 

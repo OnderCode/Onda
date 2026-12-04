@@ -8,7 +8,13 @@ using System.Runtime.InteropServices;
 namespace Onda;
 
 /// <summary>İpucunun öğeye göre yeri.</summary>
-public enum OndaTooltipPlacement { Auto, Right }
+public enum OndaTooltipPlacement
+{
+    /// <summary>Balon öğenin altında ya da üstünde, sığdığı yerde açılır.</summary>
+    Auto,
+    /// <summary>Balon öğenin sağında açılır; sığmazsa otomatik yerleşime döner.</summary>
+    Right,
+}
 
 /// <summary>
 /// Modern ipucu: koyu yuvarlak balon, küçük ok, ~500 ms bekleme sonrası fade; isteğe bağlı başlık, açıklama ve kısayol.

@@ -82,6 +82,7 @@ public abstract class OndaDropDownBase : OndaInputBase, IMessageFilter
     /// <summary>Liste açıkken gelen tuş. İşlendiyse true.</summary>
     protected virtual bool OnPopupKey(KeyEventArgs e) => false;
 
+    /// <summary>Açılır pencereyi açar; kontrol devre dışıysa ya da salt okunursa açmaz.</summary>
     public void OpenPopup()
     {
         if (IsOpen || !Enabled || (ReadOnly && !LooksEditableWhenReadOnly)) return;
@@ -105,6 +106,7 @@ public abstract class OndaDropDownBase : OndaInputBase, IMessageFilter
         if (IsOpen) _popup!.ShowAt(this, BoxRect, PopupSize);
     }
 
+    /// <summary>Açılır pencereyi kapatır.</summary>
     public void ClosePopup()
     {
         if (_popup == null || !_popup.Visible) return;
@@ -121,6 +123,7 @@ public abstract class OndaDropDownBase : OndaInputBase, IMessageFilter
         Invalidate();
     }
 
+    /// <summary>Açılır pencere açıksa kapatır, kapalıysa açar.</summary>
     public void TogglePopup() { if (IsOpen) ClosePopup(); else OpenPopup(); }
 
     void OwnerChanged(object? s, EventArgs e) => ClosePopup();

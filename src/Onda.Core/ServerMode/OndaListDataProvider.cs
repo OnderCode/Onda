@@ -57,6 +57,7 @@ public class OndaListDataProvider<T> : IOndaDataProvider<T>
     /// <summary>Görünümün (filtre + arama + sıralama) kaç kez yeniden hesaplandığı (önbellek denetimi için).</summary>
     internal int ViewBuildCount => _builds;
 
+    /// <summary>Bellekteki listeyi sorguya göre süzer, sıralar ve istenen sayfayı döndürür.</summary>
     /// <inheritdoc />
     public Task<OndaDataPage<T>> FetchAsync(OndaDataQuery query, CancellationToken cancellationToken)
     {

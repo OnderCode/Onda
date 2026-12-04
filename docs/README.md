@@ -28,6 +28,7 @@ Onda, iş yazılımı ekranlarını (cari, stok, fatura, servis, proje…) bugü
 | 9 | [Geliştirici araçları](gelistirici-araclari.md) | Milyonlarca satırlık sunucu modlu tablo, sınıftan form üreten kaynak üretici, geri al / yinele, tema dosyaları, kod düzenleyici (`OndaCodeEditor`) |
 | 10 | [Onda Pro](pro.md) | Randevu takvimi, kanban, pivot, yönetici panosu, Gantt, grafikler, gruplama ve Excel |
 | 11 | [Karşılaştırma](karsilastirma.md) | Onda, büyük ticari paketler ve görünüm kütüphaneleri: hangisi ne zaman? |
+| 12 | [API başvurusu](api/README.md) | Her bileşenin bütün özellikleri (tür, varsayılan değer), olayları, metotları ve enum değerleri; koddan üretilir |
 
 ## Bir bakışta
 

@@ -3,7 +3,30 @@ using System.Globalization;
 
 namespace Onda;
 
-public enum OndaInputKind { Text, Password, Integer, Decimal, Money, Tckn, Vkn, Iban, Phone, Email }
+/// <summary>OndaTextBox'ın giriş türü.</summary>
+public enum OndaInputKind
+{
+    /// <summary>Serbest metin.</summary>
+    Text,
+    /// <summary>Parola: yazı gizlenir, göster/gizle düğmesi çıkar.</summary>
+    Password,
+    /// <summary>Tam sayı.</summary>
+    Integer,
+    /// <summary>Ondalıklı sayı.</summary>
+    Decimal,
+    /// <summary>Tutar: sağa yaslı, ₺ eki, iki ondalık.</summary>
+    Money,
+    /// <summary>T.C. Kimlik No (11 hane, algoritma kontrolü).</summary>
+    Tckn,
+    /// <summary>Vergi Kimlik No (10 hane, algoritma kontrolü).</summary>
+    Vkn,
+    /// <summary>IBAN (büyük harf, mod-97 kontrolü).</summary>
+    Iban,
+    /// <summary>Türkiye telefon numarası.</summary>
+    Phone,
+    /// <summary>E-posta adresi.</summary>
+    Email,
+}
 
 /// <summary>
 /// Akıllı giriş kutusu: türe göre (TCKN, VKN, IBAN, telefon, e-posta, tutar…)
@@ -15,6 +38,7 @@ public class OndaTextBox : OndaInputBase
     OndaInputKind _kind = OndaInputKind.Text;
     bool _reveal;
 
+    /// <summary>Giriş türü; tuş filtresini, biçimlendirmeyi ve doğrulamayı belirler.</summary>
     [Category("Onda"), DefaultValue(OndaInputKind.Text)]
     public OndaInputKind Kind { get => _kind; set { _kind = value; ApplyKind(); } }
 

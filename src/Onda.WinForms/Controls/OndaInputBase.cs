@@ -175,9 +175,11 @@ public abstract class OndaInputBase : OndaControl
 
     // ---------------- Özellikler ----------------
 
+    /// <summary>Kutunun üstündeki başlık.</summary>
     [Category("Onda"), DefaultValue(""), Description("Kutunun üstündeki başlık.")]
     public string Label { get => _label; set { _label = value ?? ""; Height = PreferredH; SyncA11y(); LayoutInput(); Invalidate(); } }
 
+    /// <summary>Kutu boşken görünen silik ipucu yazısı.</summary>
     [Category("Onda"), Description("Kutu boşken görünen silik yazı.")]
     public string Placeholder { get => GetPlaceholder(Input); set { SetPlaceholder(Input, value ?? ""); SyncA11y(); } }
 
@@ -188,49 +190,63 @@ public abstract class OndaInputBase : OndaControl
     bool ShouldSerializePlaceholder() => Placeholder != DefaultPlaceholder;
     void ResetPlaceholder() => Placeholder = DefaultPlaceholder;
 
+    /// <summary>Kutunun altındaki açıklama; hata yokken görünür.</summary>
     [Category("Onda"), DefaultValue(""), Description("Kutunun altındaki açıklama (hata yoksa görünür).")]
     public string HelperText { get => _helper; set { _helper = value ?? ""; SyncA11y(); Invalidate(); } }
 
+    /// <summary>Kutunun sağındaki sabit yazı (örn. ₺, kg, gün).</summary>
     [Category("Onda"), DefaultValue(""), Description("Kutunun sağındaki sabit yazı. Örn: ₺, kg, gün")]
     public string Suffix { get => _suffix; set { _suffix = value ?? ""; LayoutInput(); Invalidate(); } }
 
+    /// <summary>Kutunun solundaki ikon glifi (örn. \uE721).</summary>
     [Category("Onda"), DefaultValue(""), Description("Kutunun solundaki ikon glifi. Örn: \\uE721 (ara)")]
     public string Icon { get => _icon; set { _icon = value ?? ""; LayoutInput(); Invalidate(); } }
 
+    /// <summary>Zorunlu alan: boş bırakılırsa <see cref="ValidateInput"/> hata verir.</summary>
     [Category("Onda"), DefaultValue(false)]
     public bool Required { get => _required; set { _required = value; Invalidate(); } }
 
+    /// <summary>Başlık ve ipucu satırı olmadan ince görünüm (araç çubukları için).</summary>
     [Category("Onda"), DefaultValue(false), Description("Başlık ve ipucu satırı olmadan ince görünüm (araç çubukları için).")]
     public bool Compact { get => _compact; set { _compact = value; Height = PreferredH; LayoutInput(); Invalidate(); } }
 
+    /// <summary>Yazı varken sağda temizle (x) düğmesi gösterir.</summary>
     [Category("Onda"), DefaultValue(false), Description("Yazı varken sağda temizle (x) düğmesi.")]
     public bool ShowClearButton { get => _showClear; set { _showClear = value; LayoutInput(); Invalidate(); } }
 
+    /// <summary>Enter'a basınca odağı sonraki alana taşır (ERP alışkanlığı).</summary>
     [Category("Onda"), DefaultValue(true), Description("Enter'a basınca sonraki alana geçer (ERP alışkanlığı).")]
     public bool EnterMovesNext { get; set; } = true;
 
+    /// <summary>Salt okunur: kullanıcı yazamaz, değer yine kopyalanabilir.</summary>
     [Category("Onda"), DefaultValue(false)]
     public virtual bool ReadOnly { get => Input.ReadOnly; set { Input.ReadOnly = value; ApplyColors(); LayoutInput(); Invalidate(); } }
 
+    /// <summary>Yazılabilecek en çok karakter sayısı.</summary>
     [Category("Onda"), DefaultValue(32767)]
     public int MaxLength { get => Input.MaxLength; set => Input.MaxLength = value; }
 
+    /// <summary>Gösterilen hata metni; hata yoksa boş.</summary>
     [Browsable(false)] public string ErrorText => _error;
+    /// <summary>Alanda şu an bir hata gösteriliyor mu.</summary>
     [Browsable(false)] public bool HasError => _error.Length > 0;
 
     [Browsable(true), EditorBrowsable(EditorBrowsableState.Always), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     [AllowNull]
     public override string Text { get => Input.Text; set => Input.Text = value ?? ""; }
 
+    /// <summary>Odağı kutuya verir ve içindeki yazıyı seçer.</summary>
     public void FocusInput() { Input.Focus(); Input.SelectAll(); }
 
     /// <summary>Hata mesajını elle göstermek için (örn. sunucudan gelen hata).</summary>
     public void SetError(string? message) { _error = message ?? ""; SyncA11y(); SyncMotionTargets(); StartMotion(); Invalidate(); }
 
+    /// <summary>Yazıyı ve gösterilen hatayı temizler.</summary>
     public virtual void Clear() { Input.Text = ""; _error = ""; SyncA11y(); Invalidate(); }
 
     // ---------------- Doğrulama ----------------
 
+    /// <summary>Alanı doğrular (zorunluluk, türe özgü kural, <c>ValidateValue</c> olayı); hata varsa gösterir. Geçerliyse true döner.</summary>
     public bool ValidateInput()
     {
         string t = Text.Trim();

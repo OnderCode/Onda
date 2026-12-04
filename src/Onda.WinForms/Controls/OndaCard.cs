@@ -41,6 +41,7 @@ public class OndaCard : Panel
     /// <inheritdoc />
     public override void ResetBackColor() => base.BackColor = Color.Transparent;
 
+    /// <summary>Kartın başlığı; boşsa başlık şeridi çizilmez.</summary>
     [Category("Onda"), DefaultValue("")]
     public string Title { get => _title; set { _title = value ?? ""; PerformLayout(); Invalidate(); } }
 

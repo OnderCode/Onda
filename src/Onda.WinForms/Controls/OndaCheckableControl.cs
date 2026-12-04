@@ -8,6 +8,7 @@ public abstract class OndaCheckableControl : OndaControl, IOndaAccessible
 {
     bool _checked;
 
+    /// <summary><see cref="Checked"/> değeri değişince.</summary>
     public event EventHandler? CheckedChanged;
 
     protected OndaCheckableControl()
@@ -17,6 +18,7 @@ public abstract class OndaCheckableControl : OndaControl, IOndaAccessible
         TabStop = true;
     }
 
+    /// <summary>İşaretli/açık mı.</summary>
     [Category("Onda"), DefaultValue(false), Bindable(true)]
     public bool Checked
     {

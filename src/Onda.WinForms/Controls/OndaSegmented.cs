@@ -10,6 +10,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
     int _sel, _hover = -1;
     float _pos;
 
+    /// <summary>Seçili segment değişince.</summary>
     public event EventHandler? SelectedIndexChanged;
 
     public OndaSegmented()
@@ -19,6 +20,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
         Cursor = Cursors.Hand;
     }
 
+    /// <summary>Segment metinleri.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
     public string[] Items
     {
@@ -26,6 +28,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
         set { _items = value ?? Array.Empty<string>(); _sel = MathX.Clamp(_sel, 0, Math.Max(0, _items.Length - 1)); _pos = _sel; Invalidate(); }
     }
 
+    /// <summary>Seçili segmentin sırası (öğe sayısına göre sınırlanır).</summary>
     [Category("Onda"), DefaultValue(0)]
     public int SelectedIndex
     {
@@ -43,6 +46,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
         }
     }
 
+    /// <summary>Seçili segmentin metni; seçim yoksa null.</summary>
     [Browsable(false)] public string? SelectedText => _sel >= 0 && _sel < _items.Length ? _items[_sel] : null;
 
     protected override bool OnAnimate()

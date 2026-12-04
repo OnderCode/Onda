@@ -52,6 +52,7 @@ public class OndaTimePicker : OndaDropDownBase
         }
     }
 
+    /// <summary>Seçilebilecek en erken saat.</summary>
     [Category("Onda"), DefaultValue(typeof(TimeSpan), "00:00:00"), Description("En erken saat.")]
     public TimeSpan MinTime
     {
@@ -59,6 +60,7 @@ public class OndaTimePicker : OndaDropDownBase
         set { _min = ClampT(value, TimeSpan.Zero, DayEnd); if (_max < _min) _max = _min; Reapply(); }
     }
 
+    /// <summary>Seçilebilecek en geç saat.</summary>
     [Category("Onda"), DefaultValue(typeof(TimeSpan), "23:59:59"), Description("En geç saat.")]
     public TimeSpan MaxTime
     {
@@ -66,12 +68,15 @@ public class OndaTimePicker : OndaDropDownBase
         set { _max = ClampT(value, TimeSpan.Zero, DayEnd); if (_min > _max) _min = _max; Reapply(); }
     }
 
+    /// <summary>↑/↓ ile dakika kısmının değişim adımı (dakika, 1–60).</summary>
     [Category("Onda"), DefaultValue(5), Description("↑/↓ ile dakika kısmının adımı (dakika).")]
     public int MinuteStep { get => _minuteStep; set => _minuteStep = MathX.Clamp(value, 1, 60); }
 
+    /// <summary>Açılır saat listesinin aralığı (dakika, 1–720).</summary>
     [Category("Onda"), DefaultValue(30), Description("Açılır saat listesinin aralığı (dakika).")]
     public int ListStep { get => _listStep; set => _listStep = MathX.Clamp(value, 1, 720); }
 
+    /// <summary>Saniye kısmını da gösterir (ss:dd:ss).</summary>
     [Category("Onda"), DefaultValue(false), Description("Saniye kısmı da gösterilir (ss:dd:ss).")]
     public bool ShowSeconds { get => _showSeconds; set { _showSeconds = value; Reapply(); } }
 

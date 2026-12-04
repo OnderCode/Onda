@@ -14,6 +14,7 @@ public class OndaDatePicker : OndaDropDownBase
     DateTime? _value;
     bool _syncing;
 
+    /// <summary>Seçili gün değişince.</summary>
     public event EventHandler? ValueChanged;
 
     private protected override string DefaultPlaceholder => "gg.aa.yyyy";
@@ -26,6 +27,7 @@ public class OndaDatePicker : OndaDropDownBase
         _cal.DateSelected += (_, d) => { Value = d; ClosePopup(); Input.SelectAll(); if (EnterMovesNext) MoveNext(); };
     }
 
+    /// <summary>Seçili gün (saat atılır, sınırlara çekilir); boşsa null.</summary>
     [Category("Onda"), DefaultValue(null)]
     public DateTime? Value
     {
@@ -45,7 +47,9 @@ public class OndaDatePicker : OndaDropDownBase
         }
     }
 
+    /// <summary>Seçilebilecek en erken gün; null ise sınır yok.</summary>
     [Category("Onda"), DefaultValue(null)] public DateTime? MinDate { get; set; }
+    /// <summary>Seçilebilecek en geç gün; null ise sınır yok.</summary>
     [Category("Onda"), DefaultValue(null)] public DateTime? MaxDate { get; set; }
 
     protected override string DropGlyph => "";
@@ -141,6 +145,7 @@ public class OndaCalendar : OndaControl
     float _slide;  // ay geçişi animasyonu
     int _slideDir;
 
+    /// <summary>Kullanıcı takvimden bir gün seçince.</summary>
     public event EventHandler<DateTime>? DateSelected;
 
     public OndaCalendar()
@@ -149,6 +154,7 @@ public class OndaCalendar : OndaControl
         SetDate(DateTime.Today);
     }
 
+    /// <summary>Takvimi verilen güne ve ayına getirir, günü seçili yapar.</summary>
     public void SetDate(DateTime d)
     {
         _selected = d.Date;
@@ -185,6 +191,7 @@ public class OndaCalendar : OndaControl
     Rectangle NextRect => new(Width - Dpi(46), Dpi(10), Dpi(34), Dpi(32));
     Rectangle TodayRect => new(Pad, Height - FooterH + Dpi(4), Width - Pad * 2, FooterH - Dpi(10));
 
+    /// <summary>Gezinme tuşunu işler (ok tuşları gün/hafta, PageUp/PageDown ay, Home/End ayın başı/sonu); tuş işlendiyse true.</summary>
     public bool HandleKey(Keys k)
     {
         DateTime f = _focus;

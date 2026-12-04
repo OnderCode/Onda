@@ -56,9 +56,13 @@ public static class OndaToast
     public static void Undo(string message, Action undo, string? title = null, OndaMessageKind kind = OndaMessageKind.Info)
         => Show(message, kind, title, (UndoText, undo));
 
+    /// <summary>Başarı bildirimi gösterir.</summary>
     public static void Success(string message, string? title = null) => Show(message, OndaMessageKind.Success, title);
+    /// <summary>Bilgi bildirimi gösterir.</summary>
     public static void Info(string message, string? title = null) => Show(message, OndaMessageKind.Info, title);
+    /// <summary>Uyarı bildirimi gösterir.</summary>
     public static void Warning(string message, string? title = null) => Show(message, OndaMessageKind.Warning, title);
+    /// <summary>Hata bildirimi gösterir; diğerlerinden uzun (5 sn) kalır.</summary>
     public static void Error(string message, string? title = null) => Show(message, OndaMessageKind.Error, title, 5000);
 
     /// <summary>Açık bütün bildirimleri kapatır.</summary>

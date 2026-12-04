@@ -39,6 +39,7 @@ public static class OndaFormat
         return CultureInfo.ReadOnly(x);
     }
 
+    /// <summary>Tutarı Türkçe biçimde yazar, sonuna ₺ ekler: 1.250,50 ₺.</summary>
     public static string Money(decimal value, int decimals = 2) => value.ToString("N" + decimals, Tr) + " ₺";
 
     /// <summary>Kısa tutar: 1,25 Mn ₺ · 45,3 B ₺ · 9.500 ₺</summary>
@@ -50,19 +51,26 @@ public static class OndaFormat
         return value.ToString("N0", Tr) + " ₺";
     }
 
+    /// <summary>Sayıyı binlik ayırıcılı ve virgüllü yazar: 1.250,5.</summary>
     public static string Number(decimal value, int decimals = 0) => value.ToString("N" + decimals, Tr);
 
+    /// <summary>Oranı yüzde olarak yazar (0,25 → %25).</summary>
     public static string Percent(double ratio, int decimals = 0) => "%" + (ratio * 100).ToString("N" + decimals, Tr);
 
+    /// <summary>Tarihi gg.AA.yyyy biçiminde yazar.</summary>
     public static string Date(DateTime value) => value.ToString("dd.MM.yyyy", Tr);
 
+    /// <summary>Tarih ve saati gg.AA.yyyy SS:dd biçiminde yazar.</summary>
     public static string DateTimeText(DateTime value) => value.ToString("dd.MM.yyyy HH:mm", Tr);
 
+    /// <summary>Saati SS:dd biçiminde yazar.</summary>
     public static string Time(DateTime value) => value.ToString("HH:mm", Tr);
 
 #if NET6_0_OR_GREATER
+    /// <summary>Tarihi gg.AA.yyyy biçiminde yazar.</summary>
     public static string Date(DateOnly value) => value.ToString("dd.MM.yyyy", Tr);
 
+    /// <summary>Tarihi gün ve ay adıyla yazar (örn. 5 Mart Çarşamba).</summary>
     public static string DayLong(DateOnly value) => value.ToString("d MMMM dddd", Tr);
 #endif
 

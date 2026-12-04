@@ -41,17 +41,21 @@ public sealed class OndaUndoCommand : IOndaMergeableUndoable
         _mergeKey = mergeKey;
     }
 
+    /// <summary>Komutun kullanıcıya gösterilen adı.</summary>
     /// <inheritdoc />
     public string Name { get; }
 
     Action? _redoNow;
 
+    /// <summary>Kurucuya verilen geri al eylemini çalıştırır.</summary>
     /// <inheritdoc />
     public void Undo() => _undo();
 
+    /// <summary>Yinele eylemini çalıştırır; birleşme olduysa son komutun yinelesi kullanılır.</summary>
     /// <inheritdoc />
     public void Redo() => (_redoNow ?? _redo)();
 
+    /// <summary>Birleştirme anahtarı aynıysa <paramref name="next"/> komutunu bu komuta katar (geri al ilkinden, yinele sonuncudan); değilse false döner.</summary>
     /// <inheritdoc />
     public bool TryMerge(IOndaUndoable next)
     {

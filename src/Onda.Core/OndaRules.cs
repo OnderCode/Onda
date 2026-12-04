@@ -94,6 +94,7 @@ public static class OndaRules
             : s ?? "";
     }
 
+    /// <summary>E-posta adresi biçimini denetler (baştaki/sondaki boşluklar yok sayılır; null geçersizdir).</summary>
     public static bool Email(string? s) => MailRx.IsMatch((s ?? "").Trim());
 
     static bool IsAsciiDigit(char c) => c >= '0' && c <= '9';

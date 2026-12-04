@@ -35,10 +35,13 @@ public sealed class OndaToolbarButton : OndaToolbarItem
     /// <summary>Düğme tıklanınca (açılır menü öğeleri için de).</summary>
     public event EventHandler? Click;
 
+    /// <summary>Düğmenin metni.</summary>
     public string Text { get => _text; set { _text = value ?? ""; Touch(); } }
+    /// <summary>Düğmenin Segoe Fluent Icons glifi.</summary>
     public string Icon { get => _icon; set { _icon = value ?? ""; Touch(); } }
     /// <summary>Fareyle üzerine gelince gösterilen ipucu.</summary>
     public string Hint { get => _hint; set { _hint = value ?? ""; Touch(); } }
+    /// <summary>Kapalıysa düğme soluk görünür ve tıklanamaz.</summary>
     public bool Enabled { get => _enabled; set { _enabled = value; Touch(); } }
 
     /// <summary>Hazır eylem: metin ve ikonu <see cref="OndaActions.Get(OndaAction)"/>'ten alır.</summary>
@@ -146,6 +149,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         TabStop = true;
     }
 
+    /// <summary>Araç çubuğu öğeleri (düğme, ayraç, boşluk), soldan sağa.</summary>
     [Category("Onda"), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public OndaToolbarItemCollection Items => _items;
 
@@ -156,6 +160,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
 
     // ---------------- Kolay API ----------------
 
+    /// <summary>Metin, ikon ve isteğe bağlı tıklama işleyicisiyle düğme ekler.</summary>
     public OndaToolbarButton AddButton(string text, string icon = "", EventHandler? onClick = null)
     {
         var b = new OndaToolbarButton(text, icon, onClick);
@@ -163,6 +168,7 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         return b;
     }
 
+    /// <summary>Hazır bir eylemden (metin ve ikon <see cref="OndaActions"/>'tan) düğme ekler.</summary>
     public OndaToolbarButton AddAction(OndaAction action, EventHandler? onClick = null)
     {
         var b = new OndaToolbarButton { Action = action };
@@ -171,7 +177,9 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         return b;
     }
 
+    /// <summary>Düğme grupları arasına ayraç çizgisi ekler.</summary>
     public OndaToolbarSeparator AddSeparator() { var s = new OndaToolbarSeparator(); _items.Add(s); return s; }
+    /// <summary>Kalan boşluğu dolduran esnek boşluk ekler; sonraki öğeler sağa yaslanır.</summary>
     public OndaToolbarSpacer AddSpacer() { var s = new OndaToolbarSpacer(); _items.Add(s); return s; }
 
     /// <summary>Düğmeyi tıklamış gibi çalıştırır (menülü düğmede menüyü açar).</summary>
