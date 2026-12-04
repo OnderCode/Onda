@@ -192,7 +192,7 @@ var not = new OndaTextBox
 | `9` | Rakam (isteğe bağlı) |
 | `L` | Harf, Türkçe harfler dahil; büyük harfe çevrilir (`i` → `İ`) |
 | `A` | Harf veya rakam; harf büyütülür |
-| `\` | Sonraki karakteri sabit yapar (` ` gerçek bir 0 yazar) |
+| `\` | Sonraki karakteri sabit yapar (`\0` gerçek bir 0 yazar) |
 | diğerleri | Sabit karakter (boşluk, `-`, `/`, `(`, `)` ...) |
 
 ```csharp
