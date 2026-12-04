@@ -48,6 +48,12 @@
     <ProjectReference Include="..\Onda.Core\Onda.Core.csproj" />
   </ItemGroup>
 
+  <!-- Onda Source Generator: [OndaForm] sınıflarından form ve kolon üretir; pakette analyzers/dotnet/cs altına girer -->
+  <ItemGroup>
+    <ProjectReference Include="..\Onda.Generators\Onda.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" PrivateAssets="all" />
+    <None Include="$(MSBuildThisFileDirectory)..\Onda.Generators\bin\$(Configuration)\netstandard2.0\Onda.Generators.dll" Pack="true" PackagePath="analyzers/dotnet/cs" Visible="false" />
+  </ItemGroup>
+
   <!-- Herkese açık API kilidi: PublicAPI.*.txt dosyaları (hedefe özel olanlar PublicAPI\<tfm>\ altında) -->
   <ItemGroup>
     <PackageReference Include="Microsoft.CodeAnalysis.PublicApiAnalyzers" Version="5.6.0" PrivateAssets="all" />

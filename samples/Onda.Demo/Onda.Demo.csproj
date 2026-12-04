@@ -27,4 +27,11 @@
     <ProjectReference Include="..\..\src\Onda.WinForms\Onda.WinForms.csproj" />
   </ItemGroup>
 
+  <!-- Onda Source Generator: [OndaForm] sınıflarından form ve kolon üretir (NuGet paketinde otomatik gelir) -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Onda.Generators\Onda.Generators.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
+    <!-- Kaynak üretici sayfası sınıfın gerçek kaynağını gösterir -->
+    <EmbeddedResource Include="Pages\Personel.cs" LogicalName="Personel.cs.txt" />
+  </ItemGroup>
+
 </Project>
