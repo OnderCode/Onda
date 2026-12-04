@@ -188,6 +188,50 @@ if (f.ShowDialog(this) == DialogResult.OK)
 - Nesneyi doğrudan değiştirmek yerine Kaydet'te yazdığı için, `List<T>` içindeki aynı nesneyi göstermek güvenlidir. Sonrasında listeyi `RefreshData()` ile yenilemeyi unutmayın.
 - `Edit` yöntemi `using` ile pencereyi yok eder; elle kurarsanız `using var f = new ...` yazın.
 
+## OndaFormLayout
+
+`OndaFormLayout`, etiket + alan çiftlerini elle hizalamadan düzgün bir form ekranı kurar. Alanlar `Columns` kolona soldan sağa, yukarıdan aşağıya dizilir; genişlik `MinColumnWidth`'e (varsayılan 260) yetmezse kolon sayısı kendiliğinden azalır. Etiketler varsayılan olarak alanın solundadır ve aynı kolondaki bütün etiketler en uzun etiketin genişliğindedir (üst sınır `MaxLabelWidth`; sığmayan etiket üç nokta ile kısalır, üzerine gelince tam metin görünür). İçerik taşarsa panel dikey kaydırılır.
+
+```csharp
+var form = new OndaFormLayout { Columns = 2, Dock = DockStyle.Fill };
+
+form.AddGroup("Kimlik");
+form.AddField("Ad", new OndaTextBox(), required: true);
+form.AddField("Soyad", new OndaTextBox(), required: true);
+form.AddField("T.C. Kimlik No", new OndaTextBox { Kind = OndaInputKind.Tckn }, required: true, hint: "11 hane");
+form.AddField("Doğum tarihi", new OndaDatePicker());
+
+form.AddGroup("İletişim").Collapsible = true;
+form.AddField("Telefon", new OndaTextBox { Kind = OndaInputKind.Phone });
+form.AddField("E-posta", new OndaTextBox { Kind = OndaInputKind.Email });
+form.AddField("Adres", new OndaTextBox(), span: 2);          // iki kolona yayılır
+
+form.EndGroup();
+form.AddSeparator();
+form.AddButtons(new OndaButton { Text = "Kaydet" }, new OndaButton { Text = "Vazgeç", Kind = OndaButtonKind.Secondary });
+
+if (!form.ValidateAll()) return;                               // hataları doldurur, ilk hatalıya odaklanır
+```
+
+Ekleme yöntemleri:
+
+| Yöntem | Açıklama |
+|---|---|
+| `AddField(etiket, editör, span, required, hint)` | Etiketli alan. `span` kadar kolona yayılır; `required` etikete kırmızı `*` çizer ve editör bir giriş kontrolüyse onu da zorunlu yapar; `hint` alanın altına küçük soluk yazı koyar. `OndaFormItem` döner. |
+| `AddGroup(başlık)` | Başlıklı, tam genişlikli grup (ince çizgi + başlık). Sonraki alanlar bu gruba girer; `EndGroup()` ya da yeni grup bunu bitirir. `Collapsible` açıksa başlığa tıklayınca grubun alanları daralır (`Collapsed`). |
+| `AddSeparator()`, `AddSpacer()` | Tam genişlikli ince çizgi / boş aralık. |
+| `AddRow(...)` | Kontrolleri tam genişlikli bir satıra eşit bölüşerek koyar. |
+| `AddButtons(...)` | Kontrolleri (Kaydet/Vazgeç gibi) kendi genişliklerinde sağa yaslı koyar. |
+
+`OndaFormItem` üzerinde `Visible` (false: alan yer kaplamaz, düzen yeniden akar), `Error` (alanın altında hata renginde yazılır; boş atayınca kalkar), `Hint`, `Span`, `Required` ve `Label` değiştirilebilir. Satır yüksekliğini en uzun alan belirler; yüksek bir alan (ör. çok satırlı not kutusu) satırı büyütür, yanındaki alanlar üste hizalanır.
+
+`LabelPosition = OndaLabelPosition.Top` ile etiketler alanın üstüne geçer. Etikete tıklamak alana odak verir; sekme sırası ekleme sırasına göre kendiliğinden ayarlanır. `ContentPadding` iç kenar boşluğudur.
+
+Notlar:
+
+- Editör olarak verilen `OndaTextBox`, `OndaDatePicker`, `OndaLookup` gibi giriş kontrollerinin kendi `Label` değeri boşaltılır (etiketi yerleşim çizer). İpucu ve hata iletisi bu kontrollerin kendi alt satırında görünür; başka kontrollerde (ör. `OndaSwitch`) yerleşim alanın altına kendisi yazar.
+- `ValidateAll()`, `OndaInputBase` türevleri ile `OndaMentionBox` editörlerini doğrular, hatalı olanların `Error` değerini doldurur, daralmış bir gruptaki ilk hatalı alan için grubu açar ve ona odaklanır. Hepsi geçerliyse `true` döner.
+
 ## OndaValidate
 
 `OndaValidate`, hem Türkiye'ye özgü doğrulamaları (TCKN, VKN, IBAN, telefon, e-posta) hem de form genelinde doğrulamayı sunan statik sınıftır. Kuralların kendisi arayüzden bağımsız `OndaRules` içindedir (`Onda.Core`); `OndaValidate` bunlara aynı adlarla devreder.

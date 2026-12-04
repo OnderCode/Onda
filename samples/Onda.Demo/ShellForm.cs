@@ -31,6 +31,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
         _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
+        _menu.Items.Add(new OndaMenuItem("Form yerleşimi", "\uE8A1", "formlayout") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Tarih aralığı", "\uE787", "range"));
         _menu.Items.Add(new OndaMenuItem("Sayı ve saat girişi", "\uE823", "numtime"));
         _menu.Items.Add(new OndaMenuItem("Etiket girişi", "\uE8EC", "tagbox"));
@@ -140,6 +141,7 @@ sealed class ShellForm : OndaForm
                 "mention" => new MentionPage(),
                 "color" => new ColorPickerPage(),
                 "flow" => new StatusFlowPage(),
+                "formlayout" => new FormLayoutPage(),
                 "generator" => new GeneratorPage(),
                 "server" => new ServerModePage(),
                 "code" => new CodeEditorPage(),

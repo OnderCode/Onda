@@ -1,1 +1,73 @@
 #nullable enable
+Onda.OndaFormDivider
+Onda.OndaFormDivider.IsLine.get -> bool
+Onda.OndaFormEntry
+Onda.OndaFormEntry.Tag.get -> object?
+Onda.OndaFormEntry.Tag.set -> void
+Onda.OndaFormEntry.Visible.get -> bool
+Onda.OndaFormEntry.Visible.set -> void
+Onda.OndaFormGroup
+Onda.OndaFormGroup.Collapsed.get -> bool
+Onda.OndaFormGroup.Collapsed.set -> void
+Onda.OndaFormGroup.CollapsedChanged -> System.EventHandler?
+Onda.OndaFormGroup.Collapsible.get -> bool
+Onda.OndaFormGroup.Collapsible.set -> void
+Onda.OndaFormGroup.Title.get -> string!
+Onda.OndaFormGroup.Title.set -> void
+Onda.OndaFormItem
+Onda.OndaFormItem.Editor.get -> System.Windows.Forms.Control!
+Onda.OndaFormItem.Error.get -> string!
+Onda.OndaFormItem.Error.set -> void
+Onda.OndaFormItem.Hint.get -> string!
+Onda.OndaFormItem.Hint.set -> void
+Onda.OndaFormItem.Label.get -> string!
+Onda.OndaFormItem.Label.set -> void
+Onda.OndaFormItem.Required.get -> bool
+Onda.OndaFormItem.Required.set -> void
+Onda.OndaFormItem.Span.get -> int
+Onda.OndaFormItem.Span.set -> void
+Onda.OndaFormLayout
+Onda.OndaFormLayout.AddButtons(params System.Windows.Forms.Control![]! controls) -> Onda.OndaFormRow!
+Onda.OndaFormLayout.AddField(string! label, System.Windows.Forms.Control! editor, int span = 1, bool required = false, string? hint = null) -> Onda.OndaFormItem!
+Onda.OndaFormLayout.AddGroup(string! title) -> Onda.OndaFormGroup!
+Onda.OndaFormLayout.AddRow(params System.Windows.Forms.Control![]! controls) -> Onda.OndaFormRow!
+Onda.OndaFormLayout.AddSeparator() -> Onda.OndaFormDivider!
+Onda.OndaFormLayout.AddSpacer() -> Onda.OndaFormDivider!
+Onda.OndaFormLayout.Clear() -> void
+Onda.OndaFormLayout.Columns.get -> int
+Onda.OndaFormLayout.Columns.set -> void
+Onda.OndaFormLayout.ContentPadding.get -> System.Windows.Forms.Padding
+Onda.OndaFormLayout.ContentPadding.set -> void
+Onda.OndaFormLayout.EffectiveColumns.get -> int
+Onda.OndaFormLayout.EndGroup() -> void
+Onda.OndaFormLayout.Entries.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaFormEntry!>!
+Onda.OndaFormLayout.GetContentHeight(int width) -> int
+Onda.OndaFormLayout.GetEntryBounds(Onda.OndaFormEntry! entry) -> System.Drawing.Rectangle
+Onda.OndaFormLayout.GetLabelBounds(Onda.OndaFormItem! item) -> System.Drawing.Rectangle
+Onda.OndaFormLayout.Items.get -> System.Collections.Generic.IEnumerable<Onda.OndaFormItem!>!
+Onda.OndaFormLayout.LabelPosition.get -> Onda.OndaLabelPosition
+Onda.OndaFormLayout.LabelPosition.set -> void
+Onda.OndaFormLayout.MaxLabelWidth.get -> int
+Onda.OndaFormLayout.MaxLabelWidth.set -> void
+Onda.OndaFormLayout.MinColumnWidth.get -> int
+Onda.OndaFormLayout.MinColumnWidth.set -> void
+Onda.OndaFormLayout.OndaFormLayout() -> void
+Onda.OndaFormLayout.PreferredContentSize.get -> System.Drawing.Size
+Onda.OndaFormLayout.Remove(Onda.OndaFormEntry! entry) -> void
+Onda.OndaFormLayout.ValidateAll() -> bool
+Onda.OndaFormRow
+Onda.OndaFormRow.Controls.get -> System.Collections.Generic.IReadOnlyList<System.Windows.Forms.Control!>!
+Onda.OndaFormRow.RightAlign.get -> bool
+Onda.OndaLabelPosition
+Onda.OndaLabelPosition.Left = 0 -> Onda.OndaLabelPosition
+Onda.OndaLabelPosition.Top = 1 -> Onda.OndaLabelPosition
+override Onda.OndaFormLayout.Dispose(bool disposing) -> void
+override Onda.OndaFormLayout.GetPreferredSize(System.Drawing.Size proposedSize) -> System.Drawing.Size
+override Onda.OndaFormLayout.OnDpiScaleChanged() -> void
+override Onda.OndaFormLayout.OnLayout(System.Windows.Forms.LayoutEventArgs! levent) -> void
+override Onda.OndaFormLayout.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaFormLayout.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaFormLayout.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaFormLayout.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaFormLayout.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaFormLayout.OnScroll(System.Windows.Forms.ScrollEventArgs! se) -> void

@@ -306,6 +306,8 @@ public abstract class OndaInputBase : OndaControl
     protected int BoxTop => _label.Length > 0 ? LabelH : 0;
     protected int BoxH => Dpi(_compact ? 34 : 36);
     int PreferredH => BoxTop + BoxH + (_compact ? 0 : HelpH);
+    /// <summary>Kutunun alt kenarı (başlık + kutu): OndaFormLayout etiketi buna göre dikey ortalar.</summary>
+    internal int LayoutBoxBottom => BoxTop + BoxH;
     protected Rectangle BoxRect => new(0, BoxTop, Width, BoxH);
     Rectangle DropRect => new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH);
     int SuffixW => _suffix.Length > 0 ? Gfx.Measure(_suffix, Font).Width + Dpi(12) : 0;
