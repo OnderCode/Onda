@@ -161,6 +161,18 @@ public abstract class OndaInputBase : OndaControl
         void ApplyCue() { if (IsHandleCreated) SendMessage(Handle, 0x1501, (IntPtr)1, Cue); }
         protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); ApplyCue(); }
 
+        // EM_SETCUEBANNER çok satırlı kutuda çalışmaz: ipucunu kendimiz sol üste çizeriz
+        protected override void WndProc(ref Message m)
+        {
+            base.WndProc(ref m);
+            if (m.Msg == 0xF && Multiline && TextLength == 0 && Cue.Length > 0)
+            {
+                using var g = Graphics.FromHwnd(Handle);
+                TextRenderer.DrawText(g, Cue, Font, new Rectangle(0, 0, Width, Height), OndaTheme.Colors.TextMuted,
+                    TextFormatFlags.Left | TextFormatFlags.Top | TextFormatFlags.WordBreak | TextFormatFlags.NoPadding);
+            }
+        }
+
         [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
         static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, string lParam);
 #endif
@@ -177,7 +189,7 @@ public abstract class OndaInputBase : OndaControl
 
     /// <summary>Kutunun üstündeki başlık.</summary>
     [Category("Onda"), DefaultValue(""), Description("Kutunun üstündeki başlık.")]
-    public string Label { get => _label; set { _label = value ?? ""; Height = PreferredH; SyncA11y(); LayoutInput(); Invalidate(); } }
+    public string Label { get => _label; set { Refit(() => _label = value ?? ""); SyncA11y(); LayoutInput(); Invalidate(); } }
 
     /// <summary>Kutu boşken görünen silik ipucu yazısı.</summary>
     [Category("Onda"), Description("Kutu boşken görünen silik yazı.")]
@@ -208,7 +220,7 @@ public abstract class OndaInputBase : OndaControl
 
     /// <summary>Başlık ve ipucu satırı olmadan ince görünüm (araç çubukları için).</summary>
     [Category("Onda"), DefaultValue(false), Description("Başlık ve ipucu satırı olmadan ince görünüm (araç çubukları için).")]
-    public bool Compact { get => _compact; set { _compact = value; Height = PreferredH; LayoutInput(); Invalidate(); } }
+    public bool Compact { get => _compact; set { Refit(() => _compact = value); LayoutInput(); Invalidate(); } }
 
     /// <summary>Yazı varken sağda temizle (x) düğmesi gösterir.</summary>
     [Category("Onda"), DefaultValue(false), Description("Yazı varken sağda temizle (x) düğmesi.")]
@@ -275,6 +287,10 @@ public abstract class OndaInputBase : OndaControl
     // ---------------- Türeyenler için kancalar ----------------
 
     protected virtual void OnInputTextChanged() { }
+    /// <summary>Gövde çizildikten sonra ek çizim (örn. yazı sayacı).</summary>
+    private protected virtual void PaintExtras(Graphics g) { }
+    /// <summary>Yardım/hata satırının sağından ayrılan genişlik (sayaç için).</summary>
+    private protected virtual int HelpRightReserve => 0;
     protected virtual void OnInputEnter() => Input.SelectAll();
     protected virtual void OnInputLeave() => ValidateInput();
     protected virtual void OnInputKeyPress(KeyPressEventArgs e) { }
@@ -304,8 +320,21 @@ public abstract class OndaInputBase : OndaControl
     // ---------------- Yerleşim ----------------
 
     protected int BoxTop => _label.Length > 0 ? LabelH : 0;
-    protected int BoxH => Dpi(_compact ? 34 : 36);
-    int PreferredH => BoxTop + BoxH + (_compact ? 0 : HelpH);
+    int StdBoxH => Dpi(_compact ? 34 : 36);
+    /// <summary>Çok satırlı kipte kutunun en az yüksekliği (0: tek satır, yükseklik sabit).</summary>
+    private protected virtual int MultilineBoxH => 0;
+    /// <summary>Çok satırlı kipte kutu yüksekliği kontrol yüksekliğinden çıkar (serbest ayarlanır).</summary>
+    protected int BoxH => MultilineBoxH > 0 ? Math.Max(StdBoxH, Height - BoxTop - HelpBlockH) : StdBoxH;
+    int HelpBlockH => _compact ? 0 : HelpH;
+    int PreferredH => BoxTop + (MultilineBoxH > 0 ? MultilineBoxH : StdBoxH) + HelpBlockH;
+
+    /// <summary>Başlık/kompakt değişince yüksekliği korur: tek satırda tercih edilene, çok satırda kutu yüksekliğini koruyarak ayarlar.</summary>
+    private protected void Refit(Action change)
+    {
+        int box = MultilineBoxH > 0 ? BoxH : 0;
+        change();
+        Height = box > 0 ? BoxTop + box + HelpBlockH : PreferredH;
+    }
     protected Rectangle BoxRect => new(0, BoxTop, Width, BoxH);
     Rectangle DropRect => new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH);
     int SuffixW => _suffix.Length > 0 ? Gfx.Measure(_suffix, Font).Width + Dpi(12) : 0;
@@ -313,7 +342,7 @@ public abstract class OndaInputBase : OndaControl
     Rectangle ClearRect => new(Width - DropButtonWidth - SuffixW - ClearW, BoxTop, ClearW, BoxH);
 
     protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
-        => base.SetBoundsCore(x, y, width, PreferredH, specified);
+        => base.SetBoundsCore(x, y, width, MultilineBoxH > 0 ? Math.Max(height, BoxTop + StdBoxH + HelpBlockH) : PreferredH, specified);
 
     protected override void OnFontChanged(EventArgs e) { Input.Font = Font; LayoutInput(); base.OnFontChanged(e); }
     protected override void OnResize(EventArgs e) { LayoutInput(); base.OnResize(e); }
@@ -326,7 +355,9 @@ public abstract class OndaInputBase : OndaControl
         int left = PadX + (_icon.Length > 0 ? IconW - Dpi(2) : 0);
         int right = DropButtonWidth + SuffixW + (ClearVisible ? ClearW : 0);
         if (right == 0) right = PadX;
-        Input.SetBounds(left, BoxTop + (BoxH - Input.Height) / 2 + Dpi(1), Math.Max(Dpi(10), Width - left - right), Input.Height);
+        int w = Math.Max(Dpi(10), Width - left - right);
+        if (MultilineBoxH > 0) Input.SetBounds(left, BoxTop + Dpi(8), w, Math.Max(Dpi(10), BoxH - Dpi(16)));
+        else Input.SetBounds(left, BoxTop + (BoxH - Input.Height) / 2 + Dpi(1), w, Input.Height);
     }
 
     protected void ApplyColors()
@@ -447,12 +478,13 @@ public abstract class OndaInputBase : OndaControl
                     var saved = g.Save();
                     g.SetClip(new Rectangle(0, BoxTop + BoxH, Width, HelpH));
                     Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(1), BoxTop + BoxH + ey, Dpi(14), HelpH), errColor, Gfx.Center);
-                    Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(18), BoxTop + BoxH + ey, Width - Dpi(18), HelpH), errColor);
+                    Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(18), BoxTop + BoxH + ey, Width - Dpi(18) - HelpRightReserve, HelpH), errColor);
                     g.Restore(saved);
                 }
-                else Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(2), BoxTop + BoxH, Width - Dpi(2), HelpH), c.TextMuted);
+                else Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(2), BoxTop + BoxH, Width - Dpi(2) - HelpRightReserve, HelpH), c.TextMuted);
             }
         }
+        PaintExtras(g);
     }
 }
 

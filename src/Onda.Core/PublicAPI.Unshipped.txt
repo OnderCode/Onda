@@ -339,3 +339,18 @@ Onda.OndaStrings.ReportSignDeliveredBy.get -> string!
 Onda.OndaStrings.ReportSignDeliveredBy.set -> void
 Onda.OndaStrings.ReportSignReceivedBy.get -> string!
 Onda.OndaStrings.ReportSignReceivedBy.set -> void
+Onda.OndaMask
+Onda.OndaMask.Apply(string? input) -> string!
+Onda.OndaMask.Apply(string? input, int caretInInput, out int caret) -> string!
+Onda.OndaMask.Backspace(string? text, ref int caret) -> string!
+Onda.OndaMask.DeleteForward(string? text, ref int caret) -> string!
+Onda.OndaMask.IsComplete(string? text) -> bool
+Onda.OndaMask.IsEmpty.get -> bool
+Onda.OndaMask.OndaMask(string? pattern) -> void
+Onda.OndaMask.Pattern.get -> string!
+Onda.OndaMask.Replace(string? text, int start, int length, string? insert, out int caret) -> string!
+Onda.OndaMask.RequiredCount.get -> int
+Onda.OndaMask.SlotCount.get -> int
+Onda.OndaMask.Strip(string? text) -> string!
+Onda.OndaStrings.MaskIncomplete.get -> string!
+Onda.OndaStrings.MaskIncomplete.set -> void

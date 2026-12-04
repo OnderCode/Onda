@@ -1,1 +1,14 @@
 #nullable enable
+Onda.OndaTextBox.IsMultiline.get -> bool
+Onda.OndaTextBox.Mask.get -> string!
+Onda.OndaTextBox.Mask.set -> void
+Onda.OndaTextBox.MaskCompleted.get -> bool
+Onda.OndaTextBox.MinLines.get -> int
+Onda.OndaTextBox.MinLines.set -> void
+Onda.OndaTextBox.Multiline.get -> bool
+Onda.OndaTextBox.Multiline.set -> void
+Onda.OndaTextBox.ShowCounter.get -> bool
+Onda.OndaTextBox.ShowCounter.set -> void
+override Onda.OndaTextBox.OnInputKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaTextBox.OnInputTextChanged() -> void
+override Onda.OndaTextBox.OnThemeChanged() -> void

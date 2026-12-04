@@ -52,6 +52,9 @@ sealed class ComponentsPage : PageBase
                 new OndaTextBox { Label = "Tutar", Kind = OndaInputKind.Money, Text = "125000" }),
             Row(city, rep),
             Row(group, new OndaDatePicker { Label = "Tarih", Value = DateTime.Today }),
+            Row(new OndaTextBox { Label = "Açıklama (çok satır, sayaçlı)", Multiline = true, MinLines = 4, MaxLength = 200, ShowCounter = true, Placeholder = "Kısa bir not yazın…", HelperText = "Enter yeni satır, Ctrl+Enter formu gönderir" }),
+            Row(new OndaTextBox { Label = "Fatura no (maske)", Mask = "LLL-0000000", Placeholder = "ABC-1234567", HelperText = "L harf, 0 rakam; yazarken - kendiliğinden gelir" },
+                new OndaTextBox { Label = "Doğum tarihi (maske)", Mask = "00.00.0000", Icon = "", Placeholder = "GG.AA.YYYY", HelperText = "Eksik bırakıp çıkın, hatayı görün" }),
         };
 
         // seçimler
