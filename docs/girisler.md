@@ -161,13 +161,58 @@ Ondalık türlerde nokta ve virgül tuşları sistemin ondalık ayırıcısına 
 |---|---|---|---|
 | `Kind` | `OndaInputKind` | `Text` | Giriş türü. Türe göre `Placeholder` (IBAN, telefon) ve `Icon` (telefon, e-posta) boşsa otomatik doldurulur. |
 | `Number` | `decimal?` | | Sayısal türlerde değer; geçersizse `null`. Atayınca `Money` için `N2`, diğerleri için kültüre göre yazılır. |
-| `CleanText` | `string` | | Kaydetmeye hazır değer: IBAN boşluksuz, telefon 10 hane, diğerleri kırpılmış metin. |
+| `CleanText` | `string` | | Kaydetmeye hazır değer: IBAN boşluksuz, telefon 10 hane, maskelide sabitsiz ham karakterler, diğerleri kırpılmış metin. |
+| `Multiline` | `bool` | `false` | Çok satırlı metin (yalnız `Text` türünde). Bkz. [Çok satırlı metin](#çok-satırlı-metin). |
+| `MinLines` | `int` | `3` | Çok satırlı kipte tercih edilen satır sayısı (başlangıç yüksekliği). |
+| `ShowCounter` | `bool` | `false` | `MaxLength` verilmişse sağ altta `12/200` sayacı. |
+| `Mask` | `string` | `""` | Giriş maskesi (yalnız `Text` türünde). Bkz. [Maske](#maske). |
+| `MaskCompleted` | `bool` | | Maske etkinse zorunlu yerler dolu mu (maske yoksa `true`). |
+
+### Çok satırlı metin
+
+`Multiline = true` ile kutu açıklama/not alanına dönüşür: metin üstten başlar, uzun satırlar sarılır, gerektiğinde dikey kaydırma çubuğu çıkar (koyu temada koyu renkli). Yükseklik `MinLines` (varsayılan 3) satıra göre başlar, sonra `Height` ile serbestçe değiştirilebilir. Ek olarak `ShowCounter = true` ve `MaxLength` verilirse sağ altta `12/200` gibi sayaç görünür.
+
+```csharp
+var not = new OndaTextBox
+{
+    Label = "Açıklama", Multiline = true, MinLines = 4,
+    MaxLength = 200, ShowCounter = true, Placeholder = "Kısa bir not yazın…",
+};
+```
+
+`Multiline` yalnızca `Kind = Text` iken etkilidir; `Tckn`, `Iban`, `Money` gibi türlerde yok sayılır (`IsMultiline` gerçek durumu verir). Enter yeni satır ekler, Ctrl+Enter formun `AcceptButton` düğmesini tıklar.
+
+### Maske
+
+`Mask` ile belirli bir kalıpta yazdırılır (yalnızca `Kind = Text`). Yazarken sabit karakterler kendiliğinden eklenir, kalıba uymayan tuş yutulur, Backspace ve Delete sabitlerin üzerinden atlar, yapıştırılan metin kalıba süzülür.
+
+| Karakter | Anlamı |
+|---|---|
+| `0` | Rakam (zorunlu) |
+| `9` | Rakam (isteğe bağlı) |
+| `L` | Harf, Türkçe harfler dahil; büyük harfe çevrilir (`i` → `İ`) |
+| `A` | Harf veya rakam; harf büyütülür |
+| `\` | Sonraki karakteri sabit yapar (`\0` gerçek bir 0 yazar) |
+| diğerleri | Sabit karakter (boşluk, `-`, `/`, `(`, `)` ...) |
+
+```csharp
+var posta = new OndaTextBox { Label = "Posta kodu", Mask = "00000" };
+var fatura = new OndaTextBox { Label = "Fatura no", Mask = "LLL-0000000" };
+var tarih = new OndaTextBox { Label = "Tarih", Mask = "00.00.0000" };
+
+tarih.Text = "12032024";      // "12.03.2024"
+string ham = tarih.CleanText; // "12032024" (sabitler çıkarılır)
+bool tamam = tarih.MaskCompleted; // zorunlu yerlerin hepsi dolu mu
+```
+
+Maske doluyken odak çıkınca ya da `ValidateInput()` çağrılınca, zorunlu yerler eksikse "Alanı eksiksiz doldurun." hatası gösterilir (`OndaStrings.MaskIncomplete`). Boş alan, `Required` değilse hata vermez. Maske mantığı arayüzden bağımsız `OndaMask` sınıfındadır (`Onda.Core`): `Apply`, `Strip`, `IsComplete`, `Replace`, `Backspace`; sunucu tarafında ya da başka arayüzlerde aynen kullanılabilir.
 
 ### Klavye
 
 | Tuş | İşlev |
 |---|---|
-| Enter | Sonraki alana geçer (`EnterMovesNext` açıkken). |
+| Enter | Sonraki alana geçer (`EnterMovesNext` açıkken). Çok satırlı kutuda yeni satır ekler. |
+| Ctrl+Enter | Çok satırlı kutuda formun `AcceptButton` düğmesini tıklar. |
 | Göz düğmesi (parola) | Parolayı gösterir/gizler. |
 
 ### İpuçları
