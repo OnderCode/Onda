@@ -238,3 +238,125 @@ override Onda.OndaMentionBox.ProcessCmdKey(ref System.Windows.Forms.Message msg,
 override Onda.OndaMentionBox.ResetText() -> void
 override Onda.OndaMentionBox.Text.get -> string!
 override Onda.OndaMentionBox.Text.set -> void
+Onda.OndaCodeEditor
+Onda.OndaCodeEditor.AutoClosePairs.get -> bool
+Onda.OndaCodeEditor.AutoClosePairs.set -> void
+Onda.OndaCodeEditor.AutoComplete.get -> bool
+Onda.OndaCodeEditor.AutoComplete.set -> void
+Onda.OndaCodeEditor.CanRedo.get -> bool
+Onda.OndaCodeEditor.CanUndo.get -> bool
+Onda.OndaCodeEditor.CaretColumn.get -> int
+Onda.OndaCodeEditor.CaretLine.get -> int
+Onda.OndaCodeEditor.CaretMoved -> System.EventHandler?
+Onda.OndaCodeEditor.ClearMarkers() -> void
+Onda.OndaCodeEditor.ClearUndo() -> void
+Onda.OndaCodeEditor.CloseFind() -> void
+Onda.OndaCodeEditor.CompletionProvider.get -> System.Func<Onda.OndaCompletionContext!, System.Collections.Generic.IEnumerable<Onda.OndaCompletionItem!>!>?
+Onda.OndaCodeEditor.CompletionProvider.set -> void
+Onda.OndaCodeEditor.Copy() -> void
+Onda.OndaCodeEditor.Cut() -> void
+Onda.OndaCodeEditor.Find(string! text, bool matchCase = false, bool forward = true) -> bool
+Onda.OndaCodeEditor.FindCount(string! text, bool matchCase = false) -> int
+Onda.OndaCodeEditor.GoToLine(int line) -> void
+Onda.OndaCodeEditor.InsertSpaces.get -> bool
+Onda.OndaCodeEditor.InsertSpaces.set -> void
+Onda.OndaCodeEditor.InsertText(string! text) -> void
+Onda.OndaCodeEditor.Language.get -> Onda.OndaCodeLanguage
+Onda.OndaCodeEditor.Language.set -> void
+Onda.OndaCodeEditor.LineCount.get -> int
+Onda.OndaCodeEditor.Lines.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaCodeEditor.Markers.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaCodeMarker!>!
+Onda.OndaCodeEditor.OndaCodeEditor() -> void
+Onda.OndaCodeEditor.Paste() -> void
+Onda.OndaCodeEditor.ReadOnly.get -> bool
+Onda.OndaCodeEditor.ReadOnly.set -> void
+Onda.OndaCodeEditor.Redo() -> void
+Onda.OndaCodeEditor.Replace(string! find, string! replacement, bool matchCase = false) -> bool
+Onda.OndaCodeEditor.ReplaceAll(string! find, string! replacement, bool matchCase = false) -> int
+Onda.OndaCodeEditor.Select(int start, int length) -> void
+Onda.OndaCodeEditor.SelectAll() -> void
+Onda.OndaCodeEditor.SelectedText.get -> string!
+Onda.OndaCodeEditor.SelectionLength.get -> int
+Onda.OndaCodeEditor.SelectionLength.set -> void
+Onda.OndaCodeEditor.SelectionStart.get -> int
+Onda.OndaCodeEditor.SelectionStart.set -> void
+Onda.OndaCodeEditor.SetMarkers(System.Collections.Generic.IEnumerable<Onda.OndaCodeMarker!>? markers) -> void
+Onda.OndaCodeEditor.ShowCompletion() -> void
+Onda.OndaCodeEditor.ShowFind(bool replace = false) -> void
+Onda.OndaCodeEditor.ShowGoTo() -> void
+Onda.OndaCodeEditor.ShowLineNumbers.get -> bool
+Onda.OndaCodeEditor.ShowLineNumbers.set -> void
+Onda.OndaCodeEditor.TabSize.get -> int
+Onda.OndaCodeEditor.TabSize.set -> void
+Onda.OndaCodeEditor.Undo() -> void
+Onda.OndaCodeLanguage
+Onda.OndaCodeLanguage.CSharp = 3 -> Onda.OndaCodeLanguage
+Onda.OndaCodeLanguage.Json = 2 -> Onda.OndaCodeLanguage
+Onda.OndaCodeLanguage.PlainText = 0 -> Onda.OndaCodeLanguage
+Onda.OndaCodeLanguage.Sql = 1 -> Onda.OndaCodeLanguage
+Onda.OndaCodeLanguage.Xml = 4 -> Onda.OndaCodeLanguage
+Onda.OndaCodeMarker
+Onda.OndaCodeMarker.Column.get -> int
+Onda.OndaCodeMarker.EndColumn.get -> int
+Onda.OndaCodeMarker.EndLine.get -> int
+Onda.OndaCodeMarker.Line.get -> int
+Onda.OndaCodeMarker.Message.get -> string!
+Onda.OndaCodeMarker.Severity.get -> Onda.OndaMarkerSeverity
+Onda.OndaCompletionContext
+Onda.OndaCompletionContext.Column.get -> int
+Onda.OndaCompletionContext.Editor.get -> Onda.OndaCodeEditor!
+Onda.OndaCompletionContext.Explicit.get -> bool
+Onda.OndaCompletionContext.Language.get -> Onda.OndaCodeLanguage
+Onda.OndaCompletionContext.Line.get -> int
+Onda.OndaCompletionContext.LineText.get -> string!
+Onda.OndaCompletionContext.TextBeforeCaret.get -> string!
+Onda.OndaCompletionContext.Word.get -> string!
+Onda.OndaCompletionItem
+Onda.OndaCompletionItem.Detail.get -> string!
+Onda.OndaCompletionItem.Detail.set -> void
+Onda.OndaCompletionItem.InsertText.get -> string?
+Onda.OndaCompletionItem.InsertText.set -> void
+Onda.OndaCompletionItem.Kind.get -> Onda.OndaCompletionKind
+Onda.OndaCompletionItem.Kind.set -> void
+Onda.OndaCompletionItem.Label.get -> string!
+Onda.OndaCompletionItem.Label.set -> void
+Onda.OndaCompletionItem.OndaCompletionItem(string! label, Onda.OndaCompletionKind kind = Onda.OndaCompletionKind.Text, string! detail = "") -> void
+Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Column = 3 -> Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Function = 4 -> Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Keyword = 1 -> Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Property = 7 -> Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Snippet = 6 -> Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Table = 2 -> Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Text = 0 -> Onda.OndaCompletionKind
+Onda.OndaCompletionKind.Variable = 5 -> Onda.OndaCompletionKind
+Onda.OndaMarkerSeverity
+Onda.OndaMarkerSeverity.Error = 0 -> Onda.OndaMarkerSeverity
+Onda.OndaMarkerSeverity.Info = 2 -> Onda.OndaMarkerSeverity
+Onda.OndaMarkerSeverity.Warning = 1 -> Onda.OndaMarkerSeverity
+override Onda.OndaCodeEditor.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaCodeEditor.DefaultSize.get -> System.Drawing.Size
+override Onda.OndaCodeEditor.Dispose(bool disposing) -> void
+override Onda.OndaCodeEditor.IsInputChar(char charCode) -> bool
+override Onda.OndaCodeEditor.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaCodeEditor.OnDpiScaleChanged() -> void
+override Onda.OndaCodeEditor.OnFontChanged(System.EventArgs! e) -> void
+override Onda.OndaCodeEditor.OnGotFocus(System.EventArgs! e) -> void
+override Onda.OndaCodeEditor.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaCodeEditor.OnKeyPress(System.Windows.Forms.KeyPressEventArgs! e) -> void
+override Onda.OndaCodeEditor.OnLostFocus(System.EventArgs! e) -> void
+override Onda.OndaCodeEditor.OnMouseCaptureChanged(System.EventArgs! e) -> void
+override Onda.OndaCodeEditor.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCodeEditor.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaCodeEditor.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCodeEditor.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCodeEditor.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaCodeEditor.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaCodeEditor.OnResize(System.EventArgs! e) -> void
+override Onda.OndaCodeEditor.OnThemeChanged() -> void
+override Onda.OndaCodeEditor.Text.get -> string!
+override Onda.OndaCodeEditor.Text.set -> void
+Onda.OndaCodeMarker.OndaCodeMarker(int line, int column, int endLine, int endColumn, string! message) -> void
+Onda.OndaCodeMarker.OndaCodeMarker(int line, int column, int endLine, int endColumn, string! message, Onda.OndaMarkerSeverity severity) -> void
+Onda.OndaCodeMarker.OndaCodeMarker(int line, int column, int length, string! message) -> void
+Onda.OndaCodeMarker.OndaCodeMarker(int line, int column, int length, string! message, Onda.OndaMarkerSeverity severity) -> void

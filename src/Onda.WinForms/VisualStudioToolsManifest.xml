@@ -13,6 +13,7 @@
       <Item Type="Onda.OndaCalendarHeatmap" />
       <Item Type="Onda.OndaCard" />
       <Item Type="Onda.OndaCheckBox" />
+      <Item Type="Onda.OndaCodeEditor" />
       <Item Type="Onda.OndaColorPicker" />
       <Item Type="Onda.OndaComboBox" />
       <Item Type="Onda.OndaDatePicker" />
