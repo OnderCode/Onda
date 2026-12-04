@@ -1,1 +1,141 @@
 #nullable enable
+const Onda.OndaThemeColor.MinTextContrast = 4.5 -> double
+Onda.IOndaMergeableUndoable
+Onda.IOndaMergeableUndoable.TryMerge(Onda.IOndaUndoable! next) -> bool
+Onda.IOndaUndoable
+Onda.IOndaUndoable.Name.get -> string!
+Onda.IOndaUndoable.Redo() -> void
+Onda.IOndaUndoable.Undo() -> void
+Onda.OndaContrastIssue
+Onda.OndaContrastIssue.BackgroundToken.get -> string!
+Onda.OndaContrastIssue.ForegroundToken.get -> string!
+Onda.OndaContrastIssue.Ratio.get -> double
+Onda.OndaDensity
+Onda.OndaDensity.Comfortable = 2 -> Onda.OndaDensity
+Onda.OndaDensity.Compact = 0 -> Onda.OndaDensity
+Onda.OndaDensity.Normal = 1 -> Onda.OndaDensity
+Onda.OndaStrings.Redo.get -> string!
+Onda.OndaStrings.Redo.set -> void
+Onda.OndaStrings.RedoFormat.get -> string!
+Onda.OndaStrings.RedoFormat.set -> void
+Onda.OndaStrings.ThemeContrastLow.get -> string!
+Onda.OndaStrings.ThemeContrastLow.set -> void
+Onda.OndaStrings.ThemeCopied.get -> string!
+Onda.OndaStrings.ThemeCopied.set -> void
+Onda.OndaStrings.ThemeFileFilter.get -> string!
+Onda.OndaStrings.ThemeFileFilter.set -> void
+Onda.OndaStrings.ThemeLoadFailed.get -> string!
+Onda.OndaStrings.ThemeLoadFailed.set -> void
+Onda.OndaStrings.ThemeSaved.get -> string!
+Onda.OndaStrings.ThemeSaved.set -> void
+Onda.OndaStrings.UndoChangeFormat.get -> string!
+Onda.OndaStrings.UndoChangeFormat.set -> void
+Onda.OndaStrings.UndoFormat.get -> string!
+Onda.OndaStrings.UndoFormat.set -> void
+Onda.OndaStrings.UndoHistoryEmpty.get -> string!
+Onda.OndaStrings.UndoHistoryEmpty.set -> void
+Onda.OndaStrings.UndoRowMove.get -> string!
+Onda.OndaStrings.UndoRowMove.set -> void
+Onda.OndaThemeColor
+Onda.OndaThemePalette
+Onda.OndaThemePalette.Background.get -> int
+Onda.OndaThemePalette.Background.set -> void
+Onda.OndaThemePalette.Border.get -> int
+Onda.OndaThemePalette.Border.set -> void
+Onda.OndaThemePalette.BorderStrong.get -> int
+Onda.OndaThemePalette.BorderStrong.set -> void
+Onda.OndaThemePalette.Clone() -> Onda.OndaThemePalette!
+Onda.OndaThemePalette.ContrastIssues() -> System.Collections.Generic.IReadOnlyList<Onda.OndaContrastIssue!>!
+Onda.OndaThemePalette.Danger.get -> int
+Onda.OndaThemePalette.Danger.set -> void
+Onda.OndaThemePalette.Info.get -> int
+Onda.OndaThemePalette.Info.set -> void
+Onda.OndaThemePalette.OndaThemePalette() -> void
+Onda.OndaThemePalette.OnPrimary.get -> int
+Onda.OndaThemePalette.OnPrimary.set -> void
+Onda.OndaThemePalette.Primary.get -> int
+Onda.OndaThemePalette.Primary.set -> void
+Onda.OndaThemePalette.SameAs(Onda.OndaThemePalette? other) -> bool
+Onda.OndaThemePalette.Success.get -> int
+Onda.OndaThemePalette.Success.set -> void
+Onda.OndaThemePalette.Surface.get -> int
+Onda.OndaThemePalette.Surface.set -> void
+Onda.OndaThemePalette.SurfaceAlt.get -> int
+Onda.OndaThemePalette.SurfaceAlt.set -> void
+Onda.OndaThemePalette.Text.get -> int
+Onda.OndaThemePalette.Text.set -> void
+Onda.OndaThemePalette.TextMuted.get -> int
+Onda.OndaThemePalette.TextMuted.set -> void
+Onda.OndaThemePalette.this[string! token].get -> int
+Onda.OndaThemePalette.this[string! token].set -> void
+Onda.OndaThemePalette.Warning.get -> int
+Onda.OndaThemePalette.Warning.set -> void
+Onda.OndaThemeTokens
+Onda.OndaThemeTokens.Active.get -> Onda.OndaThemePalette!
+Onda.OndaThemeTokens.Clone() -> Onda.OndaThemeTokens!
+Onda.OndaThemeTokens.Dark.get -> Onda.OndaThemePalette!
+Onda.OndaThemeTokens.Dark.set -> void
+Onda.OndaThemeTokens.Density.get -> Onda.OndaDensity
+Onda.OndaThemeTokens.Density.set -> void
+Onda.OndaThemeTokens.FontFamily.get -> string!
+Onda.OndaThemeTokens.FontFamily.set -> void
+Onda.OndaThemeTokens.FontSize.get -> float
+Onda.OndaThemeTokens.FontSize.set -> void
+Onda.OndaThemeTokens.IsDark.get -> bool
+Onda.OndaThemeTokens.IsDark.set -> void
+Onda.OndaThemeTokens.Light.get -> Onda.OndaThemePalette!
+Onda.OndaThemeTokens.Light.set -> void
+Onda.OndaThemeTokens.Name.get -> string!
+Onda.OndaThemeTokens.Name.set -> void
+Onda.OndaThemeTokens.OndaThemeTokens() -> void
+Onda.OndaThemeTokens.Radius.get -> int
+Onda.OndaThemeTokens.Radius.set -> void
+Onda.OndaThemeTokens.SameAs(Onda.OndaThemeTokens? o) -> bool
+Onda.OndaThemeTokens.ToJson() -> string!
+Onda.OndaUndoCommand
+Onda.OndaUndoCommand.Name.get -> string!
+Onda.OndaUndoCommand.OndaUndoCommand(string! name, System.Action! undo, System.Action! redo, object? mergeKey = null) -> void
+Onda.OndaUndoCommand.Redo() -> void
+Onda.OndaUndoCommand.TryMerge(Onda.IOndaUndoable! next) -> bool
+Onda.OndaUndoCommand.Undo() -> void
+Onda.OndaUndoEntry
+Onda.OndaUndoEntry.IsUndone.get -> bool
+Onda.OndaUndoEntry.Name.get -> string!
+Onda.OndaUndoEntry.Time.get -> System.DateTime
+Onda.OndaUndoStack
+Onda.OndaUndoStack.BeginGroup(string! name) -> System.IDisposable!
+Onda.OndaUndoStack.CanRedo.get -> bool
+Onda.OndaUndoStack.CanUndo.get -> bool
+Onda.OndaUndoStack.Changed -> System.EventHandler?
+Onda.OndaUndoStack.Clear() -> void
+Onda.OndaUndoStack.Do(Onda.IOndaUndoable! command) -> void
+Onda.OndaUndoStack.EndGroup() -> void
+Onda.OndaUndoStack.History.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaUndoEntry!>!
+Onda.OndaUndoStack.InGroup.get -> bool
+Onda.OndaUndoStack.IsApplying.get -> bool
+Onda.OndaUndoStack.IsDirty.get -> bool
+Onda.OndaUndoStack.Limit.get -> int
+Onda.OndaUndoStack.Limit.set -> void
+Onda.OndaUndoStack.MarkSaved() -> void
+Onda.OndaUndoStack.MergeWindow.get -> System.TimeSpan
+Onda.OndaUndoStack.MergeWindow.set -> void
+Onda.OndaUndoStack.OndaUndoStack() -> void
+Onda.OndaUndoStack.Record(Onda.IOndaUndoable! command) -> void
+Onda.OndaUndoStack.Redo() -> bool
+Onda.OndaUndoStack.RedoCount.get -> int
+Onda.OndaUndoStack.RedoText.get -> string!
+Onda.OndaUndoStack.Undo() -> bool
+Onda.OndaUndoStack.UndoCount.get -> int
+Onda.OndaUndoStack.UndoText.get -> string!
+static Onda.OndaThemeColor.Contrast(int a, int b) -> double
+static Onda.OndaThemeColor.IsReadable(int foreground, int background) -> bool
+static Onda.OndaThemeColor.Luminance(int rgb) -> double
+static Onda.OndaThemeColor.ToHex(int rgb) -> string!
+static Onda.OndaThemeColor.TryParse(string? text, out int rgb) -> bool
+static Onda.OndaThemePalette.DefaultDark() -> Onda.OndaThemePalette!
+static Onda.OndaThemePalette.DefaultLight() -> Onda.OndaThemePalette!
+static Onda.OndaThemeTokens.Default() -> Onda.OndaThemeTokens!
+static Onda.OndaThemeTokens.DensityScale(Onda.OndaDensity d) -> float
+static Onda.OndaThemeTokens.FromJson(string? json) -> Onda.OndaThemeTokens!
+static Onda.OndaThemeTokens.TryFromJson(string? json, out Onda.OndaThemeTokens! tokens) -> bool
+static readonly Onda.OndaThemePalette.TokenNames -> System.Collections.Generic.IReadOnlyList<string!>!

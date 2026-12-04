@@ -11,7 +11,11 @@ public enum OndaButtonSize { Small, Medium, Large }
 public enum OndaAction
 {
     None, Save, New, Edit, Delete, Cancel, Close, Ok, Search, Refresh, Print,
-    Export, Excel, Filter, Back, Next, Send, Upload, Download, Settings, Copy
+    Export, Excel, Filter, Back, Next, Send, Upload, Download, Settings, Copy,
+    /// <summary>Geri al.</summary>
+    Undo,
+    /// <summary>Yinele.</summary>
+    Redo
 }
 
 public static class OndaActions
@@ -41,6 +45,8 @@ public static class OndaActions
         OndaAction.Download => (S.Download, "", OndaButtonKind.Secondary),
         OndaAction.Settings => (S.Settings, "", OndaButtonKind.Ghost),
         OndaAction.Copy => (S.Copy, "", OndaButtonKind.Secondary),
+        OndaAction.Undo => (S.Undo, "", OndaButtonKind.Ghost),
+        OndaAction.Redo => (S.Redo, "", OndaButtonKind.Ghost),
         _ => ("", "", OndaButtonKind.Primary),
     };
 
