@@ -6,6 +6,7 @@ obj/
 *.log
 TestResults/
 artifacts/
+BenchmarkDotNet.Artifacts/
 publish/
 
 # Onda Pro (ticari) — açık kaynak depoya asla girmez

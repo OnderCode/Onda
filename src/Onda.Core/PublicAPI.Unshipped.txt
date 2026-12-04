@@ -291,3 +291,162 @@ Onda.OndaStrings.CodeSelectAll.get -> string!
 Onda.OndaStrings.CodeSelectAll.set -> void
 Onda.OndaStrings.CodeRedo.get -> string!
 Onda.OndaStrings.CodeRedo.set -> void
+Onda.IOndaDataProvider<T>
+Onda.IOndaDataProvider<T>.FetchAsync(Onda.OndaDataQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>!>!
+Onda.OndaDataLoadEventArgs
+Onda.OndaDataLoadEventArgs.ElapsedMs.get -> double
+Onda.OndaDataLoadEventArgs.Error.get -> System.Exception?
+Onda.OndaDataLoadEventArgs.OndaDataLoadEventArgs(Onda.OndaDataQuery! query, int page, int rows, int totalCount, double elapsedMs, System.Exception? error) -> void
+Onda.OndaDataLoadEventArgs.Page.get -> int
+Onda.OndaDataLoadEventArgs.Query.get -> Onda.OndaDataQuery!
+Onda.OndaDataLoadEventArgs.Rows.get -> int
+Onda.OndaDataLoadEventArgs.TotalCount.get -> int
+Onda.OndaDataPage<T>
+Onda.OndaDataPage<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>!
+Onda.OndaDataPage<T>.OndaDataPage(System.Collections.Generic.IReadOnlyList<T>? items, int totalCount, System.Collections.Generic.IReadOnlyDictionary<string!, double>? totals = null) -> void
+Onda.OndaDataPage<T>.TotalCount.get -> int
+Onda.OndaDataPage<T>.Totals.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>?
+Onda.OndaDataQuery
+Onda.OndaDataQuery.Equals(Onda.OndaDataQuery? other) -> bool
+Onda.OndaDataQuery.Filters.get -> System.Collections.Generic.IReadOnlyDictionary<string!, string!>!
+Onda.OndaDataQuery.OndaDataQuery() -> void
+Onda.OndaDataQuery.OndaDataQuery(int skip, int take, System.Collections.Generic.IEnumerable<Onda.OndaSortField!>? sorts = null, System.Collections.Generic.IEnumerable<System.Collections.Generic.KeyValuePair<string!, string!>>? filters = null, string? search = null, System.Collections.Generic.IEnumerable<string!>? searchColumns = null, System.Collections.Generic.IEnumerable<string!>? totalColumns = null) -> void
+Onda.OndaDataQuery.SameShape(Onda.OndaDataQuery? other) -> bool
+Onda.OndaDataQuery.Search.get -> string!
+Onda.OndaDataQuery.SearchColumns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaDataQuery.SearchWords.get -> string![]!
+Onda.OndaDataQuery.ShapeKey.get -> string!
+Onda.OndaDataQuery.Skip.get -> int
+Onda.OndaDataQuery.Sorts.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaSortField!>!
+Onda.OndaDataQuery.Take.get -> int
+Onda.OndaDataQuery.ThenBy(string! column, bool descending = false) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.TotalColumns.get -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaDataQuery.WithFilter(string! column, string? expression) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithPage(int skip, int take) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithSearch(string? search, System.Collections.Generic.IEnumerable<string!>? columns = null) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithSort(string? column, bool descending = false) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithTotals(System.Collections.Generic.IEnumerable<string!>? columns) -> Onda.OndaDataQuery!
+Onda.OndaDataQuery.WithoutFilters() -> Onda.OndaDataQuery!
+Onda.OndaFilterKind
+Onda.OndaFilterKind.Boolean = 5 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.Compare = 2 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.DateRange = 4 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.None = 0 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.Range = 3 -> Onda.OndaFilterKind
+Onda.OndaFilterKind.Text = 1 -> Onda.OndaFilterKind
+Onda.OndaFilterTerm
+Onda.OndaFilterTerm.Boolean.get -> bool
+Onda.OndaFilterTerm.From.get -> System.DateTime?
+Onda.OndaFilterTerm.High.get -> double?
+Onda.OndaFilterTerm.Kind.get -> Onda.OndaFilterKind
+Onda.OndaFilterTerm.Low.get -> double?
+Onda.OndaFilterTerm.Matches(object? value, System.Globalization.CultureInfo? culture = null) -> bool
+Onda.OndaFilterTerm.Negate.get -> bool
+Onda.OndaFilterTerm.Number.get -> double
+Onda.OndaFilterTerm.Op.get -> Onda.OndaCompare
+Onda.OndaFilterTerm.Text.get -> string!
+Onda.OndaFilterTerm.TextMatch.get -> Onda.OndaTextMatch
+Onda.OndaFilterTerm.To.get -> System.DateTime?
+Onda.OndaFilterTerm.ValueType.get -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Boolean = 3 -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Date = 2 -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Number = 1 -> Onda.OndaFilterValueType
+Onda.OndaFilterValueType.Text = 0 -> Onda.OndaFilterValueType
+Onda.OndaListDataProvider<T>
+Onda.OndaListDataProvider<T>.Culture.get -> System.Globalization.CultureInfo!
+Onda.OndaListDataProvider<T>.Culture.set -> void
+Onda.OndaListDataProvider<T>.FetchAsync(Onda.OndaDataQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>!>!
+Onda.OndaListDataProvider<T>.Items.get -> System.Collections.Generic.IReadOnlyList<T>!
+Onda.OndaListDataProvider<T>.OndaListDataProvider(System.Collections.Generic.IEnumerable<T>? items, System.Func<T, string!, object?>? value = null) -> void
+Onda.OndaListDataProvider<T>.SetItems(System.Collections.Generic.IEnumerable<T>? items) -> void
+Onda.OndaPageCache<T>
+Onda.OndaPageCache<T>.Capacity.get -> int
+Onda.OndaPageCache<T>.Dispose() -> void
+Onda.OndaPageCache<T>.EnsureRange(int firstIndex, int lastIndex) -> int
+Onda.OndaPageCache<T>.GetPageAsync(int page) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>?>!
+Onda.OndaPageCache<T>.IndexOf(T item, System.Collections.Generic.IEqualityComparer<T>? comparer = null) -> int
+Onda.OndaPageCache<T>.Invalidate() -> void
+Onda.OndaPageCache<T>.IsBusy.get -> bool
+Onda.OndaPageCache<T>.IsPageLoaded(int page) -> bool
+Onda.OndaPageCache<T>.IsPageLoading(int page) -> bool
+Onda.OndaPageCache<T>.LastError.get -> System.Exception?
+Onda.OndaPageCache<T>.OndaPageCache(Onda.IOndaDataProvider<T>! provider, int pageSize = 100, int capacity = 12, int maxConcurrentFetches = 1) -> void
+Onda.OndaPageCache<T>.PageAge(int page) -> long
+Onda.OndaPageCache<T>.PageFailed -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaPageCache<T>.PageLoaded -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaPageCache<T>.PageLoading -> System.EventHandler<Onda.OndaDataLoadEventArgs!>?
+Onda.OndaPageCache<T>.PageOf(int index) -> int
+Onda.OndaPageCache<T>.PageSize.get -> int
+Onda.OndaPageCache<T>.Provider.get -> Onda.IOndaDataProvider<T>!
+Onda.OndaPageCache<T>.Query.get -> Onda.OndaDataQuery!
+Onda.OndaPageCache<T>.Retry() -> void
+Onda.OndaPageCache<T>.SetQuery(Onda.OndaDataQuery! query) -> bool
+Onda.OndaPageCache<T>.Stats.get -> Onda.OndaPageCacheStats
+Onda.OndaPageCache<T>.TotalCount.get -> int?
+Onda.OndaPageCache<T>.Totals.get -> System.Collections.Generic.IReadOnlyDictionary<string!, double>?
+Onda.OndaPageCache<T>.TryGetItem(int index, out T item) -> bool
+Onda.OndaPageCacheStats
+Onda.OndaPageCacheStats.Cancelled.get -> long
+Onda.OndaPageCacheStats.Fetches.get -> long
+Onda.OndaPageCacheStats.Hits.get -> long
+Onda.OndaPageCacheStats.LastFetchMs.get -> double
+Onda.OndaPageCacheStats.LoadedPages.get -> int
+Onda.OndaPageCacheStats.OndaPageCacheStats() -> void
+Onda.OndaPageCacheStats.OndaPageCacheStats(int loadedPages, int pendingRequests, long fetches, long hits, long cancelled, double lastFetchMs) -> void
+Onda.OndaPageCacheStats.PendingRequests.get -> int
+Onda.OndaQueryValue<TValue>
+Onda.OndaQueryValue<TValue>.OndaQueryValue(TValue value) -> void
+Onda.OndaQueryableDataProvider<T>
+Onda.OndaQueryableDataProvider<T>.Apply(Onda.OndaDataQuery! query) -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.ApplyFilters(System.Linq.IQueryable<T>! source, Onda.OndaDataQuery! query) -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.ApplySort(System.Linq.IQueryable<T>! source, Onda.OndaDataQuery! query) -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.BuildPredicate(Onda.OndaDataQuery! query) -> System.Linq.Expressions.Expression<System.Func<T, bool>!>?
+Onda.OndaQueryableDataProvider<T>.CacheTotalCount.get -> bool
+Onda.OndaQueryableDataProvider<T>.CacheTotalCount.set -> void
+Onda.OndaQueryableDataProvider<T>.Culture.get -> System.Globalization.CultureInfo!
+Onda.OndaQueryableDataProvider<T>.Culture.set -> void
+Onda.OndaQueryableDataProvider<T>.Invalidate() -> void
+Onda.OndaQueryableDataProvider<T>.KeyColumn.get -> string?
+Onda.OndaQueryableDataProvider<T>.KeyColumn.set -> void
+Onda.OndaQueryableDataProvider<T>.OndaQueryableDataProvider(System.Linq.IQueryable<T>! source) -> void
+Onda.OndaQueryableDataProvider<T>.Source.get -> System.Linq.IQueryable<T>!
+Onda.OndaQueryableDataProvider<T>.SumSelector(string! column) -> System.Linq.Expressions.Expression<System.Func<T, double?>!>!
+Onda.OndaQueryableDataProvider<T>.TextMode.get -> Onda.OndaTextMode
+Onda.OndaQueryableDataProvider<T>.TextMode.set -> void
+Onda.OndaQueryableDataProvider<T>.UsesFoldedText.get -> bool
+Onda.OndaSortField
+Onda.OndaSortField.Column.get -> string!
+Onda.OndaSortField.Descending.get -> bool
+Onda.OndaSortField.Equals(Onda.OndaSortField? other) -> bool
+Onda.OndaSortField.OndaSortField(string! column, bool descending = false) -> void
+Onda.OndaStrings.ServerLoadFailed.get -> string!
+Onda.OndaStrings.ServerLoadFailed.set -> void
+Onda.OndaStrings.ServerLoadingPage.get -> string!
+Onda.OndaStrings.ServerLoadingPage.set -> void
+Onda.OndaStrings.ServerRetry.get -> string!
+Onda.OndaStrings.ServerRetry.set -> void
+Onda.OndaStrings.ServerRowLoading.get -> string!
+Onda.OndaStrings.ServerRowLoading.set -> void
+Onda.OndaTextMatch
+Onda.OndaTextMatch.Contains = 0 -> Onda.OndaTextMatch
+Onda.OndaTextMatch.Equals = 2 -> Onda.OndaTextMatch
+Onda.OndaTextMatch.StartsWith = 1 -> Onda.OndaTextMatch
+Onda.OndaTextMode
+Onda.OndaTextMode.Auto = 0 -> Onda.OndaTextMode
+Onda.OndaTextMode.Database = 1 -> Onda.OndaTextMode
+Onda.OndaTextMode.Folded = 2 -> Onda.OndaTextMode
+override Onda.OndaDataQuery.Equals(object? obj) -> bool
+override Onda.OndaDataQuery.GetHashCode() -> int
+override Onda.OndaDataQuery.ToString() -> string!
+override Onda.OndaFilterTerm.ToString() -> string!
+override Onda.OndaSortField.Equals(object? obj) -> bool
+override Onda.OndaSortField.GetHashCode() -> int
+override Onda.OndaSortField.ToString() -> string!
+readonly Onda.OndaQueryValue<TValue>.Value -> TValue
+static Onda.OndaFilterTerm.Parse(string? expression, Onda.OndaFilterValueType type, System.Globalization.CultureInfo? culture = null) -> Onda.OndaFilterTerm!
+static Onda.OndaFilterTerm.ValueTypeOf(System.Type? type) -> Onda.OndaFilterValueType
+virtual Onda.OndaQueryableDataProvider<T>.CountAsync(System.Linq.IQueryable<T>! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<int>!
+virtual Onda.OndaQueryableDataProvider<T>.FetchAsync(Onda.OndaDataQuery! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<Onda.OndaDataPage<T>!>!
+virtual Onda.OndaQueryableDataProvider<T>.SumAsync(System.Linq.IQueryable<T>! query, string! column, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<double?>!
+virtual Onda.OndaQueryableDataProvider<T>.ToListAsync(System.Linq.IQueryable<T>! query, System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task<System.Collections.Generic.List<T>!>!

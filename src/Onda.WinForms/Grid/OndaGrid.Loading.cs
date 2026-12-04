@@ -50,7 +50,7 @@ public partial class OndaGrid
     internal int SkeletonRowCount => MathX.Clamp(DataHeight / Math.Max(1, RowPx) + 1, 8, 12);
 
     /// <summary>Parıltı animasyonu çalışmalı mı: yalnız yükleniyorken ve görünürken.</summary>
-    internal bool LoadingAnimationWanted => _loading && Visible && !IsDisposed && OndaMotion.On;
+    internal bool LoadingAnimationWanted => (_loading || ServerShimmer) && Visible && !IsDisposed && OndaMotion.On;
 
     protected override void OnVisibleChanged(EventArgs e)
     {
@@ -74,82 +74,102 @@ public partial class OndaGrid
 
     void PaintSkeleton(Graphics g, OndaPalette c)
     {
-        bool light = OndaTheme.Mode == OndaThemeMode.Light;
         var dataRect = new Rectangle(0, DataTop, Width, DataHeight);
         var st = g.Save();
         g.IntersectClip(dataRect);
-
-        var baseCol = ColorX.Alpha(c.Text, light ? 28 : 26);
-        var shine = light ? ColorX.Alpha(c.Surface, 215) : ColorX.Alpha(c.Text, 38);
-        double phase = SkeletonClock.ElapsedMilliseconds % ShimmerMs / (double)ShimmerMs;
-        float bandW = Math.Max(Dpi(140), Width / 3f);
-        // Hareket kapalıysa (OndaTheme.Animations ya da Windows efektleri) parıltı çizilmez; gri çubuklar durağan kalır
-        float bx = OndaMotion.On ? (float)(-bandW + phase * (Width + bandW * 2)) : -bandW * 3;
-        var band = new RectangleF(bx, DataTop, bandW, DataHeight);
-        using var shineBrush = new LinearGradientBrush(new PointF(bx, 0), new PointF(bx + bandW, 0), Color.Transparent, Color.Transparent)
-        {
-            InterpolationColors = new ColorBlend(3)
-            {
-                Colors = new[] { ColorX.Alpha(shine, 0), shine, ColorX.Alpha(shine, 0) },
-                Positions = new[] { 0f, 0.5f, 1f },
-            },
-        };
-        using var rowLine = new Pen(ColorX.Alpha(c.Border, 110));
-        using var baseBrush = new SolidBrush(baseCol);
-        var cols = ColumnRectsEx(0, RowPx).ToList();
-        int fw = FrozenWidth;
+        using var sk = new SkeletonPaint(this, c);
         int n = SkeletonRowCount;
-
         for (int r = 0; r < n; r++)
         {
             int y = DataTop + r * RowPx;
             if (y >= DataBottom) break;
-            int ci = 0;
-            foreach (var (col, cr0, frozen) in cols)
-            {
-                int cidx = ci++;
-                var cr = new Rectangle(cr0.X, y, cr0.Width, RowPx);
-                if (cr.Right < 0 || cr.Left > Width || (!frozen && cr.Right <= fw)) continue;
-                var clipSt = ClipScrolling(g, frozen, cr, fw, y, RowPx);
-                int lead = Lead(col);
-                int inner = cr.Width - CellPad * 2 - lead;
-                if (inner > Dpi(8))
-                {
-                    RectangleF bar;
-                    float h = Dpi(10);
-                    float cy = y + RowPx / 2f;
-                    switch (col.Kind)
-                    {
-                        case OndaColumnKind.Check:
-                            bar = new RectangleF(cr.X + (cr.Width - Dpi(16)) / 2f, cy - Dpi(8), Dpi(16), Dpi(16));
-                            DrawSkeletonBar(g, bar, Dpi(4f), baseBrush, shineBrush, band);
-                            break;
-                        case OndaColumnKind.Badge:
-                        {
-                            float w = Math.Min(inner, Dpi(54) + SkeletonFraction(r, cidx) * Dpi(30));
-                            float x = col.EffectiveAlign == HorizontalAlignment.Center ? cr.X + (cr.Width - w) / 2f : col.EffectiveAlign == HorizontalAlignment.Right ? cr.Right - CellPad - w : cr.X + CellPad + lead;
-                            DrawSkeletonBar(g, new RectangleF(x, cy - Dpi(11), w, Dpi(22)), Dpi(11f), baseBrush, shineBrush, band);
-                            break;
-                        }
-                        case OndaColumnKind.Progress:
-                            DrawSkeletonBar(g, new RectangleF(cr.X + CellPad + lead, cy - Dpi(3), Math.Max(Dpi(10), inner - Dpi(44)), Dpi(6)), Dpi(3f), baseBrush, shineBrush, band);
-                            break;
-                        default:
-                        {
-                            float w = Math.Max(Dpi(16), inner * SkeletonWidthRatio(r, cidx));
-                            float x = col.EffectiveAlign == HorizontalAlignment.Right ? cr.Right - CellPad - w
-                                : col.EffectiveAlign == HorizontalAlignment.Center ? cr.X + (cr.Width - w) / 2f
-                                : cr.X + CellPad + lead;
-                            DrawSkeletonBar(g, new RectangleF(x, cy - h / 2f, w, h), h / 2f, baseBrush, shineBrush, band);
-                            break;
-                        }
-                    }
-                }
-                if (clipSt != null) g.Restore(clipSt);
-            }
-            g.DrawLine(rowLine, 0, y + RowPx - 1, Width, y + RowPx - 1);
+            PaintSkeletonRow(g, sk, r, y);
         }
         g.Restore(st);
+    }
+
+    // Bir iskelet satırının çizim araçları: taban/parıltı fırçaları, parıltı bandı, kolon dikdörtgenleri.
+    sealed class SkeletonPaint : IDisposable
+    {
+        public readonly Brush Base, Shine;
+        public readonly Pen RowLine;
+        public readonly RectangleF Band;
+        public readonly List<(OndaGridColumn col, Rectangle r, bool frozen)> Cols;
+        public readonly int FrozenW;
+
+        public SkeletonPaint(OndaGrid grid, OndaPalette c)
+        {
+            bool light = OndaTheme.Mode == OndaThemeMode.Light;
+            var baseCol = ColorX.Alpha(c.Text, light ? 28 : 26);
+            var shine = light ? ColorX.Alpha(c.Surface, 215) : ColorX.Alpha(c.Text, 38);
+            double phase = SkeletonClock.ElapsedMilliseconds % ShimmerMs / (double)ShimmerMs;
+            float bandW = Math.Max(grid.Dpi(140), grid.Width / 3f);
+            // Hareket kapalıysa (OndaTheme.Animations ya da Windows efektleri) parıltı çizilmez; gri çubuklar durağan kalır
+            float bx = OndaMotion.On ? (float)(-bandW + phase * (grid.Width + bandW * 2)) : -bandW * 3;
+            Band = new RectangleF(bx, grid.DataTop, bandW, grid.DataHeight);
+            Shine = new LinearGradientBrush(new PointF(bx, 0), new PointF(bx + bandW, 0), Color.Transparent, Color.Transparent)
+            {
+                InterpolationColors = new ColorBlend(3)
+                {
+                    Colors = new[] { ColorX.Alpha(shine, 0), shine, ColorX.Alpha(shine, 0) },
+                    Positions = new[] { 0f, 0.5f, 1f },
+                },
+            };
+            RowLine = new Pen(ColorX.Alpha(c.Border, 110));
+            Base = new SolidBrush(baseCol);
+            Cols = grid.ColumnRectsEx(0, grid.RowPx).ToList();
+            FrozenW = grid.FrozenWidth;
+        }
+
+        public void Dispose() { Base.Dispose(); Shine.Dispose(); RowLine.Dispose(); }
+    }
+
+    // Tek iskelet satırı; r çubuk genişliklerinin (deterministik) tohumudur.
+    void PaintSkeletonRow(Graphics g, SkeletonPaint sk, int r, int y)
+    {
+        var baseBrush = sk.Base; var shineBrush = sk.Shine; var band = sk.Band; int fw = sk.FrozenW;
+        int ci = 0;
+        foreach (var (col, cr0, frozen) in sk.Cols)
+        {
+            int cidx = ci++;
+            var cr = new Rectangle(cr0.X, y, cr0.Width, RowPx);
+            if (cr.Right < 0 || cr.Left > Width || (!frozen && cr.Right <= fw)) continue;
+            var clipSt = ClipScrolling(g, frozen, cr, fw, y, RowPx);
+            int lead = Lead(col);
+            int inner = cr.Width - CellPad * 2 - lead;
+            if (inner > Dpi(8))
+            {
+                float h = Dpi(10);
+                float cy = y + RowPx / 2f;
+                switch (col.Kind)
+                {
+                    case OndaColumnKind.Check:
+                        DrawSkeletonBar(g, new RectangleF(cr.X + (cr.Width - Dpi(16)) / 2f, cy - Dpi(8), Dpi(16), Dpi(16)), Dpi(4f), baseBrush, shineBrush, band);
+                        break;
+                    case OndaColumnKind.Badge:
+                    {
+                        float w = Math.Min(inner, Dpi(54) + SkeletonFraction(r, cidx) * Dpi(30));
+                        float x = col.EffectiveAlign == HorizontalAlignment.Center ? cr.X + (cr.Width - w) / 2f : col.EffectiveAlign == HorizontalAlignment.Right ? cr.Right - CellPad - w : cr.X + CellPad + lead;
+                        DrawSkeletonBar(g, new RectangleF(x, cy - Dpi(11), w, Dpi(22)), Dpi(11f), baseBrush, shineBrush, band);
+                        break;
+                    }
+                    case OndaColumnKind.Progress:
+                        DrawSkeletonBar(g, new RectangleF(cr.X + CellPad + lead, cy - Dpi(3), Math.Max(Dpi(10), inner - Dpi(44)), Dpi(6)), Dpi(3f), baseBrush, shineBrush, band);
+                        break;
+                    default:
+                    {
+                        float w = Math.Max(Dpi(16), inner * SkeletonWidthRatio(r, cidx));
+                        float x = col.EffectiveAlign == HorizontalAlignment.Right ? cr.Right - CellPad - w
+                            : col.EffectiveAlign == HorizontalAlignment.Center ? cr.X + (cr.Width - w) / 2f
+                            : cr.X + CellPad + lead;
+                        DrawSkeletonBar(g, new RectangleF(x, cy - h / 2f, w, h), h / 2f, baseBrush, shineBrush, band);
+                        break;
+                    }
+                }
+            }
+            if (clipSt != null) g.Restore(clipSt);
+        }
+        g.DrawLine(sk.RowLine, 0, y + RowPx - 1, Width, y + RowPx - 1);
     }
 
     // Taban çubuk + (parıltı bandına değiyorsa) bandın çubukla kesişen kısmı.
