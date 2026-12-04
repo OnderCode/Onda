@@ -139,3 +139,79 @@ static Onda.OndaThemeTokens.DensityScale(Onda.OndaDensity d) -> float
 static Onda.OndaThemeTokens.FromJson(string? json) -> Onda.OndaThemeTokens!
 static Onda.OndaThemeTokens.TryFromJson(string? json, out Onda.OndaThemeTokens! tokens) -> bool
 static readonly Onda.OndaThemePalette.TokenNames -> System.Collections.Generic.IReadOnlyList<string!>!
+Onda.OndaCellKind
+Onda.OndaCellKind.Auto = 0 -> Onda.OndaCellKind
+Onda.OndaCellKind.Badge = 5 -> Onda.OndaCellKind
+Onda.OndaCellKind.Check = 6 -> Onda.OndaCellKind
+Onda.OndaCellKind.Date = 4 -> Onda.OndaCellKind
+Onda.OndaCellKind.Money = 3 -> Onda.OndaCellKind
+Onda.OndaCellKind.Number = 2 -> Onda.OndaCellKind
+Onda.OndaCellKind.Progress = 7 -> Onda.OndaCellKind
+Onda.OndaCellKind.Text = 1 -> Onda.OndaCellKind
+Onda.OndaColumnAttribute
+Onda.OndaColumnAttribute.Fill.get -> bool
+Onda.OndaColumnAttribute.Fill.set -> void
+Onda.OndaColumnAttribute.Format.get -> string?
+Onda.OndaColumnAttribute.Format.set -> void
+Onda.OndaColumnAttribute.Header.get -> string?
+Onda.OndaColumnAttribute.Header.set -> void
+Onda.OndaColumnAttribute.Hidden.get -> bool
+Onda.OndaColumnAttribute.Hidden.set -> void
+Onda.OndaColumnAttribute.Kind.get -> Onda.OndaCellKind
+Onda.OndaColumnAttribute.Kind.set -> void
+Onda.OndaColumnAttribute.OndaColumnAttribute() -> void
+Onda.OndaColumnAttribute.OndaColumnAttribute(string! header) -> void
+Onda.OndaColumnAttribute.Order.get -> int
+Onda.OndaColumnAttribute.Order.set -> void
+Onda.OndaColumnAttribute.Total.get -> bool
+Onda.OndaColumnAttribute.Total.set -> void
+Onda.OndaColumnAttribute.Width.get -> int
+Onda.OndaColumnAttribute.Width.set -> void
+Onda.OndaFieldAttribute
+Onda.OndaFieldAttribute.Choices.get -> string![]?
+Onda.OndaFieldAttribute.Choices.set -> void
+Onda.OndaFieldAttribute.Group.get -> string?
+Onda.OndaFieldAttribute.Group.set -> void
+Onda.OndaFieldAttribute.Help.get -> string?
+Onda.OndaFieldAttribute.Help.set -> void
+Onda.OndaFieldAttribute.Kind.get -> Onda.OndaFieldKind
+Onda.OndaFieldAttribute.Kind.set -> void
+Onda.OndaFieldAttribute.Label.get -> string?
+Onda.OndaFieldAttribute.Label.set -> void
+Onda.OndaFieldAttribute.OndaFieldAttribute() -> void
+Onda.OndaFieldAttribute.OndaFieldAttribute(string! label) -> void
+Onda.OndaFieldAttribute.Order.get -> int
+Onda.OndaFieldAttribute.Order.set -> void
+Onda.OndaFieldAttribute.ReadOnly.get -> bool
+Onda.OndaFieldAttribute.ReadOnly.set -> void
+Onda.OndaFieldAttribute.Required.get -> bool
+Onda.OndaFieldAttribute.Required.set -> void
+Onda.OndaFieldAttribute.Span.get -> bool
+Onda.OndaFieldAttribute.Span.set -> void
+Onda.OndaFieldAttribute.Suffix.get -> string?
+Onda.OndaFieldAttribute.Suffix.set -> void
+Onda.OndaFieldKind
+Onda.OndaFieldKind.Auto = 0 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Bool = 11 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Choice = 12 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Date = 10 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Decimal = 8 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Email = 6 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Iban = 4 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Integer = 7 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Money = 9 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Multiline = 13 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Password = 14 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Phone = 5 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Tckn = 2 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Text = 1 -> Onda.OndaFieldKind
+Onda.OndaFieldKind.Vkn = 3 -> Onda.OndaFieldKind
+Onda.OndaFormAttribute
+Onda.OndaFormAttribute.Columns.get -> int
+Onda.OndaFormAttribute.Columns.set -> void
+Onda.OndaFormAttribute.OndaFormAttribute() -> void
+Onda.OndaFormAttribute.OndaFormAttribute(string! title) -> void
+Onda.OndaFormAttribute.Title.get -> string?
+Onda.OndaFormAttribute.Title.set -> void
+Onda.OndaIgnoreAttribute
+Onda.OndaIgnoreAttribute.OndaIgnoreAttribute() -> void
