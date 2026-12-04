@@ -20,6 +20,8 @@ Onda'nın giriş bileşenleri aynı görünümü ve davranışı paylaşır: ba�
 - [OndaRules (Onda.Core)](#ondarules-ondacore)
 - [OndaAddressPicker, OndaAddress ve OndaTurkey](#ondaaddresspicker-ondaaddress-ve-ondaturkey)
 - [OndaSignaturePad](#ondasignaturepad)
+- [OndaMentionBox](#ondamentionbox)
+- [OndaColorPicker](#ondacolorpicker)
 
 ![Giriş alanları ve seçimler](images/comp-acik.png)
 
@@ -1141,3 +1143,96 @@ imza.LoadStrokes(new[] { new OndaSignatureStroke(noktalar) }, 300, 120);
 ---
 
 [← Kılavuz ana sayfası](README.md)
+
+---
+
+## OndaMentionBox
+
+Kayıtların altındaki yorum akışı için etiketlemeli metin kutusu. `@` yazınca kişi, `#` yazınca kayıt önerileri açılır; seçilen etiket bir çipe dönüşür ve Backspace ile tek hamlede silinir. Metin, etiketleri koruyan bir biçimde (markup) saklanır; böylece etiketlenen kişiye bildirim gönderebilir, kayda bağlantı verebilirsiniz.
+
+![OndaMentionBox](images/mention-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var yorum = new OndaMentionBox { Placeholder = "Yorum yazın, @ ile kişi etiketleyin", MaxLength = 400 };
+yorum.AddSource('@', personeller.Select(p => new OndaMentionItem(p.Id, p.AdSoyad, p.Unvan)));
+yorum.AddSource('#', aranan => siparisServisi.Ara(aranan, 8)          // yazdıkça sorgulanan kaynak
+    .Select(s => new OndaMentionItem(s.Id, s.No, s.Musteri)));
+
+yorum.Submit += (_, e) =>      // Ctrl+Enter ya da Gönder düğmesi
+{
+    db.Yorumlar.Add(new Yorum { Metin = e.Markup, Duz = e.PlainText });
+    foreach (var m in e.Mentions.Where(m => m.Trigger == '@'))
+        bildirim.Gonder(m.Id, $"{oturum.Ad} sizi bir yorumda etiketledi");
+    yorum.Clear();
+};
+
+// kayıtlı yorumu düzenlemek için
+yorum.FromMarkup(kayit.Metin);   // "@[Mehmet Aydın](u:u17) fatura #[FTR-2026-004218](r:FTR-004218) için…"
+```
+
+### Önemli özellikler
+| Özellik / metot | Açıklama |
+|---|---|
+| `AddSource(trigger, items)` / `AddSource(trigger, search)` | Bir tetik karakteri için sabit liste ya da yazılan metne göre öneri döndüren işlev. Türkçe duyarsız arar ("ibrahim" → İbrahim). |
+| `ToMarkup()` / `FromMarkup(text)` | Etiketleri koruyan saklama biçimi. |
+| `PlainText`, `Mentions` | Düz metin ve etiket listesi (`Trigger`, `Id`, `Display`). |
+| `Placeholder`, `MaxLength`, `ShowCounter` | Boşken görünen ipucu, karakter sınırı ve sayaç. |
+| `ShowSendButton`, `SendText` | Gönder düğmesi ve metni. |
+| `SuggestionRows` | Öneri listesinde görünen satır (3–10). |
+| `Required`, `ReadOnly` | `OndaValidate.All` ile doğrulanır. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `Submit` | Ctrl+Enter ya da Gönder. `e.Markup`, `e.PlainText`, `e.Mentions`. |
+| `MentionAdded` | Bir etiket eklenince. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `@`, `#` | Önerileri açar |
+| ↑ ↓, Enter / Tab, Esc | Önerilerde gezinir, seçer, kapatır |
+| Enter | Yeni satır |
+| Ctrl+Enter | Gönderir |
+| Backspace | Çipi bütün olarak siler |
+| Ctrl+Z / Ctrl+Y | Geri al / yinele |
+
+---
+
+## OndaColorPicker
+
+Renk giriş alanı: kutuda renk örneği ve hex kodu görünür, kodu doğrudan yazabilirsiniz (`#2563EB`, `2563EB`, `#26E`). Açılır panelde doygunluk/parlaklık karesi, ton ve saydamlık çubukları, hex/RGB/HSL girişleri, hazır palet, son kullanılan renkler ve ekrandan renk alan damlalık vardır. Etiket renkleri, kategori renkleri ve tema ayarları için.
+
+![OndaColorPicker](images/color-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var renk = new OndaColorPicker
+{
+    Label = "Etiket rengi",
+    Value = Color.FromArgb(37, 99, 235),
+    HelperText = "Kutuya #hex yazabilir ya da paneli açabilirsiniz.",
+};
+renk.ValueChanged += (_, _) => onizleme.BackColor = renk.Value;
+
+var zemin = new OndaColorPicker { Label = "Arka plan", AllowAlpha = true };   // saydamlık çubuğu
+var kurumsal = new OndaColorPicker { Label = "Kurumsal renk" };
+kurumsal.CustomColors = new[] { Color.FromArgb(0, 82, 147), Color.FromArgb(230, 0, 18), Color.FromArgb(255, 184, 28) };
+```
+
+### Önemli özellikler
+| Özellik / metot | Açıklama |
+|---|---|
+| `Value` | Seçili renk. |
+| `AllowAlpha` | Saydamlık çubuğu ve 8 haneli hex (`#RRGGBBAA`). |
+| `CustomColors` | Panelde hazır paletin üstünde gösterilen kendi renkleriniz. |
+| `OndaColorPicker.RecentColors`, `ClearRecentColors()` | Uygulama genelinde son seçilen renkler. |
+| `ValueChanged` | Renk değişince. |
+
+Diğer giriş alanları gibi `Label`, `HelperText`, `Required` ve doğrulama davranışı [OndaInputBase](#ondainputbase-ortak-davranışlar) ile aynıdır. Geçersiz hex yazılırsa alan hata gösterir.
+

@@ -24,15 +24,15 @@ sealed class ServerModePage : PageBase
 
     public ServerModePage() : base("Sunucu modu", "Milyonlarca satır belleğe alınmadan: grid yalnız ekrandaki sayfayı ister, gelene kadar iskelet çizer.")
     {
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.No), "Sipariş no", 120));
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Tarih), "Tarih", 130, OndaColumnKind.Date));
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Musteri), "Müşteri", 230));
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Sehir), "Şehir", 120));
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Urun), "Ürün", 200));
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Adet), "Adet", 80, OndaColumnKind.Number));
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Tutar), "Tutar", 150, OndaColumnKind.Money) { ShowTotal = true });
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Durum), "Durum", 140, OndaColumnKind.Badge) { BadgeColor = StatusColor });
-        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Odendi), "Ödendi", 90, OndaColumnKind.Check));
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.No), "Sipariş no", 104));
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Tarih), "Tarih", 96, OndaColumnKind.Date));
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Musteri), "Müşteri", 130) { Fill = true });
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Sehir), "Şehir", 96));
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Urun), "Ürün", 116) { Fill = true });
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Adet), "Adet", 60, OndaColumnKind.Number));
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Tutar), "Tutar", 172, OndaColumnKind.Money) { ShowTotal = true });
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Durum), "Durum", 118, OndaColumnKind.Badge) { BadgeColor = StatusColor });
+        _grid.Columns.Add(new OndaGridColumn(nameof(Order.Odendi), "Ödendi", 70, OndaColumnKind.Check));
 
         _stats = new[] { Stat("Toplam kayıt"), Stat("Yüklenen sayfa"), Stat("Son sorgu"), Stat("Bellek (yönetilen)") };
 

@@ -38,7 +38,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Adres girişi", "\uE81D", "address") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("İmza alanı", "\uE70F", "signature") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Yorum ve etiketleme", "\uE8F2", "mention") { Badge = "Yeni" });
-        _menu.Items.Add(new OndaMenuItem("Renk seçici ve bölünmüş düğme", "\uE790", "color") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Renk seçici", "\uE790", "color") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Gezinme ve düzen"));
         _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "\uE737", "tabs"));
         _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "\uE8B7", "tree"));

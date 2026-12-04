@@ -12,6 +12,8 @@ Kullanıcıya işlemin sonucunu, bekleme durumunu ve kayıtların durumunu göst
 - [OndaEmptyState](#ondaemptystate)
 - [OndaTimeline](#ondatimeline)
 - [OndaCalendarHeatmap](#ondacalendarheatmap)
+- [OndaStatusFlow](#ondastatusflow)
+- [OndaSplitButton](#ondasplitbutton)
 - [Hareket ve animasyonlar](#hareket-ve-animasyonlar)
 
 ---
@@ -675,6 +677,87 @@ var devam = new OndaCalendarHeatmap
 - Seviye sınırları varsayılan olarak veriye göre belirlenir; iki farklı haritayı karşılaştıracaksanız aynı `Thresholds` değerlerini verin.
 - Koyu temada vurgu rengi temaya uyar. `Accent` için `OndaTheme.Colors` değerlerini kullanıyorsanız tema değişince yeniden atayın (`OndaTheme.Changed`).
 - Testte ya da ekran görüntüsünde sabit görünüm için `Today` ve `StartDate`/`EndDate` değerlerini verin.
+
+---
+
+## OndaStatusFlow
+
+Bir kaydın iş akışındaki yerini gösteren durum şeridi: teklif → onay → sevk → fatura → kapandı. Her adım tamamlandı, şu anki, bekliyor, atlandı ya da başarısız olabilir; geçişler yumuşak bir ilerleme çizgisiyle canlanır. Dar alanlarda dikey çizilir.
+
+![OndaStatusFlow](images/flow-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var akis = new OndaStatusFlow { Dock = DockStyle.Top };
+akis.AddStep("Teklif", "12 Kas · Ayşe D.", state: OndaStepState.Done);
+akis.AddStep("Onay", "14 Kas · Mehmet A.", state: OndaStepState.Done);
+akis.AddStep("Sevk", state: OndaStepState.Current);
+akis.AddStep("Fatura");
+akis.AddStep("Kapandı");
+
+sevkEt.Click += (_, _) => akis.Advance();     // şu anki adımı tamamlar, sonrakine geçer
+iptal.Click += (_, _) => akis.Fail();         // şu anki adımı başarısız işaretler
+
+akis.AllowStepClick = true;
+akis.StepClick += (_, e) => GecmisiGoster(e.Step.Text);
+```
+
+### Önemli özellikler
+| Özellik / metot | Açıklama |
+|---|---|
+| `AddStep(text, caption, icon, state)` | Adım ekler. `caption` alt satırdır (tarih, kişi). |
+| `Steps` | Adım listesi; her adımın `Text`, `Caption`, `Icon`, `State`, `Tag` değeri değiştirilebilir. |
+| `CurrentIndex` | Şu anki adım; atanınca öncekiler tamamlandı, sonrakiler bekliyor olur. |
+| `Advance()`, `GoBack()`, `Fail()`, `Reset()` | Akışı ilerletir, geri alır, başarısız işaretler, başa döner. |
+| `Orientation` | `Auto` (sığmazsa dikey), `Horizontal`, `Vertical`. |
+| `MinStepWidth` | Yatay çizimde adım başına en az genişlik; altına düşerse `Auto` dikeye geçer. |
+| `AllowStepClick` | Adımlar tıklanabilir. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `CurrentChanged` | Şu anki adım değişince. |
+| `StepClick` | Adıma tıklanınca (`AllowStepClick`). `e.Index`, `e.Step`. |
+
+`AllowStepClick` açıkken adımlar arasında ←/→ (ya da ↑/↓) ile gezilir, Enter ve Boşluk tıklama sayılır. Ekran okuyucular adımları liste olarak, durumlarıyla okur.
+
+---
+
+## OndaSplitButton
+
+Ana eylem ve yanında açılır menü: "Kaydet" düğmesinin yanında "Kaydet ve kapat", "Kaydet ve yeni", "Taslak olarak kaydet". `OndaButton`'dan türer; bütün görünümleri (`Kind`, `Icon`, `Busy`) aynıdır.
+
+![OndaSplitButton](images/color-acik.png)
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+var kaydet = new OndaSplitButton { Text = "Kaydet", Icon = "\uE74E", Kind = OndaButtonKind.Primary, Width = 160 };
+kaydet.ButtonClick += (_, _) => Kaydet();
+kaydet.AddItem("Kaydet ve kapat", "", () => { Kaydet(); Close(); }, "Ctrl+Enter");
+kaydet.AddItem("Kaydet ve yeni", "", () => { Kaydet(); YeniKayit(); }, "Ctrl+Shift+N");
+kaydet.AddSeparator();
+kaydet.AddItem("Taslak olarak kaydet", "", TaslakKaydet);
+```
+
+### Önemli özellikler
+| Özellik / metot | Açıklama |
+|---|---|
+| `AddItem(text, icon, onClick, shortcut)` | Menü öğesi ekler; kısayol yalnız menüde yazı olarak gösterilir. |
+| `AddSeparator()` | Ayraç. |
+| `RememberLast` | Son seçilen öğe ana eylem olur (düğme metni ona döner). `ResetLast()` ile ilk haline döner. |
+| `ShowMenu()`, `IsMenuOpen` | Menüyü koddan açar. |
+
+### Olaylar
+| Olay | Ne zaman |
+|---|---|
+| `ButtonClick` | Ana bölüme tıklanınca. |
+| `ItemClick` | Menüden bir öğe seçilince. |
+
+Alt+↓ ya da F4 menüyü klavyeyle açar.
 
 ---
 

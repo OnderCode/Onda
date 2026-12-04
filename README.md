@@ -115,7 +115,19 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 | `OndaSignaturePad` | Smooth, speed-sensitive signature ink; PNG/SVG export and a compact text format for databases |
 | `OndaCalendarHeatmap` | GitHub-style yearly heatmap and month view of daily values, with tooltips and range selection |
 | `OndaPrintDocument`, `OndaPrintPreview` | Dependency-free printing: A4 pagination with repeated table headers, print preview with thumbnails and zoom, print or save as PDF; `FromGrid` prints any grid |
-| `OndaTheme`, `OndaValidate` | Theme engine (mode, accent, corner radius) and form-wide validation |
+| `OndaCodeEditor` | Code editor drawn from scratch: SQL, JSON, C# and XML highlighting, completion provider, find/replace, diagnostics with tooltips |
+| `OndaMentionBox` | Comment box with `@` people and `#` record mentions as chips, async suggestions, markup storage |
+| `OndaStatusFlow`, `OndaSplitButton` | Workflow status strip (done / current / failed steps, vertical when narrow); main action with a drop-down menu |
+| `OndaColorPicker` | Colour input with saturation square, hue/alpha bars, hex/RGB/HSL entry, palettes and an eyedropper |
+| `OndaTheme`, `OndaValidate` | Theme engine (mode, accent, corner radius, density, JSON theme files) and form-wide validation |
+
+### Developer tools (1.6)
+
+- **Server mode for millions of rows:** `grid.SetDataProvider(new OndaQueryableDataProvider<Order>(db.Orders))` — pages load asynchronously while you scroll, and the filter row, sorting and search become an `IQueryable` expression tree that EF Core runs in the database.
+- **Source generator:** put `[OndaForm]` on a class and get an edit form and grid columns at compile time — no reflection, AOT-friendly, eleven diagnostics.
+- **Undo / redo everywhere:** `OndaUndo.Attach(form)` makes Ctrl+Z / Ctrl+Y work for every Onda input on the form, plus grid edits and your own commands.
+- **Theme files:** export, edit and load themes as JSON, with WCAG contrast checks; the demo includes a theme editor.
+- **SourceLink and symbol packages:** step into Onda's source while debugging.
 
 | Blazor (`Onda.Web`) | |
 |---|---|
@@ -184,6 +196,7 @@ Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 
 - **Açık/koyu tema tek satır:** `OndaTheme.Apply(OndaThemeMode.Dark, renk)` bütün açık pencerelere anında uygulanır.
 - **Veri girişi için tasarlandı:** klavyeyle hızlı grid, Enter ile sonraki alan; **TCKN, VKN, IBAN, telefon** doğrulama ve biçimlendirme.
 - **Türkçe arama:** `ışık` yazınca `IŞIK` da bulunur; filtre satırında `>1000`, `<>0` gibi ifadeler.
+- **1.6 geliştirici araçları:** milyonlarca satırı belleğe almadan gösteren sunucu modlu tablo (EF Core sorgusu veritabanında çalışır), `[OndaForm]` ile derleme anında form ve kolon üreten kaynak üretici, formun her yerinde Ctrl+Z / Ctrl+Y, JSON tema dosyaları ve kod düzenleyici. Ayrıntılar: [Geliştirici araçları](docs/gelistirici-araclari.md).
 - **Aynı tasarım web'de:** `Onda.Web` ile Blazor Server, WebAssembly ve MAUI Hybrid.
 - **.NET Framework 4.8 desteği:** `Onda.WinForms` .NET Framework 4.8, .NET 8 ve .NET 10'da çalışır; mevcut .NET Framework ERP uygulamalarınızda NuGet'ten kullanabilirsiniz.
 - **Dil:** bütün metinler `OndaStrings`'te; varsayılan Türkçe, `OndaStrings.Current = OndaStrings.English();` ile İngilizce.
