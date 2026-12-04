@@ -29,6 +29,9 @@ jobs:
       - name: Test
         run: dotnet test tests/Onda.Tests/Onda.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
 
+      - name: Generator tests
+        run: dotnet test tests/Onda.Generators.Tests/Onda.Generators.Tests.csproj -c Release --no-build
+
       # Görsel regresyon testi düşerse çizilen ve fark görüntüleri indirilebilir olsun
       - uses: actions/upload-artifact@v4
         if: failure()
