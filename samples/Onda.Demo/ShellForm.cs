@@ -37,6 +37,8 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Açılır bölümler", "\uE8C4", "accordion"));
         _menu.Items.Add(new OndaMenuItem("Adres girişi", "\uE81D", "address") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("İmza alanı", "\uE70F", "signature") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Yorum ve etiketleme", "\uE8F2", "mention") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Renk seçici ve bölünmüş düğme", "\uE790", "color") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Gezinme ve düzen"));
         _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "\uE737", "tabs"));
         _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "\uE8B7", "tree"));
@@ -50,6 +52,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Hareket ve geri bildirim", "\uE945", "motion"));
         _menu.Items.Add(new OndaMenuItem("Yapı taşları", "\uE77B", "prims"));
         _menu.Items.Add(new OndaMenuItem("Takvim ısı haritası", "\uE787", "heatmap") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Durum akışı", "\uE9D9", "flow") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Yazdırma ve önizleme", "\uE749", "print") { Badge = "Yeni" });
 #if ONDA_PRO
         _menu.Items.Add(OndaMenuItem.Header("Onda Pro"));
@@ -59,6 +62,11 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Yönetici panosu", "\uE80A", "tiles"));
         _menu.Items.Add(new OndaMenuItem("Proje planı", "\uE7C4", "gantt"));
 #endif
+        _menu.Items.Add(OndaMenuItem.Header("Geliştirici araçları"));
+        _menu.Items.Add(new OndaMenuItem("Kaynak üretici", "\uE943", "generator") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Kod düzenleyici", "\uE70F", "code") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Geri al ve yinele", "\uE7A7", "undo") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Tema düzenleyici", "\uE771", "themeedit") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
@@ -127,6 +135,13 @@ sealed class ShellForm : OndaForm
                 "tour" => new TourPage(),
                 "notify" => new NotificationsPage(),
                 "heatmap" => new HeatmapPage(),
+                "mention" => new MentionPage(),
+                "color" => new ColorPickerPage(),
+                "flow" => new StatusFlowPage(),
+                "generator" => new GeneratorPage(),
+                "code" => new CodeEditorPage(),
+                "undo" => new UndoPage(),
+                "themeedit" => new ThemeEditorPage(),
                 "print" => new PrintPage(),
 #if ONDA_PRO
                 "sched" => new SchedulerPage(),
