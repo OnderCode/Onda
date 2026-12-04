@@ -35,7 +35,9 @@ public class OndaEditForm<T> : OndaForm where T : class
     readonly OndaButton _cancel = new() { Action = OndaAction.Cancel };
     readonly OndaButton _save = new() { Action = OndaAction.Save, Shortcut = Keys.Control | Keys.S };
     string _title = "";
-    bool _autoHeight = true, _closing;
+    bool _autoHeight = true, _closing, _enableUndo = true;
+    readonly OndaUndoStack _undoStack = new();
+    OndaUndoSession? _undo;
 
     /// <summary>Düzenlenen nesne. Alanlar Kaydet'e kadar buna yazılmaz.</summary>
     public T Item { get; }
@@ -65,6 +67,7 @@ public class OndaEditForm<T> : OndaForm where T : class
         TitleIcon = "";
 
         Controls.AddRange(new Control[] { _card, _cancel, _save });
+        _undo = OndaUndo.Attach(this, _undoStack);
         _save.Click += (_, _) => SaveClicked();
         _cancel.Click += (_, _) => Close();
         Resize += (_, _) => DoLayout();
@@ -87,6 +90,27 @@ public class OndaEditForm<T> : OndaForm where T : class
     /// <summary>Satırlara göre yüksekliği içeriğe uydurur (varsayılan açık).</summary>
     [Category("Onda"), DefaultValue(true)]
     public bool AutoHeight { get => _autoHeight; set { _autoHeight = value; FitHeight(); } }
+
+    /// <summary>
+    /// Formun kendi geri al / yinele yığını açık mı (varsayılan açık): alan değişiklikleri kaydedilir,
+    /// Ctrl+Z / Ctrl+Y formun her yerinde çalışır. Kapatınca geçmiş silinir.
+    /// </summary>
+    [Category("Onda"), DefaultValue(true)]
+    public bool EnableUndo
+    {
+        get => _enableUndo;
+        set
+        {
+            if (_enableUndo == value) return;
+            _enableUndo = value;
+            if (value) _undo = OndaUndo.Attach(this, _undoStack);
+            else { _undo?.Dispose(); _undo = null; _undoStack.Clear(); }
+        }
+    }
+
+    /// <summary>Formun geri al / yinele yığını (düğmeleri <see cref="OndaUndo.BindButtons(OndaButton, OndaButton, OndaUndoStack)"/> ile bağlayabilirsiniz).</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public OndaUndoStack UndoStack => _undoStack;
 
     /// <summary>Alt çubuktaki Kaydet düğmesi (metin/kısayol ayarı için).</summary>
     public OndaButton SaveButton => _save;
@@ -142,14 +166,16 @@ public class OndaEditForm<T> : OndaForm where T : class
     void Register(Field f)
     {
         _fields.Add(f);
-        f.Load(Item);
+        using (_undo?.Suppress()) f.Load(Item);
         RefreshTitle();
     }
 
     /// <summary>Bütün bağlı alanları nesnenin güncel değerlerinden yeniden yükler ve "değişti" durumunu sıfırlar.</summary>
     public void Reload()
     {
-        foreach (var f in _fields) f.Load(Item);
+        using (_undo?.Suppress()) foreach (var f in _fields) f.Load(Item);
+        _undoStack.Clear();
+        _undoStack.MarkSaved();
         RefreshTitle();
     }
 
@@ -202,6 +228,13 @@ public class OndaEditForm<T> : OndaForm where T : class
         _cancel.Location = new Point(x - Dpi(10) - _cancel.Width, y);
     }
 
+    /// <inheritdoc />
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) { _undo?.Dispose(); _undo = null; }
+        base.Dispose(disposing);
+    }
+
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
@@ -229,6 +262,7 @@ public class OndaEditForm<T> : OndaForm where T : class
         Saving?.Invoke(this, args);
         if (args.Cancel) return false;
         foreach (var f in _fields) f.Apply(Item);
+        _undoStack.MarkSaved();
         _closing = true;
         DialogResult = DialogResult.OK;
         return true;

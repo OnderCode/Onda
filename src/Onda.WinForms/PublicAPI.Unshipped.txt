@@ -1,1 +1,30 @@
 #nullable enable
+Onda.OndaAction.Redo = 22 -> Onda.OndaAction
+Onda.OndaAction.Undo = 21 -> Onda.OndaAction
+Onda.OndaEditForm<T>.EnableUndo.get -> bool
+Onda.OndaEditForm<T>.EnableUndo.set -> void
+Onda.OndaEditForm<T>.UndoStack.get -> Onda.OndaUndoStack!
+Onda.OndaGrid.UndoStack.get -> Onda.OndaUndoStack?
+Onda.OndaGrid.UndoStack.set -> void
+Onda.OndaUndo
+Onda.OndaUndoSession
+Onda.OndaUndoSession.Dispose() -> void
+Onda.OndaUndoSession.Enabled.get -> bool
+Onda.OndaUndoSession.Enabled.set -> void
+Onda.OndaUndoSession.Rescan() -> void
+Onda.OndaUndoSession.Root.get -> System.Windows.Forms.Control!
+Onda.OndaUndoSession.Stack.get -> Onda.OndaUndoStack!
+Onda.OndaUndoSession.Suppress() -> System.IDisposable!
+Onda.OndaUndoSession.Sync() -> void
+Onda.OndaUndoSession.TrackedCount.get -> int
+override Onda.OndaEditForm<T>.Dispose(bool disposing) -> void
+static Onda.OndaTheme.Apply(Onda.OndaThemeTokens! tokens) -> void
+static Onda.OndaTheme.Density.get -> Onda.OndaDensity
+static Onda.OndaTheme.Density.set -> void
+static Onda.OndaTheme.DensityScale.get -> float
+static Onda.OndaTheme.Export() -> Onda.OndaThemeTokens!
+static Onda.OndaTheme.LoadFile(string! path) -> bool
+static Onda.OndaTheme.SaveFile(string! path) -> void
+static Onda.OndaUndo.Attach(System.Windows.Forms.Control! root, Onda.OndaUndoStack? stack = null) -> Onda.OndaUndoSession!
+static Onda.OndaUndo.BindButtons(Onda.OndaButton! undoButton, Onda.OndaButton! redoButton, Onda.OndaUndoStack! stack) -> System.IDisposable!
+static Onda.OndaUndo.BindButtons(Onda.OndaToolbarButton! undoButton, Onda.OndaToolbarButton! redoButton, Onda.OndaUndoStack! stack) -> System.IDisposable!

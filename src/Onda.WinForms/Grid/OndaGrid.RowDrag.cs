@@ -159,6 +159,7 @@ public partial class OndaGrid
 
         SelectedItem = item;
         if (flip) StartFlip(from, to);
+        RecordMoveUndo(item, from, to);
         RowsReordered?.Invoke(this, new OndaRowMoveEventArgs(item, from, to));
         A11yNotify(AccessibleEvents.Reorder);
     }

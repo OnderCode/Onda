@@ -1026,6 +1026,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         _changed.Add((item, col));
         CellValueChanged?.Invoke(this, args);
         ApplyView();
+        RecordCellUndo(item, col, old, args.NewValue);
         return true;
     }
 
