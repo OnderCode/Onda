@@ -304,6 +304,176 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `RedoFormat` | Yinele ipucu: {0} = adımın adı. "Yinele: {0}" |
 | `Refresh` | "Yenile" |
 | `Remove` | "Kaldır" |
+| `ReportAlign` | Rapor: hizala. "Hizala" |
+| `ReportAlignBottom` | Rapor hizalama: alt. "Alt" |
+| `ReportAlignBottoms` | Rapor: alt kenarları hizala. "Alt kenarları hizala" |
+| `ReportAlignCenter` | Rapor hizalama: orta. "Orta" |
+| `ReportAlignCenters` | Rapor: yatay ortaları hizala. "Ortaları hizala" |
+| `ReportAlignLeft` | Rapor hizalama: sol. "Sol" |
+| `ReportAlignLefts` | Rapor: sol kenarları hizala. "Sol kenarları hizala" |
+| `ReportAlignMiddle` | Rapor hizalama: dikey orta. "Orta" |
+| `ReportAlignMiddles` | Rapor: dikey ortaları hizala. "Dikey ortaları hizala" |
+| `ReportAlignRight` | Rapor hizalama: sağ. "Sağ" |
+| `ReportAlignRights` | Rapor: sağ kenarları hizala. "Sağ kenarları hizala" |
+| `ReportAlignTop` | Rapor hizalama: üst. "Üst" |
+| `ReportAlignTops` | Rapor: üst kenarları hizala. "Üst kenarları hizala" |
+| `ReportBandDetail` | Rapor bandı: ayrıntı. "Ayrıntı" |
+| `ReportBandDetailHint` | Rapor bandı ipucu: ayrıntı. "her satır için" |
+| `ReportBandDetailInfo` | Rapor bandı açıklaması: ayrıntı. "Her veri satırı için bir kez basılır." |
+| `ReportBandEveryPage` | Rapor bandı ipucu: her sayfada. "her sayfada" |
+| `ReportBandGroupFooter` | Rapor bandı: grup sonu. "Grup sonu" |
+| `ReportBandGroupFooterInfo` | Rapor bandı açıklaması: grup sonu. "Her grubun sonunda: grup toplamları." |
+| `ReportBandGroupHeader` | Rapor bandı: grup başı. "Grup başı" |
+| `ReportBandGroupHeaderInfo` | Rapor bandı açıklaması: grup başı. "Her grubun başında: grup adı." |
+| `ReportBandPageFooter` | Rapor bandı: sayfa altı. "Sayfa altı" |
+| `ReportBandPageFooterInfo` | Rapor bandı açıklaması: sayfa altı. "Her sayfanın altında: sayfa no, nakli yekûn." |
+| `ReportBandPageHeader` | Rapor bandı: sayfa üstü. "Sayfa üstü" |
+| `ReportBandPageHeaderInfo` | Rapor bandı açıklaması: sayfa üstü. "Her sayfanın üstünde: kolon başlıkları, devreden toplam." |
+| `ReportBandReportFooter` | Rapor bandı: rapor sonu. "Rapor sonu" |
+| `ReportBandReportFooterInfo` | Rapor bandı açıklaması: rapor sonu. "Raporun sonunda bir kez: genel toplam, yazıyla tutar, imzalar." |
+| `ReportBandReportHeader` | Rapor bandı: rapor başı. "Rapor başı" |
+| `ReportBandReportHeaderInfo` | Rapor bandı açıklaması: rapor başı. "Raporun başında bir kez: logo, firma ve müşteri bilgileri." |
+| `ReportBringToFront` | Rapor: öne getir. "Öne getir" |
+| `ReportCarriedTotal` | Rapor: sayfa altı yürüyen toplam etiketi. "Nakli yekûn:" |
+| `ReportChooseImage` | Rapor: resim seç. "Resim seç…" |
+| `ReportColAmount` | Fatura şablonu kolonu: tutar. "Tutar" |
+| `ReportColProduct` | Fatura şablonu kolonu: ürün. "Ürün / hizmet" |
+| `ReportColQuantity` | Fatura şablonu kolonu: miktar. "Miktar" |
+| `ReportColUnit` | Fatura şablonu kolonu: birim. "Birim" |
+| `ReportColUnitPrice` | Fatura şablonu kolonu: birim fiyat. "Birim fiyat" |
+| `ReportColVat` | Fatura şablonu kolonu: KDV. "KDV" |
+| `ReportCopy` | Rapor: kopyala. "Kopyala" |
+| `ReportCut` | Rapor: kes. "Kes" |
+| `ReportDelete` | Rapor: sil. "Sil" |
+| `ReportDesignerTitle` | Rapor tasarımcısı penceresinin başlığı. "Rapor tasarımcısı" |
+| `ReportDiscardQuestion` | Rapor: kaydedilmemiş değişiklik sorusu. "Kaydedilmemiş değişiklikler kaybolacak. Devam edilsin mi?" |
+| `ReportDistribute` | Rapor: yatay eşit dağıt. "Yatay eşit dağıt" |
+| `ReportDuplicate` | Rapor: çoğalt. "Çoğalt" |
+| `ReportEditText` | Rapor: metni yerinde düzenle. "Metni düzenle" |
+| `ReportExpressionHint` | Rapor: ifade yardımı. "[Alan] · [Alan:N2] · {Sum:Alan} · {Count} · {Row} · {Page} / {Pages} · {Date} · {RunSum:Alan} · {Words:Sum:Alan}" |
+| `ReportFieldHint` | Rapor araç ipucu: veri alanı. "Ayrıntı bandına bırakınca kolon başlığı sayfa üstüne de eklenir." |
+| `ReportFieldNumberHint` | Rapor araç ipucu: sayısal veri alanı. "Ayrıntıya bırakınca değer, alt bantlara bırakınca toplam ({Sum}) olur." |
+| `ReportFieldsHeader` | Rapor araç kutusu: veri alanları başlığı. "Veri alanları" |
+| `ReportFileFilter` | Rapor dosyası aç/kaydet süzgeci. "Onda raporu (*.ondarpt)\|*.ondarpt\|Bütün dosyalar (*.*)\|*.*" |
+| `ReportFitBand` | Rapor: bant yüksekliğini içeriğe sığdır. "Yüksekliği içeriğe sığdır" |
+| `ReportGrandTotal` | Fatura şablonu: genel toplam. "Genel toplam" |
+| `ReportGroupTotal` | Rapor: grup toplamı etiketi. "Grup toplamı" |
+| `ReportHeaderFieldsHeader` | Rapor araç kutusu: başlık nesnesi alanları başlığı. "Başlık alanları" |
+| `ReportHideBand` | Rapor: bandı gizle. "Bandı gizle" |
+| `ReportImageFilter` | Rapor resmi seçme süzgeci. "Resimler (*.png;*.jpg;*.jpeg;*.bmp;*.gif)\|*.png;*.jpg;*.jpeg;*.bmp;*.gif" |
+| `ReportImageInvalid` | Rapor resmi okunamazsa. "Bu dosya resim olarak okunamadı." |
+| `ReportImageTooLarge` | Rapor resmi çok büyükse. "Resim 4 MB'tan büyük. Rapor dosyasına gömüleceği için daha küçük bir resim seçin." |
+| `ReportInvoiceCustomer` | Fatura şablonu: müşteri başlığı. "SAYIN" |
+| `ReportInvoiceDate` | Fatura şablonu: tarih. "Tarih" |
+| `ReportInvoiceDue` | Fatura şablonu: vade. "Vade" |
+| `ReportInvoiceNo` | Fatura şablonu: fatura no. "Fatura no" |
+| `ReportInvoiceTaxNo` | Fatura şablonu: vergi no. "Vergi no" |
+| `ReportInvoiceTaxOffice` | Fatura şablonu: vergi dairesi. "Vergi dairesi" |
+| `ReportInvoiceTitle` | Fatura şablonu: başlık. "Fatura" |
+| `ReportItemsSelectedFormat` | Rapor: çoklu seçim başlığı ({0} = sayı). "{0} öğe seçili" |
+| `ReportLandscape` | Rapor: yatay sayfa. "Yatay" |
+| `ReportLoadError` | Rapor dosyası okunamayınca. "Rapor dosyası okunamadı." |
+| `ReportMarginBottom` | Rapor: alt kenar boşluğu. "Alt boşluk" |
+| `ReportMarginLeft` | Rapor: sol kenar boşluğu. "Sol boşluk" |
+| `ReportMarginRight` | Rapor: sağ kenar boşluğu. "Sağ boşluk" |
+| `ReportMarginTop` | Rapor: üst kenar boşluğu. "Üst boşluk" |
+| `ReportMultiEditHint` | Rapor: çoklu düzenleme ipucu. "Değişiklik seçili bütün öğelere uygulanır." |
+| `ReportNew` | Rapor: yeni. "Yeni" |
+| `ReportNewBlank` | Rapor: boş rapor. "Boş rapor" |
+| `ReportNewInvoice` | Rapor: hazır fatura şablonu. "Fatura şablonu" |
+| `ReportNoBands` | Rapor yüzeyinde bant yokken. "Görünür bant yok. Sağdaki rapor ayarlarından bantları açın." |
+| `ReportNoMatches` | Rapor araç kutusu araması boşsa. "Eşleşen araç ya da alan yok." |
+| `ReportNone` | Rapor: seçim yok. "(yok)" |
+| `ReportOpen` | Rapor: aç. "Aç" |
+| `ReportOrder` | Rapor: öne/arkaya menüsü. "Sıra" |
+| `ReportPageFormat` | Rapor: sayfa numarası ifadesi. "Sayfa {Page} / {Pages}" |
+| `ReportPaste` | Rapor: yapıştır. "Yapıştır" |
+| `ReportPortrait` | Rapor: dikey sayfa. "Dikey" |
+| `ReportPreview` | Rapor önizleme düğmesi. "Önizle" |
+| `ReportPropAltBackColor` | Rapor özelliği: çift satır zemini. "Çift satır zemini" |
+| `ReportPropBackColor` | Rapor özelliği: zemin. "Zemin" |
+| `ReportPropBandHeight` | Rapor özelliği: bant yüksekliği. "Yükseklik (mm)" |
+| `ReportPropBold` | Rapor özelliği: kalın. "Kalın" |
+| `ReportPropBorderColor` | Rapor özelliği: kenarlık rengi. "Kenarlık rengi" |
+| `ReportPropBorderWidth` | Rapor özelliği: kenarlık kalınlığı. "Kenarlık (mm)" |
+| `ReportPropCanGrow` | Rapor özelliği: içeriğe göre uzasın. "İçeriğe göre uzasın" |
+| `ReportPropFont` | Rapor özelliği: yazı tipi. "Yazı tipi" |
+| `ReportPropFontSize` | Rapor özelliği: yazı boyutu. "Boyut (pt)" |
+| `ReportPropForeColor` | Rapor özelliği: yazı rengi. "Yazı rengi" |
+| `ReportPropFormat` | Rapor özelliği: biçim. "Biçim" |
+| `ReportPropGroupField` | Rapor özelliği: gruplama alanı. "Gruplama alanı" |
+| `ReportPropGroupPageBreak` | Rapor özelliği: grup sayfa sonu. "Her grup yeni sayfada" |
+| `ReportPropHeight` | Rapor özelliği: yükseklik. "Yükseklik" |
+| `ReportPropItalic` | Rapor özelliği: eğik. "Eğik" |
+| `ReportPropLineColor` | Rapor özelliği: çizgi rengi. "Çizgi rengi" |
+| `ReportPropLineWidth` | Rapor özelliği: çizgi kalınlığı. "Kalınlık (mm)" |
+| `ReportPropName` | Rapor özelliği: ad. "Rapor adı" |
+| `ReportPropRadius` | Rapor özelliği: köşe yuvarlaklığı. "Köşe (mm)" |
+| `ReportPropSortDescending` | Rapor özelliği: azalan sıralama. "Büyükten küçüğe" |
+| `ReportPropSortField` | Rapor özelliği: sıralama alanı. "Sıralama alanı" |
+| `ReportPropStretch` | Rapor özelliği: resmi uzat. "Kutuyu doldur (oranı boz)" |
+| `ReportPropText` | Rapor özelliği: metin. "Metin" |
+| `ReportPropUnderline` | Rapor özelliği: altı çizili. "Altı çizili" |
+| `ReportPropWidth` | Rapor özelliği: genişlik. "Genişlik" |
+| `ReportPropWordWrap` | Rapor özelliği: satır kaydır. "Satır kaydır" |
+| `ReportRemoveImage` | Rapor: resmi kaldır. "Resmi kaldır" |
+| `ReportReportHint` | Rapor ayarları alt başlığı. "Öğe seçili değil: sayfa ve rapor ayarları." |
+| `ReportSameHeight` | Rapor: aynı yükseklik. "Aynı yükseklik" |
+| `ReportSameWidth` | Rapor: aynı genişlik. "Aynı genişlik" |
+| `ReportSampleCompany` | Fatura şablonu: örnek firma adı. "Örnek Ticaret A.Ş." |
+| `ReportSampleCompanyAddress` | Fatura şablonu: örnek firma adresi. "Atatürk Cad. No: 1, Merkez · 0212 000 00 00" |
+| `ReportSave` | Rapor: kaydet. "Kaydet" |
+| `ReportSaveAs` | Rapor: farklı kaydet. "Farklı kaydet" |
+| `ReportSaved` | Rapor kaydedilince bildirim. "Rapor kaydedildi." |
+| `ReportSearchFields` | Rapor araç kutusu arama ipucu. "Araç ya da alan ara" |
+| `ReportSectionBand` | Rapor özellik bölümü: bant. "Bant" |
+| `ReportSectionBands` | Rapor özellik bölümü: bantlar. "Bantlar" |
+| `ReportSectionContent` | Rapor özellik bölümü: içerik. "İçerik" |
+| `ReportSectionFill` | Rapor özellik bölümü: zemin ve kenarlık. "Zemin ve kenarlık" |
+| `ReportSectionFont` | Rapor özellik bölümü: yazı. "Yazı biçimi" |
+| `ReportSectionGroupSort` | Rapor özellik bölümü: gruplama. "Gruplama ve sıralama" |
+| `ReportSectionImage` | Rapor özellik bölümü: resim. "Resim" |
+| `ReportSectionLine` | Rapor özellik bölümü: çizgi. "Çizgi" |
+| `ReportSectionPage` | Rapor özellik bölümü: sayfa. "Sayfa" |
+| `ReportSectionPosition` | Rapor özellik bölümü: konum. "Konum ve boyut (mm)" |
+| `ReportSectionReport` | Rapor özellik bölümü: rapor. "Rapor" |
+| `ReportSendToBack` | Rapor: arkaya gönder. "Arkaya gönder" |
+| `ReportSignDeliveredBy` | Fatura şablonu: teslim eden. "Teslim eden" |
+| `ReportSignReceivedBy` | Fatura şablonu: teslim alan. "Teslim alan" |
+| `ReportSpecialHeader` | Rapor araç kutusu: özel alanlar başlığı. "Özel alanlar" |
+| `ReportSubtotal` | Fatura şablonu: ara toplam. "Ara toplam" |
+| `ReportToolBox` | Rapor öğesi: kutu. "Kutu" |
+| `ReportToolCount` | Rapor özel alanı: kayıt sayısı. "Kayıt sayısı" |
+| `ReportToolDate` | Rapor özel alanı: tarih. "Tarih" |
+| `ReportToolImage` | Rapor öğesi: resim. "Resim" |
+| `ReportToolImageHint` | Rapor araç ipucu: resim. "Logo ya da kaşe; rapor dosyasına gömülür." |
+| `ReportToolLine` | Rapor öğesi: çizgi. "Çizgi" |
+| `ReportToolPageNumber` | Rapor özel alanı: sayfa no. "Sayfa no" |
+| `ReportToolRowNumber` | Rapor özel alanı: sıra no. "Sıra no" |
+| `ReportToolRowNumberHint` | Rapor araç ipucu: sıra no. "Ayrıntı bandında 1, 2, 3…" |
+| `ReportToolText` | Rapor öğesi: metin. "Metin" |
+| `ReportToolTextHint` | Rapor araç ipucu: metin. "Çift tıklayıp yazın; [Alan] ve {Sum:Alan} ifadeleri kullanılabilir." |
+| `ReportToolWords` | Rapor özel alanı: yazıyla tutar. "Yazıyla tutar" |
+| `ReportToolWordsHint` | Rapor araç ipucu: yazıyla tutar. "Toplamı yazıyla yazar: "Yalnız bin iki yüz Türk lirası…"" |
+| `ReportToolsHeader` | Rapor araç kutusu: araçlar başlığı. "Araçlar" |
+| `ReportUndoAdd` | Rapor geri alma adı: ekle. "Öğe ekle" |
+| `ReportUndoBandHeight` | Rapor geri alma adı: bant yüksekliği. "Bant yüksekliği" |
+| `ReportUndoDelete` | Rapor geri alma adı: sil. "Sil" |
+| `ReportUndoDuplicate` | Rapor geri alma adı: çoğalt. "Çoğalt" |
+| `ReportUndoMove` | Rapor geri alma adı: taşı. "Taşı" |
+| `ReportUndoPaste` | Rapor geri alma adı: yapıştır. "Yapıştır" |
+| `ReportUndoProperty` | Rapor geri alma adı: özellik. "Özellik" |
+| `ReportUndoResize` | Rapor geri alma adı: boyutlandır. "Boyutlandır" |
+| `ReportUndoText` | Rapor geri alma adı: metin. "Metin" |
+| `ReportUntitled` | Rapor: adı boş raporun önizleme başlığı. "Adsız rapor" |
+| `ReportVatTotal` | Fatura şablonu: KDV toplamı. "KDV" |
+| `ReportWordsCurrency` | Yazıyla tutar: ana para birimi. "Türk lirası" |
+| `ReportWordsMinus` | Yazıyla tutar: eksi. "eksi" |
+| `ReportWordsPrefix` | Yazıyla tutarın başı. "Yalnız" |
+| `ReportWordsSubunit` | Yazıyla tutar: alt birim. "kuruş" |
+| `ReportWordsZero` | Yazıyla tutar: sıfır. "sıfır" |
+| `ReportZoom` | Rapor: yakınlaştırma. "Yakınlaştırma" |
+| `ReportZoomFit` | Rapor: genişliğe sığdır. "Genişliğe sığdır" |
 | `Required` | "Bu alan zorunludur." |
 | `Retry` | "Tekrar dene" |
 | `RowReorderBlocked` | "Sıralama, filtre veya arama açıkken satırlar yeniden sıralanamaz." |

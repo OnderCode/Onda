@@ -6,6 +6,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ### Added
 - **API reference (`docs/api`):** one Turkish page per public type with every property (type, default value), event, method and related enum/EventArgs, generated from the XML docs by `tools/Onda.DocGen`; every public member of the open core now has an XML summary.
+- **Onda Pro — report designer (`OndaReportDesigner`):** banded reports (report/page header, group header/footer, detail, report footer, page footer) designed by drag and drop, with fields, totals, carried totals (`{RunSum:...}`), page numbers and amounts in Turkish words; ready invoice template, `.ondarpt` files, undo/redo, preview, print and PDF through `OndaPrintPreview`. The open core gains the texts (`OndaStrings.Report*`) and an internal custom-drawing hook in the print pipeline; the demo shows the page when built with Pro.
 
 ## [1.6.0] — 2026-12-04
 

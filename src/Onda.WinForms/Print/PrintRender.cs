@@ -38,6 +38,12 @@ internal static class PrintRenderer
                 case PrintPicture p:
                     g.DrawImage(p.Image, new RectangleF(p.X, p.Y, p.W, p.H));
                     break;
+                case PrintDraw d:
+                    var state = g.Save();
+                    g.TranslateTransform(d.X, d.Y);
+                    d.Draw(g);
+                    g.Restore(state);
+                    break;
             }
         }
     }

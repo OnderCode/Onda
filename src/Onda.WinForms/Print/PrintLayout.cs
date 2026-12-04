@@ -41,6 +41,20 @@ internal sealed class PrintBox : PrintCmd
     public override PrintCmd Shift(float dx, float dy) => new PrintBox(X + dx, Y + dy, W, H, Fill, Stroke, StrokeWidth, Radius);
 }
 
+/// <summary>
+/// Serbest çizim: koordinatlar komutun sol-üst köşesine (mm) taşınmış Graphics ile çağrılır. Rapor motoru gibi
+/// sabit yazı tipi/renk kümesine sığmayan içerik için. Çizim önizlemede ve yazıcıda aynı şekilde yapılır.
+/// </summary>
+internal sealed class PrintDraw : PrintCmd
+{
+    public PrintDraw(float x, float y, float w, float h, Action<Graphics> draw) { X = x; Y = y; W = w; H = h; Draw = draw; }
+    public float X, Y, W, H;
+    public Action<Graphics> Draw;
+    /// <summary>Çizilen metin (varsa): testler ve metin arama için; çizim anında hesaplanır.</summary>
+    public Func<string>? Text;
+    public override PrintCmd Shift(float dx, float dy) => new PrintDraw(X + dx, Y + dy, W, H, Draw) { Text = Text };
+}
+
 /// <summary>Resim (belgeyi hazırlayanın nesnesi; sahipliği ona aittir).</summary>
 internal sealed class PrintPicture : PrintCmd
 {
@@ -368,6 +382,7 @@ internal static class PrintPaginator
     public static PrintLayout Layout(OndaPrintDocument doc, bool? landscape = null)
     {
         bool land = landscape ?? doc.Landscape;
+        if (doc.LayoutProvider != null) return doc.LayoutProvider(land);
         var page = PageSize(land);
         var area = ContentArea(page, doc.Margins);
         var ctx = new PrintContext(area.Width, area.Height);

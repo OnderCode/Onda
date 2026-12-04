@@ -15,6 +15,9 @@ public sealed class OndaPrintDocument
 {
     internal readonly List<PrintBlock> Blocks = new();
 
+    /// <summary>Doluysa bloklar yerine sayfaları bu üretir (rapor motoru); parametre yatay sayfa isteğidir.</summary>
+    internal Func<bool, PrintLayout>? LayoutProvider;
+
     /// <summary>Belge başlığı (ilk sayfanın başında büyük yazılır; sonraki sayfalarda küçük üst bilgi olur).</summary>
     public string Title { get; set; } = "";
 

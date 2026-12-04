@@ -61,6 +61,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Satış analizi", "\uE9D2", "pivot"));
         _menu.Items.Add(new OndaMenuItem("Yönetici panosu", "\uE80A", "tiles"));
         _menu.Items.Add(new OndaMenuItem("Proje planı", "\uE7C4", "gantt"));
+        _menu.Items.Add(new OndaMenuItem("Rapor tasarımcısı", "", "report") { Badge = "Yeni" });
 #endif
         _menu.Items.Add(OndaMenuItem.Header("Geliştirici araçları"));
         _menu.Items.Add(new OndaMenuItem("Sunucu modu (1M satır)", "\uE968", "server") { Badge = "Yeni" });
@@ -151,6 +152,7 @@ sealed class ShellForm : OndaForm
                 "pivot" => new PivotPage(),
                 "tiles" => new TileDashboardPage(),
                 "gantt" => new GanttPage(),
+                "report" => new ReportDesignerPage(),
                 _ => new DashboardPage(),
 #else
                 _ => new CustomersPage(),

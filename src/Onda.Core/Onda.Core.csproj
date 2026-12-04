@@ -21,6 +21,8 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Onda.Tests" />
+    <!-- MiniJson gibi iç yardımcılar (Onda Pro raporları) -->
+    <InternalsVisibleTo Include="Onda.WinForms" />
   </ItemGroup>
 
   <!-- Herkese açık API kilidi: PublicAPI.*.txt dosyaları (hedefe özel olanlar PublicAPI\<tfm>\ altında) -->

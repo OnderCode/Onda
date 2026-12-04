@@ -66,8 +66,11 @@ static class Screenshots
                 {
                     f.Bounds = new Rectangle(10, 10, sz.Width, sz.Height);
                     await Task.Delay(500);
+                    // ONDA_TOUR_PAGES=report,print: yalnız bu sayfalar (hızlı kontrol)
+                    var only = (Environment.GetEnvironmentVariable("ONDA_TOUR_PAGES") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
                     foreach (var (key, _) in f.PageKeys)
                     {
+                        if (only.Length > 0 && !only.Contains(key)) continue;
                         f.ShowPage(key);
                         await Task.Delay(900);
                         string theme = mode == OndaThemeMode.Dark ? "koyu" : "acik";
@@ -111,10 +114,33 @@ static class Screenshots
             if (pv != null)
             {
                 Snap(pv, dir, name + "-preview");
+                SendKeys.SendWait("{END}");
+                await Task.Delay(700);
+                Snap(pv, dir, name + "-preview-last");
                 pv.Close();
                 await Task.Delay(400);
             }
         }
+#if ONDA_PRO
+        else if (key == "report" && f.Page<ReportDesignerPage>(key) is { } rp)
+        {
+            rp.DemoSelect();
+            await Task.Delay(500);
+            Snap(f, dir, name + "-select");
+            f.BeginInvoke(new Action(rp.DemoPreview));
+            await Task.Delay(1800);
+            var pv = Application.OpenForms.Cast<Form>().FirstOrDefault(x => x != f && x.Visible);
+            if (pv != null)
+            {
+                Snap(pv, dir, name + "-preview");
+                SendKeys.SendWait("{END}");
+                await Task.Delay(700);
+                Snap(pv, dir, name + "-preview-last");
+                pv.Close();
+                await Task.Delay(400);
+            }
+        }
+#endif
         else if (key == "notify" && f.Page<NotificationsPage>(key) is { } np)
         {
             np.DemoBell.ShowPanel();
