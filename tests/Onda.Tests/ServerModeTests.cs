@@ -51,6 +51,40 @@ sealed class GateProvider<T>(IOndaDataProvider<T> inner) : IOndaDataProvider<T>
     }
 }
 
+/// <summary>
+/// Tek iş parçacıklı eşitleme bağlamı. Uygulamada önbellek olayları arayüz iş parçacığına sıralanır; testte grid'in pencere
+/// tutamacı olmadığı için xUnit'in çok iş parçacıklı bağlamında testin adımlarıyla aynı anda çalışabiliyordu (CI'da kararsızlık).
+/// Testin devamları ve önbellek olayları burada, uygulamadaki gibi sırayla çalışır.
+/// </summary>
+sealed class UiPump : SynchronizationContext
+{
+    readonly System.Collections.Concurrent.BlockingCollection<KeyValuePair<SendOrPostCallback, object?>> _queue = new();
+
+    public override void Post(SendOrPostCallback d, object? state)
+    {
+        // test bittikten sonra gelen geç bildirimler (kapatılmış grid) bırakılır
+        try { if (!_queue.IsAddingCompleted) _queue.Add(new KeyValuePair<SendOrPostCallback, object?>(d, state)); }
+        catch (InvalidOperationException) { }
+    }
+
+    public override void Send(SendOrPostCallback d, object? state) => throw new NotSupportedException();
+
+    public static void Run(Func<Task> body)
+    {
+        var previous = Current;
+        var pump = new UiPump();
+        SetSynchronizationContext(pump);
+        try
+        {
+            var task = body();
+            task.ContinueWith(_ => pump._queue.CompleteAdding(), TaskScheduler.Default);
+            foreach (var item in pump._queue.GetConsumingEnumerable()) item.Key(item.Value);
+            task.GetAwaiter().GetResult();
+        }
+        finally { SetSynchronizationContext(previous); }
+    }
+}
+
 /// <summary>Sunucu modu: sorgu nesnesi, filtre çözümleme, ifade ağacı, sağlayıcılar, sayfa önbelleği ve grid bağlantısı.</summary>
 public class ServerModeTests
 {
@@ -522,7 +556,7 @@ public class ServerModeTests
     }
 
     [Fact]
-    public async Task Grid_TotalFromProvider_RowsAreSkeletonUntilPageArrives()
+    public void Grid_TotalFromProvider_RowsAreSkeletonUntilPageArrives() => UiPump.Run(async () =>
     {
         var (g, tutar) = MakeGrid();
         var gate = new GateProvider<Sip>(new OndaListDataProvider<Sip>(Data(1000)));
@@ -543,10 +577,10 @@ public class ServerModeTests
         Assert.Equal((double)Data(1000).Sum(s => s.Tutar), g.Sum(tutar), 3);
         Assert.Contains(new[] { "Tutar" }[0], g.ServerQuery!.TotalColumns);
         g.Dispose();
-    }
+    });
 
     [Fact]
-    public async Task Grid_CtrlEnd_SelectsLastRow_AndLoadsItsPage()
+    public void Grid_CtrlEnd_SelectsLastRow_AndLoadsItsPage() => UiPump.Run(async () =>
     {
         var (g, _) = MakeGrid();
         g.SetDataProvider(new OndaListDataProvider<Sip>(Data(1000)), pageSize: 50);
@@ -561,10 +595,10 @@ public class ServerModeTests
         g.MoveSelection(-60); // PageUp benzeri
         Assert.Equal(939, g.SelectedIndex);
         g.Dispose();
-    }
+    });
 
     [Fact]
-    public async Task Grid_FilterAndSearchAreDebounced_SortIsImmediate()
+    public void Grid_FilterAndSearchAreDebounced_SortIsImmediate() => UiPump.Run(async () =>
     {
         var (g, tutar) = MakeGrid();
         g.SetDataProvider(new OndaListDataProvider<Sip>(Data(1000)), pageSize: 50);
@@ -584,7 +618,7 @@ public class ServerModeTests
         g.SearchText = "";                               // geri silindi: istek gerekmez
         Assert.False(g.HasPendingServerQuery);
         g.Dispose();
-    }
+    });
 
     [Fact]
     public void Grid_ShouldDebounce_OnlyForFilterOrSearch()
@@ -596,7 +630,7 @@ public class ServerModeTests
     }
 
     [Fact]
-    public async Task Grid_ProviderError_RaisesDataError_AndRetryLoads()
+    public void Grid_ProviderError_RaisesDataError_AndRetryLoads() => UiPump.Run(async () =>
     {
         var (g, _) = MakeGrid();
         var gate = new GateProvider<Sip>(new OndaListDataProvider<Sip>(Data(300))) { Open = true, FailCount = 1 };
@@ -612,10 +646,10 @@ public class ServerModeTests
         Assert.Null(g.ServerError);
         Assert.True(loaded >= 1);
         g.Dispose();
-    }
+    });
 
     [Fact]
-    public async Task Grid_EditDetailsAndRowDrag_AreOffInServerMode_DataSourceLeavesIt()
+    public void Grid_EditDetailsAndRowDrag_AreOffInServerMode_DataSourceLeavesIt() => UiPump.Run(async () =>
     {
         var (g, _) = MakeGrid();
         g.AllowEdit = true;
@@ -632,7 +666,7 @@ public class ServerModeTests
         Assert.Equal(5, g.RowCount);
         Assert.True(g.HasDetails);
         g.Dispose();
-    }
+    });
 
     [Fact]
     public void Grid_AutoGeneratesColumnsFromProviderType()
