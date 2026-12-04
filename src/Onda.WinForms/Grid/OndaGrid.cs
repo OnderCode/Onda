@@ -191,7 +191,17 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// gridin yarısından fazlasını kaplayanlar sabitlenmez).
     /// </summary>
     [Category("Onda"), DefaultValue(0)]
-    public int FrozenColumnCount { get => _frozenCount; set { _frozenCount = Math.Max(0, value); EndFilterEdit(); EndEdit(); ClampScroll(); Invalidate(); } }
+    public int FrozenColumnCount
+    {
+        get => _frozenCount;
+        set
+        {
+            int v = Math.Max(0, value);
+            if (v == _frozenCount) return;
+            _frozenCount = v; EndFilterEdit(); EndEdit(); ClampScroll(); Invalidate();
+            RaiseLayoutChanged();
+        }
+    }
     /// <summary>Başlığı sürükleyerek kolon sırasını değiştirmeye izin verir.</summary>
     [Category("Onda"), DefaultValue(true)]
     public bool AllowColumnReorder { get => _allowReorder; set => _allowReorder = value; }
@@ -254,9 +264,10 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             if (v == _sel) return;
             EndEdit();
             _sel = v;
+            if (!_keepMarks) ResetMarksToFocus();
             if (v >= 0) EnsureVisible(v);
             Invalidate();
-            SelectionChanged?.Invoke(this, EventArgs.Empty);
+            if (!_quietSelection) SelectionChanged?.Invoke(this, EventArgs.Empty);
             if (v >= 0) { A11yNotify(AccessibleEvents.SelectionAdd, v); A11yNotify(AccessibleEvents.Focus, v); }
         }
     }
@@ -403,6 +414,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         var selItem = SelectedItem;
         BuildRows();
         _sel = selItem != null ? IndexOfItem(selItem) : -1;
+        PruneMarks();
         ClampScroll();
         Invalidate();
     }
@@ -547,6 +559,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         foreach (var c in Columns)
             c.Prop = c.Field.Length == 0 ? null : props?.Find(c.Field, true);
         _changed.RemoveWhere(x => !_all.Contains(x.item));
+        if (_defaultLayout == null && Columns.Count > 0) _defaultLayout = SaveLayout();
         RefreshDetails();
         ApplyView();
     }
@@ -650,10 +663,11 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         int old = _sel;
         _sel = selItem != null ? IndexOfItem(selItem) : -1;
         if (_sel < 0 && AutoSelectFirst && _rows.Count > 0) _sel = _rows.FindIndex(r => r.Item != null);
+        bool marksChanged = PruneMarks();
         ClampScroll();
         Invalidate();
         ViewChanged?.Invoke(this, EventArgs.Empty);
-        if (old != _sel || !Equals(selItem, SelectedItem)) SelectionChanged?.Invoke(this, EventArgs.Empty);
+        if (old != _sel || !Equals(selItem, SelectedItem) || marksChanged) SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     void BuildRows()
@@ -676,8 +690,10 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Kolona göre sıralar (null: sıralamayı kaldırır).</summary>
     public void Sort(OndaGridColumn? col, bool descending = false)
     {
+        bool changed = _sortCol != col || (col != null && _sortDesc != descending);
         _sortCol = col; _sortDesc = descending;
         ApplyView();
+        if (changed) RaiseLayoutChanged();
     }
 
     /// <summary>Bütün filtreleri ve aramayı temizler.</summary>
@@ -1178,6 +1194,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         _hoverHeader = -1;
         Invalidate();
         ColumnsReordered?.Invoke(this, EventArgs.Empty);
+        RaiseLayoutChanged();
         return true;
     }
 
@@ -1296,7 +1313,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (e.Y < HeaderH)
         {
             var edge = ResizeEdgeAt(e.Location);
-            if (edge != null) { _resizeCol = edge; _resizeStartX = e.X; _resizeStartW = ColW(edge); return; }
+            if (edge != null) { _resizeCol = edge; _resizeStartX = e.X; _resizeStartW = ColW(edge); _resizeStartLogical = edge.Width; return; }
             // sıralama fare bırakılınca (sürükleme değilse) yapılır
             _hdrCol = ColumnAt(e.X); _hdrDownX = e.X; _reordering = false;
             return;
@@ -1312,6 +1329,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (Slot(row).Detail != null) return; // detay alanının boşluğu
         if (HasDetails && Slot(row).Item is { } owner && ArrowHit(e.X)) { SelectedIndex = row; ToggleRow(owner); return; }
         if (Slot(row).Group is { } g) { SelectedIndex = row; ToggleGroup(g); return; }
+        if (MultiSelectClick(row)) return;
         SelectedIndex = row;
         RowDragArm(row, e.Location);
         if (AllowEdit && ColumnAt(e.X) is { } cc)
@@ -1325,6 +1343,13 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnMouseUp(MouseEventArgs e)
     {
         if (e.Button == MouseButtons.Left && RowDragMouseUp(e)) { base.OnMouseUp(e); return; }
+        if (e.Button == MouseButtons.Right && e.Y < HeaderH && AllowColumnMenu && !_reordering && _resizeCol == null)
+        {
+            base.OnMouseUp(e);
+            ShowColumnMenu(ColumnAt(e.X), e.Location);
+            return;
+        }
+        if (_resizeCol != null && _resizeCol.Width != _resizeStartLogical) RaiseLayoutChanged();
         _resizeCol = null; _dragBar = 0;
         var hc = _hdrCol; bool reorder = _reordering;
         _hdrCol = null; _reordering = false;
@@ -1358,7 +1383,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
         base.OnMouseDoubleClick(e);
-        if (e.Y < HeaderH && ResizeEdgeAt(e.Location) is { } col) { AutoFit(col); return; }
+        if (e.Y < HeaderH && ResizeEdgeAt(e.Location) is { } col) { AutoFit(col); RaiseLayoutChanged(); return; }
         if (HoverSelect) return;
         int row = RowAt(e.Y);
         if (row < 0 || Slot(row).Item is not { } it) return;
@@ -1417,6 +1442,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         base.OnKeyDown(e);
         if (RowDragKey(e)) { e.Handled = true; return; }
+        if (MultiSelectKey(e)) { e.Handled = true; return; }
         var group = _sel >= 0 && _sel < SlotCount ? Slot(_sel).Group : null;
         switch (e.KeyCode)
         {
@@ -1446,8 +1472,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 else if (AllowEdit) BeginEdit();
                 else if (SelectedItem is { } it) RowActivated?.Invoke(this, new OndaRowEventArgs(it, _sel));
                 break;
-            case Keys.C when e.Control && SelectedItem is { } row:
-                Clipboard.SetText(string.Join("\t", VisibleColumns.Select(c => GetText(c, row))));
+            case Keys.C when e.Control && SelectedItem != null:
+                Clipboard.SetText(CopyText());
                 break;
             case Keys.F when e.Control && ShowFilterRow:
                 var first = VisibleColumns.FirstOrDefault(c => c.Filterable);
@@ -1621,16 +1647,19 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         var rr = new Rectangle(0, y, Width, RowPx);
         Color? tint = RowTint?.Invoke(item);
+        var rowFmt = HasFormatting ? RowFormat(item, c) : default;
         if (tint is { } t) using (var tb = new SolidBrush(t)) g.FillRectangle(tb, rr);
+        else if (rowFmt.Back is { } rb) using (var fb = new SolidBrush(rb)) g.FillRectangle(fb, rr);
         else if (stripe) using (var sb = new SolidBrush(ColorX.Alpha(c.Text, OndaTheme.Mode == OndaThemeMode.Light ? 6 : 8))) g.FillRectangle(sb, rr);
 
-        if (i == _sel)
-        {
+        bool focusRow = i == _sel;
+        bool marked = MultiSelectActive ? _marked.Contains(item) : focusRow;
+        if (marked)
             using (var b = new SolidBrush(ColorX.Alpha(c.Primary, Focused || HoverSelect || _editCol != null ? 38 : 24))) g.FillRectangle(b, rr);
-            using (var bar = new SolidBrush(c.Primary)) g.FillRectangle(bar, 0, y, Dpi(3), RowPx);
-        }
         else if (!lifted && i == _hoverRow)
             using (var b = new SolidBrush(ColorX.Alpha(c.Text, 12))) g.FillRectangle(b, rr);
+        if (focusRow)
+            using (var bar = new SolidBrush(marked ? c.Primary : ColorX.Alpha(c.Primary, 110))) g.FillRectangle(bar, 0, y, Dpi(3), RowPx);
 
         for (int ci = 0; ci < cols.Count; ci++)
         {
@@ -1655,7 +1684,10 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 if (clipSt != null) g.Restore(clipSt);
                 continue;
             }
-            PaintCell(g, c, col, item, cl > 0 ? new Rectangle(cr.X + cl, cr.Y, Math.Max(0, cr.Width - cl), cr.Height) : cr, i == _sel);
+            var cellFmt = HasFormatting ? CellFormat(item, col, i, rowFmt, c) : default;
+            if (cellFmt.Back is { } cb)
+                using (var cbb = new SolidBrush(cb)) g.FillRectangle(cbb, cr.X, cr.Y, cr.Width, cr.Height - 1);
+            PaintCell(g, c, col, item, cl > 0 ? new Rectangle(cr.X + cl, cr.Y, Math.Max(0, cr.Width - cl), cr.Height) : cr, marked, cellFmt.Fore, cellFmt.Bold);
             if (_changed.Contains((item, col)))
             {
                 using var tri = new SolidBrush(c.Warning);
@@ -1679,7 +1711,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             using (var line = new Pen(ColorX.Alpha(c.Border, 110))) g.DrawLine(line, 0, rr.Bottom - 1, Width, rr.Bottom - 1);
     }
 
-    void PaintCell(Graphics g, OndaPalette c, OndaGridColumn col, object item, Rectangle cr, bool selected)
+    void PaintCell(Graphics g, OndaPalette c, OndaGridColumn col, object item, Rectangle cr, bool selected, Color? fore = null, bool bold = false)
     {
         var v = GetValue(col, item);
         switch (col.Kind)
@@ -1729,7 +1761,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (text.Length == 0) return;
         var tr = new Rectangle(cr.X + CellPad, cr.Y, cr.Width - CellPad * 2, cr.Height);
         var align = col.EffectiveAlign;
-        var font = col.Kind is OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
+        var font = bold || col.Kind is OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
 
         // arama vurgusu
         if (_searchWords.Length > 0)
@@ -1750,7 +1782,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             }
         }
 
-        var color2 = col.Kind == OndaColumnKind.Money && ToDouble(v) is < 0 ? c.Danger : c.Text;
+        var color2 = fore ?? (col.Kind == OndaColumnKind.Money && ToDouble(v) is < 0 ? c.Danger : c.Text);
         Gfx.Text(g, text, font, tr, color2, AlignFlags(align));
     }
 
@@ -1772,6 +1804,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         var str = OndaStrings.Current;
         string count = _loading ? LoadingText : ServerMode ? ServerCountText() : _view.Count == _all.Count ? OndaStrings.Format(str.RecordsFormat, _view.Count) : OndaStrings.Format(str.FilteredRecordsFormat, _view.Count, _all.Count);
         if (_changed.Count > 0 && !_loading) count += "  •  " + OndaStrings.Format(str.ChangesFormat, _changed.Count);
+        if (MultiSelectActive && _marked.Count > 1 && !_loading) count += "  •  " + OndaStrings.Format(str.GridSelectedFormat, _marked.Count);
         int countW = Gfx.Measure(count, OndaTheme.FontSemiboldSmall).Width;
         Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(10), top, Dpi(16), FooterH), c.TextMuted, Gfx.Center);
         Gfx.Text(g, count, OndaTheme.FontSemiboldSmall, new Rectangle(Dpi(30), top, countW + Dpi(4), FooterH), _changed.Count > 0 ? ColorX.Readable(c.Warning) : c.TextMuted);
@@ -1877,7 +1910,9 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     OndaA11yChild IOndaAccessible.A11yChild(int i)
     {
         var st = AccessibleStates.Selectable | AccessibleStates.Focusable;
-        if (i == _sel) st |= AccessibleStates.Selected | AccessibleStates.Focused;
+        if (i == _sel) st |= AccessibleStates.Focused;
+        if (IsSelectedSlot(i)) st |= AccessibleStates.Selected;
+        if (MultiSelectActive) st |= AccessibleStates.MultiSelectable;
         var bounds = new Rectangle(0, DataTop + i * RowPx - (int)_scrollY, Width, RowPx);
         if (Slot(i).Detail != null) return new("", AccessibleRole.None, AccessibleStates.Invisible | AccessibleStates.Unavailable, bounds, null, null);
         var str = OndaStrings.Current;

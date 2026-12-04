@@ -1,1 +1,66 @@
 #nullable enable
+Onda.OndaCellFormatEventArgs
+Onda.OndaCellFormatEventArgs.BackColor.get -> System.Drawing.Color?
+Onda.OndaCellFormatEventArgs.BackColor.set -> void
+Onda.OndaCellFormatEventArgs.Bold.get -> bool
+Onda.OndaCellFormatEventArgs.Bold.set -> void
+Onda.OndaCellFormatEventArgs.Column.get -> Onda.OndaGridColumn!
+Onda.OndaCellFormatEventArgs.ForeColor.get -> System.Drawing.Color?
+Onda.OndaCellFormatEventArgs.ForeColor.set -> void
+Onda.OndaCellFormatEventArgs.Item.get -> object!
+Onda.OndaCellFormatEventArgs.OndaCellFormatEventArgs(object! item, Onda.OndaGridColumn! column, object? value, int rowIndex) -> void
+Onda.OndaCellFormatEventArgs.RowIndex.get -> int
+Onda.OndaCellFormatEventArgs.Value.get -> object?
+Onda.OndaFormatRule
+Onda.OndaFormatRule.ApplyToRow.get -> bool
+Onda.OndaFormatRule.ApplyToRow.set -> void
+Onda.OndaFormatRule.BackColor.get -> System.Drawing.Color?
+Onda.OndaFormatRule.BackColor.set -> void
+Onda.OndaFormatRule.Bold.get -> bool
+Onda.OndaFormatRule.Bold.set -> void
+Onda.OndaFormatRule.Column.get -> Onda.OndaGridColumn?
+Onda.OndaFormatRule.Column.set -> void
+Onda.OndaFormatRule.ForeColor.get -> System.Drawing.Color?
+Onda.OndaFormatRule.ForeColor.set -> void
+Onda.OndaFormatRule.OndaFormatRule() -> void
+Onda.OndaFormatRule.Tone.get -> Onda.OndaFormatTone
+Onda.OndaFormatRule.Tone.set -> void
+Onda.OndaFormatRule.When.get -> System.Func<object?, bool>?
+Onda.OndaFormatRule.When.set -> void
+Onda.OndaFormatRule.WhenRow.get -> System.Func<object!, bool>?
+Onda.OndaFormatRule.WhenRow.set -> void
+Onda.OndaFormatTone
+Onda.OndaFormatTone.Danger = 4 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Info = 5 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Muted = 6 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.None = 0 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Primary = 1 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Success = 2 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Warning = 3 -> Onda.OndaFormatTone
+Onda.OndaGrid.AllowColumnMenu.get -> bool
+Onda.OndaGrid.AllowColumnMenu.set -> void
+Onda.OndaGrid.CellFormatting -> System.EventHandler<Onda.OndaCellFormatEventArgs!>?
+Onda.OndaGrid.ClearSelection() -> void
+Onda.OndaGrid.CloseColumnChooser() -> void
+Onda.OndaGrid.FormatRules.get -> System.Collections.Generic.List<Onda.OndaFormatRule!>!
+Onda.OndaGrid.IsColumnChooserOpen.get -> bool
+Onda.OndaGrid.IsSelected(object! item) -> bool
+Onda.OndaGrid.LayoutChanged -> System.EventHandler?
+Onda.OndaGrid.LoadLayout(string? layout) -> bool
+Onda.OndaGrid.MarkDefaultLayout() -> void
+Onda.OndaGrid.MultiSelect.get -> bool
+Onda.OndaGrid.MultiSelect.set -> void
+Onda.OndaGrid.ResetLayout() -> void
+Onda.OndaGrid.SaveLayout() -> string!
+Onda.OndaGrid.SelectAll() -> void
+Onda.OndaGrid.SelectedCount.get -> int
+Onda.OndaGrid.SelectedItems.get -> System.Collections.Generic.IReadOnlyList<object!>!
+Onda.OndaGrid.SetColumnVisible(Onda.OndaGridColumn! column, bool visible) -> bool
+Onda.OndaGrid.SetSelected(object! item, bool selected) -> void
+Onda.OndaGrid.ShowColumnChooser(System.Drawing.Point? clientPoint = null) -> void
+Onda.OndaGrid.ShowColumnMenu(Onda.OndaGridColumn? column, System.Drawing.Point clientPoint) -> void
+static Onda.OndaFormatRule.EqualTo(Onda.OndaGridColumn! column, object? value, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.GreaterThan(Onda.OndaGridColumn! column, double limit, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.LessThan(Onda.OndaGridColumn! column, double limit, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.Row(System.Func<object!, bool>! when, Onda.OndaFormatTone tone) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.Where(Onda.OndaGridColumn! column, System.Func<object?, bool>! when, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!

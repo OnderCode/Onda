@@ -11,9 +11,11 @@ sealed class ProductsPage : PageBase
     readonly OndaLabel _hint = new()
     {
         Style = OndaLabelStyle.Caption,
-        Text = "Düzenlemek için hücreye çift tıklayın ya da yazmaya başlayın  •  Enter: kaydet  •  Tab: sonraki hücre  •  Esc: vazgeç  •  Değişen hücreler köşesinden işaretlenir",
+        Text = "Çift tık ya da yazmaya başla: düzenle  •  Ctrl/Shift+tık: çoklu seçim  •  Başlığa sağ tık: sırala, gizle, sabitle  •  Kolon düzeni kendiliğinden saklanır",
     };
-    readonly OndaGrid _grid = new() { AllowEdit = true, FrozenColumnCount = 1 };
+    readonly OndaButton _columns = new() { Text = "Kolonlar", Kind = OndaButtonKind.Secondary, Width = 110 };
+    readonly OndaGrid _grid = new() { AllowEdit = true, FrozenColumnCount = 1, MultiSelect = true };
+    static readonly string LayoutFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Onda", "grid-urunler.txt");
     readonly OndaGridColumn _cat, _depot, _state;
 
     public ProductsPage() : base("Ürünler", "")
@@ -31,12 +33,11 @@ sealed class ProductsPage : PageBase
         });
         _grid.Columns.Add(new OndaGridColumn("Active", "Satışta", 80, OndaColumnKind.Check));
         _grid.Columns.Add(new OndaGridColumn("StockValue", "Stok değeri", 160, OndaColumnKind.Money) { ShowTotal = true });
-        _grid.RowTint = it => ((Product)it) switch
-        {
-            { Stock: 0 } => ColorX.Alpha(OndaTheme.Colors.Danger, 16),
-            var p when p.Stock <= p.Critical => ColorX.Alpha(OndaTheme.Colors.Warning, 20),
-            _ => null,
-        };
+        OndaGridColumn stock = _grid.Columns.First(c => c.Field == "Stock");
+        // Koşullu biçim: tükenen ürünün satırı kırmızı, kritik stok hücresi sarı ve kalın, satışta olmayan soluk
+        _grid.FormatRules.Add(OndaFormatRule.Row(it => !((Product)it).Active, OndaFormatTone.Muted));
+        _grid.FormatRules.Add(OndaFormatRule.Row(it => ((Product)it).Stock == 0, OndaFormatTone.Danger));
+        _grid.FormatRules.Add(new OndaFormatRule { Column = stock, WhenRow = it => it is Product { Stock: > 0 } p && p.Stock <= p.Critical, Tone = OndaFormatTone.Warning, Bold = true });
         _grid.CellValidating += (_, e) =>
         {
             switch (e.Column.Field)
@@ -49,6 +50,14 @@ sealed class ProductsPage : PageBase
         _grid.CellValueChanged += (_, _) => UpdateState();
         _grid.ViewChanged += (_, _) => UpdateState();
         _grid.DataSource = DemoData.Products;
+        // Kolon düzeni (sıra, genişlik, gizli kolonlar, sıralama) uygulama kapanıp açılınca geri gelir
+        try { if (File.Exists(LayoutFile)) _grid.LoadLayout(File.ReadAllText(LayoutFile)); } catch (IOException) { }
+        _grid.LayoutChanged += (_, _) =>
+        {
+            try { Directory.CreateDirectory(Path.GetDirectoryName(LayoutFile)!); File.WriteAllText(LayoutFile, _grid.SaveLayout()); } catch (IOException) { }
+        };
+        _grid.SelectionChanged += (_, _) => UpdateState();
+        _columns.Click += (_, _) => _grid.ShowColumnChooser();
 #if ONDA_PRO
         _grid.GroupBy(_cat);
         _group.SelectedIndexChanged += (_, _) => _grid.GroupBy(_group.SelectedIndex switch { 1 => _cat, 2 => _depot, 3 => _state, _ => null });
@@ -70,7 +79,7 @@ sealed class ProductsPage : PageBase
             OndaToast.Success($"{n} hücre değişikliği kaydedildi.", "Kaydedildi");
         };
 
-        Controls.AddRange(new Control[] { _search, _group, _expand, _collapse, _save, _hint, _grid });
+        Controls.AddRange(new Control[] { _search, _group, _columns, _expand, _collapse, _save, _hint, _grid });
         UpdateState();
     }
 
@@ -79,7 +88,8 @@ sealed class ProductsPage : PageBase
         _save.Enabled = _grid.HasChanges;
         _save.Badge = _grid.HasChanges ? _grid.ChangeCount.ToString() : "";
         int critical = DemoData.Products.Count(p => p.Stock <= p.Critical);
-        Subtitle = $"{_grid.RowCount:N0} ürün  •  {critical} üründe stok kritik seviyede  •  Kaydedilmemiş değişiklik: {_grid.ChangeCount}";
+        Subtitle = $"{_grid.RowCount:N0} ürün  •  {critical} üründe stok kritik seviyede  •  Kaydedilmemiş değişiklik: {_grid.ChangeCount}"
+            + (_grid.SelectedCount > 1 ? $"  •  {_grid.SelectedCount} satır seçili" : "");
     }
 
     public override void OnShown()
@@ -91,9 +101,9 @@ sealed class ProductsPage : PageBase
 
     protected override void LayoutPage(Rectangle r)
     {
-        RightAlign(r.Right, r.Y - 1, _expand, _collapse, _save);
+        RightAlign(r.Right, r.Y - 1, _columns, _expand, _collapse, _save);
         int segW = 380;
-        int searchW = Math.Clamp(_expand.Left - r.X - segW - 28, 180, 360);
+        int searchW = Math.Clamp(_columns.Left - r.X - segW - 28, 180, 360);
         _search.SetBounds(r.X, r.Y, searchW, 0);
         _group.SetBounds(_search.Right + 14, r.Y, segW, 34);
         _hint.Location = new Point(r.X, r.Y + 44);
