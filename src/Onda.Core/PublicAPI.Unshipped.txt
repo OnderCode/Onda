@@ -339,3 +339,7 @@ Onda.OndaStrings.ReportSignDeliveredBy.get -> string!
 Onda.OndaStrings.ReportSignDeliveredBy.set -> void
 Onda.OndaStrings.ReportSignReceivedBy.get -> string!
 Onda.OndaStrings.ReportSignReceivedBy.set -> void
+Onda.OndaStrings.PieOther.get -> string!
+Onda.OndaStrings.PieOther.set -> void
+Onda.OndaStrings.PieTotal.get -> string!
+Onda.OndaStrings.PieTotal.set -> void
