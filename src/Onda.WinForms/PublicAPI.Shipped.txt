@@ -2671,3 +2671,154 @@ Onda.OndaGrid.ServerStats.get -> Onda.OndaPageCacheStats
 Onda.OndaGrid.SetDataProvider<T>(Onda.IOndaDataProvider<T>! provider, int pageSize = 100) -> void
 override Onda.OndaGrid.Dispose(bool disposing) -> void
 override Onda.OndaPanel.OnHandleCreated(System.EventArgs! e) -> void
+Onda.OndaCellFormatEventArgs
+Onda.OndaCellFormatEventArgs.BackColor.get -> System.Drawing.Color?
+Onda.OndaCellFormatEventArgs.BackColor.set -> void
+Onda.OndaCellFormatEventArgs.Bold.get -> bool
+Onda.OndaCellFormatEventArgs.Bold.set -> void
+Onda.OndaCellFormatEventArgs.Column.get -> Onda.OndaGridColumn!
+Onda.OndaCellFormatEventArgs.ForeColor.get -> System.Drawing.Color?
+Onda.OndaCellFormatEventArgs.ForeColor.set -> void
+Onda.OndaCellFormatEventArgs.Item.get -> object!
+Onda.OndaCellFormatEventArgs.OndaCellFormatEventArgs(object! item, Onda.OndaGridColumn! column, object? value, int rowIndex) -> void
+Onda.OndaCellFormatEventArgs.RowIndex.get -> int
+Onda.OndaCellFormatEventArgs.Value.get -> object?
+Onda.OndaFormatRule
+Onda.OndaFormatRule.ApplyToRow.get -> bool
+Onda.OndaFormatRule.ApplyToRow.set -> void
+Onda.OndaFormatRule.BackColor.get -> System.Drawing.Color?
+Onda.OndaFormatRule.BackColor.set -> void
+Onda.OndaFormatRule.Bold.get -> bool
+Onda.OndaFormatRule.Bold.set -> void
+Onda.OndaFormatRule.Column.get -> Onda.OndaGridColumn?
+Onda.OndaFormatRule.Column.set -> void
+Onda.OndaFormatRule.ForeColor.get -> System.Drawing.Color?
+Onda.OndaFormatRule.ForeColor.set -> void
+Onda.OndaFormatRule.OndaFormatRule() -> void
+Onda.OndaFormatRule.Tone.get -> Onda.OndaFormatTone
+Onda.OndaFormatRule.Tone.set -> void
+Onda.OndaFormatRule.When.get -> System.Func<object?, bool>?
+Onda.OndaFormatRule.When.set -> void
+Onda.OndaFormatRule.WhenRow.get -> System.Func<object!, bool>?
+Onda.OndaFormatRule.WhenRow.set -> void
+Onda.OndaFormatTone
+Onda.OndaFormatTone.Danger = 4 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Info = 5 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Muted = 6 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.None = 0 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Primary = 1 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Success = 2 -> Onda.OndaFormatTone
+Onda.OndaFormatTone.Warning = 3 -> Onda.OndaFormatTone
+Onda.OndaGrid.AllowColumnMenu.get -> bool
+Onda.OndaGrid.AllowColumnMenu.set -> void
+Onda.OndaGrid.CellFormatting -> System.EventHandler<Onda.OndaCellFormatEventArgs!>?
+Onda.OndaGrid.ClearSelection() -> void
+Onda.OndaGrid.CloseColumnChooser() -> void
+Onda.OndaGrid.FormatRules.get -> System.Collections.Generic.List<Onda.OndaFormatRule!>!
+Onda.OndaGrid.IsColumnChooserOpen.get -> bool
+Onda.OndaGrid.IsSelected(object! item) -> bool
+Onda.OndaGrid.LayoutChanged -> System.EventHandler?
+Onda.OndaGrid.LoadLayout(string? layout) -> bool
+Onda.OndaGrid.MarkDefaultLayout() -> void
+Onda.OndaGrid.MultiSelect.get -> bool
+Onda.OndaGrid.MultiSelect.set -> void
+Onda.OndaGrid.ResetLayout() -> void
+Onda.OndaGrid.SaveLayout() -> string!
+Onda.OndaGrid.SelectAll() -> void
+Onda.OndaGrid.SelectedCount.get -> int
+Onda.OndaGrid.SelectedItems.get -> System.Collections.Generic.IReadOnlyList<object!>!
+Onda.OndaGrid.SetColumnVisible(Onda.OndaGridColumn! column, bool visible) -> bool
+Onda.OndaGrid.SetSelected(object! item, bool selected) -> void
+Onda.OndaGrid.ShowColumnChooser(System.Drawing.Point? clientPoint = null) -> void
+Onda.OndaGrid.ShowColumnMenu(Onda.OndaGridColumn? column, System.Drawing.Point clientPoint) -> void
+static Onda.OndaFormatRule.EqualTo(Onda.OndaGridColumn! column, object? value, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.GreaterThan(Onda.OndaGridColumn! column, double limit, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.LessThan(Onda.OndaGridColumn! column, double limit, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.Row(System.Func<object!, bool>! when, Onda.OndaFormatTone tone) -> Onda.OndaFormatRule!
+static Onda.OndaFormatRule.Where(Onda.OndaGridColumn! column, System.Func<object?, bool>! when, Onda.OndaFormatTone tone, bool applyToRow = false) -> Onda.OndaFormatRule!
+Onda.OndaTextBox.IsMultiline.get -> bool
+Onda.OndaTextBox.Mask.get -> string!
+Onda.OndaTextBox.Mask.set -> void
+Onda.OndaTextBox.MaskCompleted.get -> bool
+Onda.OndaTextBox.MinLines.get -> int
+Onda.OndaTextBox.MinLines.set -> void
+Onda.OndaTextBox.Multiline.get -> bool
+Onda.OndaTextBox.Multiline.set -> void
+Onda.OndaTextBox.ShowCounter.get -> bool
+Onda.OndaTextBox.ShowCounter.set -> void
+override Onda.OndaTextBox.OnInputKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaTextBox.OnInputTextChanged() -> void
+override Onda.OndaTextBox.OnThemeChanged() -> void
+Onda.OndaFormDivider
+Onda.OndaFormDivider.IsLine.get -> bool
+Onda.OndaFormEntry
+Onda.OndaFormEntry.Tag.get -> object?
+Onda.OndaFormEntry.Tag.set -> void
+Onda.OndaFormEntry.Visible.get -> bool
+Onda.OndaFormEntry.Visible.set -> void
+Onda.OndaFormGroup
+Onda.OndaFormGroup.Collapsed.get -> bool
+Onda.OndaFormGroup.Collapsed.set -> void
+Onda.OndaFormGroup.CollapsedChanged -> System.EventHandler?
+Onda.OndaFormGroup.Collapsible.get -> bool
+Onda.OndaFormGroup.Collapsible.set -> void
+Onda.OndaFormGroup.Title.get -> string!
+Onda.OndaFormGroup.Title.set -> void
+Onda.OndaFormItem
+Onda.OndaFormItem.Editor.get -> System.Windows.Forms.Control!
+Onda.OndaFormItem.Error.get -> string!
+Onda.OndaFormItem.Error.set -> void
+Onda.OndaFormItem.Hint.get -> string!
+Onda.OndaFormItem.Hint.set -> void
+Onda.OndaFormItem.Label.get -> string!
+Onda.OndaFormItem.Label.set -> void
+Onda.OndaFormItem.Required.get -> bool
+Onda.OndaFormItem.Required.set -> void
+Onda.OndaFormItem.Span.get -> int
+Onda.OndaFormItem.Span.set -> void
+Onda.OndaFormLayout
+Onda.OndaFormLayout.AddButtons(params System.Windows.Forms.Control![]! controls) -> Onda.OndaFormRow!
+Onda.OndaFormLayout.AddField(string! label, System.Windows.Forms.Control! editor, int span = 1, bool required = false, string? hint = null) -> Onda.OndaFormItem!
+Onda.OndaFormLayout.AddGroup(string! title) -> Onda.OndaFormGroup!
+Onda.OndaFormLayout.AddRow(params System.Windows.Forms.Control![]! controls) -> Onda.OndaFormRow!
+Onda.OndaFormLayout.AddSeparator() -> Onda.OndaFormDivider!
+Onda.OndaFormLayout.AddSpacer() -> Onda.OndaFormDivider!
+Onda.OndaFormLayout.Clear() -> void
+Onda.OndaFormLayout.Columns.get -> int
+Onda.OndaFormLayout.Columns.set -> void
+Onda.OndaFormLayout.ContentPadding.get -> System.Windows.Forms.Padding
+Onda.OndaFormLayout.ContentPadding.set -> void
+Onda.OndaFormLayout.EffectiveColumns.get -> int
+Onda.OndaFormLayout.EndGroup() -> void
+Onda.OndaFormLayout.Entries.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaFormEntry!>!
+Onda.OndaFormLayout.GetContentHeight(int width) -> int
+Onda.OndaFormLayout.GetEntryBounds(Onda.OndaFormEntry! entry) -> System.Drawing.Rectangle
+Onda.OndaFormLayout.GetLabelBounds(Onda.OndaFormItem! item) -> System.Drawing.Rectangle
+Onda.OndaFormLayout.Items.get -> System.Collections.Generic.IEnumerable<Onda.OndaFormItem!>!
+Onda.OndaFormLayout.LabelPosition.get -> Onda.OndaLabelPosition
+Onda.OndaFormLayout.LabelPosition.set -> void
+Onda.OndaFormLayout.MaxLabelWidth.get -> int
+Onda.OndaFormLayout.MaxLabelWidth.set -> void
+Onda.OndaFormLayout.MinColumnWidth.get -> int
+Onda.OndaFormLayout.MinColumnWidth.set -> void
+Onda.OndaFormLayout.OndaFormLayout() -> void
+Onda.OndaFormLayout.PreferredContentSize.get -> System.Drawing.Size
+Onda.OndaFormLayout.Remove(Onda.OndaFormEntry! entry) -> void
+Onda.OndaFormLayout.ValidateAll() -> bool
+Onda.OndaFormRow
+Onda.OndaFormRow.Controls.get -> System.Collections.Generic.IReadOnlyList<System.Windows.Forms.Control!>!
+Onda.OndaFormRow.RightAlign.get -> bool
+Onda.OndaLabelPosition
+Onda.OndaLabelPosition.Left = 0 -> Onda.OndaLabelPosition
+Onda.OndaLabelPosition.Top = 1 -> Onda.OndaLabelPosition
+override Onda.OndaFormLayout.Dispose(bool disposing) -> void
+override Onda.OndaFormLayout.GetPreferredSize(System.Drawing.Size proposedSize) -> System.Drawing.Size
+override Onda.OndaFormLayout.OnDpiScaleChanged() -> void
+override Onda.OndaFormLayout.OnLayout(System.Windows.Forms.LayoutEventArgs! levent) -> void
+override Onda.OndaFormLayout.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaFormLayout.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaFormLayout.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaFormLayout.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaFormLayout.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaFormLayout.OnScroll(System.Windows.Forms.ScrollEventArgs! se) -> void
+override Onda.OndaTextBox.OnResize(System.EventArgs! e) -> void

@@ -4,6 +4,10 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.7.0] — 2026-12-05
+
+Everyday business screens: multi-select, conditional formatting and saved column layouts in the grid, multi-line and masked text boxes, a responsive form layout, and pie/donut charts in Onda Pro.
+
 ### Added
 - **`OndaGrid` multi-select:** `MultiSelect` with Ctrl+click, Shift+click and Shift+arrows ranges, Ctrl+A and Ctrl+Space; `SelectedItems` (in view order), `SelectedCount`, `IsSelected`, `SetSelected`, `SelectAll`, `ClearSelection`; Ctrl+C copies every selected row; rows filtered out leave the selection; the footer shows the selected count.
 - **Conditional formatting for `OndaGrid`:** `FormatRules` (`OndaFormatRule.LessThan / GreaterThan / EqualTo / Where / Row`) colour a cell or the whole row with theme tones (`OndaFormatTone`: Success, Warning, Danger, Info, Primary, Muted) that stay readable in light and dark themes, or with explicit colours and bold; the `CellFormatting` event can adjust every visible cell.
