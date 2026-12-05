@@ -1,10 +1,16 @@
-﻿# Changelog
+# Changelog
 
 All notable changes to Onda are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/) and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
 ### Added
+- **`OndaGrid` multi-select:** `MultiSelect` with Ctrl+click, Shift+click and Shift+arrows ranges, Ctrl+A and Ctrl+Space; `SelectedItems` (in view order), `SelectedCount`, `IsSelected`, `SetSelected`, `SelectAll`, `ClearSelection`; Ctrl+C copies every selected row; rows filtered out leave the selection; the footer shows the selected count.
+- **Conditional formatting for `OndaGrid`:** `FormatRules` (`OndaFormatRule.LessThan / GreaterThan / EqualTo / Where / Row`) colour a cell or the whole row with theme tones (`OndaFormatTone`: Success, Warning, Danger, Info, Primary, Muted) that stay readable in light and dark themes, or with explicit colours and bold; the `CellFormatting` event can adjust every visible cell.
+- **Column menu, column chooser and saved layouts:** right-click a header to sort, best-fit, hide, freeze up to a column, open the chooser, clear filters or reset the layout (`AllowColumnMenu`); `ShowColumnChooser()`, `SetColumnVisible()`; `SaveLayout()` / `LoadLayout()` / `ResetLayout()` / `MarkDefaultLayout()` keep column order, widths, visibility, sorting and frozen columns as text, and `LayoutChanged` tells when to save.
+- **`OndaTextBox` multi-line and masks:** `Multiline` (`MinLines`, `ShowCounter`, Ctrl+Enter submits the form, the scroll bar appears only when needed and is dark in the dark theme) and `Mask` (`0` digit, `9` optional digit, `L` letter incl. Turkish, `A` letter or digit, `\` literal) with `MaskCompleted`; the mask engine is `OndaMask` in Onda.Core.
+- **`OndaFormLayout`:** label + editor pairs laid out in 1–3 responsive columns with aligned labels (left or top), spans, required stars, hints and errors, collapsible groups, separators and right-aligned button rows; `ValidateAll()` writes errors to the fields, opens the group and focuses the first invalid one.
+- **Onda Pro — `OndaPieChart`:** pie and donut charts with an "Other" slice for small values, centre total, legend on the right or bottom, hover lift, tooltips, `SliceClick` and an opening animation; the open core gains `OndaStrings.PieOther` / `PieTotal`.
 - **API reference (`docs/api`):** one Turkish page per public type with every property (type, default value), event, method and related enum/EventArgs, generated from the XML docs by `tools/Onda.DocGen`; every public member of the open core now has an XML summary.
 - **Onda Pro — report designer (`OndaReportDesigner`):** banded reports (report/page header, group header/footer, detail, report footer, page footer) designed by drag and drop, with fields, totals, carried totals (`{RunSum:...}`), page numbers and amounts in Turkish words; ready invoice template, `.ondarpt` files, undo/redo, preview, print and PDF through `OndaPrintPreview`. The open core gains the texts (`OndaStrings.Report*`) and an internal custom-drawing hook in the print pipeline; the demo shows the page when built with Pro.
 

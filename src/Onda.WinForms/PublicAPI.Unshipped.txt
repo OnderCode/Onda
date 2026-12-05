@@ -149,3 +149,4 @@ override Onda.OndaFormLayout.OnMouseMove(System.Windows.Forms.MouseEventArgs! e)
 override Onda.OndaFormLayout.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
 override Onda.OndaFormLayout.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
 override Onda.OndaFormLayout.OnScroll(System.Windows.Forms.ScrollEventArgs! se) -> void
+override Onda.OndaTextBox.OnResize(System.EventArgs! e) -> void

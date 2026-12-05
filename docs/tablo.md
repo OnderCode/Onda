@@ -347,6 +347,48 @@ grid.EmptyText = "Henüz müşteri eklenmedi.";
 OndaStrings.Current = OndaStrings.English();   // arayüz metinleri İngilizce
 ```
 
+## Çoklu seçim
+
+`MultiSelect = true` ile birden çok satır seçilir: **Ctrl+tık** satırı ekler/çıkarır, **Shift+tık** ve **Shift+↑/↓** aralık seçer, **Ctrl+A** görünen bütün satırları, **Ctrl+Boşluk** odaktaki satırı ekler/çıkarır. Düz tık ve düz gezinme seçimi tek satıra indirir.
+
+```csharp
+grid.MultiSelect = true;
+silButonu.Click += (_, _) =>
+{
+    foreach (Urun u in grid.SelectedItems) liste.Remove(u);   // ekrandaki sırayla
+    grid.RefreshData();
+};
+```
+
+`SelectedItem` odaktaki satırdır; `SelectedItems`, `SelectedCount`, `IsSelected(x)`, `SetSelected(x, true)`, `SelectAll()` ve `ClearSelection()` seçimin tamamıyla çalışır. Ctrl+C seçili bütün satırları sekmeyle ayrılmış olarak kopyalar; filtreyle gizlenen satırlar seçimden çıkar; alt çubukta "N seçili" yazar. Sunucu kipinde çoklu seçim kapalıdır.
+
+## Koşullu biçim
+
+`FormatRules` koşulu tutan hücreyi ya da bütün satırı renklendirir. Tonlar (`OndaFormatTone`) temadan gelir; açık ve koyu temada okunur kalır.
+
+```csharp
+grid.FormatRules.Add(OndaFormatRule.Row(x => ((Urun)x).Stok == 0, OndaFormatTone.Danger));     // satır kırmızı
+grid.FormatRules.Add(OndaFormatRule.LessThan(stokKolonu, 10, OndaFormatTone.Warning));        // yalnız hücre
+grid.FormatRules.Add(OndaFormatRule.Row(x => !((Urun)x).Aktif, OndaFormatTone.Muted));         // soluk yazı
+grid.FormatRules.Add(new OndaFormatRule { Column = tutar, When = v => (decimal)v! > 100_000m, Bold = true });
+```
+
+Kurallar sırayla uygulanır, sonraki öncekini ezer; `ForeColor`/`BackColor` tonu ezer. Her hücre için ince ayar gerekiyorsa `CellFormatting` olayı kurallardan gelen biçimi hazır alır ve değiştirebilir (sık tetiklenir, içinde ağır iş yapmayın).
+
+## Kolon menüsü, kolon seçici ve düzen kaydetme
+
+Başlığa **sağ tıklayınca** menü açılır: artan/azalan sırala, genişliği sığdır, bu kolonu gizle, buraya kadar sabitle, kolonlar…, filtreleri temizle, varsayılan düzene dön (`AllowColumnMenu = false` kapatır). `ShowColumnChooser()` işaretli kolonların göründüğü seçiciyi açar (bir düğmeye bağlamak için); son görünen kolon gizlenemez.
+
+Kullanıcının düzenini saklamak için:
+
+```csharp
+grid.DataSource = urunler;
+if (File.Exists(yol)) grid.LoadLayout(File.ReadAllText(yol));
+grid.LayoutChanged += (_, _) => File.WriteAllText(yol, grid.SaveLayout());
+```
+
+Düzen; kolon sırası, genişlikler, gizli kolonlar, sıralama ve sabit kolon sayısını içerir. Kolonlar alan adıyla tanınır; kayıtta olmayan kolon sona eklenir, tanınmayan yok sayılır, geçersiz metinde hiçbir şey değişmez. `ResetLayout()` verinin ilk bağlandığı düzene döner (`MarkDefaultLayout()` şimdiki düzeni varsayılan yapar).
+
 ## Önemli özellikler (OndaGrid)
 
 | Özellik | Tür | Varsayılan | Açıklama |

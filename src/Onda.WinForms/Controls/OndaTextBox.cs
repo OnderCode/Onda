@@ -180,13 +180,32 @@ public class OndaTextBox : OndaInputBase
             Input.Multiline = on;
             Input.AcceptsReturn = on;
             Input.WordWrap = on;
-            Input.ScrollBars = on ? ScrollBars.Vertical : ScrollBars.None;
+            Input.ScrollBars = ScrollBars.None; // çubuk yalnız metin taşınca çıkar (UpdateScrollNeed)
         }
         FitHeight();
         LayoutInput();
+        UpdateScrollNeed();
         ApplyScrollBarTheme();
         Invalidate();
     }
+
+    // Dikey kaydırma çubuğu yalnız metin kutuya sığmadığında görünür (boş kutuda devre dışı çubuk durmasın)
+    void UpdateScrollNeed()
+    {
+        if (!IsMultiline || !Input.IsHandleCreated) return;
+        // pencereye eşzamanlı mesaj gönderir: başka iş parçacığından (ör. tema olayı) çağrılırsa kilitlenebilir
+        if (Input.InvokeRequired) { try { Input.BeginInvoke(new Action(UpdateScrollNeed)); } catch (InvalidOperationException) { } return; }
+        int lines = Input.TextLength == 0 ? 1 : Input.GetLineFromCharIndex(Input.TextLength) + 1;
+        bool need = lines * Input.Font.Height > Input.ClientSize.Height - 2;
+        var want = need ? ScrollBars.Vertical : ScrollBars.None;
+        if (Input.ScrollBars == want) return;
+        int start = Input.SelectionStart, len = Input.SelectionLength;
+        Input.ScrollBars = want;
+        Input.Select(start, len);
+        Input.ScrollToCaret();
+    }
+
+    protected override void OnResize(EventArgs e) { base.OnResize(e); UpdateScrollNeed(); }
 
     protected override void OnThemeChanged() { base.OnThemeChanged(); ApplyScrollBarTheme(); }
 
@@ -262,6 +281,7 @@ public class OndaTextBox : OndaInputBase
     protected override void OnInputTextChanged()
     {
         if (CounterVisible) Invalidate();
+        UpdateScrollNeed();
         // yapıştırma, seçili metni silme vb. yollarla gelen değişiklik de maskeye süzülür
         if (MaskActive && !_maskBusy) ReapplyMask();
     }

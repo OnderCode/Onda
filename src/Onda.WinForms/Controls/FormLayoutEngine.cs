@@ -18,6 +18,8 @@ internal sealed class FormEntry
     public int EditorHeight;
     /// <summary>Editörün altındaki ipucu/hata satırının yüksekliği (yoksa 0).</summary>
     public int HintHeight;
+    /// <summary>Editörün altında boş duran ve satır aralığı yerine sayılabilen şerit (OndaInputBase'in yardım satırı).</summary>
+    public int BottomSlack;
     /// <summary>Satır (düğme) kontrollerinin doğal boyutları.</summary>
     public Size[] ChildSizes = Array.Empty<Size>();
     /// <summary>true: satırdaki kontroller sağa yaslanır; false: satır genişliğine eşit bölüşülür.</summary>
@@ -128,15 +130,17 @@ internal static class FormLayoutEngine
         var res = new FormLayoutResult { Entries = new FormEntryLayout?[entries.Count], Columns = cols, LabelWidths = labelW };
         int y = m.Padding.Top;
         FormEntryKind? prev = null;
+        int prevSlack = 0;
         foreach (var row in rows)
         {
             var first = entries[row[0]];
             if (prev != null)
             {
                 if (prev == FormEntryKind.Group && first.Kind != FormEntryKind.Group) y += m.GroupBodyGap; // daralmış grubun ardından gelen grup normal aralıkla ayrılır
-                else y += m.RowGap + (first.Kind == FormEntryKind.Group ? m.GroupTopGap : 0);
+                else y += m.RowGap - Math.Min(prevSlack, m.RowGap * 2 / 3) + (first.Kind == FormEntryKind.Group ? m.GroupTopGap : 0);
             }
             int rowH = 0;
+            int rowSlack = first.Kind == FormEntryKind.Field ? int.MaxValue : 0;
             foreach (int i in row)
             {
                 var e = entries[i];
@@ -164,10 +168,12 @@ internal static class FormLayoutEngine
                         break;
                 }
                 res.Entries[i] = l;
+                if (e.Kind == FormEntryKind.Field) rowSlack = Math.Min(rowSlack, e.HintHeight > 0 ? 0 : e.BottomSlack);
                 rowH = Math.Max(rowH, h);
             }
             y += rowH;
             prev = first.Kind;
+            prevSlack = rowSlack == int.MaxValue ? 0 : rowSlack;
         }
         res.ContentHeight = y + m.Padding.Bottom;
         return res;

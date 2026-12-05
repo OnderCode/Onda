@@ -25,10 +25,17 @@ public class OndaFormLayout : OndaPanel
     bool _inLayout;
     int _hotHeader = -1;
 
+    readonly int _ownerThread;
+
+    // Başka iş parçacığından mı çağrılıyor: tutamak varsa InvokeRequired, yoksa kontrolü oluşturan iş parçacığıyla karşılaştır
+    bool ForeignThread => IsHandleCreated ? InvokeRequired : Environment.CurrentManagedThreadId != _ownerThread;
+
     /// <summary>Boş bir form yerleşimi oluşturur.</summary>
     public OndaFormLayout()
     {
+        _ownerThread = Environment.CurrentManagedThreadId;
         AutoScroll = true;
+        UseSurface = true; // formlar çoğunlukla kartın içinde durur
         OndaTheme.Changed += OnThemeRelayout;
     }
 
@@ -39,7 +46,19 @@ public class OndaFormLayout : OndaPanel
         base.Dispose(disposing);
     }
 
-    void OnThemeRelayout(object? s, EventArgs e) { if (!IsDisposed) { PerformLayout(); Invalidate(); } }
+    // Tema olayı statiktir, başka iş parçacığından gelebilir: yerleşim alt pencerelere mesaj gönderir, yalnız kendi iş parçacığında
+    void OnThemeRelayout(object? s, EventArgs e)
+    {
+        if (IsDisposed) return;
+        if (ForeignThread)
+        {
+            // tutamak yoksa görünmüyor demektir: yerleşim gösterilince zaten yapılır
+            if (IsHandleCreated) try { BeginInvoke(new Action(() => OnThemeRelayout(s, e))); } catch (InvalidOperationException) { }
+            return;
+        }
+        PerformLayout();
+        Invalidate();
+    }
 
     // ---------------- Ayarlar ----------------
 
@@ -253,7 +272,8 @@ public class OndaFormLayout : OndaPanel
                     fe.LabelTextWidth = LabelWidth(it);
                     fe.EditorHeight = it.Editor.Height;
                     fe.FirstLineHeight = it.Editor is OndaInputBase ib ? ib.LayoutBoxBottom : Math.Min(it.Editor.Height, Dpi(36));
-                    fe.HintHeight = it.ExtraText.Length > 0 ? hintH : 0;
+                    fe.HintHeight = it.Editor is OndaInputBase ? 0 : it.ExtraText.Length > 0 ? hintH : 0;
+                    fe.BottomSlack = it.Editor is OndaInputBase sib ? sib.LayoutHelpStrip : 0;
                     break;
                 case OndaFormGroup:
                     fe.Kind = FormEntryKind.Group;
@@ -287,6 +307,8 @@ public class OndaFormLayout : OndaPanel
     {
         base.OnLayout(levent);
         if (_inLayout) return;
+        // alt kontrolün boyutu başka iş parçacığından (ör. statik tema olayı) değişirse yerleşimi kendi iş parçacığına bırak
+        if (ForeignThread) { if (IsHandleCreated) try { BeginInvoke(new Action(() => PerformLayout())); } catch (InvalidOperationException) { } return; }
         _inLayout = true;
         try
         {
@@ -415,7 +437,7 @@ public class OndaFormLayout : OndaPanel
         }
     }
 
-    const TextFormatFlags LabelFlags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+    const TextFormatFlags LabelFlags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine | TextFormatFlags.NoPadding;
 
     void PaintLabel(Graphics g, OndaFormItem it, Rectangle r, bool top)
     {

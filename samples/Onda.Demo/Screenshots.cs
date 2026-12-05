@@ -105,6 +105,14 @@ static class Screenshots
             tp.DemoTour.Stop();
             await Task.Delay(300);
         }
+        else if (key == "prod" && f.Page<ProductsPage>(key) is { } pp)
+        {
+            pp.DemoSelectAndChoose();
+            await Task.Delay(700);
+            SnapScreen(f, dir, name + "-chooser");
+            pp.DemoCloseChooser();
+            await Task.Delay(200);
+        }
         else if (key == "print")
         {
             // Önizleme modal açılır; modal döngü sürerken bu async akış devam eder

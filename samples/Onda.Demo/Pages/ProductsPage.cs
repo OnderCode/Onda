@@ -13,7 +13,7 @@ sealed class ProductsPage : PageBase
         Style = OndaLabelStyle.Caption,
         Text = "Çift tık ya da yazmaya başla: düzenle  •  Ctrl/Shift+tık: çoklu seçim  •  Başlığa sağ tık: sırala, gizle, sabitle  •  Kolon düzeni kendiliğinden saklanır",
     };
-    readonly OndaButton _columns = new() { Text = "Kolonlar", Kind = OndaButtonKind.Secondary, Width = 110 };
+    readonly OndaButton _columns = new() { Icon = "", Text = "Kolonlar", Kind = OndaButtonKind.Secondary, Width = 124 };
     readonly OndaGrid _grid = new() { AllowEdit = true, FrozenColumnCount = 1, MultiSelect = true };
     static readonly string LayoutFile = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Onda", "grid-urunler.txt");
     readonly OndaGridColumn _cat, _depot, _state;
@@ -58,6 +58,7 @@ sealed class ProductsPage : PageBase
         };
         _grid.SelectionChanged += (_, _) => UpdateState();
         _columns.Click += (_, _) => _grid.ShowColumnChooser();
+        OndaTooltip.Set(_columns, "Kolonları göster ya da gizle. Başlığa sağ tıklayarak da açılır.", "Kolonlar");
 #if ONDA_PRO
         _grid.GroupBy(_cat);
         _group.SelectedIndexChanged += (_, _) => _grid.GroupBy(_group.SelectedIndex switch { 1 => _cat, 2 => _depot, 3 => _state, _ => null });
@@ -99,11 +100,29 @@ sealed class ProductsPage : PageBase
         if (_grid.SelectedIndex < 0) _grid.SelectedIndex = 1;
     }
 
+    /// <summary>Ekran turu: birkaç satırı çoklu seçer ve kolon seçiciyi açar.</summary>
+    internal void DemoSelectAndChoose()
+    {
+        // ekranda görünen ilk grubun satırlarından birer atlayarak seç (gruplu görünümde sıra kategoriye göre)
+        _grid.SelectedIndex = 1;
+        if (_grid.SelectedItem is not Product first) return;
+        var same = _grid.VisibleRows.Cast<Product>().Where(p => p.Category == first.Category).ToList();
+        for (int i = 2; i < Math.Min(same.Count, 8); i += 2) _grid.SetSelected(same[i], true);
+        _grid.ShowColumnChooser();
+    }
+
+    internal void DemoCloseChooser() => _grid.CloseColumnChooser();
+
     protected override void LayoutPage(Rectangle r)
     {
+        // dar pencerede "Kolonlar" yalnız simge olur, segmentler biraz daralır; arama kutusu en az 180
+        bool narrow = r.Width < 1100;
+        _columns.Text = narrow ? "" : "Kolonlar";
+        _columns.Width = narrow ? 40 : 124;
         RightAlign(r.Right, r.Y - 1, _columns, _expand, _collapse, _save);
-        int segW = 380;
-        int searchW = Math.Clamp(_columns.Left - r.X - segW - 28, 180, 360);
+        int avail = _columns.Left - r.X - 28;
+        int segW = Math.Clamp(avail - 200, 300, 380);
+        int searchW = Math.Clamp(avail - segW, 180, 360);
         _search.SetBounds(r.X, r.Y, searchW, 0);
         _group.SetBounds(_search.Right + 14, r.Y, segW, 34);
         _hint.Location = new Point(r.X, r.Y + 44);
