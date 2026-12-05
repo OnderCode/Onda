@@ -20,6 +20,7 @@ public sealed class OndaFileRejectedEventArgs(string name, OndaFileRejectReason 
 
 /// <summary>Sürükle-bırak dosya alanı: kesikli kenarlı bırakma bölgesi ve altında eklenen dosyaların listesi.</summary>
 [ToolboxItem(true), DefaultEvent("FilesChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaFileDrop))]
 public class OndaFileDrop : OndaControl, IOndaAccessible
 {
     sealed class Item(string path, string name, long size)

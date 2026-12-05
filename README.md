@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
 </p>
 
-<p align="center"><a href="#türkçe">Türkçe</a> · <a href="docs/README.md">Kullanım kılavuzu (Türkçe)</a> · <a href="docs/karsilastirma.md">Comparison</a> · <a href="https://ondercode.com/projeler/onda">Demo download</a></p>
+<p align="center"><a href="#türkçe">Türkçe</a> · <a href="docs/en/README.md">Guide (English)</a> · <a href="docs/README.md">Kullanım kılavuzu (Türkçe)</a> · <a href="docs/karsilastirma.md">Comparison</a> · <a href="https://ondercode.com/projeler/onda">Demo download</a></p>
 
 ![Onda grid](assets/screenshots/grid.png)
 

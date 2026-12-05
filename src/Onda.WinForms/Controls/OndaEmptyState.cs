@@ -8,6 +8,7 @@ namespace Onda;
 /// Alanın ortasında durur, dar alanda metin sarar, alçak alanda ikon küçülür. Grid'in boş hali gibi her yerde kullanılabilir.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("PrimaryClick")]
+[System.Drawing.ToolboxBitmap(typeof(OndaEmptyState))]
 public class OndaEmptyState : OndaControl
 {
     string _icon = "", _desc = "", _primary = "", _secondary = "";

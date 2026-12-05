@@ -11,6 +11,7 @@ namespace Onda;
 /// Çizimi ve düzenlemesi kontrolün kendisindedir (standart TextBox çipleri metin içinde gösteremez).
 /// </summary>
 [ToolboxItem(true), DefaultEvent("Submit")]
+[System.Drawing.ToolboxBitmap(typeof(OndaMentionBox))]
 public class OndaMentionBox : OndaControl, IOndaAccessible
 {
     readonly MentionDoc _doc = new();

@@ -104,6 +104,7 @@ public class OndaTabsReorderedEventArgs : EventArgs
 /// altında seçili sayfa. Ctrl+Tab / Ctrl+Shift+Tab ile gezilir; şerit odaktayken ←/→.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SelectedIndexChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaTabs))]
 public class OndaTabs : OndaControl, IOndaAccessible
 {
     int StripH => Dpi(42);

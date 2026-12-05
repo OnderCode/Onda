@@ -19,7 +19,7 @@ public abstract class OndaInputBase : OndaControl
 
     protected readonly TextBox Input = new InputTextBox { BorderStyle = BorderStyle.None };
     string _label = "", _helper = "", _error = "", _suffix = "", _icon = "";
-    bool _required, _compact, _showClear, _clearHover, _dropHover;
+    bool _required, _compact, _showClear, _clearHover, _dropHover, _errHover;
 
     // Hareket: odak halkası, hata satırı girişi, "sallanma" (kendi zamanlayıcısı: türeyenlerin OnAnimate'ine bağlı değil)
     readonly Tween _focusT = new(), _errT = new(), _shakeT = new();
@@ -204,7 +204,30 @@ public abstract class OndaInputBase : OndaControl
 
     /// <summary>Kutunun altındaki açıklama; hata yokken görünür.</summary>
     [Category("Onda"), DefaultValue(""), Description("Kutunun altındaki açıklama (hata yoksa görünür).")]
-    public string HelperText { get => _helper; set { _helper = value ?? ""; SyncA11y(); Invalidate(); } }
+    public string HelperText { get => _helper; set { Refit(() => _helper = value ?? ""); SyncA11y(); LayoutInput(); Invalidate(); } }
+
+    /// <summary>
+    /// Kutunun altındaki açıklama/hata satırı için yer ayrılsın mı. <see cref="OndaHelpLine.Auto"/> (varsayılan):
+    /// <see cref="HelperText"/> doluysa ya da alan bir <see cref="OndaFormLayout"/> içindeyse ayrılır; yoksa kontrol yalnız kutu kadardır
+    /// ve hata kutunun sağında bir ikonla (üstüne gelince mesajı) gösterilir.
+    /// </summary>
+    [Category("Onda"), DefaultValue(OndaHelpLine.Auto), Description("Açıklama/hata satırı için yer: Auto (açıklama varsa ya da form düzeni içindeyse), Always, Never.")]
+    public OndaHelpLine HelpLine { get => _helpLine; set { Refit(() => _helpLine = value); LayoutInput(); Invalidate(); } }
+    OndaHelpLine _helpLine;
+
+    /// <summary>Altta açıklama/hata satırı var mı (yer ayrılmış mı).</summary>
+    bool HasHelpLine => !_compact && (_helpLine == OndaHelpLine.Always || (_helpLine == OndaHelpLine.Auto && (_helper.Length > 0 || Parent is OndaFormLayout)));
+    /// <summary>Hata satırı yokken hata kutunun içinde ikonla gösterilir.</summary>
+    bool InlineError => HasError && !HasHelpLine;
+    int ErrW => InlineError ? Dpi(28) : 0;
+    Rectangle ErrRect => new(Width - DropButtonWidth - SuffixW - (ClearVisible ? ClearW : 0) - ErrW, BoxTop, ErrW, BoxH);
+
+    protected override void OnParentChanged(EventArgs e)
+    {
+        base.OnParentChanged(e);
+        Refit(() => { });
+        LayoutInput();
+    }
 
     /// <summary>Kutunun sağındaki sabit yazı (örn. ₺, kg, gün).</summary>
     [Category("Onda"), DefaultValue(""), Description("Kutunun sağındaki sabit yazı. Örn: ₺, kg, gün")]
@@ -251,10 +274,10 @@ public abstract class OndaInputBase : OndaControl
     public void FocusInput() { Input.Focus(); Input.SelectAll(); }
 
     /// <summary>Hata mesajını elle göstermek için (örn. sunucudan gelen hata).</summary>
-    public void SetError(string? message) { _error = message ?? ""; SyncA11y(); SyncMotionTargets(); StartMotion(); Invalidate(); }
+    public void SetError(string? message) { _error = message ?? ""; SyncA11y(); SyncMotionTargets(); StartMotion(); LayoutInput(); Invalidate(); }
 
     /// <summary>Yazıyı ve gösterilen hatayı temizler.</summary>
-    public virtual void Clear() { Input.Text = ""; _error = ""; SyncA11y(); Invalidate(); }
+    public virtual void Clear() { Input.Text = ""; _error = ""; SyncA11y(); LayoutInput(); Invalidate(); }
 
     // ---------------- Doğrulama ----------------
 
@@ -273,6 +296,7 @@ public abstract class OndaInputBase : OndaControl
         SyncA11y();
         SyncMotionTargets();
         StartMotion();
+        LayoutInput();
         Invalidate();
         if (err.Length > 0 && _required && IsEmpty) Shake();
         return err.Length == 0;
@@ -325,7 +349,7 @@ public abstract class OndaInputBase : OndaControl
     private protected virtual int MultilineBoxH => 0;
     /// <summary>Çok satırlı kipte kutu yüksekliği kontrol yüksekliğinden çıkar (serbest ayarlanır).</summary>
     protected int BoxH => MultilineBoxH > 0 ? Math.Max(StdBoxH, Height - BoxTop - HelpBlockH) : StdBoxH;
-    int HelpBlockH => _compact ? 0 : HelpH;
+    int HelpBlockH => HasHelpLine ? HelpH : 0;
     int PreferredH => BoxTop + (MultilineBoxH > 0 ? MultilineBoxH : StdBoxH) + HelpBlockH;
 
     /// <summary>Başlık/kompakt değişince yüksekliği korur: tek satırda tercih edilene, çok satırda kutu yüksekliğini koruyarak ayarlar.</summary>
@@ -338,7 +362,7 @@ public abstract class OndaInputBase : OndaControl
     /// <summary>Kutunun ilk satırının alt kenarı (başlık + tek satır kutu): OndaFormLayout etiketi buna göre dikey ortalar.</summary>
     internal int LayoutBoxBottom => BoxTop + StdBoxH;
     /// <summary>Kutunun altındaki yardım/hata şeridinin yüksekliği: OndaFormLayout bunu satır aralığı yerine sayar.</summary>
-    internal int LayoutHelpStrip => _compact ? 0 : HelpH;
+    internal int LayoutHelpStrip => HelpBlockH;
     protected Rectangle BoxRect => new(0, BoxTop, Width, BoxH);
     Rectangle DropRect => new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH);
     int SuffixW => _suffix.Length > 0 ? Gfx.Measure(_suffix, Font).Width + Dpi(12) : 0;
@@ -357,7 +381,7 @@ public abstract class OndaInputBase : OndaControl
     protected void LayoutInput()
     {
         int left = PadX + (_icon.Length > 0 ? IconW - Dpi(2) : 0);
-        int right = DropButtonWidth + SuffixW + (ClearVisible ? ClearW : 0);
+        int right = DropButtonWidth + SuffixW + (ClearVisible ? ClearW : 0) + ErrW;
         if (right == 0) right = PadX;
         int w = Math.Max(Dpi(10), Width - left - right);
         if (MultilineBoxH > 0) Input.SetBounds(left, BoxTop + Dpi(8), w, Math.Max(Dpi(10), BoxH - Dpi(16)));
@@ -383,6 +407,10 @@ public abstract class OndaInputBase : OndaControl
         bool ch = ClearVisible && ClearRect.Contains(e.Location);
         bool dh = DropButtonWidth > 0 && DropRect.Contains(e.Location);
         if (ch != _clearHover || dh != _dropHover) { _clearHover = ch; _dropHover = dh; Invalidate(); }
+        bool eh = InlineError && ErrRect.Contains(e.Location);
+        if (eh && !_errHover) OndaTooltip.Show(this, ErrRect, _error, delayMs: 150);
+        else if (!eh && _errHover) OndaTooltip.Hide();
+        _errHover = eh;
         Cursor = ch || dh || LooksEditableWhenReadOnly ? Cursors.Hand : Cursors.IBeam;
         base.OnMouseMove(e);
     }
@@ -390,6 +418,7 @@ public abstract class OndaInputBase : OndaControl
     protected override void OnMouseLeave(EventArgs e)
     {
         _clearHover = _dropHover = false;
+        if (_errHover) { _errHover = false; OndaTooltip.Hide(); }
         base.OnMouseLeave(e);
     }
 
@@ -468,7 +497,12 @@ public abstract class OndaInputBase : OndaControl
             Gfx.Text(g, DropGlyph, OndaTheme.IconFontSmall, dr, active || _dropHover ? c.Primary : c.TextMuted, Gfx.Center);
         }
 
-        if (!_compact)
+        if (InlineError)
+        {
+            float et = _errT.Value;
+            Gfx.Text(g, "", OndaTheme.IconFontSmall, ErrRect, ColorX.Blend(BoxFill, c.Danger, et), Gfx.Center);
+        }
+        if (HasHelpLine)
         {
             string help = HasError ? _error : _helper;
             if (help.Length > 0)
@@ -497,4 +531,15 @@ public sealed class OndaValidateEventArgs(string value) : EventArgs
     public string Value { get; } = value;
     /// <summary>Boş bırakılırsa geçerli sayılır.</summary>
     public string? Error { get; set; }
+}
+
+/// <summary>Giriş alanının altındaki açıklama/hata satırı için yer ayırma biçimi.</summary>
+public enum OndaHelpLine
+{
+    /// <summary>Açıklama (HelperText) varsa ya da alan bir OndaFormLayout içindeyse yer ayrılır; yoksa hata kutunun içinde ikonla gösterilir.</summary>
+    Auto,
+    /// <summary>Her zaman yer ayrılır (hata metni kutunun altında görünür).</summary>
+    Always,
+    /// <summary>Hiç yer ayrılmaz; hata kutunun içinde ikonla gösterilir.</summary>
+    Never,
 }

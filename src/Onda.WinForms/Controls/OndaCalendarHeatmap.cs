@@ -47,6 +47,7 @@ public sealed class OndaHeatmapRangeEventArgs : EventArgs
 /// aralık seçimi ve tam klavye desteği vardır. <see cref="Mode"/> ile tek aylık büyük takvim görünümüne geçilir.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("DayClick")]
+[System.Drawing.ToolboxBitmap(typeof(OndaCalendarHeatmap))]
 public partial class OndaCalendarHeatmap : OndaControl, IOndaAccessible
 {
     const int WaveMs = 900;

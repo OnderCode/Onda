@@ -4,6 +4,7 @@ namespace Onda;
 
 /// <summary>Kayan göstergeli sekme/segment seçici. Örn: Tümü | Aktif | Pasif.</summary>
 [ToolboxItem(true), DefaultEvent("SelectedIndexChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaSegmented))]
 public class OndaSegmented : OndaControl, IOndaAccessible
 {
     string[] _items = { "Bir", "İki", "Üç" };

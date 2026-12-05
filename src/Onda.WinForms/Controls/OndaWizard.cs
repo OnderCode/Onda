@@ -67,6 +67,7 @@ public sealed class OndaWizardStepCollection : Collection<OndaWizardStep>
 /// ortada o adımın paneli, altta Geri / İleri / Bitir. İleri'de mevcut adım doğrulanır.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("Finished")]
+[System.Drawing.ToolboxBitmap(typeof(OndaWizard))]
 public class OndaWizard : OndaPanel
 {
     int IndicatorH => Dpi(64);

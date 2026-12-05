@@ -11,6 +11,7 @@ namespace Onda;
 /// (sihirbaz adımlarının yerine geçmez: bu bir durum göstergesidir).
 /// </summary>
 [ToolboxItem(true), DefaultEvent("StepClick")]
+[System.Drawing.ToolboxBitmap(typeof(OndaStatusFlow))]
 public class OndaStatusFlow : OndaControl, IOndaAccessible
 {
     const int MarkerPx = 30, PadPx = 12, HeaderPad = 10, NameH = 20, CapH = 18, RowPx = 58, PulseMs = 1700;

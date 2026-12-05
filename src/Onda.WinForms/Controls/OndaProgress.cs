@@ -35,6 +35,7 @@ public enum OndaProgressKind
 /// değer değişince yumuşak geçiş ve durum renkleri.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ValueChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaProgress))]
 public class OndaProgress : OndaControl, IOndaAccessible
 {
     float _value, _min, _max = 100f;

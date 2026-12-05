@@ -151,6 +151,7 @@ public static class OndaActions
 /// rozet, klavye kısayolu, dalga (ripple) efekti ve yükleniyor (Busy) durumu.
 /// </summary>
 [DefaultEvent("Click"), ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaButton))]
 public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
 {
     OndaButtonKind _kind = OndaButtonKind.Primary;

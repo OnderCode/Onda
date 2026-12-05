@@ -10,6 +10,7 @@ internal enum OndaTimePart { Hour, Minute, Second }
 /// ↑/↓ imlecin bulunduğu kısmı (saat/dakika) değiştirir; Alt+↓ / F4 ya da saat ikonu saat listesini açar.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ValueChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaTimePicker))]
 public class OndaTimePicker : OndaDropDownBase
 {
     static readonly TimeSpan DayEnd = new(23, 59, 59);

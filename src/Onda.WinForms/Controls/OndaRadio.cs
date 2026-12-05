@@ -4,6 +4,7 @@ namespace Onda;
 
 /// <summary>Seçenek düğmesi. Aynı kapsayıcıda ve aynı GroupName'deki radiolardan yalnızca biri seçili olur.</summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaRadio))]
 public class OndaRadio : OndaCheckableControl
 {
     int Size_ => Dpi(18);

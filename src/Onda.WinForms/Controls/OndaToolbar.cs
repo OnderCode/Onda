@@ -111,6 +111,7 @@ public sealed class OndaToolbarItemCollection : Collection<OndaToolbarItem>
 /// Sığmayan öğeler sağdaki "…" menüsüne gider.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ItemClicked")]
+[System.Drawing.ToolboxBitmap(typeof(OndaToolbar))]
 public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
 {
     int BarH => Dpi(44);

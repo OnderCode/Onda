@@ -8,6 +8,7 @@ namespace Onda;
 /// Yıldız puanlama: yarım yıldız (isteğe bağlı), üzerine gelince önizleme, klavye (ok tuşları, Home/End, rakamlar) ve salt okunur mod.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ValueChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaRating))]
 public class OndaRating : OndaControl, IOndaAccessible
 {
     float _value;

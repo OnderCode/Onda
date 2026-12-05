@@ -4,6 +4,7 @@ namespace Onda;
 
 /// <summary>Animasyonlu açma/kapama anahtarı (toggle switch).</summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaSwitch))]
 public class OndaSwitch : OndaCheckableControl
 {
     int TrackW => Dpi(42);

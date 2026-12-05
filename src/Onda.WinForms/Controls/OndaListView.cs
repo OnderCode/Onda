@@ -7,6 +7,7 @@ namespace Onda;
 /// Çift tık ve Enter düzenleme olayını çağırır; silmeden önce onay sorulur.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("EditRequested")]
+[System.Drawing.ToolboxBitmap(typeof(OndaListView))]
 public class OndaListView : OndaPanel
 {
     int Gap => Dpi(12);

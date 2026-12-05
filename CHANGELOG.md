@@ -7,6 +7,14 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 ### Eklenenler
 - **Onda Atölye** (`samples/Onda.Atolye`): bütün bileşenleri canlı gösteren öğrenme uygulaması — senaryolar (kodu görünür, tek tıkla çalışır), özellik paneli, olay günlüğü, üretilen kod.
 
+- **Araç kutusu ikonları:** her Onda kontrolünün Visual Studio araç kutusunda kendi ikonu var (`ToolboxBitmap`).
+- `OndaInputBase.HelpLine` (`OndaHelpLine.Auto/Always/Never`): açıklama/hata satırı için yer ayırma.
+- İngilizce kılavuz: `docs/en` (Getting started, Grid, List and form).
+- `THIRD-PARTY-NOTICES.md` (Material Design Icons, Apache 2.0) bütün paketlerde.
+
+### Değişenler
+- Giriş alanları (OndaTextBox, OndaDatePicker, OndaLookup…) artık varsayılan olarak altlarında boş yardım satırı bırakmıyor: kontrol yalnız kutu kadar (tasarımcıdaki seçim çerçevesi kutuyla aynı). `HelperText` doluysa ya da alan `OndaFormLayout` içindeyse satır eskisi gibi ayrılır; satır yokken hata kutunun sağında ikonla, üstüne gelince mesajıyla gösterilir. Eski görünüm için `HelpLine = OndaHelpLine.Always`.
+
 ### Düzeltilenler
 - OndaEditForm: sayısal (Money/Decimal) alan odak alınca biçim değiştiği için form değişmiş sayılıyor, kapatırken boşuna uyarı çıkıyordu.
 

@@ -28,6 +28,7 @@ public sealed class OndaMenuItem
 /// kullanıcı kartı ve tek tıkla açık/koyu tema düğmesi.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SelectedChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaSideMenu))]
 public class OndaSideMenu : OndaControl, IOndaAccessible
 {
     int BrandH => Dpi(72);

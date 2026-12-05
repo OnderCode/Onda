@@ -1,4 +1,4 @@
-using System.ComponentModel;
+﻿using System.ComponentModel;
 using System.ComponentModel.Design;
 using Xunit;
 
@@ -101,5 +101,20 @@ public class DesignerTests
         Assert.True(back.ShouldSerializeValue(button));
         back.ResetValue(button);
         Assert.Equal(Color.Transparent, button.BackColor);
+    }
+
+    [Fact]
+    public void ToolboxIcons_ResolveForEveryPublicControl()
+    {
+        var asm = typeof(OndaButton).Assembly;
+        var missing = new List<string>();
+        foreach (var t in asm.GetExportedTypes().Where(t => !t.IsAbstract && !t.IsGenericType && typeof(Control).IsAssignableFrom(t)
+                     && !typeof(Form).IsAssignableFrom(t) && t.GetConstructor(Type.EmptyTypes) != null
+                     && t != typeof(OndaTabPage) && t != typeof(OndaWizardStep)))
+        {
+            var attr = (System.Drawing.ToolboxBitmapAttribute)TypeDescriptor.GetAttributes(t)[typeof(System.Drawing.ToolboxBitmapAttribute)]!;
+            if (attr == System.Drawing.ToolboxBitmapAttribute.Default || attr.GetImage(t) is not { Width: 16 }) missing.Add(t.Name);
+        }
+        Assert.Empty(missing);
     }
 }

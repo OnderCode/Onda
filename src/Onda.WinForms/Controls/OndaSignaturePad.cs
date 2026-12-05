@@ -13,6 +13,7 @@ namespace Onda;
 /// PNG, SVG ve veritabanına yazılabilir kompakt metin (<see cref="ToData"/>) olarak dışa aktarılır.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SignatureChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaSignaturePad))]
 public class OndaSignaturePad : OndaControl, IOndaAccessible
 {
     static readonly Color DefaultExportColor = Color.FromArgb(20, 30, 70);

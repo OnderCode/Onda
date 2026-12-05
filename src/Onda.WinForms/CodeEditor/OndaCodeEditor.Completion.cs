@@ -2,6 +2,7 @@ using System.ComponentModel;
 
 namespace Onda;
 
+[System.Drawing.ToolboxBitmap(typeof(OndaCodeEditor))]
 public partial class OndaCodeEditor
 {
     OndaPopup? _popup;

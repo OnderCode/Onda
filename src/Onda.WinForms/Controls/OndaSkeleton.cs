@@ -20,6 +20,7 @@ public enum OndaSkeletonShape
 /// <see cref="OndaTheme.Animations"/> kapalıyken parlama durur, şekiller sabit kalır.
 /// </summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaSkeleton))]
 public class OndaSkeleton : OndaControl
 {
     const int ShimmerPeriodMs = 1500;

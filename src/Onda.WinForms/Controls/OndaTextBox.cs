@@ -33,6 +33,7 @@ public enum OndaInputKind
 /// tuş filtresi, otomatik biçimlendirme ve doğrulama. Parolada göster/gizle düğmesi.
 /// </summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaTextBox))]
 public class OndaTextBox : OndaInputBase
 {
     OndaInputKind _kind = OndaInputKind.Text;

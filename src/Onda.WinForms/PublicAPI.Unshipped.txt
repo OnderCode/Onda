@@ -1,1 +1,8 @@
 #nullable enable
+Onda.OndaHelpLine
+Onda.OndaHelpLine.Auto = 0 -> Onda.OndaHelpLine
+Onda.OndaHelpLine.Always = 1 -> Onda.OndaHelpLine
+Onda.OndaHelpLine.Never = 2 -> Onda.OndaHelpLine
+Onda.OndaInputBase.HelpLine.get -> Onda.OndaHelpLine
+Onda.OndaInputBase.HelpLine.set -> void
+override Onda.OndaInputBase.OnParentChanged(System.EventArgs! e) -> void

@@ -8,6 +8,7 @@ namespace Onda;
 /// son kullanılanlar ve ekrandan renk alan damlalık. Klavye: oklar karede (Shift ×10), Ctrl+←/→ ton, Ctrl+↑/↓ saydamlık, Enter kapatır.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ValueChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaColorPicker))]
 public class OndaColorPicker : OndaDropDownBase
 {
     const int MaxRecent = 8;

@@ -9,6 +9,7 @@ namespace Onda;
 /// Alt+↓ ya da F4 menüyü klavyeyle açar. <see cref="RememberLast"/> açıksa son seçilen öğe ana eylem olur.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ButtonClick")]
+[System.Drawing.ToolboxBitmap(typeof(OndaSplitButton))]
 public class OndaSplitButton : OndaButton, IOndaAccessible
 {
     readonly Collection<OndaContextMenuItem> _items = new();

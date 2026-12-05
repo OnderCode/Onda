@@ -19,6 +19,7 @@ public enum OndaAddressLayout
 /// İç alanlar <see cref="OndaInputBase"/> olduğu için <see cref="OndaValidate.All(Control)"/> hepsini doğrular.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("AddressChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaAddressPicker))]
 public class OndaAddressPicker : OndaControl
 {
     readonly AddressLookup _province = new() { ShowClearButton = true };

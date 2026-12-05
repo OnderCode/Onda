@@ -16,6 +16,7 @@ public enum OndaFixedPanel
 
 /// <summary>Ayraç ve daraltma düğmesi olan iki bölmeli kap (sol|sağ ya da üst/alt).</summary>
 [ToolboxItem(true), DefaultEvent("SplitterMoved")]
+[System.Drawing.ToolboxBitmap(typeof(OndaSplitContainer))]
 public class OndaSplitContainer : OndaControl
 {
     readonly OndaPanel _p1 = new(), _p2 = new();

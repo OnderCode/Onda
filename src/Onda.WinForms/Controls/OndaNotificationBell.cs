@@ -10,6 +10,7 @@ namespace Onda;
 /// ↑/↓ seçim, Enter tıkla, Delete kaldır, Boşluk okundu/okunmadı, Esc kapat.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("PanelOpened")]
+[System.Drawing.ToolboxBitmap(typeof(OndaNotificationBell))]
 public class OndaNotificationBell : OndaControl, IOndaAccessible
 {
     OndaNotificationCenter? _center;

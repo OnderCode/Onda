@@ -8,6 +8,7 @@ namespace Onda;
 /// fare tekerleği (odaktayken) ±Increment, Home/End = Minimum/Maximum. Odak çıkınca sınıra sıkıştırır ve biçimler.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ValueChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaNumericUpDown))]
 public class OndaNumericUpDown : OndaInputBase
 {
     decimal _min = 0m, _max = 1_000_000m, _inc = 1m;

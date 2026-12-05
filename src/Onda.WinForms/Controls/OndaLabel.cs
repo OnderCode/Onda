@@ -22,6 +22,7 @@ public enum OndaLabelStyle
 
 /// <summary>Temaya uyan yazı. Style ile başlık, alt yazı vb. seçilir.</summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaLabel))]
 public class OndaLabel : Label
 {
     OndaLabelStyle _style = OndaLabelStyle.Body;

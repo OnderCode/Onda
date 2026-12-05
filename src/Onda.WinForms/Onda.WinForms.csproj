@@ -61,4 +61,8 @@
     <AdditionalFiles Include="PublicAPI\$(TargetFramework)\PublicAPI.Shipped.txt;PublicAPI\$(TargetFramework)\PublicAPI.Unshipped.txt" Condition="Exists('PublicAPI\$(TargetFramework)')" />
   </ItemGroup>
 
+  <!-- Visual Studio araç kutusu ikonları (ToolboxBitmap: Onda.<Tür>.bmp) -->
+  <ItemGroup>
+    <EmbeddedResource Include="Toolbox\*.bmp" LogicalName="%(Filename)%(Extension)" />
+  </ItemGroup>
 </Project>

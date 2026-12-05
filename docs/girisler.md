@@ -61,6 +61,7 @@ saveButton.Click += (_, _) =>
 | `Label` | `string` | `""` | Kutunun üstündeki başlık. |
 | `Placeholder` | `string` | `""` | Kutu boşken görünen silik yazı. |
 | `HelperText` | `string` | `""` | Kutunun altındaki açıklama; hata varsa onun yerine hata görünür. |
+| `HelpLine` | `OndaHelpLine` | `Auto` | Açıklama/hata satırı için yer. `Auto`: `HelperText` doluysa ya da alan `OndaFormLayout` içindeyse ayrılır; yoksa kontrol yalnız kutu kadardır ve hata kutunun sağında ikonla (üstüne gelince mesaj) görünür. `Always`: her zaman ayrılır. `Never`: hiç ayrılmaz. |
 | `Required` | `bool` | `false` | Başlığa kırmızı `*` ekler. Boş bırakılırsa doğrulama "Bu alan zorunludur." hatası verir. |
 | `Suffix` | `string` | `""` | Kutunun sağındaki sabit yazı (`₺`, `kg`, `gün`). |
 | `Icon` | `string` | `""` | Kutunun solundaki ikon glifi. |
@@ -107,7 +108,7 @@ Toplu doğrulama `OndaValidate` sınıfındadır:
 
 - Hata mesajı alan odaktan çıkınca ve `ValidateInput()` çağrılınca görünür; yazarken görünmez. Yazmaya başlayınca eski hata silinir.
 - Boş alan, `Required` kapalıysa hata vermez; türe özgü kontrol (örneğin TCKN) yalnızca dolu alanda çalışır.
-- Yükseklik `Label`, `HelperText` ve `Compact` ayarlarına göre otomatik hesaplanır; `Height` atamanız yok sayılır, yalnızca `Width` ve konum verin.
+- Yükseklik `Label`, `HelperText`, `HelpLine` ve `Compact` ayarlarına göre otomatik hesaplanır; `Height` atamanız yok sayılır, yalnızca `Width` ve konum verin.
 - Kutu DPI değişimine uyar; tema değişince renkler kendiliğinden güncellenir.
 
 ---

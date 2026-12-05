@@ -4,6 +4,7 @@ namespace Onda;
 
 /// <summary>Yuvarlak köşeli onay kutusu.</summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaCheckBox))]
 public class OndaCheckBox : OndaCheckableControl
 {
     int Box => Dpi(18);

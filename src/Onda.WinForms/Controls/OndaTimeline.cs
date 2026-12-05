@@ -116,6 +116,7 @@ public sealed class OndaTimelineItemCollection : Collection<OndaTimelineItem>
 /// Yeni en güncel kayıt eklenince üstte kayarak belirir.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ItemClick")]
+[System.Drawing.ToolboxBitmap(typeof(OndaTimeline))]
 public class OndaTimeline : OndaControl, IOndaAccessible
 {
     static string MonthName(int month) => OndaStrings.Current.MonthNames[month - 1];

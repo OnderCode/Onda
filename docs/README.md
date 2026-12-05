@@ -2,7 +2,9 @@
 
 <h1 align="center">Onda kullanım kılavuzu</h1>
 
-<p align="center">WinForms için modern, temalı, bağımlılıksız bileşen çatısı · sürüm 1.6</p>
+<p align="center">WinForms için modern, temalı, bağımlılıksız bileşen çatısı · sürüm 1.8</p>
+
+> English: [Onda guide in English](en/README.md)
 
 ![Onda](images/tiles-acik.png)
 

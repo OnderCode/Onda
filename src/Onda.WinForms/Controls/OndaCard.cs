@@ -8,6 +8,7 @@ namespace Onda;
 /// <see cref="Clickable"/> ile tıklanabilir (imleç, basılı hali, klavye) bir kart olur.
 /// </summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaCard))]
 public class OndaCard : Panel
 {
     int HeaderH => OndaDpi.ScaleFor(52, DeviceDpi);

@@ -35,6 +35,7 @@ public enum OndaBadgeStyle
 /// Metne göre kendiliğinden boyutlanır.
 /// </summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaBadge))]
 public class OndaBadge : OndaControl
 {
     OndaBadgeKind _kind = OndaBadgeKind.Neutral;

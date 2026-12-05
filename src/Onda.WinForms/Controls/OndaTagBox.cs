@@ -128,6 +128,7 @@ public sealed class OndaTagCollection : Collection<OndaTag>
 /// Enter ya da virgül yeni etiket oluşturur, çipler sürüklenerek yeniden sıralanır.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("TagsChanged"), DefaultProperty("Placeholder")]
+[System.Drawing.ToolboxBitmap(typeof(OndaTagBox))]
 public partial class OndaTagBox : OndaControl, IOndaAccessible
 {
     // Metrikler (mantıksal px, Dpi ile ölçeklenir)

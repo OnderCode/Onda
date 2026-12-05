@@ -38,6 +38,7 @@ public enum OndaDateRangePreset
 /// Alt+↓ / F4 açar; takvimde oklar gün değiştirir, Enter başlangıç/bitiş seçer, seçim bittikten sonra Enter uygular.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("RangeChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaDateRangePicker))]
 public class OndaDateRangePicker : OndaDropDownBase
 {
     const string Dash = "–";

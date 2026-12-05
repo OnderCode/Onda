@@ -20,6 +20,8 @@ static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => OndaToast.Error(e.Exception.Message, "Beklenmeyen hata");
         ApplicationConfiguration.Initialize();
+        int ti = Array.IndexOf(args, "--toolbox-icons");
+        if (ti >= 0 && ti + 1 < args.Length) { ToolboxIcons.Write(args[ti + 1]); return; }
         Application.Run(new MainForm());
     }
 }

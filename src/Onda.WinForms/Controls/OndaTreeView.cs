@@ -219,6 +219,7 @@ public sealed class OndaTreeNodeCollection : Collection<OndaTreeNode>
 /// ve vurgulama, ince kaydırma çubuğu, tam klavye desteği. Hesap planı, klasör, yetki ağacı için.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SelectedNodeChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaTreeView))]
 public class OndaTreeView : OndaControl, IOndaAccessible
 {
     int ScrollW => Dpi(10);

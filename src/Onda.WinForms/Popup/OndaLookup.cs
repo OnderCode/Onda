@@ -10,6 +10,7 @@ namespace Onda;
 /// ok tuşları ve Enter ile seçilir. DataSource: List&lt;T&gt;, DataTable, dizi…
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SelectedValueChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaLookup))]
 public class OndaLookup : OndaDropDownBase
 {
     protected readonly OndaGrid Grid = new()
@@ -204,6 +205,7 @@ public class OndaLookup : OndaDropDownBase
 /// veya DataSource verin. Harfe basınca o harfle başlayan elemana atlar.
 /// </summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaComboBox))]
 public class OndaComboBox : OndaLookup
 {
     private protected override string DefaultPlaceholder => OndaStrings.Current.SelectPlaceholder;

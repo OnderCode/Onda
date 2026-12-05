@@ -195,6 +195,7 @@ internal static class PrimitiveFonts
 /// Kişi avatarı: baş harfler (Türkçe büyük harf), addan kararlı renk, isteğe bağlı fotoğraf ve durum noktası.
 /// </summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaAvatar))]
 public class OndaAvatar : OndaControl
 {
     string _fullName = "";
@@ -293,6 +294,7 @@ public class OndaAvatar : OndaControl
 /// Üst üste binen avatarlar: sığmayan kişiler "+3" yuvarlağında toplanır. Üzerine gelince kişi öne çıkar, adı ipucunda görünür.
 /// </summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaAvatarGroup))]
 public class OndaAvatarGroup : OndaControl
 {
     IReadOnlyList<OndaAvatarItem> _items = Array.Empty<OndaAvatarItem>();

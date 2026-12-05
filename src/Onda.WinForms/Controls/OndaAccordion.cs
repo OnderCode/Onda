@@ -144,6 +144,7 @@ public sealed class OndaAccordionSectionCollection : Collection<OndaAccordionSec
 /// katlanır, bırakınca eski durumuna açılır). Sığmayan içerik dikey kaydırılır.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("SectionExpandedChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaAccordion))]
 public class OndaAccordion : OndaControl, IOndaAccessible
 {
     int HeaderH => Dpi(52);

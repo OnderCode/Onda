@@ -4,6 +4,7 @@ namespace Onda;
 
 /// <summary>Titremesiz, temaya uyan düz kapsayıcı. Ekranın zemini için idealdir.</summary>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaPanel))]
 public class OndaPanel : Panel
 {
     bool _surface;

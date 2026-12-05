@@ -8,6 +8,7 @@ namespace Onda;
 /// "05032026", "b" → bugün. ↑/↓ ile gün değişir, Alt+↓ / F4 takvimi açar.
 /// </summary>
 [ToolboxItem(true), DefaultEvent("ValueChanged")]
+[System.Drawing.ToolboxBitmap(typeof(OndaDatePicker))]
 public class OndaDatePicker : OndaDropDownBase
 {
     readonly OndaCalendar _cal = new() { TabStop = false };
@@ -136,6 +137,7 @@ public class OndaDatePicker : OndaDropDownBase
 
 /// <summary>Türkçe, pazartesi başlangıçlı ay takvimi.</summary>
 [ToolboxItem(true), DefaultEvent("DateSelected")]
+[System.Drawing.ToolboxBitmap(typeof(OndaCalendar))]
 public class OndaCalendar : OndaControl
 {
     static string[] Days => OndaStrings.Current.DayNamesShort;

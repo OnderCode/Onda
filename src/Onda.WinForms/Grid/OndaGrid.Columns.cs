@@ -5,6 +5,7 @@ using System.Text;
 namespace Onda;
 
 // Kolon menüsü (başlığa sağ tık), kolon seçici ve düzen kaydet/yükle.
+[System.Drawing.ToolboxBitmap(typeof(OndaGrid))]
 public partial class OndaGrid
 {
     const string LayoutHeader = "onda-grid 1";

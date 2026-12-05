@@ -13,6 +13,7 @@ namespace Onda;
 /// ipucu ve hata iletisi onların kendi alt satırında görünür. Diğer kontrollerde yerleşim alanın altına kendisi yazar.
 /// </remarks>
 [ToolboxItem(true)]
+[System.Drawing.ToolboxBitmap(typeof(OndaFormLayout))]
 public class OndaFormLayout : OndaPanel
 {
     readonly List<OndaFormEntry> _entries = new();
