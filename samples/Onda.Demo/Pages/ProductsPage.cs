@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 /// <summary>Satır içi düzenleme, gruplama ve değişiklik takibi vitrini.</summary>
 sealed class ProductsPage : PageBase
@@ -112,6 +112,23 @@ sealed class ProductsPage : PageBase
     }
 
     internal void DemoCloseChooser() => _grid.CloseColumnChooser();
+
+    /// <summary>Site görüntüsü: stok durumuna göre grupla (kritik ve tükenen satırlar renkli görünsün), üç satır seç, kolon seçiciyi aç.</summary>
+    internal void DemoSiteShot()
+    {
+        _group.SelectedIndex = 3;
+        _grid.ExpandAll();
+        _grid.Focus();
+        // seçimi "Yeterli" grubundan yap: kritik satırların renkli stok hücresi seçim rengine karışmasın
+        var ok = _grid.VisibleRows.Cast<Product>().Where(p => p.Stock > p.Critical && p.Active).ToList();
+        if (ok.Count > 4)
+        {
+            _grid.SelectedItem = ok[0];
+            _grid.SetSelected(ok[2], true);
+            _grid.SetSelected(ok[3], true);
+        }
+        _grid.ShowColumnChooser();
+    }
 
     protected override void LayoutPage(Rectangle r)
     {

@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 /// <summary>Form yerleşimi: "Müşteri kartı" — etiket hizalama, kolon/span, gruplar, zorunlu alan, doğrulama ve sağa yaslı düğmeler elle konumlandırmadan.</summary>
 sealed class FormLayoutPage : PageBase
@@ -59,6 +59,32 @@ sealed class FormLayoutPage : PageBase
 
         _card.Controls.Add(_form);
         Controls.AddRange(new Control[] { _cols, _labelPos, _showNotes, _status, _card });
+    }
+
+    /// <summary>Site görüntüsü: formu doldurur, T.C. kimlik numarasını hatalı bırakıp doğrular.</summary>
+    internal void DemoFill()
+    {
+        void Set(string label, object value)
+        {
+            var ed = _form.Items.FirstOrDefault(i => i.Label == label)?.Editor;
+            switch (ed)
+            {
+                case OndaTextBox tb: tb.Text = (string)value; break;
+                case OndaDatePicker dp: dp.Value = (DateTime)value; break;
+                case OndaLookup lk: lk.SelectedItem = value; break;
+            }
+        }
+        Set("Ad", "Elif");
+        Set("Soyad", "Yılmaz");
+        Set("T.C. Kimlik No", "12345678901");
+        Set("Doğum tarihi", new DateTime(1991, 4, 12));
+        Set("Müşteri grubu", "Kurumsal");
+        Set("Telefon", "5321234567");
+        Set("E-posta", "elif.yilmaz@ornek.com.tr");
+        Set("Şehir", "İzmir");
+        Set("Adres", "Alsancak Mah. Kıbrıs Şehitleri Cad. No: 42");
+        bool ok = _form.ValidateAll();
+        _status.Text = ok ? "Kayıt geçerli: Kaydedilebilir." : "Eksik ya da hatalı alanlar var; ilk hatalı alana odaklanıldı.";
     }
 
     protected override void LayoutPage(Rectangle r)

@@ -1,4 +1,4 @@
-namespace Onda.Demo.Pages;
+﻿namespace Onda.Demo.Pages;
 
 /// <summary>Ana-detay vitrini: fatura satırının okuna tıklayınca kalemleri iç grid olarak açılır.</summary>
 sealed class InvoicesPage : PageBase
@@ -81,6 +81,14 @@ sealed class InvoicesPage : PageBase
 
     void UpdateState() =>
         Subtitle = $"{_grid.RowCount:N0} fatura  •  Ana-detay: faturanın kalemleri satırın altında iç tablo olarak açılır";
+
+    /// <summary>Site görüntüsü: ikinci faturanın kalemlerini aç.</summary>
+    internal void DemoExpand()
+    {
+        var rows = _grid.VisibleRows.Cast<object>().ToList();
+        if (rows.Count > 1) { _grid.ExpandRow(rows[1]); _grid.SelectedIndex = 1; }
+        _grid.Focus();
+    }
 
     public override void OnShown()
     {
