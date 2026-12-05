@@ -4,6 +4,12 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Eklenenler
+- **Onda Atölye** (`samples/Onda.Atolye`): bütün bileşenleri canlı gösteren öğrenme uygulaması — senaryolar (kodu görünür, tek tıkla çalışır), özellik paneli, olay günlüğü, üretilen kod.
+
+### Düzeltilenler
+- OndaEditForm: sayısal (Money/Decimal) alan odak alınca biçim değiştiği için form değişmiş sayılıyor, kapatırken boşuna uyarı çıkıyordu.
+
 ## [1.7.0] — 2026-12-05
 
 Everyday business screens: multi-select, conditional formatting and saved column layouts in the grid, multi-line and masked text boxes, a responsive form layout, and pie/donut charts in Onda Pro.
