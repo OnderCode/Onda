@@ -133,7 +133,7 @@ public class OndaEditForm<T> : OndaForm where T : class
     /// <summary>Sayısal yazı kutusunu (Money/Decimal/Integer) decimal? özelliğine bağlar; boş/geçersiz metin null olur.</summary>
     public OndaTextBox Bind(OndaTextBox box, Func<T, decimal?> get, Action<T, decimal?> set)
     {
-        Register(new Field(box, it => box.Number = get(it), it => set(it, box.Number), () => box.Text));
+        Register(new Field(box, it => box.Number = get(it), it => set(it, box.Number), () => box.Number));
         box.TextChanged += (_, _) => RefreshTitle();
         return box;
     }
