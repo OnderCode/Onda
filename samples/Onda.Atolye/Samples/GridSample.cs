@@ -175,4 +175,14 @@ sealed class GridSample : Sample<OndaGrid>
             OndaToast.Success("Kayıtlı düzen geri yüklendi (Kategori gizli).");
         }
     }
+
+#if ONDA_PRO
+    [Senaryo("Gruplama (Onda Pro)", "GroupBy(kolon) satırları o kolonun değerine göre gruplar; grup satırında sayı ve toplamlar görünür. ExpandAll/CollapseAll ile açılıp kapanır.")]
+    void GroupByCategory()
+    {
+        var kategori = C.Columns.First(c => c.Field == "Kategori");
+        C.GroupBy(kategori);
+        C.ExpandAll();
+    }
+#endif
 }

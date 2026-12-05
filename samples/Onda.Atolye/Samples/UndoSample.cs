@@ -33,6 +33,8 @@ sealed class UndoSample : ActionSample
         _stack.MarkSaved();
     }
 
+    public override void Unload() => _session?.Dispose();
+
     [Senaryo("Formu izlemeye al", "OndaUndo.Attach(form, yığın): alt kontrollerdeki değişiklikler yığına kaydedilir, Ctrl+Z/Ctrl+Y çalışır.")]
     void Attach()
     {

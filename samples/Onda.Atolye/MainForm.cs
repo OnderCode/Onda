@@ -123,6 +123,7 @@ sealed class MainForm : OndaForm
         _split.SplitterDistance = Math.Max(260, _split.Height * 52 / 100);   // canlı bileşen üstte, senaryolar altta yarı yarıya
         if (_samples.Count > 0) _menu.SelectedItem = _menu.Items.First(m => m.Tag is 0);
         if (Program.ShotsDir != null) RunShots(Program.ShotsDir);
+        else if (Program.CheckFile != null) RunCheck(Program.CheckFile);
     }
 
     void LayoutStage()
@@ -137,6 +138,7 @@ sealed class MainForm : OndaForm
         if (index < 0 || index >= _samples.Count) return;
         _watcher?.Dispose();
         _watcher = null;
+        try { _current?.Unload(); } catch (Exception) { }
         foreach (Control c in _stage.Controls.Cast<Control>().ToList()) { _stage.Controls.Remove(c); c.Dispose(); }
 
         // her açılışta yeni örnek: önceki denemelerden kalan durum taşınmasın
@@ -145,10 +147,10 @@ sealed class MainForm : OndaForm
         _current = sample;
         _title.Text = sample.Title;
         _summary.Text = sample.Summary;
-        _meta.Text = sample.ComponentType.Name + (sample.IsPro ? "   ·   Onda Pro" : "");
+        _meta.Text = sample.TypeName + (sample.IsPro ? "   ·   Onda Pro" : "");
         try { sample.Build(_stage); }
         catch (Exception ex) { OndaToast.Error(ex.Message, "Bileşen oluşturulamadı"); }
-        _stageCard.Title = "Canlı: " + sample.ComponentType.Name;
+        _stageCard.Title = "Canlı: " + sample.TypeName;
 
         _inspector.Show(sample);
         _eventRows.Clear();
@@ -196,7 +198,8 @@ sealed class MainForm : OndaForm
         sb.Append("// Kurulum\r\n").Append(SourceIndex.Method(_current.GetType(), _current.SetupMethod)).Append("\r\n");
         if (_inspector.Changes.Count > 0)
         {
-            string v = char.ToLowerInvariant(_current.ComponentType.Name[4]) + _current.ComponentType.Name.Substring(5);
+            string n = _current.TypeName.Split('<')[0];
+            string v = char.ToLowerInvariant(n[4]) + n.Substring(5);
             sb.Append("\r\n// Sağdaki panelde değiştirdikleriniz\r\n");
             foreach (var (k, val) in _inspector.Changes) sb.Append(v).Append('.').Append(k).Append(" = ").Append(Inspector.Literal(val)).Append(";\r\n");
         }
@@ -211,6 +214,38 @@ sealed class MainForm : OndaForm
         if (_eventRows.Count > 300) _eventRows.RemoveAt(_eventRows.Count - 1);
         _events.RefreshData();
         _eventsPage.Badge = _eventRows.Count.ToString();
+    }
+
+    /// <summary>Kontrol için: her senaryoyu çalıştırır; açılan pencereleri kapatır, hataları dosyaya yazar.</summary>
+    async void RunCheck(string file)
+    {
+        var log = new StringBuilder();
+        var closer = new System.Windows.Forms.Timer { Interval = 400 };
+        closer.Tick += (_, _) =>
+        {
+            foreach (var f in Application.OpenForms.Cast<Form>().Where(f => f != this && f.Visible).ToList())
+                try { f.DialogResult = DialogResult.Cancel; f.Close(); } catch (Exception) { }
+        };
+        closer.Start();
+        int ok = 0, fail = 0;
+        for (int i = 0; i < _samples.Count; i++)
+        {
+            _menu.SelectedItem = _menu.Items.First(m => m.Tag is int t && t == i);
+            await Task.Delay(150);
+            var s = _current!;
+            foreach (var (m, info) in s.Scenarios())
+            {
+                File.AppendAllText(file + ".trace", $"{s.GetType().Name}.{m.Name}{Environment.NewLine}");
+                try { m.Invoke(s, null); ok++; }
+                catch (TargetInvocationException ex) { fail++; log.AppendLine($"{s.GetType().Name}.{m.Name} ({info.Title}): {ex.InnerException?.GetType().Name}: {ex.InnerException?.Message}"); }
+                await Task.Delay(120);
+            }
+        }
+        closer.Stop();
+        OndaToast.DismissAll();
+        log.Insert(0, $"{ok} senaryo çalıştı, {fail} hata" + Environment.NewLine);
+        File.WriteAllText(file, log.ToString());
+        Close();
     }
 
     /// <summary>Kontrol için: her bileşen sayfasının ekran görüntüsü (--shots klasör).</summary>

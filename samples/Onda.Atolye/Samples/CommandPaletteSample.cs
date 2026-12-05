@@ -27,13 +27,15 @@ sealed class CommandPaletteSample : ActionSample
         _palette.Show(_stage!.FindForm()!);
     }
 
-    [Senaryo("Ctrl+K kısayolu", "Attach(form): formun her yerinde Ctrl+K paleti açar. Başka tuş da verilebilir.")]
+    [Senaryo("Kısayol tuşu", "Attach(form, tuş): formun her yerinde kısayolla palet açılır. Varsayılan Ctrl+K; Atölye Ctrl+K'yi kendisi kullandığı için burada Ctrl+Shift+K.")]
     void Hotkey()
     {
         _palette.Detach();
-        _palette.Attach(_stage!.FindForm()!);
-        OndaToast.Success("Şimdi Ctrl+K'ye basın.");
+        _palette.Attach(_stage!.FindForm()!, Keys.Control | Keys.Shift | Keys.K);
+        OndaToast.Success("Şimdi Ctrl+Shift+K'ye basın.");
     }
+
+    public override void Unload() => _palette.Detach();
 
     [Senaryo("Kısayol, ipucu ve anahtar sözcük", "Shortcut, Hint ve Keywords: sağda tuş, altta ipucu gösterilir; anahtar sözcükler aramada bulunur.")]
     void Details()

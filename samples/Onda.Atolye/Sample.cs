@@ -38,6 +38,11 @@ abstract class Sample
     public virtual string[] KeyProperties => Array.Empty<string>();
     /// <summary>Bileşeni oluşturup sahneye koyar ve <see cref="Target"/>'ı ayarlar. Kod sekmesinde "Kurulum" olarak bu metodun kaynağı görünür.</summary>
     public abstract void Build(OndaPanel stage);
+    /// <summary>Türün C#'taki adı (genel türlerde OndaEditForm&lt;Musteri&gt; biçiminde).</summary>
+    public string TypeName => Pretty(ComponentType);
+    static string Pretty(Type t) => t.IsGenericType ? t.Name.Substring(0, t.Name.IndexOf('`')) + "<" + string.Join(", ", t.GetGenericArguments().Select(Pretty)) + ">" : t.Name;
+    /// <summary>Sayfadan çıkılırken: forma bağlanan kısayol, izleme gibi şeyleri bırakır.</summary>
+    public virtual void Unload() { }
     /// <summary>Kurulum kodunu taşıyan metodun adı (kaynak gösterimi için).</summary>
     public virtual string SetupMethod => "Build";
 
@@ -58,14 +63,14 @@ abstract class Sample
     public static List<Sample> All()
     {
         var list = typeof(Sample).Assembly.GetTypes()
-            .Where(t => !t.IsAbstract && typeof(Sample).IsAssignableFrom(t) && t.GetConstructor(Type.EmptyTypes) != null)
+            .Where(t => !t.IsAbstract && typeof(Sample).IsAssignableFrom(t) && t != typeof(GenericSample) && t.GetConstructor(Type.EmptyTypes) != null)
             .Select(t => (Sample)Activator.CreateInstance(t)!)
             .ToList();
         // Örneği yazılmamış bileşen kalmasın: genel sayfa (özellikler + olaylar)
         var covered = list.Select(s => s.ComponentType).ToHashSet();
         foreach (var t in typeof(OndaControl).Assembly.GetExportedTypes())
             if (!t.IsAbstract && !t.IsGenericType && typeof(Control).IsAssignableFrom(t) && !typeof(Form).IsAssignableFrom(t)
-                && t.GetConstructor(Type.EmptyTypes) != null && !covered.Contains(t))
+                && t.GetConstructor(Type.EmptyTypes) != null && !covered.Contains(t) && t != typeof(OndaTabPage) && t != typeof(OndaWizardStep))
                 list.Add(new GenericSample(t));
         return list.OrderBy(s => Array.IndexOf(Groups, s.Group) is var i && i < 0 ? 99 : i).ThenBy(s => s.Title, StringComparer.CurrentCulture).ToList();
     }
@@ -102,7 +107,6 @@ sealed class GenericSample : Sample
 {
     readonly Type _type;
     public GenericSample(Type type) => _type = type;
-    public GenericSample() : this(typeof(OndaButton)) { }
     public override string Title => _type.Name.StartsWith("Onda") ? _type.Name.Substring(4) : _type.Name;
     public override string Group => "Diğer";
     public override string Summary => XmlDocs.Summary("T:" + _type.FullName) ?? "";

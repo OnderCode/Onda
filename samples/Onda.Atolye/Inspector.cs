@@ -75,7 +75,7 @@ sealed class Inspector : OndaPanel
         _form.AutoScrollPosition = Point.Empty;
     }
 
-    static string Category(PropertyInfo p) => p.GetCustomAttribute<CategoryAttribute>()?.Category switch
+    static string Category(PropertyInfo p) => p.GetCustomAttributes<CategoryAttribute>(true).FirstOrDefault()?.Category switch
     {
         null or "Onda" => "Onda",
         "Appearance" => "Görünüm",
@@ -91,7 +91,7 @@ sealed class Inspector : OndaPanel
     public static IEnumerable<PropertyInfo> Editable(Type t) =>
         t.GetProperties(BindingFlags.Instance | BindingFlags.Public)
             .Where(p => p.CanRead && p.CanWrite && p.GetIndexParameters().Length == 0 && p.SetMethod!.IsPublic
-                && p.GetCustomAttribute<BrowsableAttribute>()?.Browsable != false
+                && p.GetCustomAttributes<BrowsableAttribute>(true).All(b => b.Browsable)
                 && (p.DeclaringType?.Namespace == "Onda" || CommonControl.Contains(p.Name))
                 && Supported(p.PropertyType))
             .GroupBy(p => p.Name).Select(g => g.First());
