@@ -116,8 +116,10 @@ sealed class ProductsPage : PageBase
     /// <summary>Site görüntüsü: stok durumuna göre grupla (kritik ve tükenen satırlar renkli görünsün), üç satır seç, kolon seçiciyi aç.</summary>
     internal void DemoSiteShot()
     {
+#if ONDA_PRO
         _group.SelectedIndex = 3;
         _grid.ExpandAll();
+#endif
         _grid.Focus();
         // seçimi "Yeterli" grubundan yap: kritik satırların renkli stok hücresi seçim rengine karışmasın
         var ok = _grid.VisibleRows.Cast<Product>().Where(p => p.Stock > p.Critical && p.Active).ToList();
