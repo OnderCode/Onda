@@ -362,6 +362,12 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
     /// <summary>İçeriğin ortalanacağı alandan sağda ayrılan genişlik (bölünmüş düğmenin ok alanı).</summary>
     private protected virtual int ContentReserve => 0;
 
+    private protected override bool SupportsRtl => true;
+
+    // sağdan sola: ikon, metin ve kısayol bloğu ile rozet yansır (ayırıcı alan bırakan türevler SupportsRtl'yi kapatır)
+    Rectangle RtlBox(Rectangle r) => IsRtl && SupportsRtl ? Mirror(r) : r;
+    RectangleF RtlBox(RectangleF r) => IsRtl && SupportsRtl ? RtlRect(r) : r;
+
     private protected float Radius => _shape switch
     {
         OndaButtonShape.Pill => Height / 2f,
@@ -473,23 +479,26 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         {
             using var pen = new Pen(fg, Dpi(2f)) { StartCap = LineCap.Round, EndCap = LineCap.Round };
             int sp = Dpi(14);
-            g.DrawArc(pen, x + Dpi(1), (Height - sp) / 2f, sp, sp, _spin, 270);
+            {
+                var sr = RtlBox(new RectangleF(x + Dpi(1), (Height - sp) / 2f, sp, sp));
+                g.DrawArc(pen, sr.X, sr.Y, sr.Width, sr.Height, _spin, 270);
+            }
         }
         else if (hasIcon)
-            Gfx.Text(g, _icon, _size == OndaButtonSize.Large ? OndaTheme.IconFontLarge : OndaTheme.IconFont, new Rectangle(x - Dpi(4), 0, iconW + Dpi(8), Height), fg, Gfx.Center);
+            Gfx.Text(g, _icon, _size == OndaButtonSize.Large ? OndaTheme.IconFontLarge : OndaTheme.IconFont, RtlBox(new Rectangle(x - Dpi(4), 0, iconW + Dpi(8), Height)), fg, Gfx.Center);
 
         if (textW > 0)
-            Gfx.Text(g, text, font, new Rectangle(x + iconW + gap, 0, textW + Dpi(4), Height), fg, Gfx.Left);
+            Gfx.Text(g, text, font, RtlBox(new Rectangle(x + iconW + gap, 0, textW + Dpi(4), Height)), fg, Gfx.Left);
 
         if (hintW > 0)
-            Gfx.Text(g, hint, OndaTheme.FontSmall, new Rectangle(x + iconW + gap + textW + Dpi(10), 1, hintW, Height), ColorX.Blend(fg, bg.A > 200 ? bg : C.Background, 0.4f), Gfx.Left);
+            Gfx.Text(g, hint, OndaTheme.FontSmall, RtlBox(new Rectangle(x + iconW + gap + textW + Dpi(10), 1, hintW, Height)), ColorX.Blend(fg, bg.A > 200 ? bg : C.Background, 0.4f), Gfx.Left);
 
         // rozet
         if (_badge.Length > 0)
         {
             var bs = Gfx.Measure(_badge, OndaTheme.FontSemiboldSmall);
             int bw = Math.Max(Dpi(18), bs.Width + Dpi(10));
-            var br = new RectangleF(Width - bw - Dpi(3), Dpi(3), bw, Dpi(18));
+            var br = RtlBox(new RectangleF(Width - bw - Dpi(3), Dpi(3), bw, Dpi(18)));
             Gfx.FillRound(g, C.Danger, br, Dpi(9f));
             Gfx.Text(g, _badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), Color.White, Gfx.Center);
         }

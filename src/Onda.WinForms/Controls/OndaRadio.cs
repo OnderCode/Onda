@@ -31,7 +31,7 @@ public class OndaRadio : OndaCheckableControl
         g.Smooth();
         var c = C;
         float k = DpiScale;
-        var r = new RectangleF(Dpi(1), (Height - Size_) / 2f, Size_, Size_);
+        var r = RtlRect(new RectangleF(Dpi(1), (Height - Size_) / 2f, Size_, Size_));
 
         if (Checked)
         {

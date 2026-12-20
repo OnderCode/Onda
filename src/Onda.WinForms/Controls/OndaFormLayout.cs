@@ -49,17 +49,26 @@ public partial class OndaFormLayout : OndaPanel
     }
 
     // Tema olayı statiktir, başka iş parçacığından gelebilir: yerleşim alt pencerelere mesaj gönderir, yalnız kendi iş parçacığında
+    readonly ThemeGate _themeGate = new();
+
     void OnThemeRelayout(object? s, EventArgs e)
     {
+        if (_themeGate.Defer(this, Relayout)) return;
+        Relayout();
+    }
+
+    void Relayout()
+    {
         if (IsDisposed) return;
-        if (ForeignThread)
-        {
-            // tutamak yoksa görünmüyor demektir: yerleşim gösterilince zaten yapılır
-            if (IsHandleCreated) try { BeginInvoke(new Action(() => OnThemeRelayout(s, e))); } catch (InvalidOperationException) { }
-            return;
-        }
         PerformLayout();
         Invalidate();
+    }
+
+    /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (_themeGate.TakeDirty()) Relayout();
     }
 
     // ---------------- Ayarlar ----------------

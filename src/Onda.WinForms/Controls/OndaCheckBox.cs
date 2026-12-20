@@ -45,7 +45,7 @@ public class OndaCheckBox : OndaCheckableControl
         g.Smooth();
         var c = C;
         float k = DpiScale;
-        var r = new RectangleF(Dpi(1), (Height - Box) / 2f, Box, Box);
+        var r = RtlRect(new RectangleF(Dpi(1), (Height - Box) / 2f, Box, Box));
 
         float t = MathX.Clamp(_mark.Value, 0f, 1f);
         var onColor = Enabled ? (IsHover ? ColorX.Shade(c.Primary, -0.08f) : c.Primary) : ColorX.Alpha(c.Primary, 100);

@@ -41,6 +41,8 @@ public abstract class OndaCheckableControl : OndaControl, IOndaAccessible
 
     // ---------------- Erişilebilirlik ----------------
 
+    private protected override bool SupportsRtl => true;
+
     protected override AccessibleObject CreateAccessibilityInstance() => new OndaAccessible(this, this);
 
     /// <summary>Ekran okuyucudaki rol (CheckBox/Switch: CheckButton, Radio: RadioButton).</summary>
@@ -75,7 +77,7 @@ public abstract class OndaCheckableControl : OndaControl, IOndaAccessible
     {
         if (Text.Length == 0) return;
         var col = Enabled ? C.Text : C.TextMuted;
-        Gfx.Text(g, Text, Font, new Rectangle(x, 0, Width - x, Height), col);
+        Gfx.Text(g, Text, Font, RtlRect(new Rectangle(x, 0, Width - x, Height)), col);
     }
 
     protected void DrawFocus(Graphics g, RectangleF around, float radius)

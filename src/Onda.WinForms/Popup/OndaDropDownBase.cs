@@ -45,7 +45,9 @@ internal sealed class OndaPopup : Form
         int gap = OndaDpi.ScaleFor(4, anchor.DeviceDpi);
         int y = scr.Bottom + gap;
         if (y + size.Height > wa.Bottom && scr.Top - gap - size.Height >= wa.Top) y = scr.Top - gap - size.Height;
-        int x = Math.Max(wa.Left, Math.Min(scr.Left, wa.Right - size.Width));
+        // sağdan sola kontrolde açılır pencere, sağ kenarı kontrolün sağ kenarına denk gelecek şekilde açılır
+        int want = anchor.RightToLeft == RightToLeft.Yes ? scr.Right - size.Width : scr.Left;
+        int x = Math.Max(wa.Left, Math.Min(want, wa.Right - size.Width));
         BackColor = OndaTheme.Colors.Border;
         var target = new Rectangle(x, y, size.Width, size.Height);
         Bounds = target;

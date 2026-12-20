@@ -246,6 +246,7 @@ public class OndaLookup : OndaDropDownBase
 
     protected override void OnPopupOpening()
     {
+        Grid.RightToLeft = RightToLeft; // açılır liste sahibinin yönünü izler
         if (Grid.Columns.Count == 0 && DisplayMember.Length > 0)
             Grid.Columns.Add(new OndaGridColumn(DisplayMember, DisplayMember, Math.Max(OndaDpi.Unscale(Width, DeviceDpi), 200)));
         Grid.AutoGenerateColumns = Grid.Columns.Count == 0;

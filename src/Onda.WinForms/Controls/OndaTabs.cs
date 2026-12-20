@@ -606,6 +606,20 @@ public class OndaTabs : OndaControl, IOndaAccessible
 
     RectangleF PillOf(int w) => new(0, Dpi(5), w, StripH - Dpi(10));
 
+    // ---------------- Sağdan sola ----------------
+    // Yerleşim ve fare hesapları "mantıksal" (soldan sağa) koordinatla yapılır; fare noktası girişte, çizim çıkışta yansıtılır.
+
+    private protected override bool SupportsRtl => true;
+
+    /// <summary>Fare olayını mantıksal (soldan sağa) koordinata çevirir.</summary>
+    MouseEventArgs Logical(MouseEventArgs e) => IsRtl ? new MouseEventArgs(e.Button, e.Clicks, Width - 1 - e.X, e.Y, e.Delta) : e;
+
+    /// <summary>Mantıksal konumdaki hayalet bitmap'in ekran konumu (sağdan sola kipinde yansıtılır).</summary>
+    PointF GhostPos(float logicalLeft, int ghostWidth) => new(IsRtl ? Width - logicalLeft - ghostWidth : logicalLeft, 0);
+
+    /// <summary>Sekmenin kendi içindeki parçaları (ikon, başlık, rozet, kapat) sağdan sola kipinde sekme içinde yansıtır.</summary>
+    Rectangle InTab(Rectangle tab, Rectangle part) => IsRtl ? new Rectangle(tab.X + tab.Right - part.Right, part.Y, part.Width, part.Height) : part;
+
     void PaintDragOverlay(Graphics g)
     {
         var d = _drag;
@@ -615,10 +629,10 @@ public class OndaTabs : OndaControl, IOndaAccessible
         {
             // kaynak/hedef boşluğunda kesikli yer tutucu
             var sr = rs[d.Index];
-            var slot = new RectangleF(sr.X + Off(d.Index) - _scroll, Dpi(5), sr.Width, StripH - Dpi(10));
+            var slot = RtlRect(new RectangleF(sr.X + Off(d.Index) - _scroll, Dpi(5), sr.Width, StripH - Dpi(10)));
             OndaDragGhost.Placeholder(g, slot, rad, C.Primary, k);
             float lift = DragLift(d);
-            OndaDragGhost.Draw(g, d.Ghost, new PointF(d.Left - _scroll, 0), PillOf(sr.Width), rad, 1f + 0.04f * lift, lift, k);
+            OndaDragGhost.Draw(g, d.Ghost, GhostPos(d.Left - _scroll, sr.Width), PillOf(sr.Width), rad, 1f + 0.04f * lift, lift, k);
         }
         else if (_settlePage != null && _settleBmp != null)
         {
@@ -628,7 +642,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
             float to = rs[idx].X + Off(idx);
             float left = _settleFrom + (to - _settleFrom) * t;
             float lift = Math.Max(0.1f, _settleLift * (1f - t));
-            OndaDragGhost.Draw(g, _settleBmp, new PointF(left - _scroll, 0), PillOf(rs[idx].Width), rad, 1f + 0.04f * lift, lift, k);
+            OndaDragGhost.Draw(g, _settleBmp, GhostPos(left - _scroll, rs[idx].Width), PillOf(rs[idx].Width), rad, 1f + 0.04f * lift, lift, k);
         }
     }
 
@@ -654,6 +668,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        e = Logical(e);
         if (_drag != null)
         {
             if ((e.Button & MouseButtons.Left) == 0) DragEnd(false); // fare bırakması kaçırıldı
@@ -685,7 +700,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
             var p = _pages[h];
             var r = Rects()[h]; r.Offset(-_scroll, 0);
             bool cut = FullTitleWidth(p) > TitleWidth(p) || r.Left < 0 || r.Right > ViewW;
-            if (cut) { OndaTooltip.Show(this, r, p.Text); return; }
+            if (cut) { OndaTooltip.Show(this, RtlRect(r), p.Text); return; }
         }
         OndaTooltip.Hide();
     }
@@ -700,6 +715,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        e = Logical(e);
         if (e.Button == MouseButtons.Left && Overflows)
         {
             if (LeftArrow.Contains(e.Location)) { ScrollBy(-Dpi(140)); return; }
@@ -739,8 +755,10 @@ public class OndaTabs : OndaControl, IOndaAccessible
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (e.KeyCode == Keys.Left && !e.Control) { SelectedIndex--; e.Handled = true; }
-        else if (e.KeyCode == Keys.Right && !e.Control) { SelectedIndex++; e.Handled = true; }
+        // sağdan sola: sol ok sonraki sekmeye gider
+        int step = IsRtl ? -1 : 1;
+        if (e.KeyCode == Keys.Left && !e.Control) { SelectedIndex -= step; e.Handled = true; }
+        else if (e.KeyCode == Keys.Right && !e.Control) { SelectedIndex += step; e.Handled = true; }
         else if (e.KeyCode == Keys.Delete && SelectedTab is { Closable: true } t) { CloseTab(t); e.Handled = true; }
         base.OnKeyDown(e);
     }
@@ -750,8 +768,9 @@ public class OndaTabs : OndaControl, IOndaAccessible
         if (keyData == Keys.Escape && _drag != null) { DragEnd(false); return true; }
         if (_allowReorder && _pages.Count > 1 && _drag == null)
         {
-            if (keyData == (Keys.Control | Keys.Shift | Keys.Left)) { MoveSelected(-1); return true; }
-            if (keyData == (Keys.Control | Keys.Shift | Keys.Right)) { MoveSelected(1); return true; }
+            int dir = IsRtl ? -1 : 1;
+            if (keyData == (Keys.Control | Keys.Shift | Keys.Left)) { MoveSelected(-dir); return true; }
+            if (keyData == (Keys.Control | Keys.Shift | Keys.Right)) { MoveSelected(dir); return true; }
         }
         if (_pages.Count > 1)
         {
@@ -776,7 +795,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
         var rs = Rects();
         int view = ViewW;
         var state = g.Save();
-        g.SetClip(new Rectangle(0, 0, view, StripH));
+        g.SetClip(RtlRect(new Rectangle(0, 0, view, StripH)));
         bool dragging = _drag != null;
         for (int i = 0; i < rs.Length; i++)
         {
@@ -784,28 +803,29 @@ public class OndaTabs : OndaControl, IOndaAccessible
             var r = rs[i]; r.Offset((int)Math.Round(Off(i)) - _scroll, 0);
             if (r.Right < 0 || r.Left > view) continue;
             if ((dragging && i == _drag!.Index) || ReferenceEquals(p, _settlePage)) continue; // yerini hayalet/yer tutucu alır
-            PaintTab(g, p, r, i == _sel, i == _hover && !dragging, false, i == _hoverClose);
+            PaintTab(g, p, RtlRect(r), i == _sel, i == _hover && !dragging, false, i == _hoverClose);
         }
         // kayan çizgi (sürüklenen sekmenin çizgisi hayaletle birlikte gider)
         if (_sel >= 0 && _sel < _pages.Count && _ulInit && !dragging && !ReferenceEquals(_pages[_sel], _settlePage))
         {
             float ux = _ulX - _scroll;
-            Gfx.FillRound(g, c.Primary, new RectangleF(ux + Dpi(6), StripH - Dpi(3), Math.Max(Dpi(4), _ulW - Dpi(12)), Dpi(3)), Dpi(1.5f));
+            Gfx.FillRound(g, c.Primary, RtlRect(new RectangleF(ux + Dpi(6), StripH - Dpi(3), Math.Max(Dpi(4), _ulW - Dpi(12)), Dpi(3))), Dpi(1.5f));
         }
         PaintDragOverlay(g);
         g.Restore(state);
 
         if (Overflows)
         {
-            DrawArrow(g, LeftArrow, "", _scroll > 0, _arrowHover == -1);
-            DrawArrow(g, RightArrow, "", _scroll < _total - view, _arrowHover == 1);
+            // sağdan sola: şeridin başı sağdadır; oklar yansır ve yönleri ters döner
+            DrawArrow(g, RtlRect(LeftArrow), IsRtl ? "" : "", _scroll > 0, _arrowHover == -1);
+            DrawArrow(g, RtlRect(RightArrow), IsRtl ? "" : "", _scroll < _total - view, _arrowHover == 1);
         }
         if (ShowFocusRing && _sel >= 0 && _sel < rs.Length)
         {
             var r = rs[_sel]; r.Offset(-_scroll, 0);
             var state2 = g.Save();
-            g.SetClip(new Rectangle(0, 0, view, StripH));
-            Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 140), new RectangleF(r.X + Dpi(1), Dpi(5), r.Width - Dpi(2), StripH - Dpi(10)), Dpi((float)OndaTheme.Radius), Dpi(1.5f));
+            g.SetClip(RtlRect(new Rectangle(0, 0, view, StripH)));
+            Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 140), RtlRect(new RectangleF(r.X + Dpi(1), Dpi(5), r.Width - Dpi(2), StripH - Dpi(10))), Dpi((float)OndaTheme.Radius), Dpi(1.5f));
             g.Restore(state2);
         }
     }
@@ -816,7 +836,8 @@ public class OndaTabs : OndaControl, IOndaAccessible
         var c = C;
         void Txt(string s, Font f, Rectangle rc, Color col, TextFormatFlags fl)
         {
-            if (ghost) OndaDragGhost.Text(g, s, f, rc, col, fl); else Gfx.Text(g, s, f, rc, col, fl);
+            rc = InTab(r, rc);
+            if (ghost) OndaDragGhost.Text(g, s, f, rc, col, IsRtl ? Gfx.Rtl(fl) : fl); else Gfx.Text(g, s, f, rc, col, fl);
         }
         if (hov && !sel)
             Gfx.FillRound(g, ColorX.Alpha(c.Text, 14), new RectangleF(r.X, Dpi(6), r.Width, StripH - Dpi(12)), Dpi((float)OndaTheme.Radius));
@@ -835,13 +856,13 @@ public class OndaTabs : OndaControl, IOndaAccessible
         {
             int bw = BadgeWidth(p.Badge);
             var br = new RectangleF(x, (StripH - Dpi(2) - Dpi(18)) / 2f, bw, Dpi(18));
-            Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), br, Dpi(9f));
+            Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), IsRtl ? new RectangleF(r.X + r.Right - br.Right, br.Y, br.Width, br.Height) : br, Dpi(9f));
             Txt(p.Badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), sel ? Color.White : c.Text, Gfx.Center);
         }
         if (p.Closable)
         {
             var cr = CloseRect(r);
-            if (hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), cr, Dpi(5f));
+            if (hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), InTab(r, cr), Dpi(5f));
             Txt("", OndaTheme.IconFontSmall, cr, hoverClose ? c.Danger : c.TextMuted, Gfx.Center);
         }
     }

@@ -132,14 +132,25 @@ internal sealed class DrawerContentPanel : OndaPanel
 
     public DrawerContentPanel() { OndaTheme.Changed += OnTheme; }
 
-    void OnTheme(object? s, EventArgs e) { if (IsHandleCreated) ApplyScrollTheme(); }
+    readonly ThemeGate _themeGate = new();
+
+    void OnTheme(object? s, EventArgs e)
+    {
+        if (_themeGate.Defer(this, ApplyScrollThemeIfReady)) return;
+        ApplyScrollThemeIfReady();
+    }
+
+    void ApplyScrollThemeIfReady() { if (IsHandleCreated) ApplyScrollTheme(); }
 
     void ApplyScrollTheme()
     {
-        try { SetWindowTheme(Handle, OndaTheme.Mode == OndaThemeMode.Dark ? "DarkMode_Explorer" : "Explorer", null); } catch { }
+        // uxtheme yoksa ya da pencere tema kabul etmiyorsa kaydırma çubuğu açık temada kalır; önemsiz
+        try { SetWindowTheme(Handle, OndaTheme.Mode == OndaThemeMode.Dark ? "DarkMode_Explorer" : "Explorer", null); }
+        catch (EntryPointNotFoundException) { }
+        catch (DllNotFoundException) { }
     }
 
-    protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); ApplyScrollTheme(); }
+    protected override void OnHandleCreated(EventArgs e) { base.OnHandleCreated(e); ApplyScrollTheme(); _themeGate.TakeDirty(); }
 
     protected override void Dispose(bool disposing)
     {

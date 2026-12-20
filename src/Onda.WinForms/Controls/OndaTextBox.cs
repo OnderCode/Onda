@@ -254,7 +254,7 @@ public class OndaTextBox : OndaInputBase
         if (!CounterVisible) return;
         var c = C;
         var color = Input.TextLength >= Input.MaxLength ? c.Danger : c.TextMuted;
-        Gfx.Text(g, CounterText, OndaTheme.FontSmall, new Rectangle(0, BoxTop + BoxH, Width - Dpi(2), Dpi(20)), color,
+        Gfx.Text(g, CounterText, OndaTheme.FontSmall, RtlRect(new Rectangle(0, BoxTop + BoxH, Width - Dpi(2), Dpi(20))), color,
             TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
     }
 

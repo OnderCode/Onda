@@ -3,7 +3,8 @@ using System;
 namespace Onda;
 
 /// <summary>
-/// Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçedir; uygulama başında tek satırla değiştirilir:
+/// Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk erişimde işletim sisteminin arayüz diline (<c>CultureInfo.CurrentUICulture</c>) göre seçilir: "tr" ise Türkçe, değilse İngilizce.
+/// Uygulama başında tek satırla değiştirilebilir:
 /// <code>
 /// OndaStrings.Current = OndaStrings.English();                       // hazır İngilizce
 /// OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat");   // tek metni değiştir
@@ -12,16 +13,23 @@ namespace Onda;
 /// </summary>
 public sealed partial class OndaStrings
 {
-    static OndaStrings _current = new OndaStrings();
+    static OndaStrings? _current;
 
-    /// <summary>Bileşenlerin kullandığı metinler. null verilirse Türkçeye döner.</summary>
+    /// <summary>Bileşenlerin kullandığı metinler. İlk erişimde arayüz diline göre seçilir.</summary>
     public static OndaStrings Current
     {
-        get => _current;
-        set => _current = value ?? new OndaStrings();
+        get => _current ??= ForCulture(System.Globalization.CultureInfo.CurrentUICulture);
+        set => _current = value;
     }
 
-    /// <summary>Türkçe metinlerin yeni bir kopyası (varsayılan).</summary>
+    /// <summary>Verilen kültürün iki harfli dili "tr" ise Türkçe, değilse İngilizce metinleri döner.</summary>
+    internal static OndaStrings ForCulture(System.Globalization.CultureInfo culture)
+        => string.Equals(culture.TwoLetterISOLanguageName, "tr", StringComparison.OrdinalIgnoreCase) ? Turkish() : English();
+
+    /// <summary>Metinleri, işletim sistemi dili ne olursa olsun Türkçeye alır (<c>Current = Turkish()</c> kısayolu).</summary>
+    public static void UseTurkish() => _current = Turkish();
+
+    /// <summary>Türkçe metinlerin yeni bir kopyası.</summary>
     public static OndaStrings Turkish() => new OndaStrings();
 
     /// <summary>İngilizce metinlerin yeni bir kopyası.</summary>

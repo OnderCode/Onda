@@ -27,15 +27,101 @@ public abstract class OndaControl : Control
         OndaTheme.Changed += HandleThemeChanged;
     }
 
+    readonly ThemeGate _themeGate = new();
+
     void HandleThemeChanged(object? sender, EventArgs e)
+    {
+        // olay statik: temayı değiştiren iş parçacığından gelebilir, kontrolün kendi iş parçacığına taşınır
+        if (_themeGate.Defer(this, ApplyThemeChange)) return;
+        ApplyThemeChange();
+    }
+
+    void ApplyThemeChange()
     {
         if (IsDisposed) return;
         OnThemeChanged();
         Invalidate();
     }
 
+    /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (_themeGate.TakeDirty()) ApplyThemeChange(); // tutamak yokken kaçan tema değişikliği
+    }
+
     /// <summary>Tema değiştiğinde çağrılır.</summary>
     protected virtual void OnThemeChanged() { }
+
+    // ---------------- Sağdan sola ----------------
+
+    /// <summary>Kontrol sağdan sola çalışıyor mu (<see cref="Control.RightToLeft"/> Yes; ebeveynden miras gelir).</summary>
+    protected bool IsRtl => RightToLeft == RightToLeft.Yes;
+
+    /// <summary>Dikdörtgeni kontrolün istemci alanında yatay olarak yansıtır (sağdan sola yerleşim için).</summary>
+    protected Rectangle Mirror(Rectangle r) => Gfx.Mirror(r, ClientRectangle.Width);
+
+    /// <summary>Bir piksel sütununu istemci alanında yansıtır (0 ile Width-1 yer değiştirir).</summary>
+    protected int MirrorX(int x) => ClientRectangle.Width - 1 - x;
+
+    /// <summary>Sol kenarı <paramref name="x"/>, genişliği <paramref name="width"/> olan bir parçanın yansıyan sol kenarı.</summary>
+    protected int MirrorX(int x, int width) => Gfx.MirrorX(x, width, ClientRectangle.Width);
+
+    /// <summary>Sağdan sola kipinde yansıtılmış, değilse aynı dikdörtgen: yerleşim hesaplarının son adımı.</summary>
+    private protected Rectangle RtlRect(Rectangle r) => IsRtl ? Mirror(r) : r;
+
+    /// <summary>Kesirli dikdörtgen için <see cref="RtlRect(Rectangle)"/>.</summary>
+    private protected RectangleF RtlRect(RectangleF r) => IsRtl ? new RectangleF(ClientRectangle.Width - r.Right, r.Y, r.Width, r.Height) : r;
+
+    /// <summary>Kontrol yerleşimini yansıtıyorsa true: çizimde metin hizası da çevrilir. Yansıtmayanlarda yalnız okuma yönü değişir.</summary>
+    private protected virtual bool SupportsRtl => false;
+
+    /// <summary>
+    /// true: kontrol soldan sağa hesaplayıp çizer; sağdan sola kipinde Graphics yatay yansıtılır (şekiller kendiliğinden döner),
+    /// metinler <see cref="Gfx.Text(Graphics, string, Font, Rectangle, Color, TextFormatFlags)"/> içinde yansıtılır, fare konumu ise <see cref="LogicalMouse"/> ile çevrilir.
+    /// </summary>
+    private protected virtual bool MirrorByTransform => false;
+
+    /// <summary>Sağdan sola kipinde fare olayını mantıksal (soldan sağa) koordinata çevirir (<see cref="MirrorByTransform"/> kullananlar için).</summary>
+    private protected MouseEventArgs LogicalMouse(MouseEventArgs e)
+        => IsRtl ? new MouseEventArgs(e.Button, e.Clicks, ClientRectangle.Width - 1 - e.X, e.Y, e.Delta) : e;
+
+    /// <summary>Sağdan sola kipinde bir noktayı yatay yansıtır (mantıksal ile ekran koordinatı arasında).</summary>
+    private protected Point RtlPoint(Point p) => IsRtl ? new Point(ClientRectangle.Width - 1 - p.X, p.Y) : p;
+
+    /// <summary>Paint başında çağrılır: sağdan sola kipinde Graphics'i yatay yansıtır (<see cref="MirrorByTransform"/>).</summary>
+    private protected void BeginMirror(Graphics g)
+    {
+        if (!IsRtl || !MirrorByTransform) return;
+        g.TranslateTransform(ClientRectangle.Width, 0);
+        g.ScaleTransform(-1, 1);
+    }
+
+    /// <inheritdoc />
+    protected override void OnRightToLeftChanged(EventArgs e)
+    {
+        base.OnRightToLeftChanged(e);
+        PerformLayout();
+        Invalidate();
+    }
+
+    const int WM_PAINT = 0x000F, WM_PRINT = 0x0317, WM_PRINTCLIENT = 0x0318;
+
+    /// <inheritdoc />
+    protected override void WndProc(ref Message m)
+    {
+        // çizim sırasında Gfx.Text'in hangi kipte yazacağını bildir (başka iş parçacığını etkilemez: ThreadStatic)
+        if (m.Msg == WM_PAINT || m.Msg == WM_PRINT || m.Msg == WM_PRINTCLIENT)
+        {
+            var old = !IsRtl ? Gfx.SetAmbient(RtlMode.Off)
+                : SupportsRtl && MirrorByTransform ? Gfx.SetAmbient(RtlMode.Transform, ClientRectangle.Width)
+                : Gfx.SetAmbient(SupportsRtl ? RtlMode.Full : RtlMode.Reading);
+            try { base.WndProc(ref m); }
+            finally { Gfx.SetAmbient(old); }
+            return;
+        }
+        base.WndProc(ref m);
+    }
 
     // ---------------- Tasarımcı ----------------
     // Saydam arka plan ve temanın yazı tipi varsayılandır: Visual Studio bunları InitializeComponent'e yazmasın

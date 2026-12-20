@@ -21,6 +21,14 @@ public static class OndaToast
     /// <summary>Toplu kartın ikinci satırı.</summary>
     public static string OverflowHint { get => _overflowHint ?? OndaStrings.Current.ToastOverflowHint; set => _overflowHint = value; }
 
+    /// <summary>
+    /// Bildirimlerin yönü. <see cref="RightToLeft.Inherit"/> (varsayılan): o an etkin olan formun yönü; Yes: bildirimler ekranın solunda,
+    /// soldan kayarak ve sağdan sola yerleşimle görünür.
+    /// </summary>
+    public static RightToLeft RightToLeft { get; set; } = RightToLeft.Inherit;
+
+    internal static bool IsRtl => RightToLeft == RightToLeft.Yes || (RightToLeft == RightToLeft.Inherit && Form.ActiveForm?.RightToLeft == RightToLeft.Yes);
+
     static readonly List<ToastItem> Items = new();   // yaşayan (kapatılmamış) bildirimler, eskiden yeniye
     static readonly List<ToastForm> Forms = new();   // ekrandaki pencereler (çıkış animasyonundakiler dahil)
     static ToastForm? _summary;
@@ -257,6 +265,25 @@ internal sealed class ToastForm : Form
     bool _exiting, _created, _dragging, _down, _actionHot;
     Point _downScreen;
     float _lastOpacity = -1;
+    readonly bool _rtl = OndaToast.IsRtl;
+
+    // sağdan sola: parçalar pencere içinde yansır, yazı hizası Gfx.Text ortam kipiyle çevrilir
+    Rectangle M(Rectangle r) => _rtl ? Gfx.Mirror(r, Width) : r;
+    RectangleF M(RectangleF r) => _rtl ? new RectangleF(Width - r.Right, r.Y, r.Width, r.Height) : r;
+    // sağdan sola kipinde dışarı doğru yön soldur
+    int Out => _rtl ? -1 : 1;
+
+    protected override void WndProc(ref Message m)
+    {
+        if (m.Msg == 0x000F || m.Msg == 0x0317 || m.Msg == 0x0318) // WM_PAINT, WM_PRINT, WM_PRINTCLIENT
+        {
+            var old = Gfx.SetAmbient(_rtl ? RtlMode.Full : RtlMode.Off);
+            try { base.WndProc(ref m); }
+            finally { Gfx.SetAmbient(old); }
+            return;
+        }
+        base.WndProc(ref m);
+    }
 
     int W => Dpi(360);
     int Pad => Dpi(14);
@@ -378,7 +405,7 @@ internal sealed class ToastForm : Form
         if (!IsHandleCreated && !_created) return;
         var wa = OndaToast.WorkArea;
         int margin = Dpi(16);
-        var p = new Point(wa.Right - margin - Width + (int)Slide.Value, (int)Math.Round(Y.Value));
+        var p = new Point(_rtl ? wa.Left + margin - (int)Slide.Value : wa.Right - margin - Width + (int)Slide.Value, (int)Math.Round(Y.Value));
         if (Location != p) Location = p;
         float op = Fade.Value;
         if (_dragging) op *= 1f - MathX.Clamp(Slide.Value / Width, 0f, 0.8f);
@@ -398,7 +425,7 @@ internal sealed class ToastForm : Form
     {
         if (_down)
         {
-            int dx = Cursor.Position.X - _downScreen.X;
+            int dx = (Cursor.Position.X - _downScreen.X) * Out;
             if (!_dragging && Math.Abs(dx) > Dpi(5)) _dragging = true;
             if (_dragging)
             {
@@ -408,15 +435,15 @@ internal sealed class ToastForm : Form
         }
         else
         {
-            bool hot = !_actionRect.IsEmpty && _actionRect.Contains(e.Location);
-            if (hot != _actionHot) { _actionHot = hot; Invalidate(_actionRect); }
+            bool hot = !_actionRect.IsEmpty && M(_actionRect).Contains(e.Location);
+            if (hot != _actionHot) { _actionHot = hot; Invalidate(M(_actionRect)); }
         }
         base.OnMouseMove(e);
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
-        if (_actionHot) { _actionHot = false; Invalidate(_actionRect); }
+        if (_actionHot) { _actionHot = false; Invalidate(M(_actionRect)); }
         base.OnMouseLeave(e);
     }
 
@@ -439,7 +466,7 @@ internal sealed class ToastForm : Form
         }
         if (_summary) { OndaToast.DismissHidden(); return; }
         if (_item == null) return;
-        if (!_actionRect.IsEmpty && _actionRect.Contains(e.Location))
+        if (!_actionRect.IsEmpty && M(_actionRect).Contains(e.Location))
         {
             var act = _item.ActionClick;
             OndaToast.DismissItem(_item);
@@ -462,22 +489,22 @@ internal sealed class ToastForm : Form
         if (_summary) { PaintSummary(g, c); return; }
 
         var (glyph, color) = OndaMessageBox.Visual(_kind);
-        using (var b = new SolidBrush(color)) g.FillRectangle(b, 0, 0, Dpi(4), Height);
+        using (var b = new SolidBrush(color)) { var bar = M(new Rectangle(0, 0, Dpi(4), Height)); g.FillRectangle(b, bar); }
 
-        Gfx.FillRound(g, ColorX.Alpha(color, 36), new RectangleF(Pad + Dpi(2), Pad, IconBox, IconBox), Dpi(8f));
-        Gfx.Text(g, glyph, OndaTheme.IconFont, new Rectangle(Pad + Dpi(2), Pad, IconBox, IconBox), color, Gfx.Center);
+        Gfx.FillRound(g, ColorX.Alpha(color, 36), M(new RectangleF(Pad + Dpi(2), Pad, IconBox, IconBox)), Dpi(8f));
+        Gfx.Text(g, glyph, OndaTheme.IconFont, M(new Rectangle(Pad + Dpi(2), Pad, IconBox, IconBox)), color, Gfx.Center);
 
         int tx = Pad * 2 + IconBox;
         int right = _actionRect.IsEmpty ? Width - Pad : _actionRect.X - Dpi(8);
-        Gfx.Text(g, _title, OndaTheme.FontSemibold, new Rectangle(tx, Pad - Dpi(2), right - tx, Dpi(20)), c.Text);
-        TextRenderer.DrawText(g, _message, OndaTheme.Font, new Rectangle(tx, Pad + Dpi(18), right - tx, _msgH + Dpi(4)), c.TextMuted,
-            TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.PreserveGraphicsClipping);
+        Gfx.Text(g, _title, OndaTheme.FontSemibold, M(new Rectangle(tx, Pad - Dpi(2), right - tx, Dpi(20))), c.Text);
+        TextRenderer.DrawText(g, _message, OndaTheme.Font, M(new Rectangle(tx, Pad + Dpi(18), right - tx, _msgH + Dpi(4))), c.TextMuted,
+            TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding | TextFormatFlags.PreserveGraphicsClipping | (_rtl ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : 0));
 
         if (!_actionRect.IsEmpty)
         {
             var ac = ColorX.Readable(color);
-            Gfx.FillRound(g, ColorX.Alpha(color, _actionHot ? 56 : 30), _actionRect, Dpi(8f));
-            Gfx.Text(g, _actionText, OndaTheme.FontSemibold, _actionRect, ac, Gfx.Center);
+            Gfx.FillRound(g, ColorX.Alpha(color, _actionHot ? 56 : 30), M(_actionRect), Dpi(8f));
+            Gfx.Text(g, _actionText, OndaTheme.FontSemibold, M(_actionRect), ac, Gfx.Center);
         }
 
         // kalan süre çubuğu (üzerine gelince duran süre daha belirgin)
@@ -487,17 +514,17 @@ internal sealed class ToastForm : Form
             int x0 = Dpi(4), full = Width - x0 - 1;
             int w = (int)Math.Round(full * _item.Timer.Remaining);
             using var track = new SolidBrush(ColorX.Alpha(color, 22));
-            g.FillRectangle(track, x0, Height - 1 - bh, full, bh);
+            g.FillRectangle(track, M(new Rectangle(x0, Height - 1 - bh, full, bh)));
             using var fill = new SolidBrush(ColorX.Alpha(color, IsHot ? 230 : 150));
-            g.FillRectangle(fill, x0, Height - 1 - bh, w, bh);
+            g.FillRectangle(fill, M(new Rectangle(x0, Height - 1 - bh, w, bh)));
         }
     }
 
     void PaintSummary(Graphics g, OndaPalette c)
     {
-        using (var b = new SolidBrush(c.Primary)) g.FillRectangle(b, 0, 0, Dpi(4), Height);
+        using (var b = new SolidBrush(c.Primary)) g.FillRectangle(b, M(new Rectangle(0, 0, Dpi(4), Height)));
         string t = string.Format(OndaToast.OverflowFormat, _hiddenCount);
-        Gfx.Text(g, t, OndaTheme.FontSemibold, new Rectangle(Pad + Dpi(4), Dpi(6), Width - Pad * 2, Dpi(20)), c.Text);
-        Gfx.Text(g, OndaToast.OverflowHint, OndaTheme.FontSmall, new Rectangle(Pad + Dpi(4), Dpi(24), Width - Pad * 2, Dpi(16)), c.TextMuted);
+        Gfx.Text(g, t, OndaTheme.FontSemibold, M(new Rectangle(Pad + Dpi(4), Dpi(6), Width - Pad * 2, Dpi(20))), c.Text);
+        Gfx.Text(g, OndaToast.OverflowHint, OndaTheme.FontSmall, M(new Rectangle(Pad + Dpi(4), Dpi(24), Width - Pad * 2, Dpi(16))), c.TextMuted);
     }
 }

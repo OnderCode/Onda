@@ -40,7 +40,18 @@ public class OndaLabel : Label
     [Category("Onda"), DefaultValue(OndaLabelStyle.Body)]
     public OndaLabelStyle Style { get => _style; set { _style = value; Apply(); } }
 
-    void ThemeChanged(object? s, EventArgs e) { if (!IsDisposed) Apply(); }
+    readonly ThemeGate _themeGate = new();
+
+    void ThemeChanged(object? s, EventArgs e) { if (!_themeGate.Defer(this, ApplyIfAlive)) ApplyIfAlive(); }
+
+    void ApplyIfAlive() { if (!IsDisposed) Apply(); }
+
+    /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (_themeGate.TakeDirty()) ApplyIfAlive();
+    }
 
     void Apply()
     {

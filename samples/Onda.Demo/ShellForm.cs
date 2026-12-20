@@ -57,6 +57,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Takvim ısı haritası", "\uE787", "heatmap") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Durum akışı", "\uE9D9", "flow") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Yazdırma ve önizleme", "\uE749", "print") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Sağdan sola", "", "rtl") { Badge = "Yeni" });
 #if ONDA_PRO
         _menu.Items.Add(OndaMenuItem.Header("Onda Pro"));
         _menu.Items.Add(new OndaMenuItem("Randevu takvimi", "\uE163", "sched"));
@@ -154,6 +155,7 @@ sealed class ShellForm : OndaForm
                 "livebind" => new LiveBindingPage(),
                 "themeedit" => new ThemeEditorPage(),
                 "print" => new PrintPage(),
+                "rtl" => new RtlPage(),
 #if ONDA_PRO
                 "sched" => new SchedulerPage(),
                 "kanban" => new KanbanPage(),

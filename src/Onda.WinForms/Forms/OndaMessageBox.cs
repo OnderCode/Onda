@@ -24,7 +24,9 @@ public static class OndaMessageBox
     public static DialogResult Show(IWin32Window? owner, string text, string? title = null,
         OndaMessageKind kind = OndaMessageKind.Info, MessageBoxButtons buttons = MessageBoxButtons.OK)
     {
-        using var f = new MessageForm(text, title ?? DefaultTitle(kind), kind, buttons);
+        // sağdan sola: sahibi (ya da etkin) pencerenin yönü izlenir
+        bool rtl = (owner as Control ?? Form.ActiveForm)?.RightToLeft == RightToLeft.Yes;
+        using var f = new MessageForm(text, title ?? DefaultTitle(kind), kind, buttons, rtl);
         f.DimOwner = DimOwner && owner is not null;
         f.AnimateOpen = true;
         f.StartPosition = owner is null ? FormStartPosition.CenterScreen : FormStartPosition.CenterParent;
@@ -81,9 +83,10 @@ public static class OndaMessageBox
         readonly OndaMessageKind _kind;
         readonly int _textH;
 
-        public MessageForm(string text, string title, OndaMessageKind kind, MessageBoxButtons buttons)
+        public MessageForm(string text, string title, OndaMessageKind kind, MessageBoxButtons buttons, bool rtl)
         {
             _text = text; _kind = kind;
+            RightToLeft = rtl ? RightToLeft.Yes : RightToLeft.No;
             Text = title;
             ShowInTaskbar = false;
             ShowMinimizeButton = ShowMaximizeButton = false;
@@ -118,7 +121,7 @@ public static class OndaMessageBox
                     Size = new Size(Math.Max(Dpi(96), Gfx.Measure(caption, OndaTheme.Font).Width + Dpi(36)), Dpi(36)),
                 };
                 x -= b.Width;
-                b.Location = new Point(x, y);
+                b.Location = new Point(rtl ? W - x - b.Width : x, y);
                 x -= Dpi(8);
                 Controls.Add(b);
                 if (i == 0) { AcceptButton = b; b.TabIndex = 0; }
@@ -140,12 +143,16 @@ public static class OndaMessageBox
             g.Smooth();
             var (glyph, color) = Visual(_kind);
             int top = CaptionPx + Pad;
-            using (var b = new SolidBrush(ColorX.Alpha(color, 36))) g.FillEllipse(b, Pad, top, IconD, IconD);
-            Gfx.Text(g, glyph, OndaTheme.IconFontLarge, new Rectangle(Pad, top, IconD, IconD), color, Gfx.Center);
+            bool rtl = RightToLeft == RightToLeft.Yes;
+            Rectangle M(Rectangle r) => rtl ? Gfx.Mirror(r, Width) : r;
+            var ir = M(new Rectangle(Pad, top, IconD, IconD));
+            using (var b = new SolidBrush(ColorX.Alpha(color, 36))) g.FillEllipse(b, ir);
+            Gfx.Text(g, glyph, OndaTheme.IconFontLarge, ir, color, Gfx.Center);
 
             int tx = Pad + IconD + Dpi(16);
-            var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | (_textH <= IconD ? TextFormatFlags.VerticalCenter : 0);
-            TextRenderer.DrawText(g, _text, OndaTheme.Font, new Rectangle(tx, top, W - tx - Pad, _textH), OndaTheme.Colors.Text, flags);
+            var flags = TextFormatFlags.WordBreak | TextFormatFlags.NoPrefix | (_textH <= IconD ? TextFormatFlags.VerticalCenter : 0)
+                | (rtl ? TextFormatFlags.Right | TextFormatFlags.RightToLeft : 0);
+            TextRenderer.DrawText(g, _text, OndaTheme.Font, M(new Rectangle(tx, top, W - tx - Pad, _textH)), OndaTheme.Colors.Text, flags);
         }
     }
 }

@@ -213,3 +213,11 @@ Onda.OndaXlsxReader.ReadSheet(string! name) -> Onda.OndaTable!
 Onda.OndaXlsxReader.ReadSheet(string! name, int maxRows) -> Onda.OndaTable!
 static Onda.OndaXlsxReader.Read(string! path) -> Onda.OndaTable!
 static Onda.OndaXlsxReader.Read(string! path, int sheetIndex) -> Onda.OndaTable!
+Onda.OndaDiagnosticEventArgs
+Onda.OndaDiagnostics
+Onda.OndaDiagnosticEventArgs.Exception.get -> System.Exception!
+Onda.OndaDiagnosticEventArgs.OndaDiagnosticEventArgs(string! source, System.Exception! exception) -> void
+Onda.OndaDiagnosticEventArgs.Source.get -> string!
+static Onda.OndaDiagnostics.Error -> System.EventHandler<Onda.OndaDiagnosticEventArgs!>?
+static Onda.OndaDiagnostics.Report(string! source, System.Exception! ex) -> void
+static Onda.OndaStrings.UseTurkish() -> void
