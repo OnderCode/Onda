@@ -263,6 +263,21 @@ public class MenuTooltipTests
     }
 
     [Fact]
+    public void Baska_is_parcacigindaki_Hide_ipucunu_kapatmaz()
+    {
+        OndaTooltip.Headless = true;
+        try
+        {
+            OndaTooltip.Hide();
+            OndaTooltip.Show(new Panel(), new Rectangle(0, 0, 40, 20), "Kaydet");
+            var t = new Thread(OndaTooltip.Hide);
+            t.Start(); t.Join();
+            Assert.Equal("Kaydet", OndaTooltip.Pending!.Text);
+        }
+        finally { OndaTooltip.Hide(); OndaTooltip.Headless = false; }
+    }
+
+    [Fact]
     public void Ipucu_Set_Remove_ve_bos_metin()
     {
         OndaTooltip.Headless = true;

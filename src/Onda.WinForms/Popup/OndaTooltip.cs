@@ -34,14 +34,16 @@ public static class OndaTooltip
 
     const int DefaultDelay = 500, FadeMs = 120;
     static readonly ConditionalWeakTable<Control, Info> Infos = new();
-    static System.Windows.Forms.Timer? _showTimer, _fadeTimer;
-    static Request? _pending, _shown;
-    static OndaTooltipWindow? _win;
-    static long _lastHide;
+    // Durum arayüz iş parçacığına özeldir: zamanlayıcı ve pencere o iş parçacığına bağlıdır, başka bir iş parçacığındaki
+    // kontrolün Hide çağrısı buradaki ipucunu kapatmamalı
+    [ThreadStatic] static System.Windows.Forms.Timer? _showTimer, _fadeTimer;
+    [ThreadStatic] static Request? _pending, _shown;
+    [ThreadStatic] static OndaTooltipWindow? _win;
+    [ThreadStatic] static long _lastHide;
     static readonly Stopwatch Clock = Stopwatch.StartNew();
 
     /// <summary>Test: gerçek pencere açmaz, fare/etkin pencere denetimi yapmaz.</summary>
-    internal static bool Headless;
+    [ThreadStatic] internal static bool Headless;
     internal static Request? Pending => _pending;
     internal static Request? Shown => _shown;
 
@@ -146,7 +148,7 @@ public static class OndaTooltip
         _fadeTimer.Start();
     }
 
-    static long _fade0;
+    [ThreadStatic] static long _fade0;
 
     static void FadeTick()
     {

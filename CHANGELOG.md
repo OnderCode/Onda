@@ -37,6 +37,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ### Değişenler
 - `OndaGrid` kolonları kendisi üretirken tasarımcının kurallarını kullanır: okunur başlık ("MusteriAdi" → "Musteri Adi"), tutar/fiyat/bakiye adlı ondalıklar para kolonu, salt okunur özellikler düzenlenmez.
+- `OndaTooltip` durumu arayüz iş parçacığına özel: başka iş parçacığındaki bir kontrol ekrandaki ipucunu kapatmaz.
 - `OndaRichTextEditor`: tema değişince varsayılan yazı rengiyle yazılmış metin yeni temanın rengine geçer (özel renkler korunur); renk kutusu seçili metnin rengini gösterir.
 - **`OndaStrings` varsayılan dili** artık arayüz kültürüne göre seçilir (`tr` → Türkçe, aksi halde İngilizce); önceden her zaman Türkçeydi. Türkçe isteyen uygulamalar başlangıçta `OndaStrings.UseTurkish()` çağırabilir. README'ye İngilizce bölüm ve kültür notu eklendi.
 - **Tema değişimi iş parçacığı güvenli:** `OndaTheme.Changed` başka iş parçacığından tetiklense de OndaControl, OndaCard, OndaLabel, OndaPanel, OndaFormLayout, OndaForm, çekmece paneli ve tur katmanı olayı kendi iş parçacığında işler (eşzamanlı `Invoke` yok, kilitlenme yok); tutamacı olmayan kontrol değişikliği tutamaç oluşunca uygular.
