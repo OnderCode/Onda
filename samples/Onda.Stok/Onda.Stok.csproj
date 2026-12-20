@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <RootNamespace>Onda.Stok</RootNamespace>
+    <AssemblyName>OndaStok</AssemblyName>
+    <ApplicationIcon>onda.ico</ApplicationIcon>
+    <Product>Onda Stok</Product>
+    <AssemblyTitle>Onda Stok - örnek stok takip uygulaması</AssemblyTitle>
+    <Company>OnderCode</Company>
+    <Copyright>© 2026 Abdurrahman Önder</Copyright>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Onda.Core\Onda.Core.csproj" />
+    <ProjectReference Include="..\..\src\Onda.WinForms\Onda.WinForms.csproj" />
+  </ItemGroup>
+
+</Project>
