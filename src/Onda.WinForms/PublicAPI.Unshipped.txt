@@ -6,3 +6,154 @@ Onda.OndaHelpLine.Never = 2 -> Onda.OndaHelpLine
 Onda.OndaInputBase.HelpLine.get -> Onda.OndaHelpLine
 Onda.OndaInputBase.HelpLine.set -> void
 override Onda.OndaInputBase.OnParentChanged(System.EventArgs! e) -> void
+Onda.Design.OndaControlDesigner
+Onda.Design.OndaControlDesigner.OndaControlDesigner() -> void
+Onda.Design.OndaContainerDesigner
+Onda.Design.OndaContainerDesigner.OndaContainerDesigner() -> void
+Onda.Design.OndaGridDesigner
+Onda.Design.OndaGridDesigner.OndaGridDesigner() -> void
+Onda.Design.OndaFormLayoutDesigner
+Onda.Design.OndaFormLayoutDesigner.OndaFormLayoutDesigner() -> void
+Onda.Design.OndaSmartTags
+Onda.Design.OndaDataClassConverter
+Onda.Design.OndaDataClassConverter.OndaDataClassConverter() -> void
+Onda.Design.OndaGridColumnConverter
+Onda.Design.OndaGridColumnConverter.OndaGridColumnConverter() -> void
+const Onda.OndaIcons.Add = "" -> string!
+const Onda.OndaIcons.Edit = "" -> string!
+const Onda.OndaIcons.Delete = "" -> string!
+const Onda.OndaIcons.Save = "" -> string!
+const Onda.OndaIcons.Search = "" -> string!
+const Onda.OndaIcons.Refresh = "" -> string!
+const Onda.OndaIcons.Sync = "" -> string!
+const Onda.OndaIcons.Print = "" -> string!
+const Onda.OndaIcons.Settings = "" -> string!
+const Onda.OndaIcons.Close = "" -> string!
+const Onda.OndaIcons.Check = "" -> string!
+const Onda.OndaIcons.Sort = "" -> string!
+const Onda.OndaIcons.Download = "" -> string!
+const Onda.OndaIcons.Filter = "" -> string!
+const Onda.OndaIcons.Upload = "" -> string!
+const Onda.OndaIcons.Mail = "" -> string!
+const Onda.OndaIcons.Send = "" -> string!
+const Onda.OndaIcons.Phone = "" -> string!
+const Onda.OndaIcons.Calendar = "" -> string!
+const Onda.OndaIcons.Mobile = "" -> string!
+const Onda.OndaIcons.Clock = "" -> string!
+const Onda.OndaIcons.AddPerson = "" -> string!
+const Onda.OndaIcons.Contact = "" -> string!
+const Onda.OndaIcons.People = "" -> string!
+const Onda.OndaIcons.Folder = "" -> string!
+const Onda.OndaIcons.Document = "" -> string!
+const Onda.OndaIcons.Home = "" -> string!
+const Onda.OndaIcons.Page = "" -> string!
+const Onda.OndaIcons.Cart = "" -> string!
+const Onda.OndaIcons.Package = "" -> string!
+const Onda.OndaIcons.Shop = "" -> string!
+const Onda.OndaIcons.Calculator = "" -> string!
+const Onda.OndaIcons.Bank = "" -> string!
+const Onda.OndaIcons.Tag = "" -> string!
+const Onda.OndaIcons.Unlock = "" -> string!
+const Onda.OndaIcons.Lock = "" -> string!
+const Onda.OndaIcons.Warning = "" -> string!
+const Onda.OndaIcons.Error = "" -> string!
+const Onda.OndaIcons.Info = "" -> string!
+const Onda.OndaIcons.Help = "" -> string!
+const Onda.OndaIcons.Bell = "" -> string!
+const Onda.OndaIcons.StarFilled = "" -> string!
+const Onda.OndaIcons.Star = "" -> string!
+const Onda.OndaIcons.Heart = "" -> string!
+const Onda.OndaIcons.Pin = "" -> string!
+const Onda.OndaIcons.Flag = "" -> string!
+const Onda.OndaIcons.Share = "" -> string!
+const Onda.OndaIcons.Paste = "" -> string!
+const Onda.OndaIcons.Copy = "" -> string!
+const Onda.OndaIcons.Cut = "" -> string!
+const Onda.OndaIcons.Redo = "" -> string!
+const Onda.OndaIcons.Undo = "" -> string!
+const Onda.OndaIcons.Back = "" -> string!
+const Onda.OndaIcons.ChevronUp = "" -> string!
+const Onda.OndaIcons.ChevronDown = "" -> string!
+const Onda.OndaIcons.Forward = "" -> string!
+const Onda.OndaIcons.ChevronLeft = "" -> string!
+const Onda.OndaIcons.More = "" -> string!
+const Onda.OndaIcons.ChevronRight = "" -> string!
+const Onda.OndaIcons.Menu = "" -> string!
+const Onda.OndaIcons.View = "" -> string!
+const Onda.OndaIcons.List = "" -> string!
+const Onda.OndaIcons.Link = "" -> string!
+const Onda.OndaIcons.Camera = "" -> string!
+const Onda.OndaIcons.Attach = "" -> string!
+const Onda.OndaIcons.Location = "" -> string!
+const Onda.OndaIcons.Car = "" -> string!
+const Onda.OndaIcons.Lightbulb = "" -> string!
+const Onda.OndaIcons.World = "" -> string!
+const Onda.OndaIcons.Code = "" -> string!
+const Onda.OndaIcons.Power = "" -> string!
+const Onda.OndaIcons.Play = "" -> string!
+const Onda.OndaIcons.Stop = "" -> string!
+const Onda.OndaIcons.ZoomIn = "" -> string!
+const Onda.OndaIcons.Pause = "" -> string!
+const Onda.OndaIcons.ZoomOut = "" -> string!
+const Onda.OndaIcons.FullScreen = "" -> string!
+Onda.OndaIcons
+Onda.OndaIconConverter
+Onda.OndaIconConverter.OndaIconConverter() -> void
+override Onda.OndaIconConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+static Onda.OndaIcons.All.get -> System.Collections.Generic.IReadOnlyList<System.Collections.Generic.KeyValuePair<string!, string!>>!
+override Onda.OndaIconConverter.GetStandardValues(System.ComponentModel.ITypeDescriptorContext? context) -> System.ComponentModel.TypeConverter.StandardValuesCollection!
+override Onda.OndaIconConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+static Onda.OndaIcons.NameOf(string? glyph) -> string?
+static Onda.OndaIcons.Find(string? name) -> string?
+override Onda.OndaIconConverter.ConvertFrom(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object! value) -> object?
+override Onda.OndaIconConverter.GetStandardValuesExclusive(System.ComponentModel.ITypeDescriptorContext? context) -> bool
+override Onda.OndaIconConverter.GetStandardValuesSupported(System.ComponentModel.ITypeDescriptorContext? context) -> bool
+override Onda.OndaGridColumn.ToString() -> string!
+override Onda.Design.OndaGridColumnConverter.CanConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Type? destinationType) -> bool
+override Onda.Design.OndaGridColumnConverter.ConvertTo(System.ComponentModel.ITypeDescriptorContext? context, System.Globalization.CultureInfo? culture, object? value, System.Type! destinationType) -> object?
+override Onda.Design.OndaDataClassConverter.GetStandardValuesSupported(System.ComponentModel.ITypeDescriptorContext? context) -> bool
+override Onda.Design.OndaDataClassConverter.GetStandardValuesExclusive(System.ComponentModel.ITypeDescriptorContext? context) -> bool
+override Onda.Design.OndaDataClassConverter.GetStandardValues(System.ComponentModel.ITypeDescriptorContext? context) -> System.ComponentModel.TypeConverter.StandardValuesCollection!
+Onda.Design.OndaSmartTags.OndaSmartTags(System.ComponentModel.IComponent! component) -> void
+virtual Onda.Design.OndaSmartTags.ForwardedNames() -> System.Collections.Generic.IEnumerable<string!>!
+Onda.Design.OndaSmartTags.Control.get -> System.Windows.Forms.Control!
+Onda.Design.OndaSmartTags.Service<T>() -> T?
+Onda.Design.OndaSmartTags.DarkPreview.get -> bool
+Onda.Design.OndaSmartTags.DarkPreview.set -> void
+Onda.Design.OndaSmartTags.ToggleDock() -> void
+Onda.Design.OndaSmartTags.MoveUp() -> void
+Onda.Design.OndaSmartTags.MoveDown() -> void
+override Onda.Design.OndaSmartTags.GetSortedActionItems() -> System.ComponentModel.Design.DesignerActionItemCollection!
+virtual Onda.Design.OndaSmartTags.AddTop(System.ComponentModel.Design.DesignerActionItemCollection! items) -> void
+virtual Onda.Design.OndaSmartTags.ShowDock.get -> bool
+virtual Onda.Design.OndaSmartTags.AddBottom(System.ComponentModel.Design.DesignerActionItemCollection! items) -> void
+override Onda.Design.OndaFormLayoutDesigner.InitializeNewComponent(System.Collections.IDictionary? defaultValues) -> void
+override Onda.Design.OndaFormLayoutDesigner.CreateSmartTags() -> System.ComponentModel.Design.DesignerActionList!
+override Onda.Design.OndaGridDesigner.Initialize(System.ComponentModel.IComponent! component) -> void
+override Onda.Design.OndaGridDesigner.InitializeNewComponent(System.Collections.IDictionary? defaultValues) -> void
+override Onda.Design.OndaGridDesigner.Dispose(bool disposing) -> void
+Onda.Design.OndaGridDesigner.DataSource.get -> object?
+Onda.Design.OndaGridDesigner.DataSource.set -> void
+override Onda.Design.OndaGridDesigner.PreFilterProperties(System.Collections.IDictionary! properties) -> void
+override Onda.Design.OndaGridDesigner.CreateSmartTags() -> System.ComponentModel.Design.DesignerActionList!
+override Onda.Design.OndaContainerDesigner.ActionLists.get -> System.ComponentModel.Design.DesignerActionListCollection!
+virtual Onda.Design.OndaContainerDesigner.CreateSmartTags() -> System.ComponentModel.Design.DesignerActionList!
+override Onda.Design.OndaContainerDesigner.PreFilterProperties(System.Collections.IDictionary! properties) -> void
+override Onda.Design.OndaControlDesigner.ActionLists.get -> System.ComponentModel.Design.DesignerActionListCollection!
+override Onda.Design.OndaControlDesigner.PreFilterProperties(System.Collections.IDictionary! properties) -> void
+virtual Onda.Design.OndaControlDesigner.CreateSmartTags() -> System.ComponentModel.Design.DesignerActionList!
+override Onda.Design.OndaControlDesigner.SnapLines.get -> System.Collections.IList!
+Onda.OndaFormLayout.GetLayoutLabel(System.Windows.Forms.Control! control) -> string!
+Onda.OndaFormLayout.SetLayoutLabel(System.Windows.Forms.Control! control, string! value) -> void
+Onda.OndaFormLayout.GetLayoutSpan(System.Windows.Forms.Control! control) -> int
+Onda.OndaFormLayout.SetLayoutSpan(System.Windows.Forms.Control! control, int value) -> void
+Onda.OndaFormLayout.GetLayoutRequired(System.Windows.Forms.Control! control) -> bool
+Onda.OndaFormLayout.SetLayoutRequired(System.Windows.Forms.Control! control, bool value) -> void
+Onda.OndaFormLayout.GetLayoutHint(System.Windows.Forms.Control! control) -> string!
+Onda.OndaFormLayout.SetLayoutHint(System.Windows.Forms.Control! control, string! value) -> void
+Onda.OndaFormLayout.GetLayoutOrder(System.Windows.Forms.Control! control) -> int
+Onda.OndaFormLayout.SetLayoutOrder(System.Windows.Forms.Control! control, int value) -> void
+Onda.OndaFormLayout.ShouldSerializeLayoutOrder(System.Windows.Forms.Control! control) -> bool
+Onda.OndaFormLayout.MoveField(System.Windows.Forms.Control! control, int delta) -> void
+override Onda.OndaFormLayout.OnControlAdded(System.Windows.Forms.ControlEventArgs! e) -> void
+override Onda.OndaFormLayout.OnControlRemoved(System.Windows.Forms.ControlEventArgs! e) -> void

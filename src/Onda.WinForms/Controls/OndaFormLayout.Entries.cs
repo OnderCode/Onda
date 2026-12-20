@@ -42,6 +42,9 @@ public sealed class OndaFormItem : OndaFormEntry
     int _span;
     bool _required;
 
+    /// <summary>Tasarımcı/genişletici ile eklenen alanın sırası (AddField ile eklenenlerde yok).</summary>
+    internal int? Order;
+
     internal OndaFormItem(string label, Control editor, int span, bool required, string? hint)
     {
         _label = label ?? "";

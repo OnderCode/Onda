@@ -7,6 +7,7 @@ namespace Onda;
 /// yumuşak hover animasyonu ve tema değişikliğini otomatik dinleme.
 /// </summary>
 [ToolboxItem(false)]
+[Designer(typeof(Onda.Design.OndaControlDesigner))]
 public abstract class OndaControl : Control
 {
     float _hoverT;

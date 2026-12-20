@@ -9,6 +9,7 @@ namespace Onda;
 /// </summary>
 [ToolboxItem(true)]
 [System.Drawing.ToolboxBitmap(typeof(OndaCard))]
+[Designer(typeof(Onda.Design.OndaContainerDesigner))]
 public class OndaCard : Panel
 {
     int HeaderH => OndaDpi.ScaleFor(52, DeviceDpi);

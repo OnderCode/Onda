@@ -14,7 +14,8 @@ namespace Onda;
 /// </remarks>
 [ToolboxItem(true)]
 [System.Drawing.ToolboxBitmap(typeof(OndaFormLayout))]
-public class OndaFormLayout : OndaPanel
+[Designer(typeof(Onda.Design.OndaFormLayoutDesigner))]
+public partial class OndaFormLayout : OndaPanel
 {
     readonly List<OndaFormEntry> _entries = new();
     OndaFormGroup? _group;

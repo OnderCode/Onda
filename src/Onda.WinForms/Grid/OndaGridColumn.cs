@@ -21,9 +21,11 @@ public enum OndaColumnKind
     Progress,
 }
 
-/// <summary>OndaGrid kolonu.</summary>
+/// <summary>OndaGrid kolonu. Tasarımcıda grid'in "Columns" özelliğinden ya da akıllı etiketten düzenlenir.</summary>
+[TypeConverter(typeof(Onda.Design.OndaGridColumnConverter))]
 public sealed class OndaGridColumn
 {
+    /// <summary>Boş kolon (tasarımcı ve kolon düzenleyicisi için).</summary>
     public OndaGridColumn() { }
 
     public OndaGridColumn(string field, string caption, int width = 120, OndaColumnKind kind = OndaColumnKind.Text)
@@ -32,41 +34,44 @@ public sealed class OndaGridColumn
     }
 
     /// <summary>Bağlanan özellik/kolon adı. Boşsa satırın kendisi (string listeleri için).</summary>
-    public string Field { get; set; } = "";
+    [Category("Veri"), DefaultValue("")] public string Field { get; set; } = "";
     /// <summary>Kolon başlığında görünen yazı.</summary>
-    public string Caption { get; set; } = "";
+    [Category("Görünüm"), DefaultValue(""), Localizable(true)] public string Caption { get; set; } = "";
     /// <summary>Kolon genişliği (piksel).</summary>
-    public int Width { get; set; } = 120;
+    [Category("Görünüm"), DefaultValue(120)] public int Width { get; set; } = 120;
     /// <summary>Kolonun sürüklenerek daraltılabileceği en küçük genişlik (piksel).</summary>
-    public int MinWidth { get; set; } = 48;
+    [Category("Görünüm"), DefaultValue(48)] public int MinWidth { get; set; } = 48;
     /// <summary>Kolon, grid genişledikçe artan alanı doldurur (birden çok Fill kolonu eşit paylaşır). Width bu durumda en küçük genişliktir.</summary>
-    public bool Fill { get; set; }
+    [Category("Görünüm"), DefaultValue(false)] public bool Fill { get; set; }
     /// <summary>Kolonun veri türü; gösterimi ve hizayı belirler.</summary>
-    public OndaColumnKind Kind { get; set; }
+    [Category("Veri"), DefaultValue(OndaColumnKind.Text)] public OndaColumnKind Kind { get; set; }
     /// <summary>.NET biçim dizesi. Örn: "N2", "dd.MM.yyyy", "P0".</summary>
-    public string? Format { get; set; }
+    [Category("Görünüm"), DefaultValue(null)] public string? Format { get; set; }
     /// <summary>Hücre yazısının hizası; boşsa kolon türüne göre belirlenir (sayılar sağa, onay kutusu ortaya).</summary>
-    public HorizontalAlignment? Align { get; set; }
+    [Category("Görünüm"), DefaultValue(null)] public HorizontalAlignment? Align { get; set; }
     /// <summary>Kolon görünür mü.</summary>
-    public bool Visible { get; set; } = true;
+    [Category("Görünüm"), DefaultValue(true)] public bool Visible { get; set; } = true;
     /// <summary>Alt satırda toplamı göster (sayısal kolonlar).</summary>
-    public bool ShowTotal { get; set; }
+    [Category("Davranış"), DefaultValue(false)] public bool ShowTotal { get; set; }
     /// <summary>Başlığa tıklayınca kolona göre sıralanabilir.</summary>
-    public bool Sortable { get; set; } = true;
+    [Category("Davranış"), DefaultValue(true)] public bool Sortable { get; set; } = true;
     /// <summary>Kolonun filtre satırında filtre yazılabilir.</summary>
-    public bool Filterable { get; set; } = true;
+    [Category("Davranış"), DefaultValue(true)] public bool Filterable { get; set; } = true;
     /// <summary>Grid düzenlenebilirken (AllowEdit) bu kolon kilitli kalsın.</summary>
-    public bool ReadOnly { get; set; }
+    [Category("Davranış"), DefaultValue(false)] public bool ReadOnly { get; set; }
     /// <summary>Filtre satırındaki metin. Sayısal kolonlarda &gt;1000, &lt;=50, =0 gibi ifadeler de çalışır.</summary>
-    public string FilterText { get; set; } = "";
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public string FilterText { get; set; } = "";
     /// <summary>Badge kolonunda değere göre renk.</summary>
-    public Func<object?, Color>? BadgeColor { get; set; }
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public Func<object?, Color>? BadgeColor { get; set; }
     /// <summary>Progress kolonunda en büyük değer (varsayılan 100).</summary>
-    public double ProgressMax { get; set; } = 100;
+    [Category("Görünüm"), DefaultValue(100d)] public double ProgressMax { get; set; } = 100;
     /// <summary>Progress kolonunda orana (0..1) göre renk.</summary>
-    public Func<double, Color>? ProgressColor { get; set; }
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public Func<double, Color>? ProgressColor { get; set; }
     /// <summary>Hücre metnini tamamen özelleştirmek için.</summary>
-    public Func<object?, string>? Formatter { get; set; }
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)] public Func<object?, string>? Formatter { get; set; }
+
+    /// <summary>Kolon düzenleyicisinde görünen ad: "Başlık (Alan)".</summary>
+    public override string ToString() => Caption.Length > 0 ? (Field.Length > 0 ? $"{Caption} ({Field})" : Caption) : (Field.Length > 0 ? Field : nameof(OndaGridColumn));
 
     internal PropertyDescriptor? Prop;
 
