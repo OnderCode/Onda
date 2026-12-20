@@ -27,6 +27,7 @@ Onda, iş yazılımı ekranlarını (cari, stok, fatura, servis, proje…) bugü
 | 6 | [Geri bildirim](geri-bildirim.md) | Düğmeler, bildirimler, mesaj kutuları, iskelet, ilerleme, rozet, avatar, boş durum, zaman akışı, takvim ısı haritası (`OndaCalendarHeatmap`), iş akışı şeridi (`OndaStatusFlow`), bölünmüş düğme (`OndaSplitButton`), hareket |
 | 7 | [Tema ve yerelleştirme](tema-ve-yerellestirme.md) | Tema motoru, renk paleti, dil metinleri, yüksek DPI, erişilebilirlik, kendi kontrolünü yazma |
 | 8 | [Yazdırma ve önizleme](yazdirma.md) | Belge kurma (`OndaPrintDocument`, `OndaPrintTable`), tablodan yazdırma, baskı önizleme (`OndaPrintPreview`), PDF'e kaydetme |
+| 8b | [İçe aktarma ve ayarlar](ice-aktarma.md) | CSV / Excel içe aktarma (`OndaImportDialog`, `OndaImportMapper<T>`), ayar deposu (`OndaSettingsStore`), pencere/grid düzenini saklama (`OndaPersist`), zengin metin (`OndaRichTextEditor`) |
 | 9 | [Geliştirici araçları](gelistirici-araclari.md) | Milyonlarca satırlık sunucu modlu tablo, sınıftan form üreten kaynak üretici, geri al / yinele, tema dosyaları, kod düzenleyici (`OndaCodeEditor`) |
 | 10 | [Onda Pro](pro.md) | Randevu takvimi, kanban, pivot, yönetici panosu, Gantt, grafikler, gruplama ve Excel |
 | 11 | [Karşılaştırma](karsilastirma.md) | Onda, büyük ticari paketler ve görünüm kütüphaneleri: hangisi ne zaman? |
