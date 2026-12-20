@@ -617,16 +617,15 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             if (_all.Count > 0) Columns.Add(new OndaGridColumn("", OndaStrings.Current.Value, 200));
             return;
         }
+        // Tasarımcıyla aynı kurallar (Onda.Design.OndaDesignModel): okunur başlık ("MusteriAdi" → "Musteri Adi"),
+        // tutar/fiyat adlı ondalıklar para kolonu, salt okunur özellik düzenlenmez
         foreach (PropertyDescriptor p in props)
         {
             if (!p.IsBrowsable || !IsSimple(p.PropertyType)) continue;
-            var t = Nullable.GetUnderlyingType(p.PropertyType) ?? p.PropertyType;
-            var kind = t == typeof(bool) ? OndaColumnKind.Check
-                : t == typeof(DateTime) ? OndaColumnKind.Date
-                : t == typeof(decimal) || t == typeof(double) || t == typeof(float) || t == typeof(int) || t == typeof(long) || t == typeof(short) ? OndaColumnKind.Number
-                : OndaColumnKind.Text;
-            int w = Math.Max(kind == OndaColumnKind.Text ? 140 : 100, OndaDpi.Unscale(Gfx.Measure(p.DisplayName, OndaTheme.FontSemibold).Width, DeviceDpi) + 40);
-            Columns.Add(new OndaGridColumn(p.Name, p.DisplayName, w, kind) { Format = t == typeof(decimal) ? "N2" : null });
+            var col = Onda.Design.OndaDesignModel.ColumnFor(p);
+            int measured = OndaDpi.Unscale(Gfx.Measure(col.Caption, OndaTheme.FontSemibold).Width, DeviceDpi) + 40;
+            col.Width = Math.Max(Math.Max(col.Kind == OndaColumnKind.Text ? 140 : 100, measured), Math.Min(col.Width, 140));
+            Columns.Add(col);
         }
     }
 

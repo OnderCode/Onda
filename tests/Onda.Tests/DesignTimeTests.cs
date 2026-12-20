@@ -503,3 +503,26 @@ public class DesignerCodeTests
         Assert.Contains("typeof(Onda.Tests.TasarimMusteri)", code);
     }
 }
+
+public class RuntimeColumnTests
+{
+    public class Satir
+    {
+        public int SiparisNo { get; set; }
+        public string MusteriAdi { get; set; } = "";
+        public decimal ToplamTutar { get; set; }
+        public decimal Oran { get; set; }
+        public DateTime Tarih { get; set; }
+    }
+
+    [Fact]
+    public void Calisma_zamaninda_uretilen_kolonlar_tasarimci_kurallarini_kullanir()
+    {
+        using var g = new OndaGrid();
+        g.DataSource = new List<Satir> { new() };
+        Assert.Equal("Musteri Adi", g.Columns.Single(c => c.Field == "MusteriAdi").Caption);
+        Assert.Equal(OndaColumnKind.Money, g.Columns.Single(c => c.Field == "ToplamTutar").Kind);
+        Assert.Equal(OndaColumnKind.Number, g.Columns.Single(c => c.Field == "Oran").Kind);
+        Assert.Equal(OndaColumnKind.Date, g.Columns.Single(c => c.Field == "Tarih").Kind);
+    }
+}
