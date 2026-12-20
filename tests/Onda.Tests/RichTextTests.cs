@@ -264,3 +264,38 @@ public class RichTextTests
         });
     }
 }
+
+/// <summary>Tema değişince açık temada yazılmış metin yeni temanın yazı rengine geçer (koyu temada okunur kalır).</summary>
+[Collection("Motion")]
+public class RichTextThemeTests
+{
+    [Fact]
+    public void Koyu_temaya_gecince_varsayilan_yazi_rengi_tasinir_ozel_renk_kalir()
+    {
+        Exception? error = null;
+        var t = new Thread(() =>
+        {
+            try
+            {
+                OndaTheme.Apply(OndaThemeMode.Light);
+                using var e = new OndaRichTextEditor { Size = new Size(500, 300) };
+                _ = e.Handle; _ = e.Box.Handle;
+                e.Box.Text = "siyah kırmızı";
+                e.Box.SelectAll(); e.Box.SelectionColor = OndaTheme.Colors.Text;
+                e.Box.Select(6, 7); e.Box.SelectionColor = Color.FromArgb(200, 30, 30);
+                OndaTheme.Apply(OndaThemeMode.Dark);
+                Application.DoEvents();
+                e.Box.Select(0, 5);
+                Assert.Equal(OndaTheme.Colors.Text.ToArgb(), e.Box.SelectionColor.ToArgb());
+                e.Box.Select(6, 7);
+                Assert.Equal(Color.FromArgb(200, 30, 30).ToArgb(), e.Box.SelectionColor.ToArgb());
+            }
+            catch (Exception ex) { error = ex; }
+            finally { OndaTheme.Apply(OndaThemeMode.Light); }
+        });
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        t.Join();
+        Assert.Null(error);
+    }
+}

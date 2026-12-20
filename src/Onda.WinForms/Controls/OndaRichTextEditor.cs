@@ -47,6 +47,9 @@ public class OndaRichTextEditor : OndaControl
 
         BuildToolbar();
         _color.ValueChanged += (_, _) => { if (!_syncing) SetTextColor(_color.Value); };
+        // Renk kutusu imlecin/seçimin rengini gösterir (boş kesik kutu yerine)
+        _box.SelectionChanged += (_, _) => SyncColor();
+        _box.HandleCreated += (_, _) => SyncColor();
         _color.AccessibleName = OndaStrings.Current.RichTextColor;
 
         Controls.Add(_box);
@@ -298,6 +301,37 @@ public class OndaRichTextEditor : OndaControl
         RaiseChanged();
     }
 
+    // Önceki temanın yazı rengiyle yazılmış metin (RTF renk tablosunda açıkça duran renk) yeni temanın yazı rengine taşınır;
+    // kullanıcının seçtiği diğer renklere dokunulmaz. Böylece açık temada yazılan metin koyu temada da okunur.
+    void RestoreWithColor(string rtf, Color from, Color to)
+    {
+        string a = $"\\red{from.R}\\green{from.G}\\blue{from.B};", b = $"\\red{to.R}\\green{to.G}\\blue{to.B};";
+        int table = rtf.IndexOf("{\\colortbl", StringComparison.Ordinal);
+        int end = table < 0 ? -1 : rtf.IndexOf('}', table);
+        if (end > 0) rtf = rtf.Substring(0, table) + rtf.Substring(table, end - table).Replace(a, b) + rtf.Substring(end);
+        bool modified = _box.Modified;
+        int start = _box.SelectionStart, len = _box.SelectionLength;
+        _syncing = true;
+        try
+        {
+            _box.Rtf = rtf;
+            _box.Select(start, len);
+            _box.Modified = modified;
+        }
+        finally { _syncing = false; }
+        SyncColor();
+    }
+
+    void SyncColor()
+    {
+        if (_syncing || !_box.IsHandleCreated) return;
+        var col = _box.SelectionColor;   // karışık renkli seçimde Empty döner
+        if (col.IsEmpty) return;
+        _syncing = true;
+        try { _color.Value = col; }
+        finally { _syncing = false; }
+    }
+
     void RaiseChanged()
     {
         if (_syncing) return;
@@ -317,7 +351,7 @@ public class OndaRichTextEditor : OndaControl
         Add("", s.RichFontSmaller, () => ChangeFontSize(-1));
         Add("", s.RichFontLarger, () => ChangeFontSize(1));
         _bar.AddSeparator();
-        Add("", s.RichBullet, ToggleBullet);
+        Add("", s.RichBullet, ToggleBullet);
         Add("", s.RichAlignLeft, () => SetAlignment(HorizontalAlignment.Left));
         Add("", s.RichAlignCenter, () => SetAlignment(HorizontalAlignment.Center));
         Add("", s.RichAlignRight, () => SetAlignment(HorizontalAlignment.Right));
@@ -387,7 +421,15 @@ public class OndaRichTextEditor : OndaControl
         if (_box == null) return;
         _box.BackColor = Fill;
         // RichTextBox.ForeColor bütün metnin rengini değiştirir: yalnız tema yazı rengi değiştiyse atanır
-        if (_box.ForeColor != C.Text) _box.ForeColor = C.Text;
+        if (_box.ForeColor != C.Text)
+        {
+            // ForeColor ataması kullanıcının verdiği renkleri de siler: içerik önce saklanır, sonra yalnız eski
+            // varsayılan yazı rengi yeni temanınkine çevrilerek geri yüklenir
+            var old = _box.ForeColor;
+            string? saved = _box.IsHandleCreated && _box.TextLength > 0 ? _box.Rtf : null;
+            _box.ForeColor = C.Text;
+            if (saved != null) RestoreWithColor(saved, old, C.Text);
+        }
         Invalidate(true);
     }
 

@@ -159,8 +159,18 @@ sealed class LiveBindingPage : PageBase
         _load.Location = new Point(_remove.Right + 10, y);
         _live.Location = new Point(_load.Right + 24, y + (_add.Height - _live.Height) / 2);
         _tickOn.Location = new Point(_live.Right + 8, y + (_add.Height - _tickOn.Height) / 2);
-        _city.SetBounds(r.Right - 320, y - 2, 320, _city.Height);
-        y += Math.Max(_add.Height, _city.Height) + 12;
+        // Arama kutusu sağa sığarsa düğmelerle aynı satırda (kutusu düğmelerle alt hizalı), sığmazsa alt satırda
+        if (_tickOn.Right + 32 + 320 <= r.Right)
+        {
+            _city.SetBounds(r.Right - 320, y + _add.Height - _city.Height, 320, _city.Height);
+            y += _add.Height + 16;
+        }
+        else
+        {
+            y += _add.Height + 12;
+            _city.SetBounds(r.X, y, 320, _city.Height);
+            y += _city.Height + 12;
+        }
         _hint.SetBounds(r.X, y, r.Width, 20);
         _info.SetBounds(r.X, y + 24, r.Width, 20);
         y += 56;
