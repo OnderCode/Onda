@@ -37,13 +37,18 @@ public class OndaPanel : Panel
         Invalidate();
     }
 
-    void ThemeChanged(object? s, EventArgs e) { if (!IsDisposed) { Apply(); ApplyScrollBarTheme(); Invalidate(true); } }
+    readonly ThemeGate _themeGate = new();
+
+    void ThemeChanged(object? s, EventArgs e) { if (!_themeGate.Defer(this, ApplyThemeAll)) ApplyThemeAll(); }
+
+    void ApplyThemeAll() { if (!IsDisposed) { Apply(); ApplyScrollBarTheme(); Invalidate(true); } }
 
     /// <inheritdoc />
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
         ApplyScrollBarTheme();
+        if (_themeGate.TakeDirty()) ApplyThemeAll();
     }
 
     // AutoScroll'un Windows kaydırma çubukları koyu temada da açık renkli kalıyordu: pencere temasını moda göre seç

@@ -123,7 +123,7 @@ public partial class ReportForm : OndaForm
 
 ## OndaStrings
 
-Bileşenlerin ekranda gösterdiği bütün metinler (düğme adları, mesaj başlıkları, doğrulama iletileri, ay ve gün adları, tablo alt bilgileri…) tek bir sınıfta toplanır. Varsayılan dil Türkçedir. WinForms ve Blazor bileşenleri aynı metinleri kullanır.
+Bileşenlerin ekranda gösterdiği bütün metinler (düğme adları, mesaj başlıkları, doğrulama iletileri, ay ve gün adları, tablo alt bilgileri…) tek bir sınıfta toplanır. Varsayılan dil, ilk erişimde `CultureInfo.CurrentUICulture`'a bakılarak seçilir: iki harfli dil kodu `tr` ise Türkçe, değilse İngilizce. WinForms ve Blazor bileşenleri aynı metinleri kullanır.
 
 ### Hızlı başlangıç
 ```csharp
@@ -138,14 +138,18 @@ OndaStrings.Current = OndaStrings.Turkish().With(s =>
     s.DeleteConfirm = "Seçili kayıt kalıcı olarak silinsin mi?";
 });
 
-// Başlangıca dön (null = Türkçe)
+// Türkçeyi açıkça seç (kültürden bağımsız)
+OndaStrings.UseTurkish();
+
+// Başlangıca dön (null = arayüz kültürüne göre yeniden seçilir)
 OndaStrings.Current = null!;
 ```
 
 ### Üyeler
 | Üye | Açıklama |
 |---|---|
-| `OndaStrings.Current` | Bileşenlerin kullandığı metin kümesi. `null` atanırsa Türkçeye döner. |
+| `OndaStrings.Current` | Bileşenlerin kullandığı metin kümesi. İlk erişimde arayüz kültürüne göre seçilir (`tr` → Türkçe, aksi halde İngilizce). `null` atanırsa yeniden kültüre göre seçilir. |
+| `OndaStrings.UseTurkish()` | `Current`'ı Türkçe yapar (kültürden bağımsız). |
 | `OndaStrings.Turkish()` | Türkçe metinlerin yeni bir kopyası. |
 | `OndaStrings.English()` | İngilizce metinlerin yeni bir kopyası. |
 | `With(Action<OndaStrings> change)` | Kopya alır, değiştirir, kopyayı döner; asıl nesne değişmez. |
@@ -202,6 +206,40 @@ avatarGroup.MoreText = "{0} kişi daha";
 - Eksik bir metin görürseniz önce `OndaStrings` içinde özellik adını arayın; çoğunlukla ilgili bileşenin adıyla başlar (`Kanban…`, `Pivot…`, `Timeline…`).
 
 ---
+
+## Sağdan sola (RTL)
+
+Arapça, İbranice, Farsça gibi dillerde arayüz sağdan sola akar. Onda bunun için WinForms'un standart `RightToLeft` özelliğini kullanır (`WS_EX_LAYOUTRTL` kullanılmaz): kontrol çizimi ve fare vuruşları yansıtılır.
+
+### Hızlı başlangıç
+```csharp
+// Formun tamamı: alt kontroller değeri ebeveynden miras alır
+form.RightToLeft = RightToLeft.Yes;
+
+// Tek bir kontrol
+textBox.RightToLeft = RightToLeft.Yes;
+
+// Bildirimler (kendi formu olmayan) için
+OndaToast.RightToLeft = RightToLeft.Yes;
+```
+
+### Neler yansır
+- **Tam yansıtma (düzen, hiza, ikon, açılır ok, vuruş testi):** OndaTextBox ve giriş ailesi (OndaLookup/OndaComboBox, OndaDatePicker ve takvimi, OndaNumericUpDown), OndaCheckBox, OndaRadio, OndaSwitch, OndaButton, OndaCard başlığı, OndaSideMenu, OndaTabs, OndaForm başlık çubuğu (denetim düğmeleri sola geçer), OndaGrid (ilk kolon sağda, kaydırma ve filtre kutuları dahil), OndaToast, OndaMessageBox, OndaToolbar.
+- **Yalnız okuma yönü:** diğer bütün Onda kontrollerinde yazı sağdan sola okuma sırasıyla çizilir, ama yerleşim yansıtılmaz. OndaFormLayout'ta etiketler soldaki konumunda kalır.
+- Açılan pencereler (liste, takvim) sahibinin yönünü alır; açılır liste sağ kenara hizalanır.
+
+### Kendi kontrolünde
+`OndaControl`'den türeyen bir kontrolde `IsRtl`, `Mirror(Rectangle)` ve `MirrorX(int)` yardımcıları vardır; `Gfx.Text` ortam yönünü kendisi uygular, `Gfx.TextRtl`, `Gfx.FlipAlign`, `Gfx.Rtl` ve `Gfx.Mirror` elle kullanım içindir. Kendi çizimini yansıtmak için `SupportsRtl` üyesini `true` yapıp dikdörtgenleri `RtlRect(...)` ile hesaplayın.
+
+### İpuçları
+- Konumları elle verilen düzenlerde (`SetBounds`) WinForms sağdan sola yansıtmayı kendisi yapmaz; konumu `parentWidth - x - width` ile hesaplayın ya da `OndaFormLayout` kullanın.
+- Demo uygulamasında "Sağdan sola" sayfası Arapça örnek bir formla yön anahtarını gösterir.
+
+### Tema değişimi ve iş parçacığı
+`OndaTheme.Changed` herhangi bir iş parçacığından tetiklenebilir. Onda kontrolleri olayı kendi iş parçacıklarında işler (`BeginInvoke`); sapma ya da kilitlenme olmaz. Kendi kontrolün bu olaya abone oluyorsa `Dispose`'da abonelikten çık, işleyicide `InvokeRequired` denetle.
+
+### Hata bildirimi
+Beklenen ve zararsız hatalar sessiz geçilir; gerçek hatalar (ör. yazdırma) `OndaDiagnostics.Error` olayıyla bildirilir ve `Trace` uyarısı olarak yazılır: `OndaDiagnostics.Error += (_, e) => log.Warn(e.Source, e.Exception);`
 
 ## Yüksek DPI
 

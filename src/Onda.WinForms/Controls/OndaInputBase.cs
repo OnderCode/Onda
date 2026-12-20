@@ -220,7 +220,7 @@ public abstract class OndaInputBase : OndaControl
     /// <summary>Hata satırı yokken hata kutunun içinde ikonla gösterilir.</summary>
     bool InlineError => HasError && !HasHelpLine;
     int ErrW => InlineError ? Dpi(28) : 0;
-    Rectangle ErrRect => new(Width - DropButtonWidth - SuffixW - (ClearVisible ? ClearW : 0) - ErrW, BoxTop, ErrW, BoxH);
+    Rectangle ErrRect => RtlRect(new(Width - DropButtonWidth - SuffixW - (ClearVisible ? ClearW : 0) - ErrW, BoxTop, ErrW, BoxH));
 
     protected override void OnParentChanged(EventArgs e)
     {
@@ -364,10 +364,14 @@ public abstract class OndaInputBase : OndaControl
     /// <summary>Kutunun altındaki yardım/hata şeridinin yüksekliği: OndaFormLayout bunu satır aralığı yerine sayar.</summary>
     internal int LayoutHelpStrip => HelpBlockH;
     protected Rectangle BoxRect => new(0, BoxTop, Width, BoxH);
-    Rectangle DropRect => new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH);
+    Rectangle DropRect => RtlRect(new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH));
     int SuffixW => _suffix.Length > 0 ? Gfx.Measure(_suffix, Font).Width + Dpi(12) : 0;
     bool ClearVisible => _showClear && Input.Text.Length > 0 && !Input.ReadOnly && Enabled;
-    Rectangle ClearRect => new(Width - DropButtonWidth - SuffixW - ClearW, BoxTop, ClearW, BoxH);
+    Rectangle ClearRect => RtlRect(new(Width - DropButtonWidth - SuffixW - ClearW, BoxTop, ClearW, BoxH));
+
+    private protected override bool SupportsRtl => true;
+
+    protected override void OnRightToLeftChanged(EventArgs e) { base.OnRightToLeftChanged(e); LayoutInput(); }
 
     protected override void SetBoundsCore(int x, int y, int width, int height, BoundsSpecified specified)
         => base.SetBoundsCore(x, y, width, MultilineBoxH > 0 ? Math.Max(height, BoxTop + StdBoxH + HelpBlockH) : PreferredH, specified);
@@ -384,8 +388,12 @@ public abstract class OndaInputBase : OndaControl
         int right = DropButtonWidth + SuffixW + (ClearVisible ? ClearW : 0) + ErrW;
         if (right == 0) right = PadX;
         int w = Math.Max(Dpi(10), Width - left - right);
-        if (MultilineBoxH > 0) Input.SetBounds(left, BoxTop + Dpi(8), w, Math.Max(Dpi(10), BoxH - Dpi(16)));
-        else Input.SetBounds(left, BoxTop + (BoxH - Input.Height) / 2 + Dpi(1), w, Input.Height);
+        // sağdan sola: ikon, ek ve düğmeler yansıdığı için iç kutu da yansır
+        Rectangle ib = MultilineBoxH > 0
+            ? new Rectangle(left, BoxTop + Dpi(8), w, Math.Max(Dpi(10), BoxH - Dpi(16)))
+            : new Rectangle(left, BoxTop + (BoxH - Input.Height) / 2 + Dpi(1), w, Input.Height);
+        ib = RtlRect(ib);
+        Input.SetBounds(ib.X, ib.Y, ib.Width, ib.Height);
     }
 
     protected void ApplyColors()
@@ -459,7 +467,7 @@ public abstract class OndaInputBase : OndaControl
             if (_required)
             {
                 int w = Gfx.Measure(_label, OndaTheme.FontSemibold).Width;
-                Gfx.Text(g, " *", OndaTheme.FontSemibold, new Rectangle(w, 0, Dpi(20), LabelH - Dpi(4)), c.Danger);
+                Gfx.Text(g, " *", OndaTheme.FontSemibold, RtlRect(new Rectangle(w, 0, Dpi(20), LabelH - Dpi(4))), c.Danger);
             }
         }
 
@@ -476,11 +484,11 @@ public abstract class OndaInputBase : OndaControl
         }
 
         if (_icon.Length > 0)
-            Gfx.Text(g, _icon, OndaTheme.IconFont, new Rectangle(PadX - Dpi(4), BoxTop, IconW, BoxH), active ? c.Primary : c.TextMuted, Gfx.Center);
+            Gfx.Text(g, _icon, OndaTheme.IconFont, RtlRect(new Rectangle(PadX - Dpi(4), BoxTop, IconW, BoxH)), active ? c.Primary : c.TextMuted, Gfx.Center);
 
         int sw = SuffixW;
         if (sw > 0)
-            Gfx.Text(g, _suffix, Font, new Rectangle(Width - DropButtonWidth - sw, BoxTop, sw - Dpi(6), BoxH), c.TextMuted, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
+            Gfx.Text(g, _suffix, Font, RtlRect(new Rectangle(Width - DropButtonWidth - sw, BoxTop, sw - Dpi(6), BoxH)), c.TextMuted, TextFormatFlags.Right | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding);
 
         if (ClearVisible)
         {
@@ -492,7 +500,8 @@ public abstract class OndaInputBase : OndaControl
         if (DropButtonWidth > 0)
         {
             var dr = DropRect;
-            using (var p = new Pen(ColorX.Alpha(c.Border, 200))) g.DrawLine(p, dr.X, dr.Y + Dpi(8), dr.X, dr.Bottom - Dpi(8));
+            int divX = IsRtl ? dr.Right - 1 : dr.X;
+            using (var p = new Pen(ColorX.Alpha(c.Border, 200))) g.DrawLine(p, divX, dr.Y + Dpi(8), divX, dr.Bottom - Dpi(8));
             if (_dropHover) Gfx.FillRound(g, ColorX.Alpha(c.Primary, 22), new RectangleF(dr.X + Dpi(3), dr.Y + Dpi(4), dr.Width - Dpi(7), dr.Height - Dpi(8)), rad - Dpi(2f));
             Gfx.Text(g, DropGlyph, OndaTheme.IconFontSmall, dr, active || _dropHover ? c.Primary : c.TextMuted, Gfx.Center);
         }
@@ -515,11 +524,11 @@ public abstract class OndaInputBase : OndaControl
                     var errColor = ColorX.Blend(Backdrop(), c.Danger, et);
                     var saved = g.Save();
                     g.SetClip(new Rectangle(0, BoxTop + BoxH, Width, HelpH));
-                    Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(Dpi(1), BoxTop + BoxH + ey, Dpi(14), HelpH), errColor, Gfx.Center);
-                    Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(18), BoxTop + BoxH + ey, Width - Dpi(18) - HelpRightReserve, HelpH), errColor);
+                    Gfx.Text(g, "", OndaTheme.IconFontSmall, RtlRect(new Rectangle(Dpi(1), BoxTop + BoxH + ey, Dpi(14), HelpH)), errColor, Gfx.Center);
+                    Gfx.Text(g, help, OndaTheme.FontSmall, RtlRect(new Rectangle(Dpi(18), BoxTop + BoxH + ey, Width - Dpi(18) - HelpRightReserve, HelpH)), errColor);
                     g.Restore(saved);
                 }
-                else Gfx.Text(g, help, OndaTheme.FontSmall, new Rectangle(Dpi(2), BoxTop + BoxH, Width - Dpi(2) - HelpRightReserve, HelpH), c.TextMuted);
+                else Gfx.Text(g, help, OndaTheme.FontSmall, RtlRect(new Rectangle(Dpi(2), BoxTop + BoxH, Width - Dpi(2) - HelpRightReserve, HelpH)), c.TextMuted);
             }
         }
         PaintExtras(g);

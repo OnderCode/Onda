@@ -31,7 +31,9 @@ public partial class OndaGrid
             ClampScroll();
             if (value) Animate();
             Invalidate();
-            try { AccessibilityNotifyClients(AccessibleEvents.StateChange, -1); } catch { }
+            // tutamak henüz yokken ya da yok edilirken ekran okuyucu bildirimi gönderilemez; bildirim zaten yalnız yardımcıdır
+            try { AccessibilityNotifyClients(AccessibleEvents.StateChange, -1); }
+            catch (InvalidOperationException) { }
         }
     }
 

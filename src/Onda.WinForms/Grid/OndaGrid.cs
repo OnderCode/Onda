@@ -499,7 +499,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             var vis = Rectangle.Intersect(full, dataRect);
             if (vis.Width <= 0 || vis.Height <= 0) { if (g.Visible) g.Visible = false; continue; }
 
-            if (g.Bounds != full) g.Bounds = full;
+            var shown = RtlRect(full); // sağdan sola: ana-detay içeriği de yansır
+            if (g.Bounds != shown) g.Bounds = shown;
             var clip = vis == full ? Rectangle.Empty : new Rectangle(0, vis.Y - full.Y, full.Width, vis.Height);
             if (clip != st.Clip)
             {
@@ -926,7 +927,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         _filterBox.ForeColor = C.Text;
         _filterBox.Text = col.FilterText;
         _filterBox.AccessibleName = col.Caption;
-        _filterBox.SetBounds(box.X + Dpi(24), box.Y + (box.Height - _filterBox.PreferredHeight) / 2 + Dpi(1), Math.Max(Dpi(20), box.Width - Dpi(30)), _filterBox.PreferredHeight);
+        PlaceChild(_filterBox, box.X + Dpi(24), box.Y + (box.Height - _filterBox.PreferredHeight) / 2 + Dpi(1), Math.Max(Dpi(20), box.Width - Dpi(30)), _filterBox.PreferredHeight);
         _filterBox.Visible = true;
         _filterBox.Focus();
         _filterBox.SelectAll();
@@ -996,7 +997,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         _editBox.Text = firstChar is { } ch ? ch.ToString() : EditText(col, GetValue(col, item));
         int h = _editBox.PreferredHeight;
         int lead = Lead(col);
-        _editBox.SetBounds(r.X + lead + CellPad - Dpi(2), r.Y + (r.Height - h) / 2 + Dpi(1), Math.Max(Dpi(30), r.Width - lead - CellPad * 2 + Dpi(4)), h);
+        PlaceChild(_editBox, r.X + lead + CellPad - Dpi(2), r.Y + (r.Height - h) / 2 + Dpi(1), Math.Max(Dpi(30), r.Width - lead - CellPad * 2 + Dpi(4)), h);
         _editBox.Visible = true;
         _editBox.Focus();
         if (firstChar != null) _editBox.SelectionStart = _editBox.Text.Length; else _editBox.SelectAll();
@@ -1209,9 +1210,30 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         return MathX.Clamp(t, lo, Math.Max(lo, hi));
     }
 
+    // ---------------- Sağdan sola ----------------
+    // Grid soldan sağa "mantıksal" koordinatlarda hesaplanır; sağdan sola kipinde Graphics yatay yansıtılır (kolonlar sağdan dizilir,
+    // dikey kaydırma çubuğu solda görünür), metinler Gfx.Text'te yansıtılır, fare konumu girişte mantıksala çevrilir.
+
+    private protected override bool SupportsRtl => true;
+    private protected override bool MirrorByTransform => true;
+
+    /// <inheritdoc />
+    protected override void OnRightToLeftChanged(EventArgs e) { base.OnRightToLeftChanged(e); EndEdit(); EndFilterEdit(); }
+
+    /// <summary>Ekran konumundaki kolon (sağdan sola kipinde ekran x'i önce mantıksala çevrilir).</summary>
+    internal OndaGridColumn? ColumnAtScreen(int screenX) => ColumnAt(RtlPoint(new Point(screenX, 0)).X);
+
+    /// <summary>İç düzenleme kutusunu mantıksal dikdörtgenin ekrandaki (yansıtılmış) yerine koyar.</summary>
+    void PlaceChild(Control child, int x, int y, int w, int h)
+    {
+        var r = RtlRect(new Rectangle(x, y, w, h));
+        child.SetBounds(r.X, r.Y, r.Width, r.Height);
+    }
+
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        e = LogicalMouse(e);
         if (RowDragMouseMove(e)) return;
         if (_hdrCol != null && e.Button == MouseButtons.Left)
         {
@@ -1274,7 +1296,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             string text = GetText(col, item);
             var cr = CellRect(row, col);
             var font = col.Kind is OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
-            if (text.Length > 0 && Gfx.Measure(text, font).Width > cr.Width - CellPad * 2) { OndaTooltip.Show(this, cr, text, null, 600); return; }
+            if (text.Length > 0 && Gfx.Measure(text, font).Width > cr.Width - CellPad * 2) { OndaTooltip.Show(this, RtlRect(cr), text, null, 600); return; }
         }
         OndaTooltip.Hide();
     }
@@ -1290,6 +1312,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnMouseDown(MouseEventArgs e)
     {
         base.OnMouseDown(e);
+        e = LogicalMouse(e);
         if (e.Button != MouseButtons.Left) return;
         EndFilterEdit();
         EndEdit();
@@ -1342,11 +1365,12 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
+        e = LogicalMouse(e);
         if (e.Button == MouseButtons.Left && RowDragMouseUp(e)) { base.OnMouseUp(e); return; }
         if (e.Button == MouseButtons.Right && e.Y < HeaderH && AllowColumnMenu && !_reordering && _resizeCol == null)
         {
             base.OnMouseUp(e);
-            ShowColumnMenu(ColumnAt(e.X), e.Location);
+            ShowColumnMenu(ColumnAt(e.X), RtlPoint(e.Location));
             return;
         }
         if (_resizeCol != null && _resizeCol.Width != _resizeStartLogical) RaiseLayoutChanged();
@@ -1375,6 +1399,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnMouseClick(MouseEventArgs e)
     {
         base.OnMouseClick(e);
+        e = LogicalMouse(e);
         // açılır listede tek tık seçimi onaylar
         if (HoverSelect && e.Button == MouseButtons.Left && RowAt(e.Y) is int r && r >= 0 && Slot(r).Item is { } it)
             RowActivated?.Invoke(this, new OndaRowEventArgs(it, r));
@@ -1383,6 +1408,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnMouseDoubleClick(MouseEventArgs e)
     {
         base.OnMouseDoubleClick(e);
+        e = LogicalMouse(e);
         if (e.Y < HeaderH && ResizeEdgeAt(e.Location) is { } col) { AutoFit(col); RaiseLayoutChanged(); return; }
         if (HoverSelect) return;
         int row = RowAt(e.Y);
@@ -1494,6 +1520,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         var g = e.Graphics;
         g.Smooth();
+        BeginMirror(g); // sağdan sola: şekiller yatay yansır
         var c = C;
         float rad = ShowBorder ? Dpi((float)OndaTheme.Radius + 2) : 0;
         var all = new RectangleF(0, 0, Width, Height);

@@ -268,6 +268,12 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         _overflow.RemoveAll(i => i is OndaToolbarSpacer);
         while (_overflow.Count > 0 && _overflow[0] is OndaToolbarSeparator) _overflow.RemoveAt(0);
         if (_overflow.Count > 0) _moreRect = new Rectangle(Width - BtnH - Dpi(4), y, BtnH, BtnH);
+        // sağdan sola: yerleşim mantıksal sırayla hesaplandı, ekran konumları yansıtılır (hit-test ve çizim aynı dikdörtgenleri kullanır)
+        if (IsRtl)
+        {
+            for (int k = 0; k < slots.Count; k++) slots[k] = new Slot { Item = slots[k].Item, Rect = Mirror(slots[k].Rect) };
+            if (!_moreRect.IsEmpty) _moreRect = Mirror(_moreRect);
+        }
         _slots = slots;
         return slots;
     }
@@ -282,6 +288,11 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
     [Browsable(false)] public int VisibleItemCount => Slots().Count;
     /// <summary>"…" menüsüne giden öğe sayısı.</summary>
     [Browsable(false)] public int OverflowCount { get { Slots(); return _overflow.Count; } }
+
+    private protected override bool SupportsRtl => true;
+
+    /// <inheritdoc />
+    protected override void OnRightToLeftChanged(EventArgs e) { _slots = null; base.OnRightToLeftChanged(e); }
 
     protected override void OnResize(EventArgs e) { _slots = null; CloseMenu(); base.OnResize(e); }
     protected override void OnDpiScaleChanged() { _slots = null; CloseMenu(); }
@@ -438,8 +449,8 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         var key = keyData & Keys.KeyCode;
         switch (key)
         {
-            case Keys.Left: MoveFocus(-1); return true;
-            case Keys.Right: MoveFocus(1); return true;
+            case Keys.Left: MoveFocus(IsRtl ? 1 : -1); return true; // sağdan sola: sol ok sonraki düğmeye gider
+            case Keys.Right: MoveFocus(IsRtl ? -1 : 1); return true;
             case Keys.Home: MoveFocus(-1, true); return true;
             case Keys.End: MoveFocus(1, true); return true;
             case Keys.Down:
@@ -528,20 +539,22 @@ public class OndaToolbar : OndaControl, IMessageFilter, IOndaAccessible
         DrawBack(g, r, hover, pressed, b.Enabled);
         var fg = b.Enabled ? c.Text : ColorX.Blend(c.Text, c.Background, 0.5f);
         var iconCol = b.Enabled ? (b.Action is OndaAction.Delete ? c.Danger : c.Primary) : fg;
+        // sağdan sola: düğmenin içi (ikon, metin, ok) kendi dikdörtgeni içinde yansır
+        Rectangle In(Rectangle part) => IsRtl ? new Rectangle(r.X + r.Right - part.Right, part.Y, part.Width, part.Height) : part;
         int x = r.X + PadX;
         if (b.Icon.Length > 0)
         {
-            Gfx.Text(g, b.Icon, OndaTheme.IconFont, new Rectangle(x, r.Y, Dpi(16), r.Height), iconCol, Gfx.Center);
+            Gfx.Text(g, b.Icon, OndaTheme.IconFont, In(new Rectangle(x, r.Y, Dpi(16), r.Height)), iconCol, Gfx.Center);
             x += Dpi(16) + Dpi(7);
         }
         if (b.Text.Length > 0)
         {
             int tw = Gfx.Measure(b.Text, OndaTheme.FontSemibold).Width;
-            Gfx.Text(g, b.Text, OndaTheme.FontSemibold, new Rectangle(x, r.Y, tw + Dpi(2), r.Height), fg, Gfx.Left);
+            Gfx.Text(g, b.Text, OndaTheme.FontSemibold, In(new Rectangle(x, r.Y, tw + Dpi(2), r.Height)), fg, Gfx.Left);
             x += tw + Dpi(6);
         }
         if (b.DropDownItems.Count > 0)
-            Gfx.Text(g, "", OndaTheme.IconFontSmall, new Rectangle(x, r.Y, Dpi(10), r.Height), fg, Gfx.Center);
+            Gfx.Text(g, "", OndaTheme.IconFontSmall, In(new Rectangle(x, r.Y, Dpi(10), r.Height)), fg, Gfx.Center);
     }
 
     // ---------------- Erişilebilirlik ----------------

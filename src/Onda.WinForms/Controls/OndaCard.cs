@@ -87,7 +87,18 @@ public class OndaCard : Panel
         }
     }
 
-    void ThemeChanged(object? s, EventArgs e) { if (!IsDisposed) Invalidate(true); }
+    readonly ThemeGate _themeGate = new();
+
+    void ThemeChanged(object? s, EventArgs e) { if (!_themeGate.Defer(this, ApplyTheme)) ApplyTheme(); }
+
+    void ApplyTheme() { if (!IsDisposed) Invalidate(true); }
+
+    /// <inheritdoc />
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        if (_themeGate.TakeDirty()) ApplyTheme();
+    }
 
     protected override void OnDpiChangedAfterParent(EventArgs e)
     {
@@ -205,6 +216,29 @@ public class OndaCard : Panel
 
     // ---------------- Çizim ----------------
 
+    bool IsRtl => RightToLeft == RightToLeft.Yes;
+    Rectangle RtlM(Rectangle r) => IsRtl ? Gfx.Mirror(r, Width) : r;
+    RectangleF RtlM(RectangleF r) => IsRtl ? new RectangleF(Width - r.Right, r.Y, r.Width, r.Height) : r;
+
+    const int WM_PAINT = 0x000F, WM_PRINT = 0x0317, WM_PRINTCLIENT = 0x0318;
+
+    /// <inheritdoc />
+    protected override void WndProc(ref Message m)
+    {
+        // sağdan sola: başlık yerleşimi yansır, Gfx.Text hizayı kendisi çevirir
+        if (m.Msg == WM_PAINT || m.Msg == WM_PRINT || m.Msg == WM_PRINTCLIENT)
+        {
+            var old = Gfx.SetAmbient(IsRtl ? RtlMode.Full : RtlMode.Off);
+            try { base.WndProc(ref m); }
+            finally { Gfx.SetAmbient(old); }
+            return;
+        }
+        base.WndProc(ref m);
+    }
+
+    /// <inheritdoc />
+    protected override void OnRightToLeftChanged(EventArgs e) { base.OnRightToLeftChanged(e); Invalidate(); }
+
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
@@ -246,11 +280,11 @@ public class OndaCard : Panel
             int x = pad + Dpi(16);
             if (_icon.Length > 0)
             {
-                Gfx.FillRound(g, ColorX.Alpha(c.Primary, 30), new RectangleF(x, pad + Dpi(12), Dpi(28), Dpi(28)), Dpi(7f));
-                Gfx.Text(g, _icon, OndaTheme.IconFont, new Rectangle(x, pad + Dpi(12), Dpi(28), Dpi(28)), c.Primary, Gfx.Center);
+                Gfx.FillRound(g, ColorX.Alpha(c.Primary, 30), RtlM(new RectangleF(x, pad + Dpi(12), Dpi(28), Dpi(28))), Dpi(7f));
+                Gfx.Text(g, _icon, OndaTheme.IconFont, RtlM(new Rectangle(x, pad + Dpi(12), Dpi(28), Dpi(28))), c.Primary, Gfx.Center);
                 x += Dpi(38);
             }
-            Gfx.Text(g, _title, OndaTheme.FontTitle, new Rectangle(x, pad, Math.Max(0, pad + w - x - Dpi(16)), HeaderH), c.Text);
+            Gfx.Text(g, _title, OndaTheme.FontTitle, RtlM(new Rectangle(x, pad, Math.Max(0, pad + w - x - Dpi(16)), HeaderH)), c.Text);
             using var p = new Pen(c.Border);
             g.DrawLine(p, pad + 1, pad + HeaderH - 1, pad + w - 2, pad + HeaderH - 1);
         }

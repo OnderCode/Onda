@@ -132,7 +132,7 @@ internal static class PrintOutput
             foreach (PaperSize p in settings.PaperSizes)
                 if (p.Kind == PaperKind.A4) return p;
         }
-        catch { }
+        catch (Exception ex) { OndaDiagnostics.Report("Print", ex); } // yazıcı kâğıt listesi okunamadı: A4 varsayılır
         return new PaperSize("A4", 827, 1169);
     }
 
@@ -144,7 +144,7 @@ internal static class PrintOutput
             foreach (string name in PrinterSettings.InstalledPrinters)
                 if (string.Equals(name, "Microsoft Print to PDF", StringComparison.OrdinalIgnoreCase)) return name;
         }
-        catch { }
+        catch (Exception ex) { OndaDiagnostics.Report("Print", ex); } // yazıcı listesi okunamadı: PDF yazıcısı yok sayılır
         return null;
     }
 

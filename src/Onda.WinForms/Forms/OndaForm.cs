@@ -127,15 +127,24 @@ public class OndaForm : Form
         base.OnHandleCreated(e);
         Native.RoundCorners(Handle, 2);
         Native.BorderColor(Handle, OndaTheme.Colors.Border);
+        if (_themeGate.TakeDirty()) ApplyThemeAll();
     }
 
     // ---------------- Başlık düğmeleri ----------------
+
+    bool IsRtl => RightToLeft == RightToLeft.Yes;
+
+    /// <inheritdoc />
+    protected override void OnRightToLeftChanged(EventArgs e) { base.OnRightToLeftChanged(e); Invalidate(); }
+
+    // Sağdan sola: başlık sağa, pencere düğmeleri sola geçer (kapat düğmesi en solda).
+    Rectangle RtlM(Rectangle r) => IsRtl ? Gfx.Mirror(r, Width) : r;
 
     List<(int id, Rectangle r)> Buttons()
     {
         var list = new List<(int, Rectangle)>(3);
         int x = Width;
-        void Add(int id) { x -= BtnW; list.Add((id, new Rectangle(x, 0, BtnW, CaptionPx))); }
+        void Add(int id) { x -= BtnW; list.Add((id, RtlM(new Rectangle(x, 0, BtnW, CaptionPx)))); }
         Add(0);
         if (_showMax && _resizable) Add(1);
         if (_showMin) Add(2);
@@ -185,6 +194,13 @@ public class OndaForm : Form
 
     protected override void WndProc(ref Message m)
     {
+        if (m.Msg == 0x000F || m.Msg == 0x0317 || m.Msg == 0x0318) // WM_PAINT, WM_PRINT, WM_PRINTCLIENT
+        {
+            var old = Gfx.SetAmbient(IsRtl ? RtlMode.Full : RtlMode.Off);
+            try { base.WndProc(ref m); }
+            finally { Gfx.SetAmbient(old); }
+            return;
+        }
         if (m.Msg == WM_NCHITTEST)
         {
             base.WndProc(ref m);
@@ -215,7 +231,15 @@ public class OndaForm : Form
 
     // ---------------- Tema ve çizim ----------------
 
+    readonly ThemeGate _themeGate = new();
+
     void ThemeChanged(object? s, EventArgs e)
+    {
+        if (_themeGate.Defer(this, ApplyThemeAll)) return;
+        ApplyThemeAll();
+    }
+
+    void ApplyThemeAll()
     {
         if (IsDisposed) return;
         ApplyTheme();
@@ -245,10 +269,10 @@ public class OndaForm : Form
         int x = Dpi(14);
         if (_titleIcon.Length > 0)
         {
-            Gfx.Text(g, _titleIcon, OndaTheme.IconFont, new Rectangle(x, 0, Dpi(20), CaptionPx), c.Primary, Gfx.Center);
+            Gfx.Text(g, _titleIcon, OndaTheme.IconFont, RtlM(new Rectangle(x, 0, Dpi(20), CaptionPx)), c.Primary, Gfx.Center);
             x += Dpi(30);
         }
-        Gfx.Text(g, Text, OndaTheme.FontSemibold, new Rectangle(x, 0, Math.Max(0, Width - x - BtnW * 3 - Dpi(8)), CaptionPx), c.Text);
+        Gfx.Text(g, Text, OndaTheme.FontSemibold, RtlM(new Rectangle(x, 0, Math.Max(0, Width - x - BtnW * 3 - Dpi(8)), CaptionPx)), c.Text);
 
         foreach (var (id, r) in Buttons())
         {

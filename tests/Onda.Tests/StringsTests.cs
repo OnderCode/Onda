@@ -20,6 +20,28 @@ public class StringsTests
     }
 
     [Fact]
+    public void DefaultLanguage_FollowsUiCulture()
+    {
+        var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+        Assert.Equal(OndaStrings.Turkish().Save, OndaStrings.ForCulture(tr).Save);
+        foreach (var name in new[] { "en-US", "de-DE", "ar-SA", "" })
+            Assert.Equal(OndaStrings.English().Save, OndaStrings.ForCulture(System.Globalization.CultureInfo.GetCultureInfo(name)).Save);
+    }
+
+    [Fact]
+    public void UseTurkish_SetsCurrent()
+    {
+        var old = OndaStrings.Current;
+        try
+        {
+            OndaStrings.Current = OndaStrings.English();
+            OndaStrings.UseTurkish();
+            Assert.Equal("Kaydet", OndaStrings.Current.Save);
+        }
+        finally { OndaStrings.Current = old; }
+    }
+
+    [Fact]
     public void English_FillsEveryText()
     {
         var tr = OndaStrings.Turkish();

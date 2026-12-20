@@ -6,3 +6,27 @@ Onda.OndaHelpLine.Never = 2 -> Onda.OndaHelpLine
 Onda.OndaInputBase.HelpLine.get -> Onda.OndaHelpLine
 Onda.OndaInputBase.HelpLine.set -> void
 override Onda.OndaInputBase.OnParentChanged(System.EventArgs! e) -> void
+override Onda.OndaCard.OnHandleCreated(System.EventArgs! e) -> void
+override Onda.OndaControl.OnHandleCreated(System.EventArgs! e) -> void
+override Onda.OndaFormLayout.OnHandleCreated(System.EventArgs! e) -> void
+override Onda.OndaLabel.OnHandleCreated(System.EventArgs! e) -> void
+Onda.OndaControl.IsRtl.get -> bool
+Onda.OndaControl.Mirror(System.Drawing.Rectangle r) -> System.Drawing.Rectangle
+Onda.OndaControl.MirrorX(int x) -> int
+Onda.OndaControl.MirrorX(int x, int width) -> int
+override Onda.OndaControl.OnRightToLeftChanged(System.EventArgs! e) -> void
+override Onda.OndaControl.WndProc(ref System.Windows.Forms.Message m) -> void
+static Onda.Gfx.FlipAlign(System.Windows.Forms.TextFormatFlags flags) -> System.Windows.Forms.TextFormatFlags
+static Onda.Gfx.Measure(string! s, System.Drawing.Font! f, bool rtl) -> System.Drawing.Size
+static Onda.Gfx.Mirror(System.Drawing.Rectangle r, int containerWidth) -> System.Drawing.Rectangle
+static Onda.Gfx.MirrorX(int x, int width, int containerWidth) -> int
+static Onda.Gfx.Rtl(System.Windows.Forms.TextFormatFlags flags) -> System.Windows.Forms.TextFormatFlags
+static Onda.Gfx.TextRtl(System.Drawing.Graphics! g, string! s, System.Drawing.Font! f, System.Drawing.Rectangle r, System.Drawing.Color c, System.Windows.Forms.TextFormatFlags flags, bool rtl) -> void
+override Onda.OndaCard.OnRightToLeftChanged(System.EventArgs! e) -> void
+override Onda.OndaCard.WndProc(ref System.Windows.Forms.Message m) -> void
+override Onda.OndaInputBase.OnRightToLeftChanged(System.EventArgs! e) -> void
+override Onda.OndaForm.OnRightToLeftChanged(System.EventArgs! e) -> void
+static Onda.OndaToast.RightToLeft.get -> System.Windows.Forms.RightToLeft
+static Onda.OndaToast.RightToLeft.set -> void
+override Onda.OndaToolbar.OnRightToLeftChanged(System.EventArgs! e) -> void
+override Onda.OndaGrid.OnRightToLeftChanged(System.EventArgs! e) -> void

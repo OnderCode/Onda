@@ -57,7 +57,11 @@ public class OndaDatePicker : OndaDropDownBase
     protected override bool OpenOnDownKey => false;
     protected override Control CreatePopupContent() => _cal;
     protected override Size PopupSize => new(Dpi(300), Dpi(330));
-    protected override void OnPopupOpening() => _cal.SetDate(_value ?? Parse(Text) ?? DateTime.Today);
+    protected override void OnPopupOpening()
+    {
+        _cal.RightToLeft = RightToLeft; // açılır takvim sahibinin yönünü izler
+        _cal.SetDate(_value ?? Parse(Text) ?? DateTime.Today);
+    }
 
     protected override bool OnPopupKey(KeyEventArgs e) => _cal.HandleKey(e.KeyCode);
 
@@ -130,7 +134,9 @@ public class OndaDatePicker : OndaDropDownBase
                 return new DateTime(y, int.Parse(parts[1]), int.Parse(parts[0]));
             }
         }
-        catch (Exception) { } // geçersiz gün/ay veya taşma
+        catch (FormatException) { } // geçersiz sayı: kullanıcı yazarken beklenen durum
+        catch (OverflowException) { } // çok büyük sayı
+        catch (ArgumentOutOfRangeException) { } // geçersiz gün/ay
         return null;
     }
 }
@@ -188,10 +194,12 @@ public class OndaCalendar : OndaControl
     int CellW => (Width - Pad * 2) / 7;
     int CellH => (Height - HeaderH - WeekH - FooterH) / 6;
     DateTime GridStart => _month.AddDays(-(((int)_month.DayOfWeek + 6) % 7));
-    Rectangle CellRect(int i) => new(Pad + (i % 7) * CellW, HeaderH + WeekH + (i / 7) * CellH, CellW, CellH);
-    Rectangle PrevRect => new(Width - Dpi(84), Dpi(10), Dpi(34), Dpi(32));
-    Rectangle NextRect => new(Width - Dpi(46), Dpi(10), Dpi(34), Dpi(32));
-    Rectangle TodayRect => new(Pad, Height - FooterH + Dpi(4), Width - Pad * 2, FooterH - Dpi(10));
+    Rectangle CellRect(int i) => RtlRect(new(Pad + (i % 7) * CellW, HeaderH + WeekH + (i / 7) * CellH, CellW, CellH));
+    Rectangle PrevRect => RtlRect(new(Width - Dpi(84), Dpi(10), Dpi(34), Dpi(32)));
+    Rectangle NextRect => RtlRect(new(Width - Dpi(46), Dpi(10), Dpi(34), Dpi(32)));
+    Rectangle TodayRect => RtlRect(new(Pad, Height - FooterH + Dpi(4), Width - Pad * 2, FooterH - Dpi(10)));
+
+    private protected override bool SupportsRtl => true;
 
     /// <summary>Gezinme tuşunu işler (ok tuşları gün/hafta, PageUp/PageDown ay, Home/End ayın başı/sonu); tuş işlendiyse true.</summary>
     public bool HandleKey(Keys k)
@@ -199,8 +207,8 @@ public class OndaCalendar : OndaControl
         DateTime f = _focus;
         switch (k)
         {
-            case Keys.Left: f = f.AddDays(-1); break;
-            case Keys.Right: f = f.AddDays(1); break;
+            case Keys.Left: f = f.AddDays(IsRtl ? 1 : -1); break; // sağdan sola: gün sağa doğru azalır
+            case Keys.Right: f = f.AddDays(IsRtl ? -1 : 1); break;
             case Keys.Up: f = f.AddDays(-7); break;
             case Keys.Down: f = f.AddDays(7); break;
             case Keys.PageUp: f = f.AddMonths(-1); break;
@@ -253,17 +261,17 @@ public class OndaCalendar : OndaControl
 
         string title = _month.ToString("MMMM yyyy", CultureInfo.CurrentCulture);
         title = char.ToUpper(title[0], CultureInfo.CurrentCulture) + title.Substring(1);
-        Gfx.Text(g, title, OndaTheme.FontTitle, new Rectangle(Pad + Dpi(6), 0, Width - Dpi(100), HeaderH), c.Text);
-        foreach (var (r, glyph, i) in new[] { (PrevRect, "", 0), (NextRect, "", 1) })
+        Gfx.Text(g, title, OndaTheme.FontTitle, RtlRect(new Rectangle(Pad + Dpi(6), 0, Width - Dpi(100), HeaderH)), c.Text);
+        foreach (var (r, glyph, i) in IsRtl ? new[] { (PrevRect, "", 0), (NextRect, "", 1) } : new[] { (PrevRect, "", 0), (NextRect, "", 1) })
         {
             if (_hoverBtn == i) Gfx.FillRound(g, ColorX.Alpha(c.Text, 16), r, Dpi(8f));
             Gfx.Text(g, glyph, OndaTheme.IconFontSmall, r, c.Text, Gfx.Center);
         }
 
         for (int i = 0; i < 7; i++)
-            Gfx.Text(g, Days[i], OndaTheme.FontSemiboldSmall, new Rectangle(Pad + i * CellW, HeaderH, CellW, WeekH), i >= 5 ? ColorX.Alpha(c.Danger, 200) : c.TextMuted, Gfx.Center);
+            Gfx.Text(g, Days[i], OndaTheme.FontSemiboldSmall, RtlRect(new Rectangle(Pad + i * CellW, HeaderH, CellW, WeekH)), i >= 5 ? ColorX.Alpha(c.Danger, 200) : c.TextMuted, Gfx.Center);
 
-        int offset = (int)(_slideDir * Dpi(24) * _slide);
+        int offset = (int)(_slideDir * Dpi(24) * _slide) * (IsRtl ? -1 : 1);
         var start = GridStart;
         var state = g.Save();
         g.TranslateTransform(offset, 0);

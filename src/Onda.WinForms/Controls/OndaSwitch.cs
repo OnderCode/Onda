@@ -31,7 +31,7 @@ public class OndaSwitch : OndaCheckableControl
         var g = e.Graphics;
         g.Smooth();
         var c = C;
-        var track = new RectangleF(Dpi(1), (Height - TrackH) / 2f, TrackW, TrackH);
+        var track = RtlRect(new RectangleF(Dpi(1), (Height - TrackH) / 2f, TrackW, TrackH));
         float raw = _pos.Value;
         float p = MathX.Clamp(raw, 0f, 1f);
 
@@ -42,10 +42,11 @@ public class OndaSwitch : OndaCheckableControl
 
         Gfx.FillRound(g, fill, track, TrackH / 2f);
         float grow = IsPressed ? Dpi(4f) : 0;
-        float kx = track.X + Dpi(3) + raw * (TrackW - Dpi(6) - Knob - grow);
+        float kx = Dpi(1) + Dpi(3) + raw * (TrackW - Dpi(6) - Knob - grow);
         float ky = track.Y + (TrackH - Knob) / 2f;
-        using (var shadow = new SolidBrush(Color.FromArgb(45, 0, 0, 0))) g.FillEllipse(shadow, kx, ky + Dpi(1.2f), Knob + grow, Knob);
-        g.FillRoundedRectangleSafe(kx, ky, Knob + grow, Knob);
+        var knob = RtlRect(new RectangleF(kx, ky, Knob + grow, Knob)); // sağdan sola: kapalı konum sağda, açık konum solda
+        using (var shadow = new SolidBrush(Color.FromArgb(45, 0, 0, 0))) g.FillEllipse(shadow, knob.X, knob.Y + Dpi(1.2f), knob.Width, knob.Height);
+        g.FillRoundedRectangleSafe(knob.X, knob.Y, knob.Width, knob.Height);
 
         DrawFocus(g, track, TrackH / 2f);
         DrawLabel(g, TrackW + Dpi(10));

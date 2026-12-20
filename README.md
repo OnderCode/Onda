@@ -147,9 +147,10 @@ app.MapStaticAssets();
 
 ### Language
 
-Every text the components show (buttons, dialogs, validation messages, grid footer, date picker) comes from `OndaStrings`. Turkish is the default; switch once at startup:
+Every text the components show (buttons, dialogs, validation messages, grid footer, date picker) comes from `OndaStrings`. The default follows the UI culture of the current thread: Turkish for `tr`, English otherwise. Pick one explicitly once at startup:
 
 ```csharp
+OndaStrings.UseTurkish();
 OndaStrings.Current = OndaStrings.English();
 OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat");   // change a single text
 ```
@@ -199,7 +200,8 @@ Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 
 - **1.6 geliştirici araçları:** milyonlarca satırı belleğe almadan gösteren sunucu modlu tablo (EF Core sorgusu veritabanında çalışır), `[OndaForm]` ile derleme anında form ve kolon üreten kaynak üretici, formun her yerinde Ctrl+Z / Ctrl+Y, JSON tema dosyaları ve kod düzenleyici. Ayrıntılar: [Geliştirici araçları](docs/gelistirici-araclari.md).
 - **Aynı tasarım web'de:** `Onda.Web` ile Blazor Server, WebAssembly ve MAUI Hybrid.
 - **.NET Framework 4.8 desteği:** `Onda.WinForms` .NET Framework 4.8, .NET 8 ve .NET 10'da çalışır; mevcut .NET Framework ERP uygulamalarınızda NuGet'ten kullanabilirsiniz.
-- **Dil:** bütün metinler `OndaStrings`'te; varsayılan Türkçe, `OndaStrings.Current = OndaStrings.English();` ile İngilizce.
+- **Dil:** bütün metinler `OndaStrings`'te; varsayılan dil arayüz kültürünü izler (`tr` ise Türkçe, değilse İngilizce). `OndaStrings.UseTurkish()` ya da `OndaStrings.Current = OndaStrings.English();` ile elle seçilir.
+- **Sağdan sola:** `RightToLeft = Yes` verilen Onda kontrolleri ve formlar Arapça/İbranice düzeninde yansıtılarak çizilir.
 
 ```powershell
 dotnet add package Onda.WinForms

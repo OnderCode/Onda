@@ -39,13 +39,19 @@ internal static class Native
     /// <summary>Windows 11'de yuvarlak pencere köşeleri (2: normal, 3: küçük). Windows 10'da etkisizdir.</summary>
     public static void RoundCorners(IntPtr hwnd, int preference = 2)
     {
-        try { DwmSetWindowAttribute(hwnd, 33, ref preference, sizeof(int)); } catch { }
+        // dwmapi eski Windows sürümlerinde (7 öncesi) ya da kompozisyon kapalıyken yok: köşe yuvarlama isteğe bağlı bir süs, sessizce atlanır
+        try { DwmSetWindowAttribute(hwnd, 33, ref preference, sizeof(int)); }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
     }
 
     /// <summary>Windows 11'de pencere çerçevesinin rengi.</summary>
     public static void BorderColor(IntPtr hwnd, Color c)
     {
         int v = c.R | (c.G << 8) | (c.B << 16);
-        try { DwmSetWindowAttribute(hwnd, 34, ref v, sizeof(int)); } catch { }
+        // çerçeve rengi Windows 11 özelliğidir; eski sürümlerde işlev yoktur, sessizce atlanır
+        try { DwmSetWindowAttribute(hwnd, 34, ref v, sizeof(int)); }
+        catch (DllNotFoundException) { }
+        catch (EntryPointNotFoundException) { }
     }
 }

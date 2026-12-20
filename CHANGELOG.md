@@ -12,7 +12,14 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - İngilizce kılavuz: `docs/en` (Getting started, Grid, List and form).
 - `THIRD-PARTY-NOTICES.md` (Material Design Icons, Apache 2.0) bütün paketlerde.
 
+- **Sağdan sola (RTL) desteği:** `RightToLeft = Yes` ile OndaTextBox ve giriş ailesi, OndaLookup/OndaComboBox, OndaDatePicker (takvim dahil), OndaNumericUpDown, OndaCheckBox, OndaRadio, OndaSwitch, OndaButton, OndaCard, OndaSideMenu, OndaTabs, OndaForm başlık çubuğu, OndaGrid (çizim ve vuruş testi), OndaToast (`OndaToast.RightToLeft`), OndaMessageBox ve OndaToolbar yansıtılarak çizilir; diğer kontrollerde yazı sağdan sola okuma sırasıyla çizilir. `OndaControl`: `IsRtl`, `Mirror`, `MirrorX`; `Gfx`: `FlipAlign`, `Rtl`, `Mirror`, `MirrorX`, `TextRtl`, `Measure(…, rtl)`. Demo'da "Sağdan sola" sayfası, görsel regresyon testinde RTL görüntüsü.
+- **`OndaDiagnostics`** (Onda.Core): `Error` olayı ve `Report(source, ex)`; gerçek hatalar (yazdırma) buradan bildirilir, `Trace` uyarısı da yazılır.
+- `OndaStrings.UseTurkish()`.
+
 ### Değişenler
+- **`OndaStrings` varsayılan dili** artık arayüz kültürüne göre seçilir (`tr` → Türkçe, aksi halde İngilizce); önceden her zaman Türkçeydi. Türkçe isteyen uygulamalar başlangıçta `OndaStrings.UseTurkish()` çağırabilir. README'ye İngilizce bölüm ve kültür notu eklendi.
+- **Tema değişimi iş parçacığı güvenli:** `OndaTheme.Changed` başka iş parçacığından tetiklense de OndaControl, OndaCard, OndaLabel, OndaPanel, OndaFormLayout, OndaForm, çekmece paneli ve tur katmanı olayı kendi iş parçacığında işler (eşzamanlı `Invoke` yok, kilitlenme yok); tutamacı olmayan kontrol değişikliği tutamaç oluşunca uygular.
+- Boş `catch` blokları gözden geçirildi: beklenen durumlar belirli istisna türüyle ve gerekçesiyle sessiz geçilir, yazdırma hataları `OndaDiagnostics`'e bildirilir.
 - Giriş alanları (OndaTextBox, OndaDatePicker, OndaLookup…) artık varsayılan olarak altlarında boş yardım satırı bırakmıyor: kontrol yalnız kutu kadar (tasarımcıdaki seçim çerçevesi kutuyla aynı). `HelperText` doluysa ya da alan `OndaFormLayout` içindeyse satır eskisi gibi ayrılır; satır yokken hata kutunun sağında ikonla, üstüne gelince mesajıyla gösterilir. Eski görünüm için `HelpLine = OndaHelpLine.Always`.
 
 ### Düzeltilenler

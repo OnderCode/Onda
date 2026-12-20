@@ -268,7 +268,7 @@ public class OndaNumericUpDown : OndaInputBase
 
     protected override int DropButtonWidth => Dpi(22);
 
-    Rectangle SpinRect => new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH);
+    Rectangle SpinRect => RtlRect(new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH));
 
     int PartAt(Point p)
     {
@@ -362,7 +362,7 @@ public class OndaNumericUpDown : OndaInputBase
         }
 
         using (var p = new Pen(ColorX.Alpha(c.Border, 200)))
-            g.DrawLine(p, zone.X, zone.Y + Dpi(8), zone.X, zone.Bottom - Dpi(8));
+            g.DrawLine(p, IsRtl ? zone.Right - 1 : zone.X, zone.Y + Dpi(8), IsRtl ? zone.Right - 1 : zone.X, zone.Bottom - Dpi(8));
 
         for (int part = 0; part < 2; part++)
         {

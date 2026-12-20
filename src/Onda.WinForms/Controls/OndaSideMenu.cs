@@ -207,9 +207,11 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
     {
         base.OnMouseMove(e);
         int h = -1;
-        if (BrandRect.Contains(e.Location) || (!_collapsed && ToggleRect.Contains(e.Location))) h = -2;
-        else if (ShowThemeToggle && TextAlpha > 0.5f && ThemeRect.Contains(e.Location)) h = -3;
-        else h = HitTestItem(e.Location);
+        // sağdan sola: yerleşim soldan sağa hesaplanır, fare noktası yansıtılarak aranır
+        var pt = IsRtl ? new Point(Width - 1 - e.X, e.Y) : e.Location;
+        if (BrandRect.Contains(pt) || (!_collapsed && ToggleRect.Contains(pt))) h = -2;
+        else if (ShowThemeToggle && TextAlpha > 0.5f && ThemeRect.Contains(pt)) h = -3;
+        else h = HitTestItem(pt);
         if (h != _hover) { _hover = h; Invalidate(); UpdateCollapsedTip(h); }
         Cursor = h == -1 ? Cursors.Default : Cursors.Hand;
     }
@@ -221,7 +223,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
     {
         if (h >= 0 && h < Items.Count && _collapsed && Width <= CollapsedPx + Dpi(8))
             foreach (var (i, it, r) in MenuRows())
-                if (i == h) { OndaTooltip.Show(this, r, it.Text, placement: OndaTooltipPlacement.Right); return; }
+                if (i == h) { OndaTooltip.Show(this, RtlRect(r), it.Text, placement: IsRtl ? OndaTooltipPlacement.Auto : OndaTooltipPlacement.Right); return; }
         OndaTooltip.Hide();
     }
 
@@ -233,26 +235,34 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         else if (_hover >= 0 && _hover < Items.Count) { SelectedItem = Items[_hover]; EnsureVisible(Items[_hover]); }
     }
 
+    private protected override bool SupportsRtl => true;
+
     protected override void OnPaint(PaintEventArgs e)
     {
         var g = e.Graphics;
         g.Smooth();
         var c = C;
         float ta = TextAlpha;
+        bool rtl = IsRtl;
+        // sağdan sola: aşağıdaki geometri soldan sağa hesaplanır, çizerken yansıtılır
+        Rectangle M(Rectangle r) => rtl ? Mirror(r) : r;
+        RectangleF MF(RectangleF r) => rtl ? RtlRect(r) : r;
         using (var bg = new SolidBrush(c.Surface)) g.FillRectangle(bg, ClientRectangle);
-        using (var line = new Pen(c.Border)) g.DrawLine(line, Width - 1, 0, Width - 1, Height);
+        int lineX = rtl ? 0 : Width - 1;
+        using (var line = new Pen(c.Border)) g.DrawLine(line, lineX, 0, lineX, Height);
 
         // marka
         var br = BrandRect;
-        using (var lg = new LinearGradientBrush(br, c.Primary, ColorX.HueShift(c.Primary, 40), LinearGradientMode.ForwardDiagonal))
-        using (var bp = Gfx.Round(br, Dpi(11f)))
+        var brM = M(br);
+        using (var lg = new LinearGradientBrush(brM, c.Primary, ColorX.HueShift(c.Primary, 40), LinearGradientMode.ForwardDiagonal))
+        using (var bp = Gfx.Round(brM, Dpi(11f)))
             g.FillPath(lg, bp);
-        Gfx.Text(g, Title.Length > 0 ? Title.Substring(0, 1).ToUpperInvariant() : "O", OndaTheme.FontSemiboldLarge, br, Color.White, Gfx.Center);
+        Gfx.Text(g, Title.Length > 0 ? Title.Substring(0, 1).ToUpperInvariant() : "O", OndaTheme.FontSemiboldLarge, brM, Color.White, Gfx.Center);
         if (ta > 0)
         {
-            Gfx.Text(g, Title, OndaTheme.FontTitle, new Rectangle(br.Right + Dpi(12), br.Y + Dpi(1), Width - br.Right - Dpi(60), Dpi(22)), Fade(c.Text, ta));
-            Gfx.Text(g, Subtitle, OndaTheme.FontSmall, new Rectangle(br.Right + Dpi(12), br.Y + Dpi(21), Width - br.Right - Dpi(60), Dpi(18)), Fade(c.TextMuted, ta));
-            var tr = ToggleRect;
+            Gfx.Text(g, Title, OndaTheme.FontTitle, M(new Rectangle(br.Right + Dpi(12), br.Y + Dpi(1), Width - br.Right - Dpi(60), Dpi(22))), Fade(c.Text, ta));
+            Gfx.Text(g, Subtitle, OndaTheme.FontSmall, M(new Rectangle(br.Right + Dpi(12), br.Y + Dpi(21), Width - br.Right - Dpi(60), Dpi(18))), Fade(c.TextMuted, ta));
+            var tr = M(ToggleRect);
             if (_hover == -2) Gfx.FillRound(g, ColorX.Alpha(c.Text, 14), tr, Dpi(8f));
             Gfx.Text(g, "", OndaTheme.IconFontSmall, tr, Fade(c.TextMuted, ta), Gfx.Center);
         }
@@ -266,35 +276,35 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
             if (r.Y > Height - BottomH) break;
             if (it.IsHeader)
             {
-                if (ta > 0.05f) Gfx.Text(g, it.Text.ToUpper(System.Globalization.CultureInfo.CurrentCulture), OndaTheme.FontSemiboldSmall, new Rectangle(r.X + Dpi(10), r.Y + Dpi(6), r.Width, r.Height - Dpi(6)), Fade(c.TextMuted, ta));
+                if (ta > 0.05f) Gfx.Text(g, it.Text.ToUpper(System.Globalization.CultureInfo.CurrentCulture), OndaTheme.FontSemiboldSmall, M(new Rectangle(r.X + Dpi(10), r.Y + Dpi(6), r.Width, r.Height - Dpi(6))), Fade(c.TextMuted, ta));
                 else using (var p = new Pen(c.Border)) g.DrawLine(p, r.X + Dpi(12), r.Y + r.Height / 2, r.Right - Dpi(12), r.Y + r.Height / 2);
                 continue;
             }
             bool sel = it == _selected;
             if (sel)
             {
-                Gfx.FillRound(g, ColorX.Alpha(c.Primary, OndaTheme.Mode == OndaThemeMode.Light ? 26 : 45), r, Dpi((float)OndaTheme.Radius));
-                Gfx.FillRound(g, c.Primary, new RectangleF(r.X - Dpi(10), r.Y + Dpi(10), Dpi(4), r.Height - Dpi(20)), Dpi(2f));
+                Gfx.FillRound(g, ColorX.Alpha(c.Primary, OndaTheme.Mode == OndaThemeMode.Light ? 26 : 45), M(r), Dpi((float)OndaTheme.Radius));
+                Gfx.FillRound(g, c.Primary, MF(new RectangleF(r.X - Dpi(10), r.Y + Dpi(10), Dpi(4), r.Height - Dpi(20))), Dpi(2f));
             }
-            else if (i == _hover) Gfx.FillRound(g, ColorX.Alpha(c.Text, 12), r, Dpi((float)OndaTheme.Radius));
+            else if (i == _hover) Gfx.FillRound(g, ColorX.Alpha(c.Text, 12), M(r), Dpi((float)OndaTheme.Radius));
 
-            if (sel && ShowFocusRing) Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 170), r, Dpi((float)OndaTheme.Radius), Dpi(1.5f));
+            if (sel && ShowFocusRing) Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 170), M(r), Dpi((float)OndaTheme.Radius), Dpi(1.5f));
             var fg = sel ? ColorX.Readable(c.Primary) : c.Text;
             int iconX = r.X + (CollapsedPx - Dpi(20)) / 2 - Dpi(10) - Dpi(2);
-            Gfx.Text(g, it.Icon, OndaTheme.IconFont, new Rectangle(iconX, r.Y, Dpi(24), r.Height), sel ? fg : c.TextMuted, Gfx.Center);
+            Gfx.Text(g, it.Icon, OndaTheme.IconFont, M(new Rectangle(iconX, r.Y, Dpi(24), r.Height)), sel ? fg : c.TextMuted, Gfx.Center);
             if (ta > 0)
-                Gfx.Text(g, it.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(iconX + Dpi(36), r.Y, r.Width - (iconX + Dpi(36) - r.X) - Dpi(40), r.Height), Fade(fg, ta));
+                Gfx.Text(g, it.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, M(new Rectangle(iconX + Dpi(36), r.Y, r.Width - (iconX + Dpi(36) - r.X) - Dpi(40), r.Height)), Fade(fg, ta));
 
             if (!string.IsNullOrEmpty(it.Badge))
             {
                 if (ta > 0.5f)
                 {
                     int bw = Math.Max(Dpi(22), Gfx.Measure(it.Badge!, OndaTheme.FontSemiboldSmall).Width + Dpi(12));
-                    var bb = new RectangleF(r.Right - bw - Dpi(10), r.Y + (r.Height - Dpi(20)) / 2f, bw, Dpi(20));
+                    var bb = MF(new RectangleF(r.Right - bw - Dpi(10), r.Y + (r.Height - Dpi(20)) / 2f, bw, Dpi(20)));
                     Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.Primary, 30), bb, Dpi(10f));
                     Gfx.Text(g, it.Badge!, OndaTheme.FontSemiboldSmall, Rectangle.Round(bb), sel ? Color.White : ColorX.Readable(c.Primary), Gfx.Center);
                 }
-                else using (var dot = new SolidBrush(c.Danger)) g.FillEllipse(dot, iconX + Dpi(18), r.Y + Dpi(9), Dpi(7), Dpi(7));
+                else using (var dot = new SolidBrush(c.Danger)) { var dr = MF(new RectangleF(iconX + Dpi(18), r.Y + Dpi(9), Dpi(7), Dpi(7))); g.FillEllipse(dot, dr.X, dr.Y, dr.Width, dr.Height); }
             }
         }
 
@@ -307,20 +317,21 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         {
             int uy = Height - UserH;
             using (var p = new Pen(c.Border)) g.DrawLine(p, Dpi(12), uy, Width - Dpi(13), uy);
-            var av = new Rectangle((CollapsedPx - Dpi(40)) / 2, uy + Dpi(14), Dpi(40), Dpi(40));
+            var av0 = new Rectangle((CollapsedPx - Dpi(40)) / 2, uy + Dpi(14), Dpi(40), Dpi(40));
+            var av = M(av0);
             using (var lg = new LinearGradientBrush(av, ColorX.HueShift(c.Primary, -30), ColorX.HueShift(c.Primary, 50), LinearGradientMode.ForwardDiagonal))
                 g.FillEllipse(lg, av);
             string initials = string.Concat(UserName.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries).Take(2).Select(w => char.ToUpper(w[0])));
             Gfx.Text(g, initials, OndaTheme.FontSemibold, av, Color.White, Gfx.Center);
             if (ta > 0)
             {
-                Gfx.Text(g, UserName, OndaTheme.FontSemibold, new Rectangle(av.Right + Dpi(12), av.Y + Dpi(1), Width - av.Right - Dpi(66), Dpi(20)), Fade(c.Text, ta));
-                Gfx.Text(g, UserRole, OndaTheme.FontSmall, new Rectangle(av.Right + Dpi(12), av.Y + Dpi(21), Width - av.Right - Dpi(66), Dpi(18)), Fade(c.TextMuted, ta));
+                Gfx.Text(g, UserName, OndaTheme.FontSemibold, M(new Rectangle(av0.Right + Dpi(12), av0.Y + Dpi(1), Width - av0.Right - Dpi(66), Dpi(20))), Fade(c.Text, ta));
+                Gfx.Text(g, UserRole, OndaTheme.FontSmall, M(new Rectangle(av0.Right + Dpi(12), av0.Y + Dpi(21), Width - av0.Right - Dpi(66), Dpi(18))), Fade(c.TextMuted, ta));
             }
         }
         if (ShowThemeToggle && ta > 0.5f)
         {
-            var tr = ThemeRect;
+            var tr = M(ThemeRect);
             Gfx.FillRound(g, ColorX.Alpha(c.Text, _hover == -3 ? 22 : 10), tr, Dpi(10f));
             Gfx.Text(g, OndaTheme.Mode == OndaThemeMode.Light ? "" : "", OndaTheme.IconFont, tr, Fade(c.Text, ta), Gfx.Center);
         }
@@ -336,7 +347,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
         int thumbY = vp.Y + Dpi(4) + (int)((trackH - thumbH) * (_scrollY / max));
         bool moving = Math.Abs(_scrollY - _targetY) >= 0.5f;
         int alpha = moving ? 130 : 40 + (int)(90 * HoverT);
-        Gfx.FillRound(g, ColorX.Alpha(c.TextMuted, alpha), new RectangleF(Width - Dpi(7), thumbY, Dpi(3), thumbH), Dpi(1.5f));
+        Gfx.FillRound(g, ColorX.Alpha(c.TextMuted, alpha), RtlRect(new RectangleF(Width - Dpi(7), thumbY, Dpi(3), thumbH)), Dpi(1.5f));
     }
 
     // ---------------- Klavye ----------------
@@ -377,7 +388,7 @@ public class OndaSideMenu : OndaControl, IOndaAccessible
     OndaA11yChild IOndaAccessible.A11yChild(int i)
     {
         var it = Items[i];
-        var bounds = MenuRows().FirstOrDefault(r => r.index == i).r;
+        var bounds = RtlRect(MenuRows().FirstOrDefault(r => r.index == i).r);
         if (it.IsHeader) return new(it.Text, AccessibleRole.StaticText, AccessibleStates.ReadOnly, bounds);
         bool sel = it == _selected;
         string name = string.IsNullOrEmpty(it.Badge) ? it.Text : it.Text + ", " + it.Badge;

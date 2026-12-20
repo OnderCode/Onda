@@ -179,7 +179,13 @@ internal sealed class TourOverlay : Form, IMessageFilter
         if (HoleRect() != _holeRect) Rebuild(OndaMotion.On);
     }
 
-    void ThemeChanged(object? s, EventArgs e) => Rerender();
+    readonly ThemeGate _themeGate = new();
+
+    void ThemeChanged(object? s, EventArgs e)
+    {
+        if (_themeGate.Defer(this, Rerender)) return;
+        Rerender();
+    }
 
     public void Rerender()
     {
@@ -760,7 +766,8 @@ internal sealed class TourOverlay : Form, IMessageFilter
     {
         _timer.Stop();
         if (IsDisposed) return;
-        try { Close(); } catch { }
+        try { Close(); }
+        catch (InvalidOperationException) { } // pencere zaten kapanıyor
         if (!IsDisposed) Dispose();
     }
 

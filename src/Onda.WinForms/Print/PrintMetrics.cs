@@ -36,7 +36,7 @@ internal static class PrintMetrics
             using var f = new Font("Segoe UI", 10f);
             if (f.Name == "Segoe UI") return "Segoe UI";
         }
-        catch { }
+        catch (Exception ex) { OndaDiagnostics.Report("Print", ex); } // Segoe UI yüklenemedi: Arial kullanılır
         return "Arial";
     }
 

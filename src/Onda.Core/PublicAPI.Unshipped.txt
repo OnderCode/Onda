@@ -1,1 +1,9 @@
 #nullable enable
+Onda.OndaDiagnosticEventArgs
+Onda.OndaDiagnostics
+Onda.OndaDiagnosticEventArgs.Exception.get -> System.Exception!
+Onda.OndaDiagnosticEventArgs.OndaDiagnosticEventArgs(string! source, System.Exception! exception) -> void
+Onda.OndaDiagnosticEventArgs.Source.get -> string!
+static Onda.OndaDiagnostics.Error -> System.EventHandler<Onda.OndaDiagnosticEventArgs!>?
+static Onda.OndaDiagnostics.Report(string! source, System.Exception! ex) -> void
+static Onda.OndaStrings.UseTurkish() -> void

@@ -93,6 +93,9 @@ public class OndaSplitButton : OndaButton, IOndaAccessible
 
     private protected override int ContentReserve => ArrowWidth;
 
+    // ok bölümü sağda sabit: bu düğme henüz yerleşimi yansıtmaz, yalnız metin okuma yönü sağdan sola olur
+    private protected override bool SupportsRtl => false;
+
     // ---------------- Menü ----------------
 
     /// <summary>Menüyü düğmenin altında açar.</summary>
