@@ -69,6 +69,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Kaynak üretici", "\uE943", "generator") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Kod düzenleyici", "\uE70F", "code") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Geri al ve yinele", "\uE7A7", "undo") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Canlı bağlama", "\uE72C", "livebind") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Tema düzenleyici", "\uE771", "themeedit") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
@@ -146,6 +147,7 @@ sealed class ShellForm : OndaForm
                 "server" => new ServerModePage(),
                 "code" => new CodeEditorPage(),
                 "undo" => new UndoPage(),
+                "livebind" => new LiveBindingPage(),
                 "themeedit" => new ThemeEditorPage(),
                 "print" => new PrintPage(),
 #if ONDA_PRO

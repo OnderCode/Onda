@@ -347,6 +347,48 @@ grid.EmptyText = "Henüz müşteri eklenmedi.";
 OndaStrings.Current = OndaStrings.English();   // arayüz metinleri İngilizce
 ```
 
+## Canlı bağlama ve async yükleme
+
+`DataSource` bir **değişiklik bildiren** kaynaksa grid kendiliğinden yenilenir: `BindingList<T>`, `BindingSource`, `DataTable`/`DataView` (`IBindingList`), `ObservableCollection<T>` (`INotifyCollectionChanged`) ve öğeleri `INotifyPropertyChanged` olan listeler. Seçim, kaydırma konumu, sıralama, filtreler ve arama metni korunur; art arda gelen olaylar (~16 ms) tek çizimde birleşir ve başka bir iş parçacığından gelenler arayüz iş parçacığına aktarılır.
+
+```csharp
+var fiyatlar = new BindingList<Hisse>(liste);   // Hisse : INotifyPropertyChanged
+grid.DataSource = fiyatlar;
+
+fiyatlar.Add(new Hisse { Kod = "ABC" });        // satır eklendi, seçim ve sıralama yerinde
+fiyatlar[0].Fiyat = 42.5m;                      // yalnız o hücre yeniden çizilir
+grid.LiveUpdates = false;                       // izlemeyi kapatır (RefreshData'yı elle çağırırsınız)
+```
+
+Öğe, sıralanan/filtrelenen/aranan ya da toplanan bir kolonda değişirse görünüm yeniden uygulanır (sıra canlı değişir); aksi hâlde yalnız çizim yenilenir. Hücre düzenlenirken gelen yapısal değişiklik düzenleme bitene dek bekletilir.
+
+Veriyi asenkron almak için `LoadAsync`: `IsLoading` iskeleti açılır, veri gelince `DataSource` olur, iskelet kapanır. Yeni çağrı öncekini iptal eder; hata olursa iskelet kapanır ve istisna çağırana gider.
+
+```csharp
+await grid.LoadAsync(ct => servis.MusterileriGetirAsync(ct));        // Task<IEnumerable<T>> döndüren yöntem
+
+using var iptal = new CancellationTokenSource();
+await grid.LoadAsync(async ct => await db.Siparisler.ToListAsync(ct), iptal.Token);
+```
+
+**Uzaktan aramalı OndaLookup/OndaComboBox:** `SearchProvider` verilirse kullanıcı yazdıkça (`SearchDelay` ms bekleyip, en az `MinSearchLength` karakterde) sağlayıcı çağrılır, önceki arama iptal edilir ve sonuç listede gösterilir; beklerken "Aranıyor…" yazar. `SearchProvider` boşsa eski yerel süzme çalışır.
+
+```csharp
+lookup.DisplayMember = "Ad";
+lookup.SearchDelay = 300;       // ms; yazmayı bırakınca çağrılır
+lookup.MinSearchLength = 2;
+lookup.SearchProvider = (metin, ct) => servis.MusteriAraAsync(metin, ct);   // Task<IEnumerable>
+```
+
+**Komut ve veri bağlama:** `OndaButton`, `OndaSplitButton` ve araç çubuğu düğmesi `Command`/`CommandParameter` alır; `CanExecute` düğmenin `Enabled` değerini yönetir. Giriş kontrolleri WinForms `DataBindings` ile çift yönlü bağlanır (`Text`, `Value`, `Checked`, `SelectedValue`, `SelectedItem`).
+
+```csharp
+kaydet.Command = vm.KaydetKomutu;
+ad.DataBindings.Add("Text", vm, nameof(vm.Ad), true, DataSourceUpdateMode.OnPropertyChanged);
+tutar.DataBindings.Add("Value", vm, nameof(vm.Tutar), true, DataSourceUpdateMode.OnPropertyChanged);
+sehir.DataBindings.Add("SelectedValue", vm, nameof(vm.SehirId), true, DataSourceUpdateMode.OnPropertyChanged);
+```
+
 ## Çoklu seçim
 
 `MultiSelect = true` ile birden çok satır seçilir: **Ctrl+tık** satırı ekler/çıkarır, **Shift+tık** ve **Shift+↑/↓** aralık seçer, **Ctrl+A** görünen bütün satırları, **Ctrl+Boşluk** odaktaki satırı ekler/çıkarır. Düz tık ve düz gezinme seçimi tek satıra indirir.
@@ -499,7 +541,7 @@ if (path != null) OndaToast.Success($"{grid.RowCount:N0} kayıt Excel'e aktarıl
 
 ### İpuçları
 
-- Filtre, arama ve sıralama kaynak listeyi değiştirmez; yalnızca görünümü etkiler. Kaynağa kayıt ekleyip sildikten sonra `RefreshData()` çağırmayı unutmayın.
+- Filtre, arama ve sıralama kaynak listeyi değiştirmez; yalnızca görünümü etkiler. Kaynak `BindingList`/`ObservableCollection`/`DataTable` gibi değişiklik bildiriyorsa grid kendiliğinden yenilenir ([Canlı bağlama](#canlı-bağlama-ve-async-yükleme)); düz `List<T>` için kayıt ekleyip sildikten sonra `RefreshData()` çağırın.
 - Büyük listelerde kolon başına tek `Formatter` yeterlidir; `Formatter` içinde ağır iş yapmayın, her çizimde çağrılır.
 - `Width` mantıksal pikseldir; kodla piksel hesabı yapmayın, tablo DPI ölçeğini kendisi uygular. Koyu/açık tema `OndaTheme.Mode` ile otomatik uyar.
 - Düzenleme için bağlı özelliğin `set` erişimcisi bulunmalıdır. `DataTable` kaynaklarda kolon salt okunur değilse düzenlenebilir.

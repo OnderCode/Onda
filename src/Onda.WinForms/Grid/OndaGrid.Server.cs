@@ -51,6 +51,7 @@ public partial class OndaGrid
         CancelEdit();
         ClearDetails(false);
         _source = null;
+        RebindLive();
         _all = new List<object>();
         _data.SetSource(_all);
         _view = Array.Empty<object>();
@@ -311,6 +312,8 @@ public partial class OndaGrid
         if (disposing)
         {
             DetachServer();
+            DisposeLive();
+            try { _loadCts?.Cancel(); } catch (ObjectDisposedException) { }
             _srvTimer?.Dispose();
             _srvTimer = null;
         }

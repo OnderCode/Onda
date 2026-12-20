@@ -257,6 +257,68 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         if (CanSelect && !_busy && Enabled) OnClick(EventArgs.Empty);
     }
 
+    // ---------------- Komut (ICommand) ----------------
+
+    System.Windows.Input.ICommand? _command;
+    object? _commandParam;
+
+    /// <summary>
+    /// Tıklanınca (CanExecute doğruysa) çalıştırılan komut (MVVM). Komutun <c>CanExecuteChanged</c> olayı <see cref="Control.Enabled"/> değerini günceller;
+    /// olay başka iş parçacığından gelirse arayüz iş parçacığına aktarılır. Var olan <c>Click</c> olayı aynen çalışır.
+    /// </summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public System.Windows.Input.ICommand? Command
+    {
+        get => _command;
+        set
+        {
+            if (ReferenceEquals(_command, value)) return;
+            if (_command != null) _command.CanExecuteChanged -= OnCommandCanExecuteChanged;
+            _command = value;
+            if (_command != null) _command.CanExecuteChanged += OnCommandCanExecuteChanged;
+            SyncCommandEnabled();
+        }
+    }
+
+    /// <summary><see cref="Command"/>'a CanExecute/Execute'ta verilen parametre.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public object? CommandParameter
+    {
+        get => _commandParam;
+        set { _commandParam = value; SyncCommandEnabled(); }
+    }
+
+    void OnCommandCanExecuteChanged(object? sender, EventArgs e)
+    {
+        if (IsDisposed) return;
+        if (IsHandleCreated && InvokeRequired)
+        {
+            try { BeginInvoke(new Action(SyncCommandEnabled)); } catch (InvalidOperationException) { }
+        }
+        else SyncCommandEnabled();
+    }
+
+    void SyncCommandEnabled()
+    {
+        if (_command == null || IsDisposed) return;
+        bool can;
+        try { can = _command.CanExecute(_commandParam); } catch { can = false; }
+        if (Enabled != can) Enabled = can;
+    }
+
+    void RunCommand()
+    {
+        var cmd = _command;
+        if (cmd != null && cmd.CanExecute(_commandParam)) cmd.Execute(_commandParam);
+    }
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing && _command != null) { _command.CanExecuteChanged -= OnCommandCanExecuteChanged; _command = null; }
+        base.Dispose(disposing);
+    }
+
+
     // ---------------- Davranış ----------------
 
     protected override void OnClick(EventArgs e)
@@ -264,6 +326,7 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
         if (_busy) return;
         if (DialogResult != DialogResult.None && FindForm() is { } f) f.DialogResult = DialogResult;
         base.OnClick(e);
+        RunCommand();
     }
 
     readonly Tween _press = new();

@@ -1,1 +1,3 @@
 #nullable enable
+Onda.OndaStrings.Searching.get -> string!
+Onda.OndaStrings.Searching.set -> void

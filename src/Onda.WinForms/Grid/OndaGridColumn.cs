@@ -68,7 +68,54 @@ public sealed class OndaGridColumn
     /// <summary>Hücre metnini tamamen özelleştirmek için.</summary>
     public Func<object?, string>? Formatter { get; set; }
 
-    internal PropertyDescriptor? Prop;
+    PropertyDescriptor? _prop;
+
+    /// <summary>Kolonun bağlandığı özellik tanımı; değişince derlenmiş okuyucu atılır.</summary>
+    internal PropertyDescriptor? Prop
+    {
+        get => _prop;
+        set { if (!ReferenceEquals(_prop, value)) { _prop = value; _getterBuilt = false; _getter = null; _getterType = null; } }
+    }
+
+    Func<object, object?>? _getter;
+    Type? _getterType;
+    bool _getterBuilt;
+
+    /// <summary>
+    /// Özelliği derlenmiş bir ifadeyle okur (yansıma yerine); sınıf özelliği değilse (DataRowView, ICustomTypeDescriptor...)
+    /// ya da öğe beklenen türde değilse tanım üzerinden okur.
+    /// </summary>
+    internal object? ReadValue(object item)
+    {
+        var p = _prop!;
+        if (!_getterBuilt) BuildGetter(p);
+        if (_getter != null && _getterType!.IsInstanceOfType(item)) return _getter(item);
+        return p.GetValue(item);
+    }
+
+    void BuildGetter(PropertyDescriptor p)
+    {
+        _getterBuilt = true;
+        try
+        {
+            // yalnız düz CLR özellikleri: ReflectPropertyDescriptor (DataColumn, özel tanım vb. geri düşer)
+            if (p.GetType().Name != "ReflectPropertyDescriptor") return;
+            var owner = p.ComponentType;
+            if (owner == null || owner.ContainsGenericParameters) return;
+            System.Reflection.PropertyInfo? pi;
+            try { pi = owner.GetProperty(p.Name, System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance); }
+            catch (System.Reflection.AmbiguousMatchException) { return; }
+            if (pi == null || !pi.CanRead || pi.GetIndexParameters().Length > 0 || pi.PropertyType.IsByRef || pi.PropertyType.IsPointer) return;
+            var get = pi.GetGetMethod();
+            if (get == null || get.IsStatic) return;
+            var arg = System.Linq.Expressions.Expression.Parameter(typeof(object), "o");
+            var call = System.Linq.Expressions.Expression.Property(System.Linq.Expressions.Expression.Convert(arg, owner), pi);
+            var body = System.Linq.Expressions.Expression.Convert(call, typeof(object));
+            _getter = System.Linq.Expressions.Expression.Lambda<Func<object, object?>>(body, arg).Compile();
+            _getterType = owner;
+        }
+        catch { _getter = null; _getterType = null; }
+    }
 
     internal HorizontalAlignment EffectiveAlign => Align ?? Kind switch
     {

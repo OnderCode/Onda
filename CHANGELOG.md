@@ -7,6 +7,12 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 ### Eklenenler
 - **Onda Atölye** (`samples/Onda.Atolye`): bütün bileşenleri canlı gösteren öğrenme uygulaması — senaryolar (kodu görünür, tek tıkla çalışır), özellik paneli, olay günlüğü, üretilen kod.
 
+- **Canlı bağlama:** `OndaGrid` artık `BindingList<T>`, `BindingSource`, `DataTable`/`DataView`, `ObservableCollection<T>` ve `INotifyPropertyChanged` öğelerdeki değişiklikleri kendiliğinden yansıtır (ekleme/silme/sıfırlama/tek öğe). Seçim, kaydırma, sıralama, filtre ve arama korunur; olaylar ~16 ms'de birleşir, başka iş parçacığından gelenler arayüz iş parçacığına aktarılır; Dispose'da abonelikler kalkar. `LiveUpdates` ile kapatılır.
+- `OndaGrid.LoadAsync(loader[, ct])` (+ genel `LoadAsync<T>`): `IsLoading` iskeletiyle asenkron yükleme; yeni çağrı öncekini iptal eder, hata çağırana gider.
+- `OndaLookup`/`OndaComboBox`: uzaktan arama — `SearchProvider`, `SearchDelay` (300 ms), `MinSearchLength`; yazarken önceki arama iptal edilir, beklerken "Aranıyor…" (`OndaStrings.Searching`). `SelectedItemChanged` olayı eklendi (`DataBindings` ile `SelectedItem`).
+- `Command`/`CommandParameter` (`ICommand`): `OndaButton`, `OndaSplitButton`, `OndaToolbarButton`; `CanExecute` düğmenin `Enabled` değerini yönetir.
+- Giriş kontrolleri `DataBindings` ile çift yönlü bağlanır (sınandı: OndaTextBox, OndaNumericUpDown, OndaDatePicker, OndaTimePicker, OndaCheckBox, OndaSwitch, OndaLookup, OndaComboBox).
+- Demo: "Canlı bağlama" sayfası.
 - **Araç kutusu ikonları:** her Onda kontrolünün Visual Studio araç kutusunda kendi ikonu var (`ToolboxBitmap`).
 - `OndaInputBase.HelpLine` (`OndaHelpLine.Auto/Always/Never`): açıklama/hata satırı için yer ayırma.
 - İngilizce kılavuz: `docs/en` (Getting started, Grid, List and form).
