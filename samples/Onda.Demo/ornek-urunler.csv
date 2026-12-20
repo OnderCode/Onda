@@ -1,0 +1,8 @@
+﻿Kod;Ürün Adı;Kategori;Birim Fiyat;Stok;Son Satın Alma;Aktif
+P-1001;"Çelik boru 2"" (6 m)";Boru;1.234,50;120;12.03.2026;Evet
+P-1002;Pirinç vana;Armatür;349,90;45;28.02.2026;Evet
+P-1003;"Bağlantı seti; 12 parça";Fitting;89,00;310;15.01.2026;Evet
+P-1004;Silikon (şeffaf);Yapıştırıcı;68,00;96;03.04.2026;Hayır
+P-1005;Termostatik batarya;Armatür;abc;10;05.04.2026;Evet
+P-1006;;Armatür;99,90;5;31.02.2026;Hayır
+P-1007;Radyatör 600x1000;Isıtma;2.380,00;12;19.03.2026;Evet

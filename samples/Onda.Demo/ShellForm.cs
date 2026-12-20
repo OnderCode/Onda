@@ -40,6 +40,8 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("İmza alanı", "\uE70F", "signature") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Yorum ve etiketleme", "\uE8F2", "mention") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Renk seçici", "\uE790", "color") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Zengin metin", "\uE8D2", "richtext") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("İçe aktarma", "\uE8B5", "import") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Gezinme ve düzen"));
         _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "\uE737", "tabs"));
         _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "\uE8B7", "tree"));
@@ -141,6 +143,8 @@ sealed class ShellForm : OndaForm
                 "heatmap" => new HeatmapPage(),
                 "mention" => new MentionPage(),
                 "color" => new ColorPickerPage(),
+                "richtext" => new RichTextPage(),
+                "import" => new ImportPage(),
                 "flow" => new StatusFlowPage(),
                 "formlayout" => new FormLayoutPage(),
                 "generator" => new GeneratorPage(),

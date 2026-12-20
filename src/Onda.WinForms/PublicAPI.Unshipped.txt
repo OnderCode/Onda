@@ -184,3 +184,56 @@ override Onda.OndaButton.Dispose(bool disposing) -> void
 override Onda.OndaLookup.Dispose(bool disposing) -> void
 Onda.OndaGrid.LoadAsync(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.IEnumerable!>!>! loader) -> System.Threading.Tasks.Task!
 Onda.OndaGrid.LoadAsync(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.IEnumerable!>!>! loader, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+
+Onda.OndaPersist
+Onda.OndaRichTextEditor
+Onda.OndaRichTextEditor.ChangeFontSize(float delta) -> void
+Onda.OndaRichTextEditor.Clear() -> void
+Onda.OndaRichTextEditor.ContentChanged -> System.EventHandler?
+Onda.OndaRichTextEditor.FocusEditor() -> void
+Onda.OndaRichTextEditor.Html.get -> string!
+Onda.OndaRichTextEditor.OndaRichTextEditor() -> void
+Onda.OndaRichTextEditor.ReadOnly.get -> bool
+Onda.OndaRichTextEditor.ReadOnly.set -> void
+Onda.OndaRichTextEditor.Redo() -> void
+Onda.OndaRichTextEditor.Rtf.get -> string!
+Onda.OndaRichTextEditor.Rtf.set -> void
+Onda.OndaRichTextEditor.Select(int start, int length) -> void
+Onda.OndaRichTextEditor.SelectAll() -> void
+Onda.OndaRichTextEditor.SelectionBold.get -> bool
+Onda.OndaRichTextEditor.SelectionBullet.get -> bool
+Onda.OndaRichTextEditor.SelectionItalic.get -> bool
+Onda.OndaRichTextEditor.SelectionLength.get -> int
+Onda.OndaRichTextEditor.SelectionLength.set -> void
+Onda.OndaRichTextEditor.SelectionStart.get -> int
+Onda.OndaRichTextEditor.SelectionStart.set -> void
+Onda.OndaRichTextEditor.SelectionUnderline.get -> bool
+Onda.OndaRichTextEditor.SetAlignment(System.Windows.Forms.HorizontalAlignment alignment) -> void
+Onda.OndaRichTextEditor.SetTextColor(System.Drawing.Color color) -> void
+Onda.OndaRichTextEditor.ToggleBullet() -> void
+Onda.OndaRichTextEditor.ToggleStyle(System.Drawing.FontStyle style) -> void
+Onda.OndaRichTextEditor.ToolbarVisible.get -> bool
+Onda.OndaRichTextEditor.ToolbarVisible.set -> void
+Onda.OndaRichTextEditor.Undo() -> void
+override Onda.OndaRichTextEditor.OnDpiScaleChanged() -> void
+override Onda.OndaRichTextEditor.OnEnabledChanged(System.EventArgs! e) -> void
+override Onda.OndaRichTextEditor.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+override Onda.OndaRichTextEditor.OnResize(System.EventArgs! e) -> void
+override Onda.OndaRichTextEditor.OnThemeChanged() -> void
+override Onda.OndaRichTextEditor.Text.get -> string!
+override Onda.OndaRichTextEditor.Text.set -> void
+static Onda.OndaPersist.Attach(Onda.OndaGrid! grid, string! key) -> void
+static Onda.OndaPersist.Attach(Onda.OndaGrid! grid, string! key, Onda.OndaSettingsStore! store) -> void
+static Onda.OndaPersist.Attach(Onda.OndaSplitContainer! split, string! key) -> void
+static Onda.OndaPersist.Attach(Onda.OndaSplitContainer! split, string! key, Onda.OndaSettingsStore! store) -> void
+static Onda.OndaPersist.Attach(Onda.OndaTabs! tabs, string! key) -> void
+static Onda.OndaPersist.Attach(Onda.OndaTabs! tabs, string! key, Onda.OndaSettingsStore! store) -> void
+static Onda.OndaPersist.Attach(System.Windows.Forms.Form! form, string! key) -> void
+static Onda.OndaPersist.Attach(System.Windows.Forms.Form! form, string! key, Onda.OndaSettingsStore! store) -> void
+static Onda.OndaPersist.FitToScreens(System.Drawing.Rectangle saved, System.Collections.Generic.IReadOnlyList<System.Drawing.Rectangle>! workAreas, System.Drawing.Rectangle primary, System.Drawing.Size minimumSize) -> System.Drawing.Rectangle
+static Onda.OndaRichTextEditor.RtfToHtml(string? rtf) -> string!
+
+Onda.OndaImportDialog
+static Onda.OndaImportDialog.Show<T>(System.Windows.Forms.IWin32Window? owner) -> System.Collections.Generic.IReadOnlyList<T>?
+static Onda.OndaImportDialog.Show<T>(System.Windows.Forms.IWin32Window? owner, System.Action<Onda.OndaImportMapper<T>!>? configure) -> System.Collections.Generic.IReadOnlyList<T>?
+static Onda.OndaImportDialog.Show<T>(System.Windows.Forms.IWin32Window? owner, System.Action<Onda.OndaImportMapper<T>!>? configure, string? initialFile) -> System.Collections.Generic.IReadOnlyList<T>?

@@ -34,4 +34,9 @@
     <EmbeddedResource Include="Pages\Personel.cs" LogicalName="Personel.cs.txt" />
   </ItemGroup>
 
+  <!-- İçe aktarma sayfasının örnek dosyası -->
+  <ItemGroup>
+    <None Include="ornek-urunler.csv" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>
