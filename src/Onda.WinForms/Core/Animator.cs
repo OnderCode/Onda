@@ -3,26 +3,44 @@ namespace Onda;
 /// <summary>
 /// Tek bir zamanlayıcıyla bütün Onda animasyonlarını yürüten merkez (60 fps).
 /// Her kontrol kendi Timer'ını açmaz; işi bitince listeden düşer.
+/// Liste ve zamanlayıcı arayüz iş parçacığına özeldir: bir iş parçacığı başkasının kontrolünü yürütürse SetBounds gibi
+/// çağrılar karşı tarafın mesaj döngüsünü bekler ve uygulama kilitlenir.
 /// </summary>
 internal static class Animator
 {
-    static readonly System.Windows.Forms.Timer Timer = new() { Interval = 15 };
-    static readonly HashSet<OndaControl> Active = new();
-
-    static Animator() => Timer.Tick += Tick;
+    [ThreadStatic] static System.Windows.Forms.Timer? _timer;
+    [ThreadStatic] static HashSet<OndaControl>? _active;
 
     public static void Run(OndaControl c)
     {
         if (c.IsDisposed) return;
-        Active.Add(c);
-        if (!Timer.Enabled) Timer.Start();
+        if (c.InvokeRequired)
+        {
+            // başka iş parçacığından istendi: beklemeden kontrolün kendi iş parçacığına bırak
+            try { c.BeginInvoke(new Action(() => Run(c))); }
+            catch (InvalidOperationException) { } // kontrol tam bu sırada atıldı
+            return;
+        }
+        (_active ??= new HashSet<OndaControl>()).Add(c);
+        if (_timer == null)
+        {
+            _timer = new System.Windows.Forms.Timer { Interval = 15 };
+            _timer.Tick += Tick;
+        }
+        if (!_timer.Enabled) _timer.Start();
     }
 
     static void Tick(object? sender, EventArgs e)
     {
-        foreach (var c in Active.ToArray())
-            if (c.IsDisposed || !c.IsHandleCreated || !c.StepAnimation()) Active.Remove(c);
-        if (Active.Count == 0) Timer.Stop();
+        var active = _active!;
+        foreach (var c in active.ToArray())
+        {
+            if (c.IsDisposed || !c.IsHandleCreated) { active.Remove(c); continue; }
+            // tutamaç sonradan başka iş parçacığında oluştu: sahibine devret
+            if (c.InvokeRequired) { active.Remove(c); Run(c); continue; }
+            if (!c.StepAnimation()) active.Remove(c);
+        }
+        if (active.Count == 0) _timer!.Stop();
     }
 
     public static float Approach(float v, float target, float step)

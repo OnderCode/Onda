@@ -39,6 +39,62 @@ public class ThemeThreadTests
         return t.Join(TimeSpan.FromSeconds(seconds));
     }
 
+    sealed class AnimProbe : OndaControl
+    {
+        public readonly System.Collections.Concurrent.ConcurrentBag<int> Threads = new();
+        public void Start() => Animate();
+        protected override bool OnAnimate()
+        {
+            Threads.Add(Environment.CurrentManagedThreadId);
+            if (Threads.Count < 2) return true;
+            return false;
+        }
+    }
+
+    static void PumpUntil(Func<bool> done, int ms)
+    {
+        var end = Environment.TickCount + ms;
+        while (!done() && Environment.TickCount - end < 0) { Application.DoEvents(); Thread.Sleep(5); }
+    }
+
+    [Fact]
+    public void Animasyon_yalniz_kontrolun_kendi_is_parcaciginda_yurur()
+    {
+        using var created = new ManualResetEventSlim();
+        using var ticked = new ManualResetEventSlim();
+        AnimProbe? other = null;
+        int otherThread = 0;
+        var b = new Thread(() =>
+        {
+            otherThread = Environment.CurrentManagedThreadId;
+            other = new AnimProbe();
+            _ = other.Handle;
+            other.Start();
+            created.Set();
+            ticked.Wait(TimeSpan.FromSeconds(20));       // mesaj döngüsü durmuş iş parçacığı
+            PumpUntil(() => other.Threads.Count >= 2, 5000);
+            other.Dispose();
+        }) { IsBackground = true };
+        b.SetApartmentState(ApartmentState.STA);
+        b.Start();
+        Assert.True(created.Wait(TimeSpan.FromSeconds(10)));
+        RunSta(() =>
+        {
+            using var mine = new AnimProbe();
+            _ = mine.Handle;
+            mine.Start();
+            other!.Start();                               // başka iş parçacığından istek: bekletmez
+            PumpUntil(() => mine.Threads.Count >= 2, 5000);
+            Assert.True(mine.Threads.Count >= 2);
+            Assert.All(mine.Threads, t => Assert.Equal(Environment.CurrentManagedThreadId, t));
+            Assert.Empty(other.Threads);
+        });
+        ticked.Set();
+        Assert.True(b.Join(TimeSpan.FromSeconds(10)));
+        Assert.True(other!.Threads.Count >= 2);
+        Assert.All(other.Threads, t => Assert.Equal(otherThread, t));
+    }
+
     static OndaThemeMode Other => OndaTheme.Mode == OndaThemeMode.Dark ? OndaThemeMode.Light : OndaThemeMode.Dark;
 
     [Fact]

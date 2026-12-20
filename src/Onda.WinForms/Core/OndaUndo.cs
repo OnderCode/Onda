@@ -392,8 +392,10 @@ static class UndoFlash
         public int Elapsed;
     }
 
-    static readonly List<Item> Active = new();
-    static System.Windows.Forms.Timer? _timer;
+    // Arayüz iş parçacığına özel: başka iş parçacığının penceresine çizmek (Update) onu bekletir
+    [ThreadStatic] static List<Item>? _active;
+    static List<Item> Active => _active ??= new List<Item>();
+    [ThreadStatic] static System.Windows.Forms.Timer? _timer;
 
     public static void Show(Control c)
     {
