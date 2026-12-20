@@ -241,7 +241,9 @@ internal static class OndaDesignModel
     {
         if (!t.IsClass || t.IsAbstract || !t.IsPublic || t.IsGenericTypeDefinition) return false;
         var ns = t.Namespace ?? "";
-        if (ns == "Onda" || ns.StartsWith("Onda.", StringComparison.Ordinal) || ns.StartsWith("System", StringComparison.Ordinal)
+        var asm = t.Assembly.GetName().Name ?? "";
+        if (asm is "Onda.WinForms" or "Onda.Core" or "Onda.Web") return false;
+        if (ns.StartsWith("System", StringComparison.Ordinal)
             || ns.StartsWith("Microsoft", StringComparison.Ordinal) || ns.StartsWith("MS.", StringComparison.Ordinal)) return false;
         if (typeof(IComponent).IsAssignableFrom(t) || typeof(Delegate).IsAssignableFrom(t) || typeof(Attribute).IsAssignableFrom(t)
             || typeof(Exception).IsAssignableFrom(t) || typeof(IEnumerable).IsAssignableFrom(t) || typeof(EventArgs).IsAssignableFrom(t)) return false;

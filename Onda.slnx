@@ -8,6 +8,7 @@
   <Folder Name="/samples/">
     <Project Path="samples/Onda.Atolye/Onda.Atolye.csproj" />
     <Project Path="samples/Onda.Demo/Onda.Demo.csproj" />
+    <Project Path="samples/Onda.Studio/Onda.Studio.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Onda.Generators.Tests/Onda.Generators.Tests.csproj" />

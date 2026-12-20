@@ -157,3 +157,6 @@ Onda.OndaFormLayout.ShouldSerializeLayoutOrder(System.Windows.Forms.Control! con
 Onda.OndaFormLayout.MoveField(System.Windows.Forms.Control! control, int delta) -> void
 override Onda.OndaFormLayout.OnControlAdded(System.Windows.Forms.ControlEventArgs! e) -> void
 override Onda.OndaFormLayout.OnControlRemoved(System.Windows.Forms.ControlEventArgs! e) -> void
+Onda.Design.OndaFormLayoutDesigner.GenerateFields(System.Type! type, bool bind) -> bool
+Onda.Design.OndaGridDesigner.ReplaceColumns(System.Collections.Generic.IList<Onda.OndaGridColumn!>! columns) -> void
+Onda.Design.OndaGridDesigner.RefreshPreview() -> void

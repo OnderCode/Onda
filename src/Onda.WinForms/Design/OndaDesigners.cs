@@ -205,7 +205,7 @@ public class OndaGridDesigner : OndaControlDesigner
     }
 
     /// <summary>Tasarım yüzeyindeki grid'i kolonlara göre örnek satırlarla doldurur (yalnız tasarımcıda).</summary>
-    internal void RefreshPreview()
+    public void RefreshPreview()
     {
         try
         {
@@ -220,7 +220,7 @@ public class OndaGridDesigner : OndaControlDesigner
     }
 
     /// <summary>Kolonları tek geri alınabilir işlemle değiştirir.</summary>
-    internal void ReplaceColumns(IList<OndaGridColumn> columns)
+    public void ReplaceColumns(IList<OndaGridColumn> columns)
     {
         var host = GetService(typeof(IDesignerHost)) as IDesignerHost;
         using var tx = host?.CreateTransaction(OndaStrings.Current.DesignUndoColumns);
@@ -314,7 +314,7 @@ public class OndaFormLayoutDesigner : OndaContainerDesigner
     protected override DesignerActionList CreateSmartTags() => new LayoutTags(this);
 
     /// <summary>Seçilen sınıfın alanlarını üretir. Bağlama isteniyorsa formdaki uygun BindingSource kullanılır ya da yenisi oluşturulur.</summary>
-    internal bool GenerateFields(Type type, bool bind)
+    public bool GenerateFields(Type type, bool bind)
     {
         var host = (IDesignerHost?)GetService(typeof(IDesignerHost));
         if (host == null) return false;
