@@ -34,8 +34,17 @@ public class OndaSmartTags : DesignerActionList, ICustomTypeDescriptor
             if (_forwarded.Count >= MaxForwarded) break;
             var p = props[name];
             if (p == null || !p.IsBrowsable || p.IsReadOnly || _forwarded.Any(f => f.Name == p.Name)) continue;
+            if (!HasPublicSetter(p)) continue;
             _forwarded.Add(p);
         }
+    }
+
+    // Akıllı etiket paneli yazılabilirliği ComponentType.GetProperty(ad).GetSetMethod() ile sınar: bulunamayan ya da
+    // gölgelenmiş (new) özellik paneli NullReference/AmbiguousMatch ile düşürür, böyle özellikleri hiç göstermeyiz
+    static bool HasPublicSetter(PropertyDescriptor p)
+    {
+        try { return p.ComponentType.GetProperty(p.Name)?.GetSetMethod() != null; }
+        catch (System.Reflection.AmbiguousMatchException) { return false; }
     }
 
     /// <summary>Bileşenin akıllı etikette gösterilecek özellik adları (alt sınıflar değiştirir).</summary>
@@ -99,20 +108,46 @@ public class OndaSmartTags : DesignerActionList, ICustomTypeDescriptor
         var items = new DesignerActionItemCollection();
         AddTop(items);
         foreach (var p in _forwarded)
-            items.Add(new DesignerActionPropertyItem(p.Name, p.DisplayName, s.DesignAppearance, p.Description));
+            items.Add(new DesignerActionPropertyItem(p.Name, Friendly(p), s.DesignAppearance, p.Description));
         AddBottom(items);
         if (Control.Parent is OndaFormLayout)
         {
             items.Add(new DesignerActionMethodItem(this, nameof(MoveUp), s.DesignMoveUp, s.DesignLayout, "", true));
             items.Add(new DesignerActionMethodItem(this, nameof(MoveDown), s.DesignMoveDown, s.DesignLayout, "", true));
         }
-        else if (Control.Parent != null && ShowDock)
+        else if (Control.Parent != null && ShowDock && !FrameworkDocks)
         {
             items.Add(new DesignerActionMethodItem(this, nameof(ToggleDock), Control.Dock == DockStyle.Fill ? s.DesignUndock : s.DesignDockFill, s.DesignLayout, "", false));
         }
         items.Add(new DesignerActionPropertyItem(nameof(DarkPreview), s.DesignDarkTheme, s.DesignPreview,
             "Tasarımcıdaki bütün Onda kontrollerini koyu temada çizer. Koda yazılmaz."));
         return items;
+    }
+
+    // [Docking] özniteliği olan kontrollerde (Panel türevleri) tasarımcı kendi "üst kapsayıcıya yerleştir" komutunu ekler
+    bool FrameworkDocks => TypeDescriptor.GetAttributes(Control)[typeof(DockingAttribute)] is DockingAttribute d && d.DockingBehavior != DockingBehavior.Never;
+
+    static readonly Dictionary<string, (string Tr, string En)> Names = new()
+    {
+        ["Text"] = ("Metin", "Text"), ["Label"] = ("Etiket", "Label"), ["Placeholder"] = ("Yer tutucu", "Placeholder"),
+        ["PlaceholderText"] = ("Yer tutucu", "Placeholder"), ["HelperText"] = ("Yardım metni", "Helper text"), ["Title"] = ("Başlık", "Title"),
+        ["Subtitle"] = ("Alt başlık", "Subtitle"), ["Description"] = ("Açıklama", "Description"), ["Kind"] = ("Tür", "Kind"),
+        ["Variant"] = ("Biçim", "Variant"), ["Shape"] = ("Şekil", "Shape"), ["Icon"] = ("Simge", "Icon"), ["Badge"] = ("Rozet", "Badge"),
+        ["Shortcut"] = ("Kısayol", "Shortcut"), ["Checked"] = ("Seçili", "Checked"), ["Mask"] = ("Maske", "Mask"),
+        ["Multiline"] = ("Çok satırlı", "Multi-line"), ["Minimum"] = ("En küçük", "Minimum"), ["Maximum"] = ("En büyük", "Maximum"),
+        ["DecimalPlaces"] = ("Ondalık basamak", "Decimal places"), ["Format"] = ("Biçim dizesi", "Format"), ["Required"] = ("Zorunlu", "Required"),
+        ["ReadOnly"] = ("Salt okunur", "Read-only"), ["ShowFilterRow"] = ("Filtre satırı", "Filter row"), ["ShowFooter"] = ("Alt bilgi satırı", "Footer"),
+        ["Striped"] = ("Çizgili satırlar", "Striped rows"), ["AllowEdit"] = ("Hücre düzenleme", "Cell editing"), ["MultiSelect"] = ("Çoklu seçim", "Multi-select"),
+        ["EmptyText"] = ("Boş liste metni", "Empty text"), ["Columns"] = ("Kolon sayısı", "Columns"), ["LabelPosition"] = ("Etiket konumu", "Label position"),
+        ["MaxLabelWidth"] = ("En geniş etiket", "Max label width"), ["UseSurface"] = ("Kart zemini", "Card surface"),
+    };
+
+    /// <summary>Akıllı etikette özelliğin okunur adı (arayüz diline göre).</summary>
+    internal static string Friendly(PropertyDescriptor p)
+    {
+        if (p.DisplayName != p.Name) return p.DisplayName; // [DisplayName] verilmiş
+        if (!Names.TryGetValue(p.Name, out var n)) return OndaDesignModel.SplitWords(p.Name);
+        return OndaStrings.Current.DesignData == "Veri" ? n.Tr : n.En;
     }
 
     /// <summary>Yerleşim kısayolu (Dock) gösterilsin mi.</summary>
@@ -158,7 +193,8 @@ public class OndaSmartTags : DesignerActionList, ICustomTypeDescriptor
             _component = component;
         }
 
-        public override Type ComponentType => typeof(OndaSmartTags);
+        // Panel bu türde özelliği yansımayla arar: hedef bileşenin türü olmalı
+        public override Type ComponentType => _target.ComponentType;
         public override bool IsReadOnly => _target.IsReadOnly;
         public override Type PropertyType => _target.PropertyType;
         public override TypeConverter Converter => _target.Converter;

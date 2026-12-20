@@ -82,7 +82,7 @@ static class CodeGen
             ns.Types.Add(decl);
             using var w = new StringWriter();
             using var provider = new CSharpCodeProvider();
-            provider.GenerateCodeFromNamespace(ns, w, new CodeGeneratorOptions { BracingStyle = "C", BlankLinesBetweenMembers = true, IndentString = "    " });
+            provider.GenerateCodeFromNamespace(ns, w, new CodeGeneratorOptions { BracingStyle = "C", BlankLinesBetweenMembers = false, IndentString = "    " });
             return Tidy(w.ToString());
         }
     }

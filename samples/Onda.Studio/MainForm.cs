@@ -89,15 +89,30 @@ sealed class MainForm : OndaForm
         _props.HelpBorderColor = c.Border;
         _props.CommandsBackColor = c.Surface;
         _props.CommandsForeColor = c.Text;
+        _props.CommandsLinkColor = c.Primary;
+        _props.CommandsActiveLinkColor = c.Primary;
+        _props.CommandsDisabledLinkColor = c.TextMuted;
         _props.SelectedItemWithFocusBackColor = c.Primary;
         _props.SelectedItemWithFocusForeColor = Color.White;
         _props.Font = OndaTheme.Font;
     }
 
+    protected override void OnLoad(EventArgs e)
+    {
+        base.OnLoad(e);
+        // Ekran görüntüsü kipi: pencere ekran dışında açılır, kullanıcının çalışmasını bölmez
+        if (Program.ShotsDir != null) { StartPosition = FormStartPosition.Manual; Location = new Point(-4000, 40); ShowInTaskbar = false; }
+    }
+
     protected override void OnShown(EventArgs e)
     {
         base.OnShown(e);
-        NewSurface(true);
+        try { NewSurface(true); }
+        catch (Exception ex)
+        {
+            if (Program.ShotsDir != null) { Directory.CreateDirectory(Program.ShotsDir); File.WriteAllText(Path.Combine(Program.ShotsDir, "hata.txt"), ex.ToString()); }
+            OndaToast.Error(ex.Message, "Örnek ekran kurulamadı");
+        }
         if (Program.ShotsDir != null) _ = Shots(Program.ShotsDir);
     }
 
@@ -130,14 +145,13 @@ sealed class MainForm : OndaForm
         DisposeSurface();
         _cascade = 0;
         var surface = new StudioSurface();
-        surface.BeginLoad(typeof(Form));
+        surface.BeginLoad(typeof(OndaForm));
         _surface = surface;
         _host = (IDesignerHost)surface.GetService(typeof(IDesignerHost))!;
 
         var root = (Form)_host.RootComponent;
-        root.Text = "MusteriFormu";
-        root.Size = new Size(860, 600);
-        root.BackColor = OndaTheme.Colors.Background;
+        root.Text = "Müşteri";
+        root.Size = new Size(880, 640);
 
         var view = (Control)surface.View;
         view.Dock = DockStyle.Fill;
@@ -207,7 +221,7 @@ sealed class MainForm : OndaForm
             if (bounds is Rectangle b) c.Bounds = b;
             else if (parent is not OndaFormLayout)
             {
-                c.Location = new Point(24 + _cascade * 24, 24 + _cascade * 24);
+                c.Location = new Point(24 + _cascade * 24, 66 + _cascade * 24); // OndaForm başlık çubuğunun altı
                 _cascade = (_cascade + 1) % 8;
             }
             parent.Controls.Add(c);
@@ -231,23 +245,23 @@ sealed class MainForm : OndaForm
         if (_host == null) return;
         var root = (Control)_host.RootComponent;
 
-        var card = (OndaCard)AddComponent(typeof(OndaCard), root, new Rectangle(16, 16, 400, 540))!;
+        var card = (OndaCard)AddComponent(typeof(OndaCard), root, new Rectangle(16, 58, 400, 520))!;
         card.Title = "Müşteri kartı";
         card.Icon = OndaIcons.Contact;
         var layout = (OndaFormLayout)AddComponent(typeof(OndaFormLayout), card)!;
         layout.Dock = DockStyle.Fill;
         if (_host.GetDesigner(layout) is Onda.Design.OndaFormLayoutDesigner ld) ld.GenerateFields(typeof(Musteri), bind: true);
 
-        var grid = (OndaGrid)AddComponent(typeof(OndaGrid), root, new Rectangle(432, 16, 410, 480))!;
+        var grid = (OndaGrid)AddComponent(typeof(OndaGrid), root, new Rectangle(432, 58, 430, 462))!;
         if (_host.GetDesigner(grid) is Onda.Design.OndaGridDesigner gd)
         {
             gd.DataSource = _host.Container.Components.OfType<BindingSource>().FirstOrDefault();
         }
 
-        var save = (OndaButton)AddComponent(typeof(OndaButton), root, new Rectangle(692, 512, 150, 40))!;
+        var save = (OndaButton)AddComponent(typeof(OndaButton), root, new Rectangle(712, 536, 150, 40))!;
         save.Text = "Kaydet";
         save.Icon = OndaIcons.Save;
-        var cancel = (OndaButton)AddComponent(typeof(OndaButton), root, new Rectangle(532, 512, 150, 40))!;
+        var cancel = (OndaButton)AddComponent(typeof(OndaButton), root, new Rectangle(552, 536, 150, 40))!;
         cancel.Text = "Vazgeç";
         cancel.Kind = OndaButtonKind.Secondary;
 
@@ -276,7 +290,6 @@ sealed class MainForm : OndaForm
         Directory.CreateDirectory(dir);
         await Task.Delay(800);
         Save(dir, "01-tasarim-acik");
-        File.WriteAllText(Path.Combine(dir, "info.txt"), $"ui={_surface?.GetService(typeof(DesignerActionUIService)) != null} svc={_surface?.GetService(typeof(DesignerActionService)) != null} behavior={_surface?.GetService(typeof(System.Windows.Forms.Design.Behavior.BehaviorService)) != null}");
         OpenSmartTag(_host?.Container.Components.OfType<OndaGrid>().FirstOrDefault());
         await Task.Delay(600);
         Save(dir, "02-akilli-etiket-grid");
@@ -298,25 +311,66 @@ sealed class MainForm : OndaForm
         Close();
     }
 
+    IComponent? _tagTarget;
+
     void OpenSmartTag(IComponent? c)
     {
+        _tagTarget = c;
         if (c != null && _surface?.GetService(typeof(DesignerActionUIService)) is DesignerActionUIService ui) ui.ShowUI(c);
     }
 
     void CloseSmartTag()
     {
-        foreach (var f in Application.OpenForms.Cast<Form>().Where(f => f != this && f.Owner == this).ToList()) f.Hide();
-        SendKeys.SendWait("{ESC}");
+        if (_surface?.GetService(typeof(DesignerActionUIService)) is not DesignerActionUIService ui || _host == null) return;
+        foreach (IComponent c in _host.Container.Components) ui.HideUI(c);
+        _tagTarget = null;
     }
 
+    // Ekran görüntüsü ekrandan değil pencerelerden alınır (PrintWindow): pencere ekran dışında da olsa, önünde başka uygulama da olsa
+    // doğru çıkar. Bu uygulamanın görünür bütün üst pencereleri (akıllı etiket paneli, açılır listeler) ana pencerenin üstüne yerleştirilir.
     void Save(string dir, string name)
     {
-        var r = RectangleToScreen(ClientRectangle);
-        r = Rectangle.Union(r, Bounds);
-        using var bmp = new Bitmap(Bounds.Width, Bounds.Height);
-        using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(Bounds.Location, Point.Empty, Bounds.Size);
+        var main = Bounds;
+        using var bmp = new Bitmap(main.Width, main.Height);
+        using (var g = Graphics.FromImage(bmp))
+        {
+            var windows = new List<IntPtr>();
+            uint pid = (uint)Environment.ProcessId;
+            Native.EnumWindows((h, _) =>
+            {
+                Native.GetWindowThreadProcessId(h, out var wp);
+                if (wp == pid && Native.IsWindowVisible(h)) windows.Add(h);
+                return true;
+            }, IntPtr.Zero);
+            windows.Reverse(); // z sırası: en alttaki önce çizilsin
+            windows.Remove(Handle);
+            windows.Insert(0, Handle);
+            foreach (var h in windows)
+            {
+                Native.GetWindowRect(h, out var r);
+                int w = r.Right - r.Left, hh = r.Bottom - r.Top;
+                if (w <= 0 || hh <= 0) continue;
+                var rect = new Rectangle(r.Left - main.Left, r.Top - main.Top, w, hh);
+                if (!rect.IntersectsWith(new Rectangle(Point.Empty, main.Size)))
+                {
+                    // Ekran dışındaki pencerenin açılır paneli ekran kenarına kaydırılır: görüntüde akıllı etiketin olduğu yere koy
+                    if (_tagTarget is not Control target || !target.IsHandleCreated) continue;
+                    var tr = target.RectangleToScreen(target.ClientRectangle);
+                    rect = new Rectangle(tr.Right - main.Left - w + 14, tr.Top - main.Top + 14, w, hh);
+                }
+                using var wb = new Bitmap(w, hh);
+                using (var wg = Graphics.FromImage(wb))
+                {
+                    var dc = wg.GetHdc();
+                    Native.PrintWindow(h, dc, 2); // PW_RENDERFULLCONTENT
+                    wg.ReleaseHdc(dc);
+                }
+                g.DrawImage(wb, rect);
+            }
+        }
         bmp.Save(Path.Combine(dir, name + ".png"), System.Drawing.Imaging.ImageFormat.Png);
     }
+
 }
 
 /// <summary>Tasarım yüzeyi: ad verme, tür keşfi ve komut hizmetleri eklenmiş DesignSurface.</summary>
@@ -331,6 +385,7 @@ sealed class StudioSurface : DesignSurface
         ServiceContainer.AddService(typeof(IMenuCommandService), new MenuCommandService(this));
         // Akıllı etiketler: Visual Studio bu iki hizmeti kendisi ekler; kendi tasarım yüzeyimizde biz ekliyoruz
         ServiceContainer.AddService(typeof(DesignerOptionService), new StudioOptions());
+        ServiceContainer.AddService(typeof(IResourceService), new TrayResources());
         // (DesignerActionService kendini kaydeder; DesignerActionUIService'in kurucusu public değil)
         if (GetService(typeof(DesignerActionService)) == null) _ = new DesignerActionService(this);
         var ui = (DesignerActionUIService)Activator.CreateInstance(typeof(DesignerActionUIService),
@@ -344,4 +399,34 @@ sealed class StudioOptions : WindowsFormsDesignerOptionService
 {
     readonly DesignerOptions _options = new() { UseSmartTags = true, ObjectBoundSmartTagAutoShow = true, UseSnapLines = true, ShowGrid = false, SnapToGrid = false };
     public override DesignerOptions CompatibilityOptions => _options;
+}
+
+static class Native
+{
+    public delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr lParam);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hWnd, out RECT r);
+    [System.Runtime.InteropServices.DllImport("user32.dll")] public static extern bool PrintWindow(IntPtr hWnd, IntPtr hdc, uint flags);
+    public struct RECT { public int Left, Top, Right, Bottom; }
+}
+
+/// <summary>Kaynak hizmeti: Visual Studio bileşen tepsisi konumunu (TrayLocation) .resx'e yazar; stüdyoda yok sayılır.</summary>
+sealed class TrayResources : IResourceService
+{
+    public System.Resources.IResourceReader GetResourceReader(System.Globalization.CultureInfo info) => new Empty();
+    public System.Resources.IResourceWriter GetResourceWriter(System.Globalization.CultureInfo info) => new Empty();
+
+    sealed class Empty : System.Resources.IResourceReader, System.Resources.IResourceWriter
+    {
+        public void AddResource(string name, byte[]? value) { }
+        public void AddResource(string name, object? value) { }
+        public void AddResource(string name, string? value) { }
+        public void Generate() { }
+        public void Close() { }
+        public void Dispose() { }
+        public System.Collections.IDictionaryEnumerator GetEnumerator() => new System.Collections.Hashtable().GetEnumerator();
+        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    }
 }

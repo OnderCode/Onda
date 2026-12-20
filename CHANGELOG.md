@@ -5,6 +5,14 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 ## [Unreleased]
 
 ### Eklenenler
+- **Visual Studio tasarımcı desteği** (`Onda.Design`): her Onda kontrolünde akıllı etiket (sağ üstteki ok) en çok kullanılan özellikleri, "Koyu temada göster" önizlemesini ve yerleşim kısayollarını sunar.
+  - **OndaGrid:** `Columns` Özellikler penceresinde düzenlenir ve `.Designer.cs`'e yazılır; "Veri sınıfı" listesinden projedeki bir sınıf seçilip **"Sınıftan kolonları üret"** ile tek tıkla kolon gelir (tutar/tarih/onay kutusu türü, başlık `[DisplayName]`'den ya da ad bölünerek); `DataSource` bir BindingSource'a bağlanınca kolonlar kendiliğinden oluşur; tasarım yüzeyinde grid **örnek satırlarla** görünür (koda yazılmaz).
+  - **OndaFormLayout:** içine bırakılan her kontrol etiketli alan olur; `LayoutLabel`, `LayoutSpan`, `LayoutRequired`, `LayoutHint`, `LayoutOrder` genişletici özellikleri; **"Sınıftan form alanlarını üret"** her özellik için uygun Onda kontrolünü ekler (metin, sayı, tarih, saat, anahtar), etiketleri ve `[Required]` alanları ayarlar, isteğe bağlı BindingSource oluşturup **bütün alanları bağlar**. Akıllı etiketten "Formda yukarı/aşağı taşı".
+  - Simge özellikleri (`Icon`) adla seçilen listeyle açılır; yeni `OndaIcons` sabitleri (`OndaIcons.Save`, `OndaIcons.Delete`…).
+  - Onda girişleri, etiketleri ve düğmeleri sürüklenirken **yazı tabanı hizalama çizgisi** (baseline snapline) verir.
+  - Tasarımcı sınıfları public (`OndaControlDesigner`, `OndaContainerDesigner`, `OndaGridDesigner.ReplaceColumns`, `OndaFormLayoutDesigner.GenerateFields`): kendi tasarım araçlarınızda kullanılabilir.
+- **Onda Tasarım Stüdyosu** (`samples/Onda.Studio`): Visual Studio'nun tasarım altyapısıyla (DesignSurface) çalışan örnek; bileşen ekleme, akıllı etiketler, sınıftan bağlı form ve kolon üretimi, Özellikler penceresi ve canlı `.Designer.cs` kodu.
+- **Öğe şablonları:** `dotnet new onda-form` (kart + form yerleşimi + Kaydet/Vazgeç) ve `dotnet new onda-listform` (grid + düğmeler, async yükleme, düzen kalıcılığı); ikisi de tasarımcıda açılır.
 - **Onda Atölye** (`samples/Onda.Atolye`): bütün bileşenleri canlı gösteren öğrenme uygulaması — senaryolar (kodu görünür, tek tıkla çalışır), özellik paneli, olay günlüğü, üretilen kod.
 
 - **Canlı bağlama:** `OndaGrid` artık `BindingList<T>`, `BindingSource`, `DataTable`/`DataView`, `ObservableCollection<T>` ve `INotifyPropertyChanged` öğelerdeki değişiklikleri kendiliğinden yansıtır (ekleme/silme/sıfırlama/tek öğe). Seçim, kaydırma, sıralama, filtre ve arama korunur; olaylar ~16 ms'de birleşir, başka iş parçacığından gelenler arayüz iş parçacığına aktarılır; Dispose'da abonelikler kalkar. `LiveUpdates` ile kapatılır.

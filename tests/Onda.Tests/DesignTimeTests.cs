@@ -305,3 +305,201 @@ public class DesignTimeTests
         });
     }
 }
+
+[Collection("Motion")]
+public class SmartTagPropertyTests
+{
+    [Theory]
+    [InlineData(typeof(OndaFormLayout))]
+    [InlineData(typeof(OndaGrid))]
+    [InlineData(typeof(OndaButton))]
+    [InlineData(typeof(OndaTextBox))]
+    [InlineData(typeof(OndaCard))]
+    [InlineData(typeof(OndaNumericUpDown))]
+    public void Akilli_etiketteki_her_ozellik_bulunur(Type type)
+    {
+        Exception? error = null;
+        var t = new Thread(() =>
+        {
+            try
+            {
+                using var surface = new DesignSurface(typeof(Form));
+                var host = (IDesignerHost)surface.GetService(typeof(IDesignerHost))!;
+                _ = surface.View;
+                var comp = (Control)host.CreateComponent(type);
+                ((Control)host.RootComponent).Controls.Add(comp);
+                foreach (DesignerActionList list in ((ComponentDesigner)host.GetDesigner(comp)!).ActionLists!)
+                {
+                    var props = TypeDescriptor.GetProperties(list);
+                    foreach (var item in list.GetSortedActionItems().OfType<DesignerActionPropertyItem>())
+                    {
+                        var pd = props[item.MemberName];
+                        Assert.True(pd != null, $"{type.Name}: '{item.MemberName}' bulunamadı");
+                        // DesignerActionPanel.IsReadOnlyProperty'nin yaptığı sınama (null dönerse panel düşer)
+                        Assert.True(pd!.IsReadOnly || pd.ComponentType.GetProperty(pd.Name)?.GetSetMethod() != null, $"{type.Name}: '{item.MemberName}' panelde yazılabilirlik sınamasından geçmiyor");
+                    }
+                    foreach (var item in list.GetSortedActionItems().OfType<DesignerActionMethodItem>())
+                        Assert.True(list.GetType().GetMethod(item.MemberName!) != null, $"{type.Name}: '{item.MemberName}()' bulunamadı");
+                }
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        t.Join();
+        Assert.Null(error);
+    }
+}
+
+/// <summary>Akıllı etiket panelini gerçekten açar (Visual Studio'daki gibi akıllı etiket hizmetleri açık tasarım yüzeyinde).</summary>
+[Collection("Motion")]
+public class SmartTagPanelTests
+{
+    sealed class Options : System.Windows.Forms.Design.WindowsFormsDesignerOptionService
+    {
+        readonly System.Windows.Forms.Design.DesignerOptions _o = new() { UseSmartTags = true, ObjectBoundSmartTagAutoShow = true, UseSnapLines = true };
+        public override System.Windows.Forms.Design.DesignerOptions CompatibilityOptions => _o;
+    }
+
+    sealed class Surface : DesignSurface
+    {
+        public Surface()
+        {
+            ServiceContainer.AddService(typeof(DesignerOptionService), new Options());
+            _ = new DesignerActionService(this);
+            var ui = (DesignerActionUIService)Activator.CreateInstance(typeof(DesignerActionUIService),
+                System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic, null, new object[] { this }, null)!;
+            if (GetService(typeof(DesignerActionUIService)) == null) ServiceContainer.AddService(typeof(DesignerActionUIService), ui);
+        }
+    }
+
+    [Theory]
+    [InlineData(typeof(OndaFormLayout))]
+    [InlineData(typeof(OndaGrid))]
+    [InlineData(typeof(OndaButton))]
+    [InlineData(typeof(OndaTextBox))]
+    [InlineData(typeof(OndaCard))]
+    [InlineData(typeof(OndaSwitch))]
+    [InlineData(typeof(OndaDatePicker))]
+    public void Akilli_etiket_paneli_acilir(Type type)
+    {
+        Exception? error = null;
+        var t = new Thread(() =>
+        {
+            try
+            {
+                using var surface = new Surface();
+                surface.BeginLoad(typeof(Form));
+                var host = (IDesignerHost)surface.GetService(typeof(IDesignerHost))!;
+                var view = (Control)surface.View;
+                using var form = new Form { Size = new Size(900, 700), ShowInTaskbar = false, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, 0) };
+                view.Dock = DockStyle.Fill;
+                form.Controls.Add(view);
+                form.Show();
+                var comp = (Control)host.CreateComponent(type);
+                if (host.GetDesigner(comp) is IComponentInitializer init) init.InitializeNewComponent(null);
+                ((Control)host.RootComponent).Controls.Add(comp);
+                var ui = (DesignerActionUIService)surface.GetService(typeof(DesignerActionUIService))!;
+                ui.ShowUI(comp);
+                Application.DoEvents();
+                ui.HideUI(comp);
+                form.Close();
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        t.Join();
+        Assert.Null(error);
+    }
+}
+
+/// <summary>Tasarımcının .Designer.cs'e yazacağı kod: Onda değerleri koda çevrilmeli, .resx'e (ikili kaynak) düşmemeli.</summary>
+[Collection("Motion")]
+public class DesignerCodeTests
+{
+    sealed class Resources : IResourceService
+    {
+        public readonly List<string> Names = new();
+        public System.Resources.IResourceReader GetResourceReader(System.Globalization.CultureInfo info) => new Reader();
+        public System.Resources.IResourceWriter GetResourceWriter(System.Globalization.CultureInfo info) => new Writer(Names);
+        sealed class Reader : System.Resources.IResourceReader
+        {
+            public void Close() { }
+            public void Dispose() { }
+            public System.Collections.IDictionaryEnumerator GetEnumerator() => new System.Collections.Hashtable().GetEnumerator();
+            System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+        }
+        sealed class Writer(List<string> names) : System.Resources.IResourceWriter
+        {
+            public void AddResource(string name, byte[]? value) => names.Add(name);
+            public void AddResource(string name, object? value) => names.Add(name + " = " + value?.GetType().Name);
+            public void AddResource(string name, string? value) => names.Add(name);
+            public void Close() { }
+            public void Dispose() { }
+            public void Generate() { }
+        }
+    }
+
+    sealed class Surface : DesignSurface
+    {
+        public readonly Resources Res = new();
+        public Surface() { ServiceContainer.AddService(typeof(IResourceService), Res); }
+    }
+
+    internal static string Generate(IDesignerHost host)
+    {
+        var manager = new DesignerSerializationManager(host);
+        using (manager.CreateSession())
+        {
+            var ser = (TypeCodeDomSerializer)manager.GetSerializer(host.RootComponent.GetType(), typeof(TypeCodeDomSerializer))!;
+            var decl = ser.Serialize(manager, host.RootComponent, host.Container.Components.Cast<IComponent>().Where(c => c != host.RootComponent).ToList());
+            if (manager.Errors.Count > 0) throw new Xunit.Sdk.XunitException(string.Join("\n", manager.Errors.Cast<object>()));
+            using var w = new StringWriter();
+            new Microsoft.CSharp.CSharpCodeProvider().GenerateCodeFromType(decl, w, new System.CodeDom.Compiler.CodeGeneratorOptions());
+            return w.ToString();
+        }
+    }
+
+    [Fact]
+    public void Grid_ve_bagli_form_koda_yazilir_kaynaga_dusmez()
+    {
+        string? code = null; List<string>? res = null; Exception? error = null;
+        var t = new Thread(() =>
+        {
+            try
+            {
+                using var surface = new Surface();
+                surface.BeginLoad(typeof(Form));
+                var host = (IDesignerHost)surface.GetService(typeof(IDesignerHost))!;
+                var root = (Control)host.RootComponent;
+                var card = (OndaCard)host.CreateComponent(typeof(OndaCard), "card1");
+                card.Title = "Müşteri"; card.Icon = OndaIcons.Contact;
+                root.Controls.Add(card);
+                var layout = (OndaFormLayout)host.CreateComponent(typeof(OndaFormLayout), "layout1");
+                card.Controls.Add(layout);
+                ((OndaFormLayoutDesigner)host.GetDesigner(layout)!).GenerateFields(typeof(TasarimMusteri), bind: true);
+                var grid = (OndaGrid)host.CreateComponent(typeof(OndaGrid), "grid1");
+                root.Controls.Add(grid);
+                ((OndaGridDesigner)host.GetDesigner(grid)!).ReplaceColumns(OndaDesignModel.ColumnsFor(typeof(TasarimMusteri)));
+                foreach (var ctl in new Control[] { (Control)host.CreateComponent(typeof(OndaButton), "btn1"), (Control)host.CreateComponent(typeof(OndaSegmented), "seg1"),
+                             (Control)host.CreateComponent(typeof(OndaRadio), "radio1"), (Control)host.CreateComponent(typeof(OndaSwitch), "sw1") })
+                    root.Controls.Add(ctl);
+                code = Generate(host);
+                res = surface.Res.Names;
+            }
+            catch (Exception ex) { error = ex; }
+        });
+        t.SetApartmentState(ApartmentState.STA);
+        t.Start();
+        t.Join();
+        Assert.Null(error);
+        // TrayLocation: Visual Studio'nun bileşen tepsisindeki konumu her zaman .resx'e üst veri olarak yazar (beklenen)
+        var leaked = res!.Where(n => !n.Contains(".TrayLocation")).ToList();
+        Assert.True(leaked.Count == 0, "Kaynağa düşen değerler: " + string.Join(", ", leaked));
+        Assert.Contains("new Onda.OndaGridColumn()", code);
+        Assert.Contains("SetLayoutLabel(this.txtMusteriAdi, \"Müşteri adı\")", code);
+        Assert.Contains("DataBindings.Add(new System.Windows.Forms.Binding(\"Text\"", code);
+        Assert.Contains("typeof(Onda.Tests.TasarimMusteri)", code);
+    }
+}
