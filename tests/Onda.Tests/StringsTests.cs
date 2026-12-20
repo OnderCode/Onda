@@ -82,17 +82,23 @@ public class StringsTests
     }
 
     [Fact]
-    public void Current_NullFallsBackToTurkish()
+    public void Current_NullFallsBackToUiCulture()
     {
         var old = OndaStrings.Current;
+        var ui = System.Globalization.CultureInfo.CurrentUICulture;
         try
         {
+            // Makinenin dilinden bağımsız: kültür testte verilir (CI İngilizce Windows'ta koşar)
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("tr-TR");
             OndaStrings.Current = null!;
             Assert.Equal("Kaydet", OndaStrings.Current.Save);
+            System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
+            OndaStrings.Current = null!;
+            Assert.Equal("Save", OndaStrings.Current.Save);
             OndaStrings.Current = OndaStrings.English();
             Assert.Equal("Warning", OndaMessageBox.DefaultTitle(OndaMessageKind.Warning));
             Assert.Equal("Save", OndaActions.Get(OndaAction.Save).Text);
         }
-        finally { OndaStrings.Current = old; }
+        finally { OndaStrings.Current = old; System.Globalization.CultureInfo.CurrentUICulture = ui; }
     }
 }

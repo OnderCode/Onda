@@ -237,6 +237,21 @@ public class RichTextTests
     }
 
     [Fact]
+    public void Rtf_icindeki_ham_turkce_harf_sistem_kod_sayfasina_birakilmaz()
+    {
+        const string rtf = @"{\rtf1\ansi ığüşöçİ 漢 \b x\b0\par}";
+        var esc = OndaRichTextEditor.EscapeRtf(rtf);
+        Assert.All(esc, ch => Assert.True(ch < 128));
+        Assert.Equal(@"{\rtf1 düz}".Replace("ü", @"{\uc1\u252?}"), OndaRichTextEditor.EscapeRtf(@"{\rtf1 düz}"));
+        Sta(() =>
+        {
+            using var e = Make();
+            e.Rtf = rtf;
+            Assert.Equal("ığüşöçİ 漢 x", e.Text.Trim());
+        });
+    }
+
+    [Fact]
     public void Turkce_karakterler_html_de_korunur()
     {
         Sta(() =>

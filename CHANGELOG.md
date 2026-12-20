@@ -4,7 +4,9 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
-## [1.8.0] — 2026-12-20
+## [1.8.1] — 2026-12-20
+
+1.8 serisinin ilk yayını (`v1.8.0` etiketi yayımlanmadı).
 
 ### Eklenenler
 - **Visual Studio tasarımcı desteği** (`Onda.Design`): her Onda kontrolünde akıllı etiket (sağ üstteki ok) en çok kullanılan özellikleri, "Koyu temada göster" önizlemesini ve yerleşim kısayollarını sunar.
@@ -45,6 +47,7 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - Giriş alanları (OndaTextBox, OndaDatePicker, OndaLookup…) artık varsayılan olarak altlarında boş yardım satırı bırakmıyor: kontrol yalnız kutu kadar (tasarımcıdaki seçim çerçevesi kutuyla aynı). `HelperText` doluysa ya da alan `OndaFormLayout` içindeyse satır eskisi gibi ayrılır; satır yokken hata kutunun sağında ikonla, üstüne gelince mesajıyla gösterilir. Eski görünüm için `HelpLine = OndaHelpLine.Always`.
 
 ### Düzeltilenler
+- `OndaRichTextEditor.Rtf`: RTF içine ham yazılmış Türkçe harfler, Türkçe olmayan Windows'ta bozulmuyor ("ı" → "i").
 - OndaEditForm: sayısal (Money/Decimal) alan odak alınca biçim değiştiği için form değişmiş sayılıyor, kapatırken boşuna uyarı çıkıyordu.
 
 ## [1.7.0] — 2026-12-05

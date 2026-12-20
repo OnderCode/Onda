@@ -73,12 +73,29 @@ public class OndaRichTextEditor : OndaControl
             value ??= "";
             if (value.TrimStart().StartsWith("{\\rtf", StringComparison.Ordinal))
             {
-                try { _box.Rtf = value; }
+                try { _box.Rtf = EscapeRtf(value); }
                 catch (Exception ex) when (ex is ArgumentException or InvalidOperationException) { _box.Text = value; }
             }
             else _box.Text = value;
             ApplyColors();
         }
+    }
+
+    /// <summary>
+    /// ASCII dışı harfleri RTF'in \uN kaçışına çevirir. Ham harf sistemin kod sayfasıyla okunur: Türkçe olmayan Windows'ta "ı" → "i", "ş" → "s" olur.
+    /// </summary>
+    internal static string EscapeRtf(string rtf)
+    {
+        System.Text.StringBuilder? sb = null;
+        for (int i = 0; i < rtf.Length; i++)
+        {
+            char ch = rtf[i];
+            if (ch < 128) { sb?.Append(ch); continue; }
+            sb ??= new System.Text.StringBuilder(rtf, 0, i, rtf.Length + 64);
+            // Grup: \uc1 yalnız bu harf için geçerli olsun; sayı işaretli 16 bit
+            sb.Append("{\\uc1\\u").Append(((short)ch).ToString(System.Globalization.CultureInfo.InvariantCulture)).Append("?}");
+        }
+        return sb?.ToString() ?? rtf;
     }
 
     /// <summary>İçeriğin düz metni (biçimsiz).</summary>
