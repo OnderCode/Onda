@@ -160,3 +160,27 @@ override Onda.OndaFormLayout.OnControlRemoved(System.Windows.Forms.ControlEventA
 Onda.Design.OndaFormLayoutDesigner.GenerateFields(System.Type! type, bool bind) -> bool
 Onda.Design.OndaGridDesigner.ReplaceColumns(System.Collections.Generic.IList<Onda.OndaGridColumn!>! columns) -> void
 Onda.Design.OndaGridDesigner.RefreshPreview() -> void
+Onda.OndaGrid.LiveUpdates.get -> bool
+Onda.OndaGrid.LiveUpdates.set -> void
+Onda.OndaGrid.LoadAsync<T>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<T>!>!>! loader) -> System.Threading.Tasks.Task!
+Onda.OndaGrid.LoadAsync<T>(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.Generic.IEnumerable<T>!>!>! loader, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!
+override Onda.OndaGrid.OnHandleCreated(System.EventArgs! e) -> void
+Onda.OndaButton.Command.get -> System.Windows.Input.ICommand?
+Onda.OndaButton.Command.set -> void
+Onda.OndaButton.CommandParameter.get -> object?
+Onda.OndaButton.CommandParameter.set -> void
+Onda.OndaLookup.MinSearchLength.get -> int
+Onda.OndaLookup.MinSearchLength.set -> void
+Onda.OndaLookup.SearchDelay.get -> int
+Onda.OndaLookup.SearchDelay.set -> void
+Onda.OndaLookup.SearchProvider.get -> System.Func<string!, System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.IEnumerable!>!>?
+Onda.OndaLookup.SearchProvider.set -> void
+Onda.OndaLookup.SelectedItemChanged -> System.EventHandler?
+Onda.OndaToolbarButton.Command.get -> System.Windows.Input.ICommand?
+Onda.OndaToolbarButton.Command.set -> void
+Onda.OndaToolbarButton.CommandParameter.get -> object?
+Onda.OndaToolbarButton.CommandParameter.set -> void
+override Onda.OndaButton.Dispose(bool disposing) -> void
+override Onda.OndaLookup.Dispose(bool disposing) -> void
+Onda.OndaGrid.LoadAsync(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.IEnumerable!>!>! loader) -> System.Threading.Tasks.Task!
+Onda.OndaGrid.LoadAsync(System.Func<System.Threading.CancellationToken, System.Threading.Tasks.Task<System.Collections.IEnumerable!>!>! loader, System.Threading.CancellationToken ct) -> System.Threading.Tasks.Task!

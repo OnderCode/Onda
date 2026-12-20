@@ -45,3 +45,5 @@ Onda.OndaStrings.DesignUndoColumns.get -> string!
 Onda.OndaStrings.DesignUndoColumns.set -> void
 Onda.OndaStrings.DesignUndoFields.set -> void
 Onda.OndaStrings.DesignUndoFields.get -> string!
+Onda.OndaStrings.Searching.get -> string!
+Onda.OndaStrings.Searching.set -> void

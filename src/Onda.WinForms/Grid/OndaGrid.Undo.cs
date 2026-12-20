@@ -32,7 +32,7 @@ public partial class OndaGrid
         _undoReplay = true;
         try
         {
-            col.Prop.SetValue(item, value);
+            WriteCell(col.Prop, item, value);
             _changed.Add((item, col));
             CellValueChanged?.Invoke(this, new OndaCellEventArgs(item, col, current, value));
             ApplyView();

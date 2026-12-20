@@ -59,7 +59,52 @@ public sealed class OndaToolbarButton : OndaToolbarItem
     /// <summary>Açılır menü öğeleri (düğme ve ayırıcı olabilir).</summary>
     public Collection<OndaToolbarItem> DropDownItems { get; } = new();
 
-    internal void RaiseClick() => Click?.Invoke(this, EventArgs.Empty);
+    System.Windows.Input.ICommand? _command;
+    object? _commandParam;
+    SynchronizationContext? _commandContext;
+
+    /// <summary>
+    /// Tıklanınca (CanExecute doğruysa) çalıştırılan komut. <c>CanExecuteChanged</c> olayı <see cref="Enabled"/> değerini günceller
+    /// (komut atanırken yakalanan arayüz bağlamına aktarılır). Düğme bir araç çubuğundan çıkarılınca komutu null yapmak olay bağlantısını keser.
+    /// </summary>
+    public System.Windows.Input.ICommand? Command
+    {
+        get => _command;
+        set
+        {
+            if (ReferenceEquals(_command, value)) return;
+            if (_command != null) _command.CanExecuteChanged -= OnCommandCanExecuteChanged;
+            _command = value;
+            _commandContext = SynchronizationContext.Current;
+            if (_command != null) _command.CanExecuteChanged += OnCommandCanExecuteChanged;
+            SyncCommandEnabled();
+        }
+    }
+
+    /// <summary><see cref="Command"/>'a CanExecute/Execute'ta verilen parametre.</summary>
+    public object? CommandParameter { get => _commandParam; set { _commandParam = value; SyncCommandEnabled(); } }
+
+    void OnCommandCanExecuteChanged(object? sender, EventArgs e)
+    {
+        var ctx = _commandContext;
+        if (ctx != null && SynchronizationContext.Current != ctx) ctx.Post(_ => SyncCommandEnabled(), null);
+        else SyncCommandEnabled();
+    }
+
+    void SyncCommandEnabled()
+    {
+        if (_command == null) return;
+        bool can;
+        try { can = _command.CanExecute(_commandParam); } catch { can = false; }
+        if (_enabled != can) Enabled = can;
+    }
+
+    internal void RaiseClick()
+    {
+        Click?.Invoke(this, EventArgs.Empty);
+        var cmd = _command;
+        if (cmd != null && cmd.CanExecute(_commandParam)) cmd.Execute(_commandParam);
+    }
 }
 
 /// <summary>Araç çubuğu tıklama verisi.</summary>

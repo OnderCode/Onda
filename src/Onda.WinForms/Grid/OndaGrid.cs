@@ -165,7 +165,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     /// <summary>Gösterilecek kayıtlar (liste, <c>DataTable</c> vb.); atanınca grid yenilenir.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public object? DataSource { get => _source; set { DetachServer(); _source = value; ClearDetails(false); RefreshData(); } }
+    public object? DataSource { get => _source; set { DetachServer(); _source = value; ClearDetails(false); RebindLive(); RefreshData(); } }
 
     bool _showFilter = true, _showFooter = true, _showBorder = true, _striped = true, _showHeader = true, _allowEdit;
     int _rowH = 38, _headerH = 42;
@@ -240,13 +240,13 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     }
 
     /// <summary>Filtre ve aramadan geçen kayıtlar (grup başlıkları hariç).</summary>
-    [Browsable(false)] public IReadOnlyList<object> VisibleRows => _view;
+    [Browsable(false)] public IReadOnlyList<object> VisibleRows { get { SyncLive(); return _view; } }
     /// <summary>Filtre ve aramadan geçen kayıt sayısı.</summary>
-    [Browsable(false)] public int RowCount => ServerMode ? ServerTotal : _view.Count;
+    [Browsable(false)] public int RowCount { get { SyncLive(); return ServerMode ? ServerTotal : _view.Count; } }
     /// <summary>Filtre ve aramadan bağımsız toplam kayıt sayısı (sunucu kipinde sunucunun bildirdiği toplam).</summary>
-    [Browsable(false)] public int TotalCount => ServerMode ? ServerTotal : _all.Count;
+    [Browsable(false)] public int TotalCount { get { SyncLive(); return ServerMode ? ServerTotal : _all.Count; } }
     /// <summary>Filtreden bağımsız, gridin tuttuğu bütün kayıtlar.</summary>
-    [Browsable(false)] public IReadOnlyList<object> AllRows => _all;
+    [Browsable(false)] public IReadOnlyList<object> AllRows { get { SyncLive(); return _all; } }
     /// <summary>Kaydedilmemiş hücre değişikliği var mı.</summary>
     [Browsable(false)] public bool HasChanges => _changed.Count > 0;
     /// <summary>Kaydedilmemiş hücre değişikliği olan satır sayısı.</summary>
@@ -256,7 +256,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public int SelectedIndex
     {
-        get => _sel;
+        get { SyncLive(); return _sel; }
         set
         {
             int v = SlotCount == 0 ? -1 : MathX.Clamp(value, -1, SlotCount - 1);
@@ -276,7 +276,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public object? SelectedItem
     {
-        get => _sel >= 0 && _sel < SlotCount ? Slot(_sel).Item : null;
+        get { SyncLive(); return _sel >= 0 && _sel < SlotCount ? Slot(_sel).Item : null; }
         set => SelectedIndex = value == null ? -1 : IndexOfItem(value);
     }
 
@@ -287,8 +287,31 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         return -1;
     }
 
-    List<OndaGridColumn> VisCols => Columns.Where(c => c.Visible).ToList();
-    IEnumerable<OndaGridColumn> VisibleColumns => Columns.Where(c => c.Visible);
+    // Görünür kolonlar: önbellek, her erişimde yeniden doğrulanır (Columns değişince ya da bir kolonun Visible değeri değişince yenilenir)
+    List<OndaGridColumn> _visCache = new();
+
+    List<OndaGridColumn> VisCols
+    {
+        get
+        {
+            var cache = _visCache;
+            int j = 0;
+            bool same = true;
+            var cols = Columns;
+            for (int i = 0; i < cols.Count; i++)
+            {
+                var c = cols[i];
+                if (!c.Visible) continue;
+                if (j >= cache.Count || !ReferenceEquals(cache[j], c)) { same = false; break; }
+                j++;
+            }
+            if (same && j == cache.Count) return cache;
+            var fresh = new List<OndaGridColumn>(cols.Count);
+            for (int i = 0; i < cols.Count; i++) if (cols[i].Visible) fresh.Add(cols[i]);
+            return _visCache = fresh;
+        }
+    }
+    IEnumerable<OndaGridColumn> VisibleColumns => VisCols;
 
     // ---------------- Ana-detay ----------------
 
@@ -551,6 +574,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             IEnumerable e => e,
             _ => null,
         };
+        LiveReset();
         _all = list?.Cast<object>().ToList() ?? new List<object>();
         _data.SetSource(_all);
 
@@ -558,7 +582,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (Columns.Count == 0 && AutoGenerateColumns) Generate(props);
         foreach (var c in Columns)
             c.Prop = c.Field.Length == 0 ? null : props?.Find(c.Field, true);
-        _changed.RemoveWhere(x => !_all.Contains(x.item));
+        if (_changed.Count > 0) { var alive = new HashSet<object>(_all); _changed.RemoveWhere(x => !alive.Contains(x.item)); }
+        SyncItemSubscriptions();
         if (_defaultLayout == null && Columns.Count > 0) _defaultLayout = SaveLayout();
         RefreshDetails();
         ApplyView();
@@ -607,7 +632,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Satırdan kolonun ham değerini okur; alan adı boşsa satırın kendisini döndürür.</summary>
     public object? GetValue(OndaGridColumn col, object item)
     {
-        if (col.Prop != null) return col.Prop.GetValue(item);
+        if (col.Prop != null) return col.ReadValue(item);
         return col.Field.Length == 0 ? item : null;
     }
 
@@ -1062,7 +1087,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             if (!string.IsNullOrEmpty(args.Error)) OndaToast.Warning(args.Error!);
             return false;
         }
-        try { col.Prop.SetValue(item, args.NewValue); }
+        try { WriteCell(col.Prop, item, args.NewValue); }
         catch (Exception ex) { OndaToast.Error(ex.Message, OndaStrings.Current.WriteFailed); return false; }
         _changed.Add((item, col));
         CellValueChanged?.Invoke(this, args);

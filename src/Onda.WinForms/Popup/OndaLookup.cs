@@ -24,6 +24,8 @@ public class OndaLookup : OndaDropDownBase
 
     /// <summary>Seçili kayıt değişince.</summary>
     public event EventHandler? SelectedValueChanged;
+    /// <summary>Seçili kayıt değişince (<c>DataBindings.Add("SelectedItem", ...)</c> için <see cref="SelectedItem"/> özelliğinin değişim olayı).</summary>
+    public event EventHandler? SelectedItemChanged;
 
     private protected override string DefaultPlaceholder => OndaStrings.Current.LookupPlaceholder;
 
@@ -43,7 +45,7 @@ public class OndaLookup : OndaDropDownBase
     public object? DataSource
     {
         get => _source;
-        set { _source = value; Grid.DataSource = value; SyncText(); }
+        set { _source = value; if (_searchProvider == null) Grid.DataSource = value; SyncText(); }
     }
 
     /// <summary>Kutuda görünecek özellik. Boşsa nesnenin ToString() değeri.</summary>
@@ -70,6 +72,7 @@ public class OndaLookup : OndaDropDownBase
             SyncText();
             SetError(null);
             SelectedValueChanged?.Invoke(this, EventArgs.Empty);
+            SelectedItemChanged?.Invoke(this, EventArgs.Empty);
         }
     }
 
@@ -81,10 +84,125 @@ public class OndaLookup : OndaDropDownBase
         set => SelectedItem = value == null ? null : SourceItems().FirstOrDefault(it => Equals(ValueMember.Length == 0 ? it : Read(it, ValueMember), value));
     }
 
+    // ---------------- Uzaktan arama ----------------
+
+    CancellationTokenSource? _searchCts;
+    List<object>? _remote;
+
+    /// <summary>
+    /// Uzaktan arama: dolu olduğunda yazdıkça (<see cref="SearchDelay"/> kadar bekleyip) sağlayıcı çağrılır, önceki arama iptal edilir,
+    /// dönen kayıtlar listede gösterilir; beklerken listede "Aranıyor…" yazar. null ise yerel süzme (<see cref="DataSource"/>) çalışır.
+    /// Sağlayıcı sonuçları kendisi süzer; grid bir daha süzmez. Sağlayıcıdaki hata listeyi boşaltır.
+    /// </summary>
+    /// <example>
+    /// <code>
+    /// lookup.SearchProvider = (metin, ct) =&gt; servis.MusteriAraAsync(metin, ct);
+    /// </code>
+    /// </example>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public Func<string, CancellationToken, Task<IEnumerable>>? SearchProvider
+    {
+        get => _searchProvider;
+        set
+        {
+            if (_searchProvider == value) return;
+            CancelSearch();
+            _searchProvider = value;
+            _remote = null;
+            Grid.EmptyText = "";
+            Grid.DataSource = value == null ? _source : Array.Empty<object>();
+        }
+    }
+    Func<string, CancellationToken, Task<IEnumerable>>? _searchProvider;
+
+    /// <summary>Yazmayı bırakınca sağlayıcıyı çağırmadan önce beklenen süre (ms).</summary>
+    [Category("Onda"), DefaultValue(300)] public int SearchDelay { get; set; } = 300;
+    /// <summary>Sağlayıcının çağrılması için yazılması gereken en az karakter sayısı.</summary>
+    [Category("Onda"), DefaultValue(1)] public int MinSearchLength { get; set; } = 1;
+
+    void CancelSearch()
+    {
+        var c = _searchCts;
+        _searchCts = null;
+        if (c == null) return;
+        try { c.Cancel(); } catch (ObjectDisposedException) { }
+    }
+
+    /// <summary>Aramayı sıraya koyar; öncekini iptal eder (son çağrı kazanır). Test için de açık.</summary>
+    internal void QueueSearch(string text)
+    {
+        var provider = _searchProvider;
+        if (provider == null) return;
+        CancelSearch();
+        text ??= "";
+        if (text.Trim().Length < MinSearchLength) { ShowResults(null); return; }
+        var cts = _searchCts = new CancellationTokenSource();
+        ShowSearching();
+        _ = RunSearchAsync(provider, text, cts);
+    }
+
+    async Task RunSearchAsync(Func<string, CancellationToken, Task<IEnumerable>> provider, string text, CancellationTokenSource cts)
+    {
+        var token = cts.Token;
+        try
+        {
+            if (SearchDelay > 0) await Task.Delay(SearchDelay, token);
+            var found = await provider(text, token);
+            await OnUi(() => { if (!token.IsCancellationRequested && !IsDisposed) ShowResults(found); });
+        }
+        catch (OperationCanceledException) { }
+        catch (Exception)
+        {
+            if (!token.IsCancellationRequested) await OnUi(() => { if (!token.IsCancellationRequested && !IsDisposed) ShowResults(null); });
+        }
+        finally
+        {
+            if (ReferenceEquals(_searchCts, cts)) _searchCts = null;
+            cts.Dispose();
+        }
+    }
+
+    void ShowSearching()
+    {
+        _remote = new List<object>();
+        Grid.EmptyText = OndaStrings.Current.Searching;
+        Grid.DataSource = _remote;
+        RefreshPopupBounds();
+    }
+
+    void ShowResults(IEnumerable? found)
+    {
+        _remote = found?.Cast<object>().ToList() ?? new List<object>();
+        Grid.EmptyText = "";
+        Grid.DataSource = _remote;
+        RefreshPopupBounds();
+    }
+
+    Task OnUi(Action a)
+    {
+        if (!IsHandleCreated || !InvokeRequired) { a(); return Task.CompletedTask; }
+        var tcs = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
+        try { BeginInvoke(new Action(() => { try { a(); tcs.TrySetResult(true); } catch (Exception ex) { tcs.TrySetException(ex); } })); }
+        catch (InvalidOperationException) { tcs.TrySetResult(true); }
+        return tcs.Task;
+    }
+
+    /// <summary>Test: sağlayıcı sonucunun gösterildiği kayıtlar.</summary>
+    internal IReadOnlyList<object> RemoteItems => (IReadOnlyList<object>?)_remote ?? Array.Empty<object>();
+    /// <summary>Test: listenin beklerken gösterdiği yazı.</summary>
+    internal string ListEmptyText => Grid.EmptyText;
+
+    protected override void Dispose(bool disposing)
+    {
+        if (disposing) CancelSearch();
+        base.Dispose(disposing);
+    }
+
     // ---------------- Yardımcılar ----------------
 
     protected IEnumerable<object> SourceItems()
     {
+        if (_searchProvider != null) return _remote ?? Enumerable.Empty<object>();
         IEnumerable? list = _source switch
         {
             DataTable dt => dt.DefaultView,
@@ -134,7 +252,7 @@ public class OndaLookup : OndaDropDownBase
         Grid.ShowHeader = Grid.Columns.Count > 1;
         Grid.RefreshData();
         bool showAll = Text == DisplayOf(_selected);
-        Grid.SearchText = showAll ? "" : Text;
+        Grid.SearchText = showAll || _searchProvider != null ? "" : Text;
         Grid.SelectedItem = _selected;
         if (Grid.SelectedIndex < 0 && Grid.RowCount > 0) Grid.SelectedIndex = 0;
         Grid.EnsureVisible(Grid.SelectedIndex);
@@ -157,7 +275,7 @@ public class OndaLookup : OndaDropDownBase
     {
         if (_syncing || !Input.Focused) return;
         if (!IsOpen) OpenPopup();
-        Grid.SearchText = Text;
+        if (_searchProvider != null) QueueSearch(Text); else Grid.SearchText = Text;
     }
 
     protected override bool OnPopupKey(KeyEventArgs e)
@@ -197,7 +315,7 @@ public class OndaLookup : OndaDropDownBase
 
     protected override bool IsEmpty => _selected == null;
 
-    public override void Clear() { SelectedItem = null; base.Clear(); }
+    public override void Clear() { CancelSearch(); SelectedItem = null; base.Clear(); }
 }
 
 /// <summary>
