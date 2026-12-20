@@ -4,6 +4,8 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.8.0] — 2026-12-20
+
 ### Eklenenler
 - **Visual Studio tasarımcı desteği** (`Onda.Design`): her Onda kontrolünde akıllı etiket (sağ üstteki ok) en çok kullanılan özellikleri, "Koyu temada göster" önizlemesini ve yerleşim kısayollarını sunar.
   - **OndaGrid:** `Columns` Özellikler penceresinde düzenlenir ve `.Designer.cs`'e yazılır; "Veri sınıfı" listesinden projedeki bir sınıf seçilip **"Sınıftan kolonları üret"** ile tek tıkla kolon gelir (tutar/tarih/onay kutusu türü, başlık `[DisplayName]`'den ya da ad bölünerek); `DataSource` bir BindingSource'a bağlanınca kolonlar kendiliğinden oluşur; tasarım yüzeyinde grid **örnek satırlarla** görünür (koda yazılmaz).
