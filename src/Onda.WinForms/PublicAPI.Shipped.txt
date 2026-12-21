@@ -3082,3 +3082,7 @@ static Onda.OndaToast.RightToLeft.get -> System.Windows.Forms.RightToLeft
 static Onda.OndaToast.RightToLeft.set -> void
 override Onda.OndaToolbar.OnRightToLeftChanged(System.EventArgs! e) -> void
 override Onda.OndaGrid.OnRightToLeftChanged(System.EventArgs! e) -> void
+Onda.OndaGridColumn.Band.get -> string!
+Onda.OndaGridColumn.Band.set -> void
+Onda.OndaGridColumn.MergeCells.get -> bool
+Onda.OndaGridColumn.MergeCells.set -> void

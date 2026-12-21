@@ -1,6 +1,6 @@
 # OndaStrings
 
-Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçedir; uygulama başında tek satırla değiştirilir: `OndaStrings.Current = OndaStrings.English(); // hazır İngilizce OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat"); // tek metni değiştir` WinForms ve Blazor bileşenleri aynı metinleri kullanır.
+Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk erişimde işletim sisteminin arayüz diline (`CultureInfo.CurrentUICulture`) göre seçilir: "tr" ise Türkçe, değilse İngilizce. Uygulama başında tek satırla değiştirilebilir: `OndaStrings.Current = OndaStrings.English(); // hazır İngilizce OndaStrings.Current = OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat"); // tek metni değiştir` WinForms ve Blazor bileşenleri aynı metinleri kullanır.
 
 **Paket:** `Onda.Core`  
 **Kılavuz:** [tema-ve-yerellestirme › OndaStrings](../tema-ve-yerellestirme.md#ondastrings)
@@ -82,7 +82,7 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `ColorPickerSwatches` | Renk seçici: hazır renkler başlığı. "Hazır renkler" |
 | `Confirm` | "Onay" |
 | `Copy` | "Kopyala" |
-| `Current` *(statik)* | [OndaStrings](OndaStrings.md) |  | Bileşenlerin kullandığı metinler. null verilirse Türkçeye döner. |
+| `Current` *(statik)* | [OndaStrings](OndaStrings.md) |  | Bileşenlerin kullandığı metinler. İlk erişimde arayüz diline göre seçilir. |
 | `DashboardA11yName` | "Pano" |
 | `DashboardEmptyHint` | "Kutucuk eklediğinizde burada görünür." |
 | `DashboardEmptyTitle` | "Panoda kutucuk yok" |
@@ -98,6 +98,29 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `Delete` | "Sil" |
 | `DeleteConfirm` | "Seçili kayıt silinsin mi? Bu işlem geri alınamaz." |
 | `DeleteConfirmTitle` | "Silme onayı" |
+| `DesignAppearance` | Tasarımcı akıllı etiketi: görünüm başlığı. "Görünüm" |
+| `DesignBehavior` | Tasarımcı akıllı etiketi: davranış başlığı. "Davranış" |
+| `DesignBindFields` | Tasarımcı: alan üretirken BindingSource oluşturup bağla. "Alanları BindingSource ile bağla" |
+| `DesignClearColumns` | Tasarımcı: bütün kolonları kaldır. "Kolonları temizle" |
+| `DesignDarkTheme` | Tasarımcı: koyu temada göster. "Koyu temada göster" |
+| `DesignData` | Tasarımcı akıllı etiketi: veri başlığı. "Veri" |
+| `DesignDataClass` | Tasarımcı: veri sınıfı seçimi. "Veri sınıfı" |
+| `DesignDockFill` | Tasarımcı: üst kapsayıcıyı doldur. "Üst kapsayıcıyı doldur" |
+| `DesignEditColumns` | Tasarımcı: kolon düzenleyicisini aç. "Kolonları düzenle…" |
+| `DesignGenerateColumns` | Tasarımcı: sınıftan kolon üret. "Sınıftan kolonları üret" |
+| `DesignGenerateFields` | Tasarımcı: sınıftan form alanları üret. "Sınıftan form alanlarını üret" |
+| `DesignLayout` | Tasarımcı akıllı etiketi: yerleşim başlığı. "Yerleşim" |
+| `DesignLightTheme` | Tasarımcı: açık temada göster. "Açık temada göster" |
+| `DesignMoveDown` | Tasarımcı: form yerleşiminde aşağı taşı. "Formda aşağı taşı" |
+| `DesignMoveUp` | Tasarımcı: form yerleşiminde yukarı taşı. "Formda yukarı taşı" |
+| `DesignNoIcon` | Tasarımcı: simge listesinde "simge yok" seçeneği. "(yok)" |
+| `DesignPickClassFirst` | Tasarımcı: sınıf seçilmeden üretim istendiğinde. "Önce "Veri sınıfı" listesinden bir sınıf seçin. Liste, projede derlenmiş public sınıfları gösterir (projeyi bir kez derleyin)." |
+| `DesignPreview` | Tasarımcı akıllı etiketi: tasarım önizlemesi başlığı. "Tasarım önizlemesi (yalnız tasarımcıda)" |
+| `DesignSampleData` | Tasarımcı: grid'i örnek satırlarla göster. "Örnek satırlarla göster" |
+| `DesignSampleText` | Tasarımcı: örnek veri metni. "Örnek" |
+| `DesignUndoColumns` | Tasarımcı: akıllı etiket işlemi geri alma adı (kolon üretimi). "Onda kolonları" |
+| `DesignUndoFields` | Tasarımcı: akıllı etiket işlemi geri alma adı (form alanları). "Onda form alanları" |
+| `DesignUndock` | Tasarımcı: yerleştirmeyi kaldır. "Yerleştirmeyi kaldır" |
 | `Download` | "İndir" |
 | `DrawerClose` | "Kapat" |
 | `DrawerPin` | "Sabitle" |
@@ -146,6 +169,18 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `GanttZoomInTip` | "Yakınlaştır" |
 | `GanttZoomOutTip` | "Uzaklaştır" |
 | `GanttZoomShortcut` | "Ctrl + tekerlek" |
+| `GridAutoFit` | Grid başlık menüsü: kolonu içeriğe göre genişlet. "Genişliği içeriğe sığdır" |
+| `GridClearFilters` | Grid başlık menüsü: filtreleri temizle. "Filtreleri temizle" |
+| `GridClearSort` | Grid başlık menüsü: sıralamayı kaldır. "Sıralamayı kaldır" |
+| `GridColumns` | Grid başlık menüsü: kolon seçicinin başlığı ve alt menüsü. "Kolonlar" |
+| `GridFreezeColumn` | Grid başlık menüsü: kolonu sabitle / sabitlemeyi kaldır. "Buraya kadar sabitle" |
+| `GridHideColumn` | Grid başlık menüsü: bu kolonu gizle. "Bu kolonu gizle" |
+| `GridResetLayout` | Grid başlık menüsü: varsayılan düzene dön. "Varsayılan düzene dön" |
+| `GridSelectedFormat` | Grid alt çubuğu: çoklu seçimde seçili satır sayısı. {0}: sayı. "{0:N0} seçili" |
+| `GridShowAllColumns` | Grid kolon seçici: hepsini göster. "Hepsini göster" |
+| `GridSortAscending` | Grid başlık menüsü: artan sırala. "Artan sırala" |
+| `GridSortDescending` | Grid başlık menüsü: azalan sırala. "Azalan sırala" |
+| `GridUnfreeze` | Grid başlık menüsü: sabitlemeyi kaldır. "Sabitlemeyi kaldır" |
 | `HeatmapDateFormat` | Tarih metni. {0} = gün, {1} = ay adı, {2} = yıl, {3} = haftanın günü. "{0} {1} {2} {3}" |
 | `HeatmapLess` | Lejanttaki "az" ucu. "Az" |
 | `HeatmapMore` | Lejanttaki "çok" ucu. "Çok" |
@@ -159,6 +194,31 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `HeatmapSummaryRangeFormat` | Özet (belirli tarih aralığı). {0} = toplam, {1} = birim, {2} = aralık. "{2} arasında {0} {1}" |
 | `HeatmapTooltipFormat` | Gün ipucu. {0} = değer, {1} = birim, {2} = tarih. "{0} {1} · {2}" |
 | `HeatmapUnit` | Değerlerin varsayılan birimi ("12 kayıt"); `OndaCalendarHeatmap.ValueUnit` verilmezse kullanılır. "kayıt" |
+| `ImportBadValueFormat` | Çevrilemeyen değer iletisi. {0}: değer, {1}: hedef tür adı. "'{0}' değeri {1} olarak okunamadı." |
+| `ImportButtonFormat` | İçe aktar düğmesi. {0}: aktarılacak satır sayısı. "İçe aktar ({0} satır)" |
+| `ImportColumnFormat` | Başlığı olmayan sütunun adı. {0}: sıra numarası. "Sütun {0}" |
+| `ImportDropHint` | Dosya seçme alanının yönergesi. "CSV ya da Excel (.xlsx) dosyasını bırakın veya seçin" |
+| `ImportErrorLineFormat` | Tek hata satırı. {0}: satır no, {1}: sütun, {2}: ileti. "Satır {0}, {1}: {2}" |
+| `ImportErrorSummaryFormat` | Hatalı satır özeti. {0}: hatalı satır sayısı. "{0} satırda hata var; bu satırlar aktarılmaz." |
+| `ImportFileFilter` | Dosya seçme penceresinin süzgeci. "Tablo dosyaları (*.csv;*.txt;*.xlsx)\|*.csv;*.txt;*.xlsx\|Tüm dosyalar (*.*)\|*.*" |
+| `ImportFileInfoFormat` | Dosya özeti. {0}: satır, {1}: sütun. "{0} satır, {1} sütun" |
+| `ImportInvalid` | Doğrulama kuralı iletisi (özel ileti verilmediyse). "Geçersiz değer." |
+| `ImportMappingTitle` | Eşleştirme bölümünün başlığı. "Sütun eşleştirme" |
+| `ImportNoRows` | Dosyada veri yok iletisi. "Dosyada aktarılacak satır yok." |
+| `ImportPreviewFormat` | Önizleme bölümünün başlığı. {0}: gösterilen satır, {1}: toplam satır. "Önizleme (ilk {0} / {1} satır)" |
+| `ImportReadFailedFormat` | Dosya okunamadı iletisi. {0}: ayrıntı. "Dosya okunamadı: {0}" |
+| `ImportRequired` | Zorunlu alan boş iletisi. "Bu alan boş bırakılamaz." |
+| `ImportSheet` | Excel sayfası seçicisinin etiketi. "Sayfa" |
+| `ImportSkipColumn` | Eşleştirme listesinde "bu sütunu alma" seçeneği. "(atla)" |
+| `ImportTargetHint` | Hedef alan seçicisinin ipucu. "Alan seç" |
+| `ImportTitle` | İçe aktarma penceresinin başlığı. "İçe aktar" |
+| `ImportTypeBool` | Evet/Hayır türünün adı. "evet/hayır" |
+| `ImportTypeDate` | Tarih türünün adı. "tarih" |
+| `ImportTypeInteger` | Tam sayı türünün adı. "tam sayı" |
+| `ImportTypeNumber` | Ondalıklı sayı türünün adı. "sayı" |
+| `ImportTypeOther` | Diğer türlerin adı. "değer" |
+| `ImportTypeText` | Metin türünün adı. "metin" |
+| `ImportUnsupported` | Desteklenmeyen dosya türü iletisi. "Bu dosya türü desteklenmiyor. CSV, TXT ya da XLSX seçin." |
 | `Info` | "Bilgi" |
 | `InvalidDate` | "Geçerli bir tarih girin (gg.aa.yyyy)." |
 | `InvalidEmail` | "Geçerli bir e-posta adresi girin." |
@@ -186,6 +246,7 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `ListFileName` | "Liste" |
 | `Loading` | "Yükleniyor" |
 | `LookupPlaceholder` | "Seçin veya yazıp arayın…" |
+| `MaskIncomplete` | Maskeli giriş kutusu: maske tam doldurulmadığında gösterilen hata. "Alanı eksiksiz doldurun." |
 | `MentionCounterFormat` | Etiketleme kutusu: karakter sayacı; {0} yazılan, {1} en çok. "{0} / {1}" |
 | `MentionName` | Etiketleme kutusu: ekran okuyucular için kontrol adı. "Yorum kutusu" |
 | `MentionNoResults` | Etiketleme kutusu: öneri listesinde eşleşme yoksa görünen metin. "Eşleşen sonuç yok" |
@@ -226,6 +287,8 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `OperationFailed` | "İşlem yapılamadı" |
 | `PaletteFooter` | "↑↓ gezin    Enter seç    Esc kapat" |
 | `PalettePlaceholder` | "Komut, sayfa ya da kayıt arayın…" |
+| `PieOther` | Pasta/halka grafik: sığmayan küçük dilimlerin toplandığı dilimin adı. "Diğer" |
+| `PieTotal` | Pasta/halka grafik: ortadaki toplam yazısının altındaki açıklama. "Toplam" |
 | `PivotA11yName` | "Pivot" |
 | `PivotAverage` | "Ortalama" |
 | `PivotClearSelection` | "Temizle" |
@@ -476,6 +539,20 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `ReportZoomFit` | Rapor: genişliğe sığdır. "Genişliğe sığdır" |
 | `Required` | "Bu alan zorunludur." |
 | `Retry` | "Tekrar dene" |
+| `RichAlignCenter` | Ortala düğmesinin ipucu. "Ortala" |
+| `RichAlignLeft` | Sola hizala düğmesinin ipucu. "Sola hizala" |
+| `RichAlignRight` | Sağa hizala düğmesinin ipucu. "Sağa hizala" |
+| `RichBold` | Kalın düğmesinin ipucu. "Kalın (Ctrl+B)" |
+| `RichBullet` | Madde işareti düğmesinin ipucu. "Madde işaretli liste" |
+| `RichEditorName` | Zengin metin düzenleyicisi: ekran okuyucu adı. "Zengin metin düzenleyici" |
+| `RichFontLarger` | Yazıyı büyüt düğmesinin ipucu. "Yazıyı büyüt" |
+| `RichFontSmaller` | Yazıyı küçült düğmesinin ipucu. "Yazıyı küçült" |
+| `RichItalic` | İtalik düğmesinin ipucu. "İtalik (Ctrl+I)" |
+| `RichRedo` | Yinele düğmesinin ipucu. "Yinele (Ctrl+Y)" |
+| `RichStrikeout` | Üstü çizili düğmesinin ipucu. "Üstü çizili" |
+| `RichTextColor` | Yazı rengi seçicisinin ipucu. "Yazı rengi" |
+| `RichUnderline` | Altı çizili düğmesinin ipucu. "Altı çizili (Ctrl+U)" |
+| `RichUndo` | Geri al düğmesinin ipucu. "Geri al (Ctrl+Z)" |
 | `RowReorderBlocked` | "Sıralama, filtre veya arama açıkken satırlar yeniden sıralanamaz." |
 | `Save` | "Kaydet" |
 | `SaveFailed` | "Kaydedilemedi" |
@@ -494,6 +571,7 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 | `SchedulerWeekView` | "Hafta" |
 | `Search` | "Ara" |
 | `SearchPlaceholder` | "Ara…" |
+| `Searching` | Uzaktan aramalı OndaLookup/OndaComboBox: sonuç beklenirken listede görünen yazı. "Aranıyor…" |
 | `SelectFiles` | "Dosya seç" |
 | `SelectPlaceholder` | "Seçin" |
 | `Send` | "Gönder" |
@@ -578,7 +656,9 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan Türkçe
 |---|---|
 | `English() → OndaStrings` *(statik)* | İngilizce metinlerin yeni bir kopyası. |
 | `Format(string format, params object[] args) → string` *(statik)* | Biçim metnini o anki kültürle doldurur. |
-| `Turkish() → OndaStrings` *(statik)* | Türkçe metinlerin yeni bir kopyası (varsayılan). |
+| `ImportColumnName(int number) → string` | "Sütun N" adını üretir. |
+| `Turkish() → OndaStrings` *(statik)* | Türkçe metinlerin yeni bir kopyası. |
+| `UseTurkish()` *(statik)* | Metinleri, işletim sistemi dili ne olursa olsun Türkçeye alır (`Current = Turkish()` kısayolu). |
 | `With(Action<OndaStrings> change) → OndaStrings` | Kopyayı değiştirip döner: `OndaStrings.Turkish().With(s => s.Save = "Kaydet ve kapat")`. |
 
 [← API başvurusu](README.md) · [Kılavuz](../README.md)

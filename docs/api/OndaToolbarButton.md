@@ -10,6 +10,8 @@ Düğme; [`DropDownItems`](OndaToolbarButton.md) doluysa tıklayınca açılır 
 | Özellik | Tür | Varsayılan | Açıklama |
 |---|---|---|---|
 | `Action` | `OndaAction?` | `null` | Hazır eylem: metin ve ikonu [`OndaActions.Get`](OndaActions.md)'ten alır. |
+| `Command` | `ICommand` |  | Tıklanınca (CanExecute doğruysa) çalıştırılan komut. `CanExecuteChanged` olayı [`Enabled`](OndaToolbarButton.md) değerini günceller (komut atanırken yakalanan arayüz bağlamına aktarılır). Düğme bir araç çubuğundan çıkarılınca komutu null yapmak olay bağlantısını keser. |
+| `CommandParameter` | `object` |  | [`Command`](OndaToolbarButton.md)'a CanExecute/Execute'ta verilen parametre. |
 | `DropDownItems` *(salt okunur)* | `Collection<OndaToolbarItem>` |  | Açılır menü öğeleri (düğme ve ayırıcı olabilir). |
 | `Enabled` | `bool` | `true` | Kapalıysa düğme soluk görünür ve tıklanamaz. |
 | `Hint` | `string` | `""` | Fareyle üzerine gelince gösterilen ipucu. |

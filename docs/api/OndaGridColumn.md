@@ -1,6 +1,6 @@
 # OndaGridColumn
 
-OndaGrid kolonu.
+OndaGrid kolonu. Tasarımcıda grid'in "Columns" özelliğinden ya da akıllı etiketten düzenlenir.
 
 **Paket:** `Onda.WinForms`  
 **Kılavuz:** [tablo › Önemli özellikler (OndaGridColumn)](../tablo.md#önemli-özellikler-ondagridcolumn)
@@ -11,6 +11,7 @@ OndaGrid kolonu.
 |---|---|---|---|
 | `Align` | `HorizontalAlignment?` | `null` | Hücre yazısının hizası; boşsa kolon türüne göre belirlenir (sayılar sağa, onay kutusu ortaya). |
 | `BadgeColor` | `Func<object, Color>` |  | Badge kolonunda değere göre renk. |
+| `Band` | `string` | `""` | Bant başlığı: yan yana duran ve aynı bandı taşıyan kolonların üstünde ortak bir başlık çizilir ("Adres" → İl, İlçe). Boşsa kolon bantsızdır. |
 | `Caption` | `string` | `""` | Kolon başlığında görünen yazı. |
 | `Field` | `string` | `""` | Bağlanan özellik/kolon adı. Boşsa satırın kendisi (string listeleri için). |
 | `Fill` | `bool` | `false` | Kolon, grid genişledikçe artan alanı doldurur (birden çok Fill kolonu eşit paylaşır). Width bu durumda en küçük genişliktir. |
@@ -19,6 +20,7 @@ OndaGrid kolonu.
 | `Format` | `string` | `null` | .NET biçim dizesi. Örn: "N2", "dd.MM.yyyy", "P0". |
 | `Formatter` | `Func<object, string>` |  | Hücre metnini tamamen özelleştirmek için. |
 | `Kind` | `OndaColumnKind` | `Text` | Kolonun veri türü; gösterimi ve hizayı belirler. |
+| `MergeCells` | `bool` | `false` | Alt alta aynı metni taşıyan hücreleri tek hücre gibi gösterir. Soldaki birleşik kolonların sınırını aşmaz (iki ayrı ildeki "Merkez" ilçesi birleşmez). Sunucu kipinde ve ok/tutamak taşıyan ilk kolonda etkisizdir. |
 | `MinWidth` | `int` | `48` | Kolonun sürüklenerek daraltılabileceği en küçük genişlik (piksel). |
 | `ProgressColor` | `Func<double, Color>` |  | Progress kolonunda orana (0..1) göre renk. |
 | `ProgressMax` | `double` | `100` | Progress kolonunda en büyük değer (varsayılan 100). |

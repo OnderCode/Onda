@@ -11,6 +11,7 @@ Ekranın sağ altında beliren, odak çalmayan bildirimler. `OndaToast.Success("
 |---|---|---|---|
 | `OverflowFormat` *(statik)* | `string` |  | Taşan bildirimlerin toplu kartındaki metin; {0} = sayı. |
 | `OverflowHint` *(statik)* | `string` |  | Toplu kartın ikinci satırı. |
+| `RightToLeft` *(statik)* | `RightToLeft` |  | Bildirimlerin yönü. `Inherit` (varsayılan): o an etkin olan formun yönü; Yes: bildirimler ekranın solunda, soldan kayarak ve sağdan sola yerleşimle görünür. |
 | `UndoText` *(statik)* | `string` |  | "Geri al" desenindeki eylem düğmesinin metni. |
 
 ## Metotlar

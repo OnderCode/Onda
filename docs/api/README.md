@@ -7,7 +7,7 @@ dotnet build src/Onda.WinForms -c Release
 dotnet run --project tools/Onda.DocGen -c Release
 ```
 
-## Kontroller (46)
+## Kontroller (48)
 
 | Tür | Açıklama |
 |---|---|
@@ -28,6 +28,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaDateRangePicker](OndaDateRangePicker.md) | Tarih aralığı kutusu: "01.11.2026 – 30.11.2026". |
 | [OndaEmptyState](OndaEmptyState.md) | Tasarlanmış boş durum: halelenmiş büyük ikon, başlık, açıklama ve isteğe bağlı birincil/ikincil düğme. |
 | [OndaFileDrop](OndaFileDrop.md) | Sürükle-bırak dosya alanı: kesikli kenarlı bırakma bölgesi ve altında eklenen dosyaların listesi. |
+| [OndaFormLayout](OndaFormLayout.md) | Form yerleşimi: etiket + alan çiftlerini elle hizalamadan düzgün bir form ekranı kurar (DevExpress LayoutControl'ün sade karşılığı). |
 | [OndaGrid](OndaGrid.md) | Sanal çizimli veri tablosu: filtre satırı, çoklu kelime arama (vurgulu), sıralama, satır içi düzenleme ve değişiklik takibi, toplamlar, rozet/ilerleme/onay hücreleri, yumuşak kaydırma ve kolon boyutlandırma. |
 | [OndaLabel](OndaLabel.md) | Temaya uyan yazı. Style ile başlık, alt yazı vb. |
 | [OndaListView](OndaListView.md) | Hazır liste ekranı: başlık, arama kutusu, Yeni / Düzenle / Sil / Excel düğmeleri ve altında [`OndaGrid`](OndaGrid.md). |
@@ -39,6 +40,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaProgress](OndaProgress.md) | İlerleme göstergesi: çubuk ya da halka, belirsiz (indeterminate) animasyon, yüzde yazısı, değer değişince yumuşak geçiş ve durum renkleri. |
 | [OndaRadio](OndaRadio.md) | Seçenek düğmesi. Aynı kapsayıcıda ve aynı GroupName'deki radiolardan yalnızca biri seçili olur. |
 | [OndaRating](OndaRating.md) | Yıldız puanlama: yarım yıldız (isteğe bağlı), üzerine gelince önizleme, klavye (ok tuşları, Home/End, rakamlar) ve salt okunur mod. |
+| [OndaRichTextEditor](OndaRichTextEditor.md) | Zengin metin düzenleyici: üstte araç çubuğu (kalın, italik, altı çizili, üstü çizili, yazı boyutu, yazı rengi, madde işareti, hizalama, geri al/yinele), altta `RichTextBox`. |
 | [OndaSegmented](OndaSegmented.md) | Kayan göstergeli sekme/segment seçici. |
 | [OndaSideMenu](OndaSideMenu.md) | ERP yan menüsü: marka alanı, gruplu menü, rozetler, kayarak daralma, kullanıcı kartı ve tek tıkla açık/koyu tema düğmesi. |
 | [OndaSignaturePad](OndaSignaturePad.md) | İmza alanı (teslim fişi, servis formu, sözleşme onayı): fare/kalem hareketi zaman damgalı noktalar olarak toplanır, çizgi orta nokta Bezier tekniğiyle yumuşatılır, kalınlık hıza göre değişir (hızlı → ince, yavaş → kalın). |
@@ -72,19 +74,22 @@ dotnet run --project tools/Onda.DocGen -c Release
 |---|---|
 | [OndaTour](OndaTour.md) | Uygulama içi ürün turu: yeni kullanıcıya ekranı adım adım tanıtır. |
 
-## Statik yardımcılar (7)
+## Statik yardımcılar (10)
 
 | Tür | Açıklama |
 |---|---|
 | [OndaActions](OndaActions.md) | — |
+| [OndaIcons](OndaIcons.md) | Sık kullanılan simgeler (Segoe Fluent Icons / Segoe MDL2 Assets karakterleri). |
+| [OndaImportDialog](OndaImportDialog.md) | CSV / Excel içe aktarma penceresi: dosya seç ya da sürükle, Excel'de sayfa seç, ilk 50 satırı önizle, her sütunu hedef özelliğe eşle (başlıklara göre otomatik önerilir), hatalı satırları kırmızı gör ve aktar. |
 | [OndaMessageBox](OndaMessageBox.md) | Temalı mesaj kutusu. `if (OndaMessageBox.Ask(this, "Silinsin mi?")) ...` |
+| [OndaPersist](OndaPersist.md) | Kullanıcının arayüz tercihlerini kendiliğinden saklayıp geri yükler: pencere konumu/boyutu, grid düzeni (kolon sırası, genişlik, sıralama), bölücü konumu ve seçili sekme. |
 | [OndaTheme](OndaTheme.md) | Onda tema motoru. `OndaTheme.Apply(OndaThemeMode.Dark, Color.Purple)` ile açık olan bütün ekranlar anında yeni temaya geçer. |
 | [OndaToast](OndaToast.md) | Ekranın sağ altında beliren, odak çalmayan bildirimler. |
 | [OndaTooltip](OndaTooltip.md) | Modern ipucu: koyu yuvarlak balon, küçük ok, ~500 ms bekleme sonrası fade; isteğe bağlı başlık, açıklama ve kısayol. |
 | [OndaUndo](OndaUndo.md) | Form genelinde geri al / yinele: [`OndaUndo.Attach`](OndaUndo.md) kökün altındaki Onda giriş kontrollerinin değişikliklerini bir [`OndaUndoStack`](OndaUndoStack.md)'e yazar; Ctrl+Z, Ctrl+Y ve Ctrl+Shift+Z formun her yerinde çalışır. |
 | [OndaValidate](OndaValidate.md) | Türkiye'ye özgü doğrulamalar (TCKN, VKN, IBAN, telefon) ve form geneli doğrulama. |
 
-## Modeller ve yardımcı türler (33)
+## Modeller ve yardımcı türler (47)
 
 | Tür | Açıklama |
 |---|---|
@@ -95,10 +100,23 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaCommandPalette](OndaCommandPalette.md) | Ctrl+K komut paleti: sahibin üstünde açılan, yazdıkça süzen, klavyeyle kullanılan arama penceresi. |
 | [OndaCompletionContext](OndaCompletionContext.md) | Otomatik tamamlama sağlayıcısına verilen durum. |
 | [OndaCompletionItem](OndaCompletionItem.md) | Otomatik tamamlama listesindeki bir öneri. |
+| [OndaContainerDesigner](OndaContainerDesigner.md) | Onda kapsayıcıları (kart, panel) için tasarımcı: içine kontrol bırakılabilir, akıllı etiket ve koyu önizleme. |
 | [OndaContextMenu](OndaContextMenu.md) | Web uygulamalarındaki gibi sağ tık / düğme menüsü: ikon, kısayol metni, başlık, onay işareti, alt menü, tehlikeli öğe, açılış animasyonu ve tam klavye kullanımı (↑↓ → ← Enter Esc, harfle atlama). |
 | [OndaContextMenuItem](OndaContextMenuItem.md) | Bağlam menüsü öğesi: normal, ayırıcı, başlık, onaylı, alt menülü ya da tehlikeli. |
+| [OndaControlDesigner](OndaControlDesigner.md) | Onda kontrollerinin varsayılan tasarımcısı: akıllı etiket, simge listesi, yazı tabanı hizalaması. |
+| [OndaDataClassConverter](OndaDataClassConverter.md) | "Veri sınıfı" listesi: projedeki veri sınıflarını adlarıyla sunar. |
 | [OndaDrawer](OndaDrawer.md) | Kayan yan panel (detay çekmecesi): sahip formun kenarından kayarak açılır, arkası kararır, dışarı tıklama ya da Esc kapatır. |
-| [OndaGridColumn](OndaGridColumn.md) | OndaGrid kolonu. |
+| [OndaFormDivider](OndaFormDivider.md) | Ayırıcı çizgi ya da boşluk ([`OndaFormLayout.AddSeparator`](OndaFormLayout.md), [`OndaFormLayout.AddSpacer`](OndaFormLayout.md)). |
+| [OndaFormEntry](OndaFormEntry.md) | [`OndaFormLayout`](OndaFormLayout.md) içindeki bir satır öğesinin ortak tabanı (alan, grup, satır, ayırıcı). |
+| [OndaFormGroup](OndaFormGroup.md) | Başlıklı grup: ince çizgi + başlık. |
+| [OndaFormItem](OndaFormItem.md) | Etiket + editör çifti. |
+| [OndaFormLayoutDesigner](OndaFormLayoutDesigner.md) | [`OndaFormLayout`](OndaFormLayout.md) tasarımcısı: içine bırakılan her kontrol etiketli bir form alanı olur (etiket, yayılma, zorunluluk Özellikler penceresinde "LayoutLabel on ..." olarak görünür); projedeki bir sınıftan bütün alanlar BindingSource bağlamalarıyla birlikte tek tıkla üretilir. |
+| [OndaFormRow](OndaFormRow.md) | Tam genişlikli kontrol satırı ([`OndaFormLayout.AddRow`](OndaFormLayout.md), [`OndaFormLayout.AddButtons`](OndaFormLayout.md)). |
+| [OndaFormatRule](OndaFormatRule.md) | Koşullu biçim kuralı. Örnek: `OndaFormatRule.LessThan(stokKolonu, 1, OndaFormatTone.Danger)`, `OndaFormatRule.Row(x => ((Urun)x).Pasif, OndaFormatTone.Muted)`. |
+| [OndaGridColumn](OndaGridColumn.md) | OndaGrid kolonu. Tasarımcıda grid'in "Columns" özelliğinden ya da akıllı etiketten düzenlenir. |
+| [OndaGridColumnConverter](OndaGridColumnConverter.md) | Grid kolonunu tasarımcı koduna "new OndaGridColumn()" + özellik atamaları olarak yazar. |
+| [OndaGridDesigner](OndaGridDesigner.md) | [`OndaGrid`](OndaGrid.md) tasarımcısı: kolonlar Özellikler penceresinden ve akıllı etiketten düzenlenir, koda yazılır; projedeki bir sınıftan tek tıkla kolon üretilir; DataSource bir BindingSource'a bağlanınca kolonlar kendiliğinden gelir; tasarım yüzeyinde grid örnek satırlarla görünür (örnek veri koda yazılmaz). |
+| [OndaIconConverter](OndaIconConverter.md) | Simge özelliklerini Özellikler penceresinde adla gösterir ve listeden seçtirir ("Save", "Delete"…). |
 | [OndaInkPoint](OndaInkPoint.md) | Mürekkep noktası: mantıksal (96 DPI) koordinat ve vuruşun başından beri geçen milisaniye. |
 | [OndaMention](OndaMention.md) | Metne eklenmiş bir etiket (@kişi, #kayıt): tetik karakteri, kayıt kimliği, görünen ad ve metindeki yeri. |
 | [OndaMentionItem](OndaMentionItem.md) | Etiket önerisi: kişi ya da kayıt. |
@@ -111,6 +129,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaPrintDocument](OndaPrintDocument.md) | Yazdırılabilir belge: başlık, üst/alt bilgi ve akıcı API ile eklenen bloklar (başlık, paragraf, bilgi kutusu, tablo, resim, imza çizgileri). |
 | [OndaPrintTable](OndaPrintTable.md) | Yazdırılacak tablo: kolonlar, satırlar ve isteğe bağlı toplam satırı. |
 | [OndaSignatureStroke](OndaSignatureStroke.md) | Kalemi kaldırmadan çizilen tek bir çizgi (vuruş). |
+| [OndaSmartTags](OndaSmartTags.md) | Onda kontrollerinin akıllı etiketi (sağ üstteki ok). |
 | [OndaStatusStep](OndaStatusStep.md) | Durum akışı adımı: ad, alt yazı (tarih ya da kişi), ikon ve durum. |
 | [OndaTag](OndaTag.md) | Bir etiket: metin, isteğe bağlı renk noktası ve kullanıcı verisi. |
 | [OndaTimelineItem](OndaTimelineItem.md) | Etkinlik akışındaki tek kayıt (oluşturuldu, onaylandı, ödeme alındı…). |
@@ -131,7 +150,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaDropDownBase](OndaDropDownBase.md) | Açılır listeli giriş kontrollerinin tabanı (Lookup, ComboBox, DatePicker). |
 | [OndaInputBase](OndaInputBase.md) | Tüm giriş kontrollerinin ortak gövdesi: başlık, kutu, ikon, temizle düğmesi, sağ ek (₺, gün…), açılır düğme yeri, ipucu/hata satırı ve doğrulama. |
 
-## Onda.Core (arayüzden bağımsız) (34)
+## Onda.Core (arayüzden bağımsız) (45)
 
 | Tür | Açıklama |
 |---|---|
@@ -141,16 +160,24 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaAddress](OndaAddress.md) | Türkiye adresi: il, ilçe, mahalle, cadde/sokak/numara ve posta kodu. |
 | [OndaColumnAttribute](OndaColumnAttribute.md) | Özelliğin üretilen tablo kolonunu ayarlar (`Configure(OndaGrid)`). |
 | [OndaContrastIssue](OndaContrastIssue.md) | Bir kontrast uyarısı: hangi ön plan/zemin çifti, oran kaç. |
+| [OndaCsv](OndaCsv.md) | RFC 4180 uyumlu CSV okuyucu ve yazıcı: tırnaklı alanlar, "" ile kaçış, satır içi yeni satır, ayraç (; , sekme \|) ve kodlama (UTF-8, BOM'lu UTF-8/UTF-16, Windows-1254) otomatik algılama. |
 | [OndaDataPage\<T>](OndaDataPage.md) | Sağlayıcının döndüğü sayfa: satırlar, filtreden geçen toplam satır sayısı ve isteğe bağlı kolon toplamları. |
 | [OndaDataQuery](OndaDataQuery.md) | Sunucu modunda bir sayfanın isteği: hangi satırlar ([`OndaDataQuery.Skip`](OndaDataQuery.md)/[`OndaDataQuery.Take`](OndaDataQuery.md)), hangi sırayla ([`OndaDataQuery.Sorts`](OndaDataQuery.md)), hangi kolon filtreleri ([`OndaDataQuery.Filters`](OndaDataQuery.md), grid filtre satırı sözdizimi: `>1000`, `100..500`, `<>0`, `ist*`) ve hangi arama metniyle ([`OndaDataQuery.Search`](OndaDataQuery.md), çok kelimeli). |
 | [OndaDataView\<TItem, TColumn>](OndaDataView.md) | Grid'in arayüzden bağımsız veri motoru: kolon filtreleri (`>1000`, `ist`), çok kelimeli Türkçe arama, kararlı sıralama ve toplamlar. |
+| [OndaDiagnostics](OndaDiagnostics.md) | Kütüphanenin yuttuğu ama bilinmesi gereken hatalar için tek çıkış: [`OndaDiagnostics.Error`](OndaDiagnostics.md) olayı ve `Trace` uyarısı. |
 | [OndaFieldAttribute](OndaFieldAttribute.md) | Özelliğin üretilen formdaki alanını ayarlar. |
 | [OndaFilter](OndaFilter.md) | Grid filtre satırı ifadelerinin çözümleyicisi. |
 | [OndaFilterTerm](OndaFilterTerm.md) | Grid filtre satırı ifadesinin türe göre çözülmüş hâli. |
 | [OndaFormAttribute](OndaFormAttribute.md) | Sınıftan derleme anında kayıt formu ve tablo kolonları üretir (Onda Source Generator, yansıma yok). |
 | [OndaFormat](OndaFormat.md) | Türkçe sayı, para ve tarih biçimleri: ekranda, Excel'de ve raporda aynı görünür. |
 | [OndaIgnoreAttribute](OndaIgnoreAttribute.md) | Özellik üretilen formda da tabloda da yer almaz. |
+| [OndaImportConvert](OndaImportConvert.md) | İçe aktarma için değer çevirileri: Türkçe ("1.234,56") ve İngilizce ("1,234.56") sayı yazımı, tarih biçimleri, evet/hayır sözcükleri, sayı/tarih/GUID/enum hedefleri. |
+| [OndaImportError](OndaImportError.md) | İçe aktarma sırasında bir satırdaki bir hücre için bulunan hata. |
+| [OndaImportMapper\<T>](OndaImportMapper.md) | Tablo başlıklarını `T` özelliklerine eşler ve satırları nesneye çevirir. |
+| [OndaImportProperty](OndaImportProperty.md) | Eşleştirilebilen bir hedef özellik. |
+| [OndaImportResult\<T>](OndaImportResult.md) | Eşleştirme sonucu: aktarılabilen kayıtlar ve hatalar. |
 | [OndaListDataProvider\<T>](OndaListDataProvider.md) | Bellekteki listeyi sunucu modu sağlayıcısı olarak sunar: filtre ([`OndaFilterTerm`](OndaFilterTerm.md)), arama ve sıralama [`OndaDataView`](OndaDataView.md) motoruyla yapılır, sonuç aynı sorgu biçimi için bir kez hesaplanıp sayfalar ondan kesilir. |
+| [OndaMask](OndaMask.md) | Giriş maskesi motoru (arayüzden bağımsız). |
 | [OndaNumberFilter](OndaNumberFilter.md) | Çözülmüş sayısal filtre ifadesi: `>1000` → (Greater, 1000). |
 | [OndaPageCacheStats](OndaPageCacheStats.md) | Sayfa önbelleğinin anlık sayaçları (canlı gösterge ve testler için). |
 | [OndaPageCache\<T>](OndaPageCache.md) | Sunucu modunun sayfa önbelleği: son [`OndaPageCache.Capacity`](OndaPageCache.md) sayfayı tutar (en eski kullanılan atılır), aynı sorgu biçimi için bir sayfayı ikinci kez istemez, aynı anda istenen sayfayı tek isteğe indirir, kaydırma yönünde bir sonraki sayfayı önceden ister, ekrandan çıkan sayfaların süren isteklerini `CancellationToken` ile iptal eder. |
@@ -158,8 +185,10 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaQueryValue\<TValue>](OndaQueryValue.md) | İfade ağacındaki parametre değerinin taşıyıcısı (EF Core alan erişimini SQL parametresi yapar). |
 | [OndaQueryableDataProvider\<T>](OndaQueryableDataProvider.md) | `IQueryable` üzerinde sunucu modu sağlayıcısı: grid sorgusunu `Where`/`OrderBy`/`Skip`/`Take` ifade ağacına çevirir; EF Core, LINQ to DB gibi sağlayıcılar bunu doğrudan SQL'e dönüştürür. |
 | [OndaRules](OndaRules.md) | Türkiye'ye özgü doğrulama ve normalleştirme kuralları: TCKN, VKN, IBAN, telefon, e-posta. |
+| [OndaSettingsStore](OndaSettingsStore.md) | Uygulama ayar deposu: `%LOCALAPPDATA%\<Uygulama>\onda-settings.json` dosyasında anahtar/değer saklar. |
 | [OndaSortField](OndaSortField.md) | Sorgunun tek sıralama ölçütü: kolon (özellik) adı ve yön. |
 | [OndaStrings](OndaStrings.md) | Onda bileşenlerinin ekranda gösterdiği bütün metinler. |
+| [OndaTable](OndaTable.md) | Tablo biçimli içe aktarma verisi: CSV ve Excel okuyucularının ortak sonucu. |
 | [OndaText](OndaText.md) | Türkçe harf duyarsız arama: "ışık" yazınca "IŞIK", "Isik", "işık" bulunur. |
 | [OndaThemeColor](OndaThemeColor.md) | Renk yardımcıları (arayüzden bağımsız): "#RRGGBB" okuma/yazma ve WCAG kontrastı. |
 | [OndaThemePalette](OndaThemePalette.md) | Açık ya da koyu bir paletin 13 rengi (0xRRGGBB). |
@@ -169,5 +198,6 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaUndoEntry](OndaUndoEntry.md) | Geçmiş listesindeki bir adım (demo geçmiş listesi ve araç ipuçları için). |
 | [OndaUndoStack](OndaUndoStack.md) | Arayüzden bağımsız geri al / yinele yığını: komut ekleme, gruplama (tek adım), sınır, birleştirme penceresi ve "kaydedilmemiş değişiklik" işareti. |
 | [OndaValues](OndaValues.md) | Grid değerleri için ortak karşılaştırma ve sayı çevirme kuralları (WinForms ve Blazor aynı kuralı kullanır). |
+| [OndaXlsxReader](OndaXlsxReader.md) | .xlsx okuyucu (harici paket yok: yalnız System.IO.Compression ve System.Xml). |
 
 [← Kılavuz ana sayfası](../README.md)

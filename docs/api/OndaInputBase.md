@@ -14,6 +14,7 @@ Tüm giriş kontrollerinin ortak gövdesi: başlık, kutu, ikon, temizle düğme
 | `EnterMovesNext` | `bool` | `true` | Enter'a basınca odağı sonraki alana taşır (ERP alışkanlığı). |
 | `ErrorText` *(salt okunur)* | `string` |  | Gösterilen hata metni; hata yoksa boş. |
 | `HasError` *(salt okunur)* | `bool` |  | Alanda şu an bir hata gösteriliyor mu. |
+| `HelpLine` | `OndaHelpLine` | `Auto` | Kutunun altındaki açıklama/hata satırı için yer ayrılsın mı. `OndaHelpLine.Auto` (varsayılan): [`HelperText`](OndaInputBase.md) doluysa ya da alan bir [`OndaFormLayout`](OndaFormLayout.md) içindeyse ayrılır; yoksa kontrol yalnız kutu kadardır ve hata kutunun sağında bir ikonla (üstüne gelince mesajı) gösterilir. |
 | `HelperText` | `string` | `""` | Kutunun altındaki açıklama; hata yokken görünür. |
 | `Icon` | `string` | `""` | Kutunun solundaki ikon glifi (örn. \uE721). |
 | `Label` | `string` | `""` | Kutunun üstündeki başlık. |
@@ -41,6 +42,16 @@ Tüm giriş kontrollerinin ortak gövdesi: başlık, kutu, ikon, temizle düğme
 | `ValidateInput() → bool` | Alanı doğrular (zorunluluk, türe özgü kural, `ValidateValue` olayı); hata varsa gösterir. Geçerliyse true döner. |
 
 ## İlgili türler
+
+### OndaHelpLine
+
+Giriş alanının altındaki açıklama/hata satırı için yer ayırma biçimi.
+
+| Değer | Açıklama |
+|---|---|
+| `Auto` | Açıklama (HelperText) varsa ya da alan bir OndaFormLayout içindeyse yer ayrılır; yoksa hata kutunun içinde ikonla gösterilir. |
+| `Always` | Her zaman yer ayrılır (hata metni kutunun altında görünür). |
+| `Never` | Hiç yer ayrılmaz; hata kutunun içinde ikonla gösterilir. |
 
 ### OndaValidateEventArgs
 

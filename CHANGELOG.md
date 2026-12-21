@@ -4,6 +4,8 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.9.0] — 2026-12-21
+
 ### Eklenenler
 - **OndaGrid bant başlıkları:** `OndaGridColumn.Band` aynı bandı taşıyan yan yana kolonların üstünde ortak başlık gösterir (sabit kolonlar, yatay kaydırma ve RTL ile çalışır).
 - **OndaGrid birleşik hücreler:** `OndaGridColumn.MergeCells` alt alta aynı metni taşıyan hücreleri tek hücre gibi çizer; yazı görünen kısımda ortalanır, yalnız görünen satırlar taranır.

@@ -11,8 +11,14 @@ Akıllı giriş kutusu: türe göre (TCKN, VKN, IBAN, telefon, e-posta, tutar…
 | Özellik | Tür | Varsayılan | Açıklama |
 |---|---|---|---|
 | `CleanText` *(salt okunur)* | `string` | `""` | Kaydetmeye hazır sade değer: IBAN boşluksuz, telefon 10 hane, diğerleri kırpılmış. |
+| `IsMultiline` *(salt okunur)* | `bool` | `false` | Çok satırlı kipte etkin mi ([`Multiline`](OndaTextBox.md) açık ve tür Text). |
 | `Kind` | `OndaInputKind` | `Text` | Giriş türü; tuş filtresini, biçimlendirmeyi ve doğrulamayı belirler. |
+| `Mask` | `string` | `""` | Giriş maskesi: `0` rakam, `9` isteğe bağlı rakam, `L` harf, `A` harf/rakam, `\` sonrakini sabit yapar, diğerleri sabittir. Yalnız `OndaInputKind.Text` türünde etkilidir. Bkz. [`OndaMask`](OndaMask.md). |
+| `MaskCompleted` *(salt okunur)* | `bool` | `true` | Maske etkinse zorunlu yerlerin hepsi dolu mu (maske yoksa true). |
+| `MinLines` | `int` | `3` | Çok satırlı kipte tercih edilen (en az) görünür satır sayısı; yükseklik buradan hesaplanır. |
+| `Multiline` | `bool` | `false` | Çok satırlı metin (açıklama, not). Yalnız `OndaInputKind.Text` türünde etkilidir; açıkken Enter yeni satır ekler, Ctrl+Enter formun AcceptButton'ını tıklar, yükseklik serbestçe ayarlanır. |
 | `Number` | `decimal?` | `null` | Sayısal türlerde değer (Money, Decimal, Integer). Geçersizse null. |
+| `ShowCounter` | `bool` | `false` | Sağ altta "12/200" gibi yazı sayacı gösterir ([`OndaInputBase.MaxLength`](OndaInputBase.md) sınırlıysa). |
 
 ## İlgili türler
 

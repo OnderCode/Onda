@@ -14,6 +14,8 @@ Modern buton: 8 görünüm, hazır işlem tipleri (Action), şekil, boyut, degra
 | `Badge` | `string` | `""` | Sağ üstte küçük rozet. Örn: "3", "Yeni". |
 | `Busy` | `bool` | `false` | Yükleniyor durumu: döner halka gösterilir, tıklama yok sayılır ve imleç bekleme imleci olur. |
 | `ButtonSize` | `OndaButtonSize` | `Medium` | Buton boyutu; seçilince yükseklik ve yazı tipi de değişir. |
+| `Command` | `ICommand` |  | Tıklanınca (CanExecute doğruysa) çalıştırılan komut (MVVM). Komutun `CanExecuteChanged` olayı `Enabled` değerini günceller; olay başka iş parçacığından gelirse arayüz iş parçacığına aktarılır. Var olan `Click` olayı aynen çalışır. |
+| `CommandParameter` | `object` |  | [`Command`](OndaButton.md)'a CanExecute/Execute'ta verilen parametre. |
 | `CustomColor` | `Color` |  | Temanın yerine kendi rengin. Boşsa türün rengi kullanılır. |
 | `DialogResult` | `DialogResult` | `None` | Tıklanınca bulunduğu formun `DialogResult` değeri olarak atanır; `None` ise atanmaz. |
 | `Gradient` | `bool` | `false` | Dolu butonlarda çapraz renk geçişi. |
