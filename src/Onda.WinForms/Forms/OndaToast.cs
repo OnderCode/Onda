@@ -29,24 +29,61 @@ public static class OndaToast
 
     internal static bool IsRtl => RightToLeft == RightToLeft.Yes || (RightToLeft == RightToLeft.Inherit && Form.ActiveForm?.RightToLeft == RightToLeft.Yes);
 
-    static readonly List<ToastItem> Items = new();   // yaşayan (kapatılmamış) bildirimler, eskiden yeniye
-    static readonly List<ToastForm> Forms = new();   // ekrandaki pencereler (çıkış animasyonundakiler dahil)
-    static ToastForm? _summary;
-    static readonly System.Windows.Forms.Timer Clock = new() { Interval = 15 };
-    static readonly Stopwatch Watch = Stopwatch.StartNew();
-    static long _lastMs;
-
-    internal static Rectangle WorkArea { get; private set; }
-
-    static OndaToast()
+    // Pencere ve zamanlayıcı oluşturuldukları iş parçacığına bağlıdır: her arayüz iş parçacığının kendi yığını olur.
+    sealed class Stack
     {
-        Clock.Tick += (_, _) =>
+        public readonly List<ToastItem> Items = new();   // yaşayan (kapatılmamış) bildirimler, eskiden yeniye
+        public readonly List<ToastForm> Forms = new();   // ekrandaki pencereler (çıkış animasyonundakiler dahil)
+        public ToastForm? Summary;
+        public Rectangle WorkArea;
+        public readonly System.Windows.Forms.Timer Clock = new() { Interval = 15 };
+        public readonly Stopwatch Watch = Stopwatch.StartNew();
+        public long LastMs;
+
+        public Stack()
         {
-            long now = Watch.ElapsedMilliseconds;
-            int dt = (int)MathX.Clamp(now - _lastMs, 1L, 60L);
-            _lastMs = now;
-            Step(dt);
-        };
+            Clock.Tick += (_, _) =>
+            {
+                long now = Watch.ElapsedMilliseconds;
+                int dt = (int)MathX.Clamp(now - LastMs, 1L, 60L);
+                LastMs = now;
+                Step(dt);
+            };
+        }
+    }
+
+    [ThreadStatic] static Stack? _stack;
+    static Stack S => _stack ??= new Stack();
+
+    static List<ToastItem> Items => S.Items;
+    static List<ToastForm> Forms => S.Forms;
+    static ToastForm? _summary { get => S.Summary; set => S.Summary = value; }
+
+    internal static Rectangle WorkArea { get => S.WorkArea; private set => S.WorkArea = value; }
+
+    /// <summary>Bu iş parçacığında yaşayan bildirim sayısı (test için).</summary>
+    internal static int LiveCount => _stack?.Items.Count ?? 0;
+
+    /// <summary>
+    /// Arka plan iş parçacığından (Task.Run, zamanlayıcı…) gelen çağrıyı açık bir formun iş parçacığına taşır.
+    /// Orada mesaj döngüsü olmadığından bildirim ekranda donuk kalır, hiç kapanmazdı. Beklemez (BeginInvoke).
+    /// </summary>
+    static bool Forward(Action run)
+    {
+        if (Application.MessageLoop || Thread.CurrentThread.GetApartmentState() == ApartmentState.STA) return false;
+        var open = Application.OpenForms;
+        for (int i = open.Count - 1; i >= 0; i--)
+        {
+            try
+            {
+                if (open[i] is not { IsHandleCreated: true, IsDisposed: false } f || f is ToastForm || !f.InvokeRequired) continue;
+                f.BeginInvoke(run);
+                return true;
+            }
+            catch (InvalidOperationException) { }    // form tam bu sırada kapandı
+            catch (ArgumentOutOfRangeException) { }  // liste tam bu sırada kısaldı
+        }
+        return false;
     }
 
 #pragma warning disable RS0027 // var olan imza; eylemli aşırı yükleme aynı sayıda parametreli
@@ -76,6 +113,7 @@ public static class OndaToast
     /// <summary>Açık bütün bildirimleri kapatır.</summary>
     public static void DismissAll()
     {
+        if (Forward(DismissAll)) return;
         foreach (var i in Items.ToArray()) Dismiss(i);
         Reflow();
     }
@@ -84,9 +122,10 @@ public static class OndaToast
 
     static void Enqueue(ToastItem item)
     {
+        if (Forward(() => Enqueue(item))) return;
         Items.Add(item);
         Reflow();
-        if (!Clock.Enabled) { _lastMs = Watch.ElapsedMilliseconds; Clock.Start(); }
+        if (!S.Clock.Enabled) { S.LastMs = S.Watch.ElapsedMilliseconds; S.Clock.Start(); }
     }
 
     internal static void Dismiss(ToastItem item)
@@ -171,7 +210,7 @@ public static class OndaToast
             }
         }
 
-        if (Items.Count == 0 && Forms.Count == 0) Clock.Stop();
+        if (Items.Count == 0 && Forms.Count == 0) S.Clock.Stop();
     }
 
     // ---------------- Model ----------------

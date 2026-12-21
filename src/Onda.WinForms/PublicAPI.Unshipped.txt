@@ -1,1 +1,5 @@
 #nullable enable
+Onda.OndaGridColumn.Band.get -> string!
+Onda.OndaGridColumn.Band.set -> void
+Onda.OndaGridColumn.MergeCells.get -> bool
+Onda.OndaGridColumn.MergeCells.set -> void

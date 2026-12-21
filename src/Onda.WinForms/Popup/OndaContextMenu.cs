@@ -68,7 +68,7 @@ public sealed class OndaContextMenuItemEventArgs : EventArgs
 public sealed class OndaContextMenu : IMessageFilter
 {
     const int HoverOpenMs = 200, AnimMs = 130;
-    static OndaContextMenu? _current;
+    [ThreadStatic] static OndaContextMenu? _current;   // her arayüz iş parçacığının kendi açık menüsü
     static readonly ConditionalWeakTable<Control, AttachInfo> Attached = new();
 
     readonly List<OndaMenuLevel> _levels = new();

@@ -4,6 +4,18 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Eklenenler
+- **OndaGrid bant başlıkları:** `OndaGridColumn.Band` aynı bandı taşıyan yan yana kolonların üstünde ortak başlık gösterir (sabit kolonlar, yatay kaydırma ve RTL ile çalışır).
+- **OndaGrid birleşik hücreler:** `OndaGridColumn.MergeCells` alt alta aynı metni taşıyan hücreleri tek hücre gibi çizer; yazı görünen kısımda ortalanır, yalnız görünen satırlar taranır.
+- Demo: "Bant ve birleşik hücre" sayfası.
+
+### Düzeltilenler
+- `OndaToast` durumu arayüz iş parçacığına özel: birden çok arayüz iş parçacığı olan uygulamada bildirimler birbirinin penceresine dokunmaz. Arka plan iş parçacığından (`Task.Run`) çağrılan bildirim açık formun iş parçacığına taşınır (önceden ekranda donuk kalabiliyordu).
+- `OndaContextMenu`: açık menü bilgisi arayüz iş parçacığına özel.
+
+### Geliştirme
+- CI testleri dört bölge ayarında koşturur (tr-TR, en-US, de-DE, sabit kültür); yerelde `ONDA_TEST_CULTURE` ile seçilir.
+
 ## [1.8.1] — 2026-12-20
 
 1.8 serisinin ilk yayını (`v1.8.0` etiketi yayımlanmadı).

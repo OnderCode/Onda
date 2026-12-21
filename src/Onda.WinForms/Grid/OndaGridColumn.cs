@@ -43,6 +43,13 @@ public sealed class OndaGridColumn
     [Category("Görünüm"), DefaultValue(48)] public int MinWidth { get; set; } = 48;
     /// <summary>Kolon, grid genişledikçe artan alanı doldurur (birden çok Fill kolonu eşit paylaşır). Width bu durumda en küçük genişliktir.</summary>
     [Category("Görünüm"), DefaultValue(false)] public bool Fill { get; set; }
+    /// <summary>Bant başlığı: yan yana duran ve aynı bandı taşıyan kolonların üstünde ortak bir başlık çizilir ("Adres" → İl, İlçe). Boşsa kolon bantsızdır.</summary>
+    [Category("Görünüm"), DefaultValue(""), Localizable(true)] public string Band { get; set; } = "";
+    /// <summary>
+    /// Alt alta aynı metni taşıyan hücreleri tek hücre gibi gösterir. Soldaki birleşik kolonların sınırını aşmaz
+    /// (iki ayrı ildeki "Merkez" ilçesi birleşmez). Sunucu kipinde ve ok/tutamak taşıyan ilk kolonda etkisizdir.
+    /// </summary>
+    [Category("Görünüm"), DefaultValue(false)] public bool MergeCells { get; set; }
     /// <summary>Kolonun veri türü; gösterimi ve hizayı belirler.</summary>
     [Category("Veri"), DefaultValue(OndaColumnKind.Text)] public OndaColumnKind Kind { get; set; }
     /// <summary>.NET biçim dizesi. Örn: "N2", "dd.MM.yyyy", "P0".</summary>

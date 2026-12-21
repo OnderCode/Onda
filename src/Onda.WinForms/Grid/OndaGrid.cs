@@ -737,7 +737,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     // ---------------- Ölçüler / kaydırma ----------------
 
-    int HeaderH => ShowHeader ? Dpi(HeaderHeight) : 0;
+    int HeaderH => ShowHeader ? Dpi(HeaderHeight) + BandH : 0;
     int FilterH => ShowFilterRow && ShowHeader ? Dpi(38) : 0;
     int FooterH => ShowFooter ? Dpi(38) : 0;
     int DataTop => HeaderH + FilterH;
@@ -757,7 +757,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     internal int PreferredHeightFor(int maxRows, int dpi)
     {
         int Sc(int px) => OndaDpi.ScaleFor(px, dpi);
-        int header = ShowHeader ? Sc(HeaderHeight) : 0;
+        int header = ShowHeader ? Sc(HeaderHeight) + (HasBands ? Sc(BandPx) : 0) : 0;
         int filter = ShowFilterRow && ShowHeader ? Sc(38) : 0;
         int footer = ShowFooter ? Sc(38) : 0;
         return header + filter + footer + Math.Max(1, Math.Min(maxRows, SlotCount)) * RowHeightFor(_rowH, dpi) + (ShowBorder ? Sc(2) : 0);
@@ -891,7 +891,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     OndaGridColumn? ResizeEdgeAt(Point p)
     {
-        if (p.Y >= HeaderH) return null;
+        if (p.Y >= HeaderH || InBand(p)) return null;
         int fw = FrozenWidth;
         foreach (var (c, r, frozen) in ColumnRectsEx(0, HeaderH))
         {
@@ -1296,7 +1296,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         bool ov = VBar && e.X >= Width - ScrollW - Dpi(4) && e.Y >= DataTop && e.Y < DataBottom;
         bool oh = HBar && e.Y >= DataBottom - ScrollW - Dpi(4) && e.Y < DataBottom;
         int hr = ov || oh ? -1 : RowAt(e.Y);
-        int hh = e.Y < HeaderH ? VisCols.IndexOf(ColumnAt(e.X)!) : -1;
+        int hh = e.Y < HeaderH && !InBand(e.Location) ? VisCols.IndexOf(ColumnAt(e.X)!) : -1;
         if (hr != _hoverRow || hh != _hoverHeader || ov != _overVBar || oh != _overHBar)
         {
             _hoverRow = hr; _hoverHeader = hh; _overVBar = ov; _overHBar = oh;
@@ -1306,6 +1306,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         UpdateCellTip(e.Location);
         Cursor = ResizeEdgeAt(e.Location) != null ? Cursors.VSplit
             : (e.Y >= HeaderH && e.Y < DataTop) ? Cursors.IBeam
+            : InBand(e.Location) ? Cursors.Default
             : e.Y < HeaderH || (hr >= 0 && Slot(hr).Group != null) || (hr >= 0 && Slot(hr).Item != null && ArrowHit(e.X)) ? Cursors.Hand : Cursors.Default;
         RowDragHover(e.Location);
     }
@@ -1361,6 +1362,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         {
             var edge = ResizeEdgeAt(e.Location);
             if (edge != null) { _resizeCol = edge; _resizeStartX = e.X; _resizeStartW = ColW(edge); _resizeStartLogical = edge.Width; return; }
+            if (InBand(e.Location)) return; // bant başlığı sıralamaz, sürüklenmez
             // sıralama fare bırakılınca (sürükleme değilse) yapılır
             _hdrCol = ColumnAt(e.X); _hdrDownX = e.X; _reordering = false;
             return;
@@ -1580,8 +1582,10 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         int i = 0;
         using var sep = new Pen(ColorX.Alpha(c.Border, 160));
         int fw = FrozenWidth;
-        foreach (var (col, r, frozen) in ColumnRectsEx(0, HeaderH))
+        foreach (var (col, full, frozen) in ColumnRectsEx(0, HeaderH))
         {
+            int bandH = BandTop(col);
+            var r = new Rectangle(full.X, bandH, full.Width, full.Height - bandH);
             if (r.Right >= 0 && r.Left <= Width && (frozen || r.Right > fw))
             {
                 var clipSt = ClipScrolling(g, frozen, r, fw, 0, HeaderH);
@@ -1608,6 +1612,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             }
             i++;
         }
+        PaintBands(g, c);
         using var line = new Pen(c.Border);
         g.DrawLine(line, 0, HeaderH - 1, Width, HeaderH - 1);
     }
@@ -1690,6 +1695,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             if (_rdActive && i == _rdSrc) continue;
             PaintItemRow(g, c, i, y + RowDragOffset(i), item, stripe, cols, fn, fw, rowLine, false);
         }
+        PaintMergedCells(g, c, cols, fn, fw, rowLine);
         g.Restore(state);
     }
 

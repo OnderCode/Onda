@@ -14,6 +14,7 @@
 - [Satır içi düzenleme](#satır-içi-düzenleme)
 - [Toplamlar](#toplamlar)
 - [Sabit kolonlar ve kolon sürükleme](#sabit-kolonlar-ve-kolon-sürükleme)
+- [Bant başlıkları ve birleşik hücreler](#bant-başlıkları-ve-birleşik-hücreler)
 - [Ana-detay](#ana-detay)
 - [Satır sürükleme](#satır-sürükleme)
 - [Yükleme iskeleti ve boş metin](#yükleme-iskeleti-ve-boş-metin)
@@ -104,6 +105,8 @@ Kolonlar bağlanırken `Field` adı özelliklerde büyük/küçük harf duyarsı
 | `Formatter` | `Func<object?, string>?` | `null` | Hücre metnini tamamen özelleştirir. |
 | `Align` | `HorizontalAlignment?` | `null` | Türe göre varsayılan hizalama. |
 | `Visible` | `bool` | `true` | Kolonu gizler. |
+| `Band` | `string` | `""` | Yan yana aynı bandı taşıyan kolonların üstündeki ortak başlık. |
+| `MergeCells` | `bool` | `false` | Alt alta aynı metni taşıyan hücreleri tek hücre gibi gösterir. |
 | `ShowTotal` | `bool` | `false` | Alt çubukta toplamı gösterir. |
 | `Sortable` | `bool` | `true` | Başlığa tıklayarak sıralama. |
 | `Filterable` | `bool` | `true` | Filtre satırında kutu. |
@@ -265,6 +268,24 @@ Not: `grid.Columns[^1]` indeks sonu sözdizimi için .NET 8 ve üzeri gerekir; .
 grid.FrozenColumnCount = 2;
 grid.ColumnsReordered += (_, _) => SaveLayout(grid.Columns.Select(c => c.Field));
 ```
+
+## Bant başlıkları ve birleşik hücreler
+
+`Band`, yan yana duran kolonların üstüne ortak bir başlık koyar. `MergeCells`, alt alta aynı metni taşıyan hücreleri tek hücre gibi çizer.
+
+```csharp
+grid.Columns.Add(new OndaGridColumn("Bolge", "Bölge", 130) { MergeCells = true });
+grid.Columns.Add(new OndaGridColumn("Il", "İl", 130) { MergeCells = true });
+grid.Columns.Add(new OndaGridColumn("OcakAdet", "Adet", 90, OndaColumnKind.Number) { Band = "Ocak" });
+grid.Columns.Add(new OndaGridColumn("OcakTutar", "Tutar", 130, OndaColumnKind.Money) { Band = "Ocak" });
+```
+
+- Bandı olmayan kolonun başlığı iki satırı da kaplar. Bant tıklanınca sıralama yapılmaz; kolonların kendi başlıkları her zamanki gibi çalışır.
+- Araya başka bir kolon sürüklenirse ya da sabit kolon sınırı bandın içinden geçerse bant iki parça çizilir.
+- Birleşme yalnız görünümdür: seçim, düzenleme ve veri satır satır kalır. Soldaki birleşik kolonun sınırı aşılmaz (iki ayrı ildeki "Merkez" birleşmez).
+- Birleşik hücre için veriyi o kolona göre sıralayın; yalnız alt alta gelen satırlar birleşir.
+- Sunucu kipinde (`SetDataProvider`), `Check`/`Progress` kolonlarında ve ana-detay oku ya da sürükleme tutamağı taşıyan ilk kolonda hücreler birleşmez.
+- Yazdırma ve Excel çıktısı bantları ve birleşik hücreleri içermez.
 
 ## Ana-detay
 

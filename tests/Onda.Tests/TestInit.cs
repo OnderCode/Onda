@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 
 #if NETFRAMEWORK
@@ -14,6 +15,17 @@ namespace Onda.Tests
     static class TestInit
     {
         [ModuleInitializer]
-        internal static void SetDefaultLanguage() => OndaStrings.UseTurkish();
+        internal static void SetDefaultLanguage()
+        {
+            // ONDA_TEST_CULTURE: aynı testleri başka bir bölge ayarında koşturur (CI: tr-TR, en-US, de-DE, sabit kültür için "invariant")
+            var name = Environment.GetEnvironmentVariable("ONDA_TEST_CULTURE");
+            if (!string.IsNullOrEmpty(name))
+            {
+                var culture = name == "invariant" ? CultureInfo.InvariantCulture : CultureInfo.GetCultureInfo(name);
+                CultureInfo.DefaultThreadCurrentCulture = CultureInfo.DefaultThreadCurrentUICulture = culture;
+                CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = culture;
+            }
+            OndaStrings.UseTurkish();
+        }
     }
 }

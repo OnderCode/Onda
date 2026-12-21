@@ -107,6 +107,8 @@ You can change the alignment with `Align`.
 | `Formatter` | `Func<object?, string>?` | `null` | Fully customizes the cell text. |
 | `Align` | `HorizontalAlignment?` | `null` | Defaults to the alignment of the kind. |
 | `Visible` | `bool` | `true` | Hides the column. |
+| `Band` | `string` | `""` | Shared header above adjacent columns with the same band. |
+| `MergeCells` | `bool` | `false` | Shows vertically adjacent cells with the same text as one cell. |
 | `ShowTotal` | `bool` | `false` | Shows the total in the footer. |
 | `Sortable` | `bool` | `true` | Sorting by clicking the header. |
 | `Filterable` | `bool` | `true` | A box in the filter row. |
@@ -268,6 +270,23 @@ Note: the `grid.Columns[^1]` index-from-end syntax needs .NET 8 or later; on .NE
 grid.FrozenColumnCount = 2;
 grid.ColumnsReordered += (_, _) => SaveLayout(grid.Columns.Select(c => c.Field));
 ```
+
+## Column bands and merged cells
+
+`Band` puts a shared header above adjacent columns. `MergeCells` draws vertically adjacent cells with the same text as a single cell.
+
+```csharp
+grid.Columns.Add(new OndaGridColumn("Region", "Region", 130) { MergeCells = true });
+grid.Columns.Add(new OndaGridColumn("JanCount", "Count", 90, OndaColumnKind.Number) { Band = "January" });
+grid.Columns.Add(new OndaGridColumn("JanAmount", "Amount", 130, OndaColumnKind.Money) { Band = "January" });
+```
+
+- A column without a band uses the full header height. Clicking a band does not sort.
+- A band is drawn in two parts if another column is dragged into it or the frozen-column edge crosses it.
+- Merging is visual only: selection, editing and data stay per row. A merged cell never crosses the boundary of a merged column to its left.
+- Sort the data by the merged column; only adjacent rows are merged.
+- Cells are not merged in server mode, in `Check`/`Progress` columns, or in a first column that carries the master-detail arrow or drag handle.
+- Printing and Excel export do not include bands or merged cells.
 
 ## Master-detail
 

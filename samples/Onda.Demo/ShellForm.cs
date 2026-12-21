@@ -28,6 +28,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Müşteriler", "\uE716", "cust") { Badge = DemoData.Customers.Count(c => c.Status == "Riskli").ToString() });
         _menu.Items.Add(new OndaMenuItem("Ürünler ve stok", "\uE7B8", "prod"));
         _menu.Items.Add(new OndaMenuItem("Faturalar (ana-detay)", "\uE8A5", "invoices"));
+        _menu.Items.Add(new OndaMenuItem("Bant ve birleşik hücre", "\uF0E2", "bands") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
         _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
@@ -127,6 +128,7 @@ sealed class ShellForm : OndaForm
                 "tree" => new TreeWizardPage(),
                 "palette" => new PalettePage(),
                 "invoices" => new InvoicesPage(),
+                "bands" => new BandsPage(),
                 "range" => new RangePage(),
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),

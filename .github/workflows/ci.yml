@@ -27,7 +27,18 @@ jobs:
         run: dotnet build Onda.slnx -c Release
 
       - name: Test
-        run: dotnet test tests/Onda.Tests/Onda.Tests.csproj -c Release --no-build --logger trx --results-directory TestResults
+        shell: pwsh
+        # Aynı testler dört bölge ayarında: ondalık ayracı, tarih ve İ/ı davranışı makinenin diline bağlı kalmasın
+        run: |
+          $bad = @()
+          foreach ($c in 'tr-TR','en-US','de-DE','invariant') {
+            Write-Output "::group::$c"
+            $env:ONDA_TEST_CULTURE = $c
+            dotnet test tests/Onda.Tests/Onda.Tests.csproj -c Release --no-build --logger trx --results-directory "TestResults/$c"
+            if ($LASTEXITCODE -ne 0) { $bad += $c }
+            Write-Output "::endgroup::"
+          }
+          if ($bad) { Write-Output "::error title=Culture::Testler şu kültürlerde düştü: $($bad -join ', ')"; exit 1 }
 
       # Düşen testleri iş özetinde ve uyarılarda göster (günlüğü açmadan görülebilsin)
       - name: Report failed tests
