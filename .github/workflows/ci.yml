@@ -11,9 +11,6 @@ jobs:
     runs-on: windows-latest
     permissions:
       contents: write
-    # Adımın kendi env'i aynı adımın if koşulunda görünmez; anahtar iş düzeyinde tanımlanır.
-    env:
-      NUGET_API_KEY: ${{ secrets.NUGET_API_KEY }}
     steps:
       - uses: actions/checkout@v4
 
@@ -159,11 +156,6 @@ jobs:
           path: |
             artifacts/*.nupkg
             artifacts/*-dll.zip
-
-      # Etiket (v1.0.0 gibi) gönderilince nuget.org'a yayınlar. NUGET_API_KEY gizli değişkeni yoksa adım atlanır.
-      - name: Publish to NuGet
-        if: startsWith(github.ref, 'refs/tags/v') && env.NUGET_API_KEY != ''
-        run: dotnet nuget push "artifacts/*.nupkg" --api-key $env:NUGET_API_KEY --source https://api.nuget.org/v3/index.json --skip-duplicate
 
       # Etiket gönderilince CHANGELOG'daki ilgili sürüm bölümünü sürüm notu yapar.
       - name: Extract release notes
