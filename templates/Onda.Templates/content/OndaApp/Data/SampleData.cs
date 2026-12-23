@@ -1,4 +1,4 @@
-namespace OndaApp.Data;
+namespace SirketApp.Data;
 
 /// <summary>
 /// Bellekteki örnek veriler. Gerçek uygulamada bu sınıfı veritabanı erişiminizle

@@ -2,7 +2,7 @@
 
 <h1 align="center">Onda kullanım kılavuzu</h1>
 
-<p align="center">WinForms için modern, temalı, bağımlılıksız bileşen çatısı · sürüm 1.8</p>
+<p align="center">WinForms için modern, temalı, bağımlılıksız bileşen çatısı · sürüm 1.10</p>
 
 > English: [Onda guide in English](en/README.md)
 
@@ -23,7 +23,7 @@ Onda, iş yazılımı ekranlarını (cari, stok, fatura, servis, proje…) bugü
 | 2 | [Tablo (OndaGrid)](tablo.md) | Veri bağlama, kolon türleri, filtre ve arama, düzenleme, toplamlar, ana-detay, satır sürükleme |
 | 3 | [Liste ve form](liste-ve-form.md) | Hazır listele/düzenle ekranları (`OndaListView`, `OndaEditForm<T>`), form doğrulama |
 | 4 | [Giriş alanları](girisler.md) | Akıllı metin kutusu, lookup, tarih/saat/sayı, etiket girişi, seçim kontrolleri, dosya bırakma, adres girişi (`OndaAddressPicker`), imza alanı (`OndaSignaturePad`), etiketlemeli yorum kutusu (`OndaMentionBox`), renk seçici (`OndaColorPicker`) |
-| 5 | [Kabuk ve gezinme](kabuk-ve-gezinme.md) | Pencere, yan menü, kart, sekmeler, araç çubuğu, ağaç, sihirbaz, ayraç, açılır bölümler, yan panel, komut paleti, menü ve ipuçları, ürün turu (`OndaTour`), bildirim merkezi (`OndaNotificationBell`) |
+| 5 | [Kabuk ve gezinme](kabuk-ve-gezinme.md) | Uygulama açılışı, kabuk ve sayfa (`OndaApp`, `OndaShell`, `OndaPage`), pencere, yan menü, kart, sekmeler, araç çubuğu, ağaç, sihirbaz, ayraç, açılır bölümler, yan panel, komut paleti, menü ve ipuçları, ürün turu (`OndaTour`), bildirim merkezi (`OndaNotificationBell`) |
 | 6 | [Geri bildirim](geri-bildirim.md) | Düğmeler, bildirimler, mesaj kutuları, iskelet, ilerleme, rozet, avatar, boş durum, zaman akışı, takvim ısı haritası (`OndaCalendarHeatmap`), iş akışı şeridi (`OndaStatusFlow`), bölünmüş düğme (`OndaSplitButton`), hareket |
 | 7 | [Tema ve yerelleştirme](tema-ve-yerellestirme.md) | Tema motoru, renk paleti, dil metinleri, yüksek DPI, erişilebilirlik, kendi kontrolünü yazma |
 | 8 | [Yazdırma ve önizleme](yazdirma.md) | Belge kurma (`OndaPrintDocument`, `OndaPrintTable`), tablodan yazdırma, baskı önizleme (`OndaPrintPreview`), PDF'e kaydetme |

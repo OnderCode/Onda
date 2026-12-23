@@ -7,7 +7,7 @@
   "name": "Onda WinForms uygulaması",
   "description": "Yan menülü, temalı, hazır müşteri listesi ve kayıt formu olan modern WinForms uygulaması (Onda bileşenleriyle).",
   "shortName": "onda-app",
-  "sourceName": "OndaApp",
+  "sourceName": "SirketApp",
   "preferNameDirectory": true,
   "defaultName": "OndaUygulama",
   "tags": {
@@ -31,7 +31,7 @@
       "type": "parameter",
       "description": "Kullanılacak Onda.WinForms paket sürümü.",
       "datatype": "string",
-      "defaultValue": "1.9.0",
+      "defaultValue": "1.10.0",
       "replaces": "ONDA_VERSION"
     },
     "Company": {
@@ -48,7 +48,7 @@
       "defaultValue": "false"
     }
   },
-  "primaryOutputs": [ { "path": "OndaApp.csproj" } ],
+  "primaryOutputs": [ { "path": "SirketApp.csproj" } ],
   "postActions": [
     {
       "condition": "(!skipRestore)",

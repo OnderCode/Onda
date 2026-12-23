@@ -1,4 +1,4 @@
-namespace OndaApp.Data;
+namespace SirketApp.Data;
 
 /// <summary>Örnek kayıt. Kendi tablonuzun alanlarıyla değiştirin.</summary>
 sealed class Customer

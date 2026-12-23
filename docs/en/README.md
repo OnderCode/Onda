@@ -2,7 +2,7 @@
 
 <h1 align="center">Onda guide</h1>
 
-<p align="center">A modern, themeable, dependency-free component library for WinForms · version 1.8</p>
+<p align="center">A modern, themeable, dependency-free component library for WinForms · version 1.10</p>
 
 ![Onda](../images/tiles-acik.png)
 
@@ -28,7 +28,7 @@ Pages available in Turkish only:
 | Page | Contents |
 |---|---|
 | [Giriş alanları](../girisler.md) (input fields) | Smart text box, lookup, date/time/number, tag input, selection controls, file drop, address picker, signature pad, mention box, color picker |
-| [Kabuk ve gezinme](../kabuk-ve-gezinme.md) (shell and navigation) | Window, side menu, cards, tabs, toolbar, tree, wizard, splitter, accordion, drawer, command palette, menus and tooltips, product tour, notification center |
+| [Kabuk ve gezinme](../kabuk-ve-gezinme.md) (shell and navigation) | Application startup, shell and pages (`OndaApp`, `OndaShell`, `OndaPage`), window, side menu, cards, tabs, toolbar, tree, wizard, splitter, accordion, drawer, command palette, menus and tooltips, product tour, notification center |
 | [Geri bildirim](../geri-bildirim.md) (feedback) | Buttons, notifications, message boxes, skeleton, progress, badge, avatar, empty state, timeline, calendar heatmap, status flow, split button, motion |
 | [Tema ve yerelleştirme](../tema-ve-yerellestirme.md) (theme and localization) | Theme engine, color palette, UI strings, high DPI, accessibility, writing your own control |
 | [Yazdırma ve önizleme](../yazdirma.md) (printing and preview) | Building documents, printing from the grid, print preview, saving to PDF |

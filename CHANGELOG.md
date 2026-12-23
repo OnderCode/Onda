@@ -4,6 +4,17 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.10.0] — 2026-12-23
+
+### Eklenenler
+- **OndaApp:** uygulamanın açılışı tek sınıfta. Kültür, tek kopya denetimi (ikinci açılışta var olan pencere öne gelir), açılış işi ve açılış ekranı, beklenmeyen hata penceresi ve günlüğü, tema ile pencere konumunun hatırlanması.
+- **OndaShell:** yan menü, sayfalar, geri/ileri geçmişi (Alt+Sol, Alt+Sağ, farenin yan tuşları), kısayollar, `Ctrl+K` paleti, rozet, yetkiye göre gizleme ve menüde görünmeyen ayrıntı sayfaları.
+- **OndaPage:** başlık, sağ üst düğmeler ve içerik alanı; yükleniyor, boş ve hata görünümleri; üst üste binmeyen, iptal edilebilen yenileme; kaydedilmemiş değişiklik sorusu.
+- Demo: "Uygulama kabuğu" sayfası ve örnek uygulama. Atölye: "Sayfa" ve "Uygulama kabuğu".
+
+### Değişenler
+- `dotnet new onda-app` şablonu `OndaApp`, `OndaShell` ve `OndaPage` kullanıyor: `MainForm.cs`, `AppSettings.cs` ve `Pages/Page.cs` kalktı, menü ve sayfalar `Program.cs` içinde. Daha önce üretilmiş projeler etkilenmez.
+
 ## [1.9.0] — 2026-12-21
 
 ### Eklenenler

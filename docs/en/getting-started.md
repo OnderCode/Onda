@@ -74,7 +74,7 @@ The simplest `csproj` for a new .NET 10 project:
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Onda.WinForms" Version="1.9.0" />
+    <PackageReference Include="Onda.WinForms" Version="1.10.0" />
   </ItemGroup>
 </Project>
 ```
@@ -102,13 +102,13 @@ The generated project:
 
 | File | Contents |
 |---|---|
-| `MainForm.cs` | Side menu and page switching; to add a page, add a menu item and one line in `CreatePage` |
-| `Pages/Page.cs` | Page skeleton with a title, a subtitle and a content area |
+| `Program.cs` | `OndaApp` startup, menu and pages; to add a page, add one line in `BuildShell` |
 | `Pages/HomePage.cs` | Summary cards, recent activity (`OndaTimeline`), quick actions |
 | `Pages/CustomersPage.cs` | Search, filter, new/edit/delete with `OndaListView` + `OndaEditForm<T>` |
 | `Pages/SettingsPage.cs` | Theme, accent color, corner radius and animation settings; choices are persisted |
 | `Data/SampleData.cs` | In-memory sample data; replace it with your own data access |
-| `AppSettings.cs` | Stores preferences under `%LOCALAPPDATA%` |
+
+Theme, window position and the error log are stored under `%LOCALAPPDATA%\<project name>`.
 
 If the package is not yet visible on nuget.org, download the `Onda.Templates`, `Onda.WinForms` and `Onda.Core` `.nupkg` files from the [GitHub Releases](https://github.com/OnderCode/Onda/releases) page, install the template with `dotnet new install <path>\Onda.Templates.x.y.z.nupkg`, and add the folder as a local package source as shown above.
 
@@ -161,36 +161,53 @@ Even in an example this small you get the following without extra code: the VKN 
 
 ## Application shell: side menu and pages
 
-A real business screen usually has a menu on the left and a page on the right:
+For the usual layout with a menu on the left and a page on the right, use `OndaApp`, `OndaShell` and `OndaPage`. Menu, page switching, back/forward, the `Ctrl+K` palette, an error window with a log, and remembering the theme and window position come built in:
 
 ```csharp
-sealed class MainShell : OndaForm
+static class Program
 {
-    readonly OndaSideMenu _menu = new() { Title = "Onda ERP", Subtitle = "Head office", UserName = "Jane Doe", UserRole = "Accounting" };
-    readonly OndaPanel _content = new() { Dock = DockStyle.Fill };
-
-    public MainShell()
+    [STAThread]
+    static int Main()
     {
-        Text = "Onda ERP";
-        Size = new Size(1380, 900);
-        _menu.Items.Add(OndaMenuItem.Header("Sales"));
-        _menu.Items.Add(new OndaMenuItem("Customers", "\uE716", "customers"));
-        _menu.Items.Add(new OndaMenuItem("Invoices", "\uE8A5", "invoices") { Badge = "3" });
-        _menu.Items.Add(OndaMenuItem.Header("Stock"));
-        _menu.Items.Add(new OndaMenuItem("Products", "\uE7B8", "products"));
-
-        Controls.Add(_content);   // Fill first, then the side menu
-        Controls.Add(_menu);
-        _menu.SelectedChanged += (_, _) => OpenPage(_menu.SelectedItem?.Tag as string);
+        ApplicationConfiguration.Initialize();      // not needed on .NET Framework
+        var app = new OndaApp("Onda ERP") { SingleInstance = true };
+        app.Startup = async status => { status.Report("Preparing the database…"); await Db.InitializeAsync(); };
+        return app.Run(shell =>
+        {
+            shell.AddGroup("Sales");
+            shell.AddPage<CustomersPage>("Customers", OndaIcons.People, Keys.F2);
+            shell.AddPage<InvoicesPage>("Invoices", OndaIcons.Document, Keys.F3).Badge = "3";
+            shell.AddDetailPage<InvoicePage>("Invoice");      // not in the menu: shell.Navigate<InvoicePage>(id)
+        });
     }
+}
 
-    void OpenPage(string? key) { /* place the matching page into _content */ }
+sealed class CustomersPage : OndaPage
+{
+    readonly OndaGrid _grid = new() { Dock = DockStyle.Fill };
+
+    public CustomersPage() => Content.Controls.Add(_grid);
+
+    protected override async Task LoadAsync(CancellationToken cancellationToken)
+    {
+        var rows = await Db.CustomersAsync(cancellationToken);
+        if (rows.Count == 0) { ShowEmpty("No customers yet", "Add your first customer."); return; }
+        _grid.DataSource = rows;
+        Subtitle = $"{rows.Count} customers";
+    }
 }
 ```
 
-Icons come from the Segoe Fluent Icons font that ships with Windows; write them in code as escape sequences such as `"\uE716"`. For a complete example, see `samples/Onda.Demo/ShellForm.cs` in the repository.
+What the page does for you:
 
-![Onda demo application](../images/cust-acik.png)
+- `LoadAsync` runs each time the page is shown and on `F5`. The first load shows a skeleton, later ones a thin bar; quick loads show neither.
+- Two loads never overlap. A refresh requested during a load cancels its token and runs `LoadAsync` once more afterwards, so an old query cannot overwrite a newer one.
+- If the first load fails, the page shows the error with a "Retry" button. If data is already on screen it stays there and the error appears as a notification.
+- Set `HasUnsavedChanges = true` while editing: the shell asks before leaving the page or closing the window.
+
+`Alt+Left` / `Alt+Right` and the mouse side buttons move through the history. Setting `Visible = false` on the entry returned by `AddPage` hides a page from the menu, the palette and the shortcuts. The full reference is in [Kabuk ve gezinme](../kabuk-ve-gezinme.md#ondaapp) (Turkish).
+
+![Application shell](../images/appshell-acik-siparisler.png)
 
 ## Theme
 

@@ -41,6 +41,16 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `AddressProvince` | Adres kutusu: il alanının başlığı. "İl" |
 | `AddressProvincePlaceholder` | Adres kutusu: il alanı boşken görünen ipucu. "İl seçin veya yazın" |
 | `AllFiles` | "Tüm dosyalar" |
+| `AppAlreadyRunningFormat` | Program başka bir yetkiyle açıkken ikinci kez başlatılınca: {0} = uygulamanın adı. "{0} zaten açık." |
+| `AppErrorClose` | Hata penceresinden programı kapatan düğme. "Programı kapat" |
+| `AppErrorContinue` | Hata penceresini kapatıp programa dönen düğme. "Devam et" |
+| `AppErrorCopied` | Kopyalama düğmesinin, kopyalandıktan sonraki metni. "Kopyalandı" |
+| `AppErrorCopy` | Hata ayrıntısını panoya kopyalayan düğme. "Ayrıntıyı kopyala" |
+| `AppErrorMessage` | Beklenmeyen hata penceresinin açıklaması. "Program bir sorunla karşılaştı. Devam edebilirsiniz; sorun sürerse ayrıntıyı kopyalayıp destek için iletin." |
+| `AppErrorTitle` | Beklenmeyen hata penceresinin başlığı. "Beklenmeyen hata" |
+| `AppLogFormat` | Hata penceresinde günlük dosyasının yeri: {0} = tam yol. "Günlük: {0}" |
+| `AppStartErrorMessage` | Program açılırken oluşan hatanın açıklaması (devam edilemez). "Program açılamadı. Ayrıntıyı kopyalayıp destek için iletebilirsiniz." |
+| `AppStarting` | Açılış ekranının ilk durum yazısı. "Başlatılıyor…" |
 | `Apply` | "Uygula" |
 | `AvatarGroupMoreFormat` | Avatar grubundaki "+N" yuvarlağının ipucu: {0} kalan kişi sayısı. "{0} kişi daha" |
 | `AvatarPresenceAway` | "Uzakta" |
@@ -285,6 +295,8 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `NumericFilterHint` | "örn. >1000" |
 | `Ok` | "Tamam" |
 | `OperationFailed` | "İşlem yapılamadı" |
+| `PageLoadFailed` | Sayfa ilk kez yüklenemediğinde görünen başlık. "Sayfa yüklenemedi" |
+| `PageRefreshFailed` | Açık sayfa yenilenemediğinde görünen bildirimin başlığı (eski veriler ekranda kalır). "Veriler yenilenemedi" |
 | `PaletteFooter` | "↑↓ gezin    Enter seç    Esc kapat" |
 | `PalettePlaceholder` | "Komut, sayfa ya da kayıt arayın…" |
 | `PieOther` | Pasta/halka grafik: sığmayan küçük dilimlerin toplandığı dilimin adı. "Diğer" |
@@ -581,6 +593,9 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `ServerRowLoading` | Sunucu modu: ekran okuyucu için yüklenmemiş satırın adı. "Satır yükleniyor" |
 | `Settings` | "Ayarlar" |
 | `SheetName` | "Sayfa1" |
+| `ShellBack` | Ayrıntı sayfasındaki geri düğmesinin ipucu ve ekran okuyucu adı. "Geri (Alt+Sol)" |
+| `ShellCommandsGroup` | Komut paletinde kabuk komutlarının grubu. "Komutlar" |
+| `ShellPagesGroup` | Komut paletinde sayfaların grubu. "Sayfalar" |
 | `SignatureEmptyState` | İmza alanı boşken ekran okuyucuya bildirilen değer (ve salt okunur boş alanın yazısı). "İmzalanmadı" |
 | `SignatureHint` | İmza alanı boşken ortada görünen ipucu. "Buraya imzalayın" |
 | `SignatureName` | İmza alanının ekran okuyucu adı. "İmza alanı" |

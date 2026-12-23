@@ -7,7 +7,7 @@ dotnet build src/Onda.WinForms -c Release
 dotnet run --project tools/Onda.DocGen -c Release
 ```
 
-## Kontroller (48)
+## Kontroller (49)
 
 | Tür | Açıklama |
 |---|---|
@@ -36,6 +36,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaMentionBox](OndaMentionBox.md) | Yorum/not kutusu: çok satırlı yazı alanı; `@` ile kişi, `#` ile kayıt önerisi (Türkçe katlamalı arama), seçilen etiket metinde çip olarak görünür ve tek parça silinir. |
 | [OndaNotificationBell](OndaNotificationBell.md) | Bildirim zili: sağ üstte okunmamış sayısı rozeti ("9+"), yeni bildirim gelince sallanan zil, tıklayınca (ya da Enter/Boşluk/↓ ile) açılan bildirim paneli. |
 | [OndaNumericUpDown](OndaNumericUpDown.md) | Sayı girişi: sağda ▲▼ düğmeleri (basılı tutunca hızlanır), ↑/↓ ±Increment, PageUp/PageDown ±Increment×10, fare tekerleği (odaktayken) ±Increment, Home/End = Minimum/Maximum. |
+| [OndaPage](OndaPage.md) | Uygulama sayfası: başlık, alt başlık, sağ üstte işlem düğmeleri ve [`OndaPage.Content`](OndaPage.md) içerik alanı. |
 | [OndaPanel](OndaPanel.md) | Titremesiz, temaya uyan düz kapsayıcı. |
 | [OndaProgress](OndaProgress.md) | İlerleme göstergesi: çubuk ya da halka, belirsiz (indeterminate) animasyon, yüzde yazısı, değer değişince yumuşak geçiş ve durum renkleri. |
 | [OndaRadio](OndaRadio.md) | Seçenek düğmesi. Aynı kapsayıcıda ve aynı GroupName'deki radiolardan yalnızca biri seçili olur. |
@@ -60,13 +61,14 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaWizard](OndaWizard.md) | Adım adım sihirbaz: üstte numaralı adım göstergesi (tamamlanan onay işareti, aktif vurgulu, gelecek soluk), ortada o adımın paneli, altta Geri / İleri / Bitir. |
 | [OndaWizardStep](OndaWizardStep.md) | Sihirbaz adımı: kendi içeriğini barındıran panel. |
 
-## Pencereler (3)
+## Pencereler (4)
 
 | Tür | Açıklama |
 |---|---|
 | [OndaEditForm\<T>](OndaEditForm.md) | Hazır kayıt düzenleme penceresi: alanlar nesne özelliklerine `Bind` ile bağlanır, değişiklik takip edilir, Kaydet'te doğrulanır ve değerler nesneye yazılır. |
 | [OndaForm](OndaForm.md) | Kenarlıksız modern pencere: kendi başlık çubuğu, küçült/büyüt/kapat düğmeleri, gölge, kenardan boyutlandırma ve tema desteği. |
 | [OndaPrintPreview](OndaPrintPreview.md) | Baskı önizleme penceresi: gri zemin üzerinde gölgeli A4 sayfalar, solda sayfa küçük resimleri, üstte araç çubuğu (Yazdır, PDF olarak kaydet, Dikey/Yatay, yakınlaştırma, sayfa gezinme). |
+| [OndaShell](OndaShell.md) | Uygulama kabuğu: yan menü, sayfalar, geri/ileri geçmişi, kısayollar ve komut paleti (Ctrl+K). |
 
 ## Bileşenler (1)
 
@@ -89,11 +91,12 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaUndo](OndaUndo.md) | Form genelinde geri al / yinele: [`OndaUndo.Attach`](OndaUndo.md) kökün altındaki Onda giriş kontrollerinin değişikliklerini bir [`OndaUndoStack`](OndaUndoStack.md)'e yazar; Ctrl+Z, Ctrl+Y ve Ctrl+Shift+Z formun her yerinde çalışır. |
 | [OndaValidate](OndaValidate.md) | Türkiye'ye özgü doğrulamalar (TCKN, VKN, IBAN, telefon) ve form geneli doğrulama. |
 
-## Modeller ve yardımcı türler (47)
+## Modeller ve yardımcı türler (49)
 
 | Tür | Açıklama |
 |---|---|
 | [OndaAccordionSection](OndaAccordionSection.md) | Açılır/kapanır bölüm: [`OndaAccordion`](OndaAccordion.md) içine eklenir. |
+| [OndaApp](OndaApp.md) | Uygulamanın açılışı: kültür, tek kopya denetimi, açılış ekranı, beklenmeyen hata penceresi ve günlüğü, temanın ve pencere konumunun hatırlanması. |
 | [OndaAvatarItem](OndaAvatarItem.md) | Avatar grubundaki bir kişi. |
 | [OndaCodeMarker](OndaCodeMarker.md) | Kod düzenleyicide altı dalgalı çizilen tanı. |
 | [OndaCommand](OndaCommand.md) | Komut paletindeki tek bir komut (sayfa, kayıt, eylem…). |
@@ -128,6 +131,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaPrintColumn](OndaPrintColumn.md) | Yazdırılacak tablonun bir kolonu. |
 | [OndaPrintDocument](OndaPrintDocument.md) | Yazdırılabilir belge: başlık, üst/alt bilgi ve akıcı API ile eklenen bloklar (başlık, paragraf, bilgi kutusu, tablo, resim, imza çizgileri). |
 | [OndaPrintTable](OndaPrintTable.md) | Yazdırılacak tablo: kolonlar, satırlar ve isteğe bağlı toplam satırı. |
+| [OndaShellEntry](OndaShellEntry.md) | Kabuktaki bir sayfanın kaydı: menü öğesi, kısayolu ve (ilk açılışta oluşturulan) sayfası. |
 | [OndaSignatureStroke](OndaSignatureStroke.md) | Kalemi kaldırmadan çizilen tek bir çizgi (vuruş). |
 | [OndaSmartTags](OndaSmartTags.md) | Onda kontrollerinin akıllı etiketi (sağ üstteki ok). |
 | [OndaStatusStep](OndaStatusStep.md) | Durum akışı adımı: ad, alt yazı (tarih ya da kişi), ikon ve durum. |

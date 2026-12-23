@@ -8,7 +8,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>latest</LangVersion>
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
-    <RootNamespace>OndaApp</RootNamespace>
+    <RootNamespace>SirketApp</RootNamespace>
   </PropertyGroup>
 
   <!-- .NET Framework 4.8'de System.Net.Http varsayılan olarak başvurulmaz -->

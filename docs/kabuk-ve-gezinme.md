@@ -1,9 +1,12 @@
 # Uygulama kabuğu, düzen ve gezinme
 
-Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır: çerçevesiz pencere, yan menü, kart ve panel gibi kapsayıcılar, sekmeler, araç çubuğu, ağaç, sihirbaz, bölücü, açılır bölümler, yan panel (çekmece), komut paleti, bağlam menüsü ve ipucu. Tümü `using Onda;` ile kullanılır, temaya (açık/koyu, vurgu rengi) ve DPI ölçeğine kendiliğinden uyar.
+Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır: uygulama açılışı (`OndaApp`), kabuk (`OndaShell`) ve sayfa (`OndaPage`), çerçevesiz pencere, yan menü, kart ve panel gibi kapsayıcılar, sekmeler, araç çubuğu, ağaç, sihirbaz, bölücü, açılır bölümler, yan panel (çekmece), komut paleti, bağlam menüsü ve ipucu. Tümü `using Onda;` ile kullanılır, temaya (açık/koyu, vurgu rengi) ve DPI ölçeğine kendiliğinden uyar.
 
 İçindekiler:
 
+- [OndaApp](#ondaapp)
+- [OndaShell](#ondashell)
+- [OndaPage](#ondapage)
 - [OndaForm](#ondaform)
 - [OndaSideMenu ve OndaMenuItem](#ondasidemenu-ve-ondamenuitem)
 - [OndaPanel](#ondapanel)
@@ -21,6 +24,147 @@ Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır
 - [OndaTooltip](#ondatooltip)
 - [OndaTour](#ondatour)
 - [OndaNotificationBell ve OndaNotificationCenter](#ondanotificationbell-ve-ondanotificationcenter)
+
+---
+
+## OndaApp
+Uygulamanın açılışı. Her programda yeniden yazılan parçaları üstlenir: kültür, tek kopya denetimi, açılış ekranı, beklenmeyen hata penceresi ve günlüğü, temanın ve pencere konumunun hatırlanması.
+
+```csharp
+[STAThread]
+static int Main()
+{
+    ApplicationConfiguration.Initialize();          // .NET Framework'te gerekmez
+    var app = new OndaApp("Stok Takip")
+    {
+        Culture = new CultureInfo("tr-TR"),
+        SingleInstance = true,
+    };
+    app.Startup = async durum =>
+    {
+        durum.Report("Veritabanı hazırlanıyor…");
+        await Veritabani.HazirlaAsync();
+    };
+    return app.Run(shell =>
+    {
+        shell.AddPage<BugunPage>("Bugün", OndaIcons.Home, Keys.F2);
+        shell.AddPage<SiparislerPage>("Siparişler", OndaIcons.Cart, Keys.F3);
+    });
+}
+```
+
+Kendi ana pencerenizle çalıştırmak için: `app.Run(() => new AnaForm())`.
+
+| Üye | Varsayılan | Açıklama |
+|---|---|---|
+| `Name` | — | Görünen ad; ayar ve günlük klasörü de bu addan üretilir (`%LOCALAPPDATA%\<ad>`). |
+| `Settings` | ada göre | Ayar deposu. Taşınabilir kurulumda `OndaSettingsStore.ForFile(yol)` verin; `OndaSettingsStore.Default` da bu olur. |
+| `Culture` | Windows ayarı | Bütün iş parçacıklarının kültürü. |
+| `SingleInstance` | `false` | Program ikinci kez açılınca var olan pencere öne gelir (`Activated` olayı). Aynı ayar dosyasını kullanan kopyalar aynı program sayılır. |
+| `RememberWindow`, `RememberTheme` | `true` | Pencerenin yeri ve kullanıcının seçtiği tema. Yalnız kullanıcının değiştirdiği tema değerleri saklanır; programın varsayılan rengini sonradan değiştirebilirsiniz. |
+| `Startup` | — | Pencereden önceki iş. Arka planda çalışır; 0,3 saniyeyi geçerse açılış ekranı görünür. Hata verirse program açılmaz, `Run` 1 döner. |
+| `Error` | — | Beklenmeyen hatada önce bu olay gelir; `Handled = true` pencereyi gizler. |
+| `Report(ex)`, `Log(ex)` | — | Yakaladığınız hatayı pencereyle bildirir / yalnız günlüğe yazar. |
+| `LogFile` | — | `hata.log`; 1 MB'ı geçince eskisi `hata.log.old` olur. |
+
+- `Startup` arayüz iş parçacığında çalışmaz: içinde kontrollere dokunmayın, ilerlemeyi `Report` ile bildirin.
+- Arka plan iş parçacığında (`new Thread`) yakalanmayan hata .NET'te programı her zaman sonlandırır; Onda onu günlüğe yazar ve söyler, ama durduramaz.
+
+---
+
+## OndaShell
+Uygulama kabuğu: yan menü, sayfalar, geri/ileri geçmişi, kısayollar ve `Ctrl+K` komut paleti. `OndaForm`'dan türer; tek başına da, `OndaApp` ile de kullanılır.
+
+![Uygulama kabuğu](images/appshell-acik-siparisler.png)
+
+```csharp
+var shell = new OndaShell { Text = "Sipariş Takip" };
+shell.SideMenu.Subtitle = "Merkez şube";
+
+shell.AddGroup("Günlük");
+shell.AddPage<BugunPage>("Bugün", OndaIcons.Home, Keys.F2);
+shell.AddPage<SiparislerPage>("Siparişler", OndaIcons.Cart, Keys.F3).Badge = "4";
+shell.AddDetailPage<SiparisPage>("Sipariş");                      // menüde görünmez
+
+shell.AddGroup("Yönetim");
+shell.AddPage<KullanicilarPage>("Kullanıcılar", OndaIcons.Lock).Visible = oturum.Yonetici;
+shell.AddPage("rapor", "Raporlar", OndaIcons.Document, () => servisler.GetRequiredService<RaporPage>());
+
+shell.AddCommand("Yeni sipariş", () => shell.Navigate<SiparislerPage>()?.Yeni(), OndaIcons.Add, Keys.Control | Keys.N);
+```
+
+Sayfa `OndaPage` ya da herhangi bir kontrol olabilir. İlk açılışta oluşturulur, sonra bellekte kalır.
+
+| Üye | Açıklama |
+|---|---|
+| `AddGroup`, `AddPage<T>`, `AddPage(anahtar, …, işlev)` | Menü başlığı ve sayfa. `AddPage` bir `OndaShellEntry` döndürür: `Badge`, `Text`, `Visible`, `InMenu`. |
+| `AddDetailPage<T>` | Menüde görünmeyen ayrıntı sayfası; başlığında geri düğmesi çıkar, menüde geldiği sayfa seçili kalır. |
+| `AddCommand` | Komut: kısayolu her yerde çalışır, palette görünür; `inMenu: true` ile menüye de eklenir. |
+| `Navigate<T>(değer)`, `Navigate(anahtar, değer)` | Sayfayı açar. `Navigate<T>` sayfayı, açılamadıysa `null` döndürür. |
+| `GoBack`, `GoForward`, `CanGoBack`, `CanGoForward` | Geçmiş; sayfa değeriyle birlikte hatırlanır. |
+| `ReloadCurrentAsync` | Açık sayfayı yeniler (bir pencerede kayıt değiştikten sonra). |
+| `Navigating`, `Navigated` | Geçişten önce (`Cancel`) ve sonra. |
+| `SideMenu`, `Palette` | Alttaki bileşenler. `Palette.Provider` ile kayıt araması ekleyin. |
+
+| Tuş | İşlev |
+|---|---|
+| `Alt+Sol`, `Alt+Sağ`, farenin yan tuşları | Geri, ileri |
+| `F5` | Açık sayfayı yeniler |
+| `Ctrl+K` | Komut paleti (`UsePalette = false` ile kapatılır) |
+
+- `Visible = false` sayfayı menüden, paletten ve kısayollardan kaldırır, `Navigate` de açmaz. Bu yalnız arayüzü sadeleştirir; asıl yetki denetimi iş katmanınızda kalmalıdır.
+- Kaydedilmemiş değişikliği olan sayfadan çıkarken ve pencere kapanırken sorulur (`OndaPage.HasUnsavedChanges`).
+
+---
+
+## OndaPage
+Uygulama sayfası: başlık, sağ üstte düğmeler, içerik alanı ve veri yüklemenin bütün durumları.
+
+![Yüklenirken iskelet](images/appshell-acik-yukleniyor.png)
+
+```csharp
+sealed class SiparislerPage : OndaPage
+{
+    readonly OndaGrid _liste = new() { Dock = DockStyle.Fill };
+
+    public SiparislerPage()
+    {
+        var yeni = new OndaButton { Text = "Yeni sipariş", Icon = OndaIcons.Add, Width = 140 };
+        yeni.Click += (_, _) => Yeni();
+        AddHeaderActions(yeni);
+        Content.Controls.Add(_liste);                              // kontroller Content'e eklenir
+        _liste.RowActivated += (_, e) => Shell?.Navigate<SiparisPage>(((Siparis)e.Item).No);
+    }
+
+    protected override async Task LoadAsync(CancellationToken iptal)
+    {
+        var kayitlar = await Db.SiparislerAsync(iptal);
+        if (kayitlar.Count == 0) { ShowEmpty("Henüz sipariş yok", "İlk siparişi ekleyin.", "Yeni sipariş", Yeni); return; }
+        _liste.DataSource = kayitlar;
+        Subtitle = $"{kayitlar.Count} sipariş";
+    }
+}
+```
+
+**Yükleme.** `LoadAsync` sayfa her gösterildiğinde, `F5`'te ve `ReloadAsync()` çağrılınca çalışır.
+- İlk yüklemede iskelet, sonrakilerde üstte ince bir çubuk görünür. Kısa süren yüklemede ikisi de görünmez.
+- İki yükleme aynı anda yürümez. Yükleme sürerken yenileme istenirse `iptal` tetiklenir, o yükleme bitince yöntem bir kez daha çalışır; eski sorgunun sonucu yeninin üstüne yazamaz.
+- İlk yükleme hata verirse sayfada hata ve "Tekrar dene" görünür. Veri daha önce geldiyse ekranda kalır, hata bildirimle söylenir. `LoadFailed` olayı ikisinden önce gelir.
+- `LoadAsync` içinden `ReloadAsync` çağırmak (ya da orada doldurulan bir süzgecin olayının çağırması) bir şey yapmaz; sonsuz döngü oluşmaz.
+
+| Üye | Varsayılan | Açıklama |
+|---|---|---|
+| `Title`, `Subtitle` | menüdeki ad, `""` | Başlık ve altındaki soluk yazı. |
+| `Content` | — | Kontrollerin ekleneceği alan. |
+| `AddHeaderActions(…)` | — | Sağ üstteki düğmeler. |
+| `LayoutContent(alan)` | — | Kontrolleri elle yerleştirmek için geçersiz kılın; her boyutlanmada çağrılır. Dock kullanıyorsanız gerekmez. |
+| `ContentMargin`, `ShowHeader` | `28`, `true` | Kenar boşluğu; başlıksız sayfa. |
+| `ShowEmpty`, `ShowContent`, `State` | — | Boş durum ve sayfanın durumu (`Ready`, `Loading`, `Empty`, `Error`). |
+| `RefreshOnShow` | `true` | Kapalıyken yalnız ilk gösterimde ve değer değişince yüklenir. |
+| `Parameter`, `OnNavigatedTo(değer)` | — | `Navigate` ile gelen değer. |
+| `HasUnsavedChanges`, `ConfirmLeave()` | `false` | Kaydedilmemiş değişiklik işareti; `ConfirmLeave` geçersiz kılınıp "kaydet / vazgeç" gibi kendi sorunuz sorulabilir. |
+
+> Arama sonucu boşsa `ShowEmpty` değil, listenin `EmptyText` yazısını kullanın: boş görünüm arama kutusunu da kapatır.
 
 ---
 

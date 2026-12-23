@@ -1,18 +1,19 @@
 using Onda;
-using OndaApp.Data;
+using SirketApp.Data;
 
-namespace OndaApp.Pages;
+namespace SirketApp.Pages;
 
 /// <summary>
 /// Kayıt listesi + düzenleme penceresi. Arama, filtre satırı, Yeni / Düzenle / Sil, silme onayı,
 /// doğrulama ve kaydedilmemiş değişiklik uyarısı Onda'dan hazır gelir; burada yalnız kolonlar ve alanlar tanımlanır.
 /// </summary>
-sealed class CustomersPage : Page
+sealed class CustomersPage : OndaPage
 {
-    readonly OndaListView _list = new() { ExcelFileName = "Musteriler" };
+    readonly OndaListView _list = new() { Dock = DockStyle.Fill, ExcelFileName = "Musteriler" };
 
-    public CustomersPage() : base("Müşteriler", "Çift tık / Enter: düzenle  •  Ctrl+N: yeni  •  Delete: sil  •  Kolon başlıklarının altındaki satırdan filtreleyin (ör. >10000)")
+    public CustomersPage()
     {
+        Subtitle = "Çift tık / Enter: düzenle  •  Ctrl+N: yeni  •  Delete: sil  •  Kolon başlıklarının altındaki satırdan filtreleyin (ör. >10000)";
         var g = _list.Grid;
         g.Columns.Add(new OndaGridColumn("Code", "Kod", 90));
         g.Columns.Add(new OndaGridColumn("Name", "Ünvan", 200) { Fill = true });
@@ -23,7 +24,6 @@ sealed class CustomersPage : Page
         g.Columns.Add(new OndaGridColumn("Balance", "Bakiye", 130, OndaColumnKind.Money));
         g.RowTint = item => ((Customer)item).Status == "Riskli" ? Color.FromArgb(16, OndaTheme.Colors.Danger) : null;
 
-        _list.DataSource = SampleData.Customers;
         _list.NewRequested += (_, _) => Create();
         _list.EditRequested += (_, e) => Edit((Customer)e.Item);
         _list.DeleteRequested += (_, e) =>
@@ -32,7 +32,15 @@ sealed class CustomersPage : Page
             SampleData.Customers.Remove(c);
             OndaToast.Warning($"{c.Name} silindi.");
         };
-        Controls.Add(_list);
+        Content.Controls.Add(_list);
+    }
+
+    /// <summary>Sayfa her açıldığında ve F5'te çalışır. Veritabanından okurken: <c>_list.DataSource = await Db.CustomersAsync(cancellationToken);</c></summary>
+    protected override Task LoadAsync(CancellationToken cancellationToken)
+    {
+        if (_list.DataSource == null) _list.DataSource = SampleData.Customers;
+        else _list.Grid.RefreshData();
+        return Task.CompletedTask;
     }
 
     /// <summary>Durum rozetinin rengi.</summary>
@@ -44,7 +52,7 @@ sealed class CustomersPage : Page
         _ => OndaTheme.Colors.TextMuted,
     };
 
-    /// <summary>Yeni kayıt penceresini açar (ana sayfadaki "Yeni müşteri" düğmesi).</summary>
+    /// <summary>Yeni kayıt penceresini açar (ana sayfadaki "Yeni müşteri" düğmesi ve Ctrl+Shift+N).</summary>
     public void NewRecord() => _list.PerformNew();
 
     void Create()
@@ -88,12 +96,4 @@ sealed class CustomersPage : Page
                 f.Bind(new OndaDatePicker { Label = "Son sipariş" }, x => x.LastOrder, (x, v) => x.LastOrder = v));
             f.AddRow(f.Bind(new OndaSwitch { Text = "Çalışılıyor" }, x => x.Active, (x, v) => x.Active = v));
         }, isNew);
-
-    public override void OnShown()
-    {
-        base.OnShown();
-        _list.SearchBox.FocusInput();
-    }
-
-    protected override void LayoutPage(Rectangle r) => _list.SetBounds(r.X, r.Y, r.Width, r.Height);
 }

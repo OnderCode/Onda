@@ -3086,3 +3086,132 @@ Onda.OndaGridColumn.Band.get -> string!
 Onda.OndaGridColumn.Band.set -> void
 Onda.OndaGridColumn.MergeCells.get -> bool
 Onda.OndaGridColumn.MergeCells.set -> void
+Onda.OndaApp
+Onda.OndaApp.Activated -> System.EventHandler?
+Onda.OndaApp.Culture.get -> System.Globalization.CultureInfo?
+Onda.OndaApp.Culture.set -> void
+Onda.OndaApp.Error -> System.EventHandler<Onda.OndaAppErrorEventArgs!>?
+Onda.OndaApp.Log(System.Exception! exception) -> void
+Onda.OndaApp.LogFile.get -> string!
+Onda.OndaApp.Name.get -> string!
+Onda.OndaApp.OndaApp(string! name) -> void
+Onda.OndaApp.RememberTheme.get -> bool
+Onda.OndaApp.RememberTheme.set -> void
+Onda.OndaApp.RememberWindow.get -> bool
+Onda.OndaApp.RememberWindow.set -> void
+Onda.OndaApp.Report(System.Exception! exception) -> void
+Onda.OndaApp.Run(System.Action<Onda.OndaShell!>! build) -> int
+Onda.OndaApp.Run(System.Func<System.Windows.Forms.Form!>! createMainForm) -> int
+Onda.OndaApp.Settings.get -> Onda.OndaSettingsStore!
+Onda.OndaApp.Settings.set -> void
+Onda.OndaApp.SingleInstance.get -> bool
+Onda.OndaApp.SingleInstance.set -> void
+Onda.OndaApp.Startup.get -> System.Func<System.IProgress<string!>!, System.Threading.Tasks.Task!>?
+Onda.OndaApp.Startup.set -> void
+Onda.OndaAppErrorEventArgs
+Onda.OndaAppErrorEventArgs.Exception.get -> System.Exception!
+Onda.OndaAppErrorEventArgs.Handled.get -> bool
+Onda.OndaAppErrorEventArgs.Handled.set -> void
+Onda.OndaAppErrorEventArgs.OndaAppErrorEventArgs(System.Exception! exception) -> void
+Onda.OndaNavigatedEventArgs
+Onda.OndaNavigatedEventArgs.Entry.get -> Onda.OndaShellEntry!
+Onda.OndaNavigatedEventArgs.Parameter.get -> object?
+Onda.OndaNavigatingEventArgs
+Onda.OndaNavigatingEventArgs.From.get -> Onda.OndaShellEntry?
+Onda.OndaNavigatingEventArgs.Parameter.get -> object?
+Onda.OndaNavigatingEventArgs.To.get -> Onda.OndaShellEntry!
+Onda.OndaPage
+Onda.OndaPage.AddHeaderActions(params System.Windows.Forms.Control![]! controls) -> void
+Onda.OndaPage.Content.get -> Onda.OndaPanel!
+Onda.OndaPage.ContentMargin.get -> int
+Onda.OndaPage.ContentMargin.set -> void
+Onda.OndaPage.LoadFailed -> System.EventHandler<Onda.OndaPageErrorEventArgs!>?
+Onda.OndaPage.OndaPage() -> void
+Onda.OndaPage.Parameter.get -> object?
+Onda.OndaPage.RefreshOnShow.get -> bool
+Onda.OndaPage.RefreshOnShow.set -> void
+Onda.OndaPage.RelayoutContent() -> void
+Onda.OndaPage.ReloadAsync() -> System.Threading.Tasks.Task!
+Onda.OndaPage.Shell.get -> Onda.OndaShell?
+Onda.OndaPage.ShowContent() -> void
+Onda.OndaPage.ShowEmpty(string! title, string! description = "", string? actionText = null, System.Action? action = null, string! icon = "") -> void
+Onda.OndaPage.ShowHeader.get -> bool
+Onda.OndaPage.ShowHeader.set -> void
+Onda.OndaPage.State.get -> Onda.OndaPageState
+Onda.OndaPage.StateChanged -> System.EventHandler?
+Onda.OndaPage.Subtitle.get -> string!
+Onda.OndaPage.Subtitle.set -> void
+Onda.OndaPage.Title.get -> string!
+Onda.OndaPage.Title.set -> void
+Onda.OndaPageErrorEventArgs
+Onda.OndaPageErrorEventArgs.Exception.get -> System.Exception!
+Onda.OndaPageErrorEventArgs.Handled.get -> bool
+Onda.OndaPageErrorEventArgs.Handled.set -> void
+Onda.OndaPageErrorEventArgs.OndaPageErrorEventArgs(System.Exception! exception) -> void
+Onda.OndaPageState
+Onda.OndaPageState.Empty = 2 -> Onda.OndaPageState
+Onda.OndaPageState.Error = 3 -> Onda.OndaPageState
+Onda.OndaPageState.Loading = 1 -> Onda.OndaPageState
+Onda.OndaPageState.Ready = 0 -> Onda.OndaPageState
+Onda.OndaShell
+Onda.OndaShell.AddCommand(string! text, System.Action! execute, string! icon = "", System.Windows.Forms.Keys shortcut = System.Windows.Forms.Keys.None, bool inMenu = false) -> Onda.OndaCommand!
+Onda.OndaShell.AddDetailPage<T>(string! text) -> Onda.OndaShellEntry!
+Onda.OndaShell.AddGroup(string! text) -> void
+Onda.OndaShell.AddPage(string! key, string! text, string! icon, System.Func<System.Windows.Forms.Control!>! create) -> Onda.OndaShellEntry!
+Onda.OndaShell.AddPage(string! key, string! text, string! icon, System.Func<System.Windows.Forms.Control!>! create, System.Windows.Forms.Keys shortcut) -> Onda.OndaShellEntry!
+Onda.OndaShell.AddPage<T>(string! text, string! icon) -> Onda.OndaShellEntry!
+Onda.OndaShell.AddPage<T>(string! text, string! icon, System.Windows.Forms.Keys shortcut) -> Onda.OndaShellEntry!
+Onda.OndaShell.CanGoBack.get -> bool
+Onda.OndaShell.CanGoForward.get -> bool
+Onda.OndaShell.Current.get -> Onda.OndaShellEntry?
+Onda.OndaShell.CurrentPage.get -> System.Windows.Forms.Control?
+Onda.OndaShell.GoBack() -> bool
+Onda.OndaShell.GoForward() -> bool
+Onda.OndaShell.Navigate(string! key) -> bool
+Onda.OndaShell.Navigate(string! key, object? parameter) -> bool
+Onda.OndaShell.Navigate<T>() -> T?
+Onda.OndaShell.Navigate<T>(object? parameter) -> T?
+Onda.OndaShell.Navigated -> System.EventHandler<Onda.OndaNavigatedEventArgs!>?
+Onda.OndaShell.Navigating -> System.EventHandler<Onda.OndaNavigatingEventArgs!>?
+Onda.OndaShell.OndaShell() -> void
+Onda.OndaShell.Pages.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaShellEntry!>!
+Onda.OndaShell.Palette.get -> Onda.OndaCommandPalette!
+Onda.OndaShell.ReloadCurrentAsync() -> System.Threading.Tasks.Task!
+Onda.OndaShell.SideMenu.get -> Onda.OndaSideMenu!
+Onda.OndaShell.UsePalette.get -> bool
+Onda.OndaShell.UsePalette.set -> void
+Onda.OndaShellEntry
+Onda.OndaShellEntry.Badge.get -> string?
+Onda.OndaShellEntry.Badge.set -> void
+Onda.OndaShellEntry.Group.get -> string!
+Onda.OndaShellEntry.Icon.get -> string!
+Onda.OndaShellEntry.InMenu.get -> bool
+Onda.OndaShellEntry.InMenu.set -> void
+Onda.OndaShellEntry.Key.get -> string!
+Onda.OndaShellEntry.Page.get -> System.Windows.Forms.Control?
+Onda.OndaShellEntry.Shortcut.get -> System.Windows.Forms.Keys
+Onda.OndaShellEntry.Text.get -> string!
+Onda.OndaShellEntry.Text.set -> void
+Onda.OndaShellEntry.Visible.get -> bool
+Onda.OndaShellEntry.Visible.set -> void
+override Onda.OndaPage.Dispose(bool disposing) -> void
+override Onda.OndaPage.OnDpiScaleChanged() -> void
+override Onda.OndaPage.OnHandleCreated(System.EventArgs! e) -> void
+override Onda.OndaPage.OnLayout(System.Windows.Forms.LayoutEventArgs! levent) -> void
+override Onda.OndaPage.OnRightToLeftChanged(System.EventArgs! e) -> void
+override Onda.OndaPage.OnVisibleChanged(System.EventArgs! e) -> void
+override Onda.OndaShell.Dispose(bool disposing) -> void
+override Onda.OndaShell.OnFormClosing(System.Windows.Forms.FormClosingEventArgs! e) -> void
+override Onda.OndaShell.OnLoad(System.EventArgs! e) -> void
+override Onda.OndaShell.OnRightToLeftChanged(System.EventArgs! e) -> void
+override Onda.OndaShell.ProcessCmdKey(ref System.Windows.Forms.Message msg, System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaShell.WndProc(ref System.Windows.Forms.Message m) -> void
+override Onda.OndaShellEntry.ToString() -> string!
+static Onda.OndaApp.Current.get -> Onda.OndaApp?
+virtual Onda.OndaPage.ConfirmLeave() -> bool
+virtual Onda.OndaPage.HasUnsavedChanges.get -> bool
+virtual Onda.OndaPage.HasUnsavedChanges.set -> void
+virtual Onda.OndaPage.LayoutContent(System.Drawing.Rectangle area) -> void
+virtual Onda.OndaPage.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
+virtual Onda.OndaPage.OnNavigatedFrom() -> void
+virtual Onda.OndaPage.OnNavigatedTo(object? parameter) -> void

@@ -10,7 +10,7 @@ Tek bir bildirim: başlık, metin, tür, zaman, okundu durumu, gönderen ve iste
 |---|---|---|---|
 | `ActionText` | `string` | `""` | Doluysa satırın altında bu metinle küçük bir eylem düğmesi çıkar (ör. "Onayla"). |
 | `Icon` | `string` | `""` | Segoe Fluent/MDL2 ikon glifi. Boşsa türe göre varsayılan ikon kullanılır. |
-| `Id` | `string` | `"57b0b073fceb41c78ff6ff4dff48b25a"` | Bildirimin kimliği (varsayılan: yeni Guid). Boş değer verilirse yeni kimlik üretilir. |
+| `Id` | `string` | `"0b843d717cdc48e1b8e2f79441134f26"` | Bildirimin kimliği (varsayılan: yeni Guid). Boş değer verilirse yeni kimlik üretilir. |
 | `IsRead` | `bool` | `false` | Okundu mu? Okunmamış bildirim kalın başlık, nokta ve zil rozetiyle öne çıkar. |
 | `Kind` | `OndaMessageKind` | `Info` | Tür: ikon rengini ve varsayılan ikonu belirler. |
 | `Sender` | `string` | `""` | Gönderenin adı; doluysa satırda küçük avatar (baş harfler) ve ad görünür. |

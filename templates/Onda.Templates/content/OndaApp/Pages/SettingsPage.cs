@@ -1,10 +1,11 @@
 using Onda;
 
-namespace OndaApp.Pages;
+namespace SirketApp.Pages;
 
 /// <summary>Görünüm ayarları: tema, vurgu rengi, köşe yuvarlaklığı ve animasyonlar. Seçimler hemen uygulanır ve saklanır.</summary>
-sealed class SettingsPage : Page
+sealed class SettingsPage : OndaPage
 {
+    const int Gap = 20;
     static readonly (string Name, Color Color)[] Accents =
     {
         ("Mavi", Color.FromArgb(37, 99, 235)),
@@ -29,16 +30,17 @@ sealed class SettingsPage : Page
 
     bool _loading;
 
-    public SettingsPage() : base("Ayarlar", "Seçimleriniz hemen uygulanır ve bir sonraki açılışta hatırlanır.")
+    public SettingsPage()
     {
+        Subtitle = "Seçimleriniz hemen uygulanır ve bir sonraki açılışta hatırlanır.";
         _look.Controls.AddRange(new Control[] { _themeLabel, _theme, _accentLabel, _accent, _cornerLabel, _corner, _animations });
         _about.Controls.Add(_aboutText);
-        Controls.AddRange(new Control[] { _look, _about });
+        Content.Controls.AddRange(new Control[] { _look, _about });
 
         _aboutText.Text =
-            "OndaApp, Onda bileşen çatısıyla oluşturuldu.\n\n" +
-            "Yeni bir sayfa eklemek için Pages klasörüne Page sınıfından türeyen bir sınıf yazın, " +
-            "MainForm içinde menüye bir öğe ve CreatePage içine bir satır ekleyin.\n\n" +
+            "SirketApp, Onda bileşen çatısıyla oluşturuldu.\n\n" +
+            "Yeni bir sayfa eklemek için Pages klasörüne OndaPage sınıfından türeyen bir sınıf yazın, " +
+            "Program.cs içindeki BuildShell yöntemine bir satır ekleyin.\n\n" +
             "Kılavuz: github.com/OnderCode/Onda/tree/main/docs";
 
         _theme.SelectedIndexChanged += (_, _) => Apply();
@@ -47,7 +49,7 @@ sealed class SettingsPage : Page
         _animations.CheckedChanged += (_, _) => { if (!_loading) OndaTheme.Animations = _animations.Checked; };
     }
 
-    public override void OnShown()
+    protected override void OnNavigatedTo(object? parameter)
     {
         // Tema yan menüden de değişebilir; seçimleri güncel hâle getir
         _loading = true;
@@ -58,23 +60,17 @@ sealed class SettingsPage : Page
         _corner.SelectedIndex = c < 0 ? 1 : c;
         _animations.Checked = OndaTheme.Animations;
         _loading = false;
-        base.OnShown();
     }
 
     void Apply()
     {
         if (_loading || _theme.SelectedIndex < 0 || _accent.SelectedIndex < 0 || _corner.SelectedIndex < 0) return;
-        var s = new AppSettings
-        {
-            Mode = _theme.SelectedIndex == 1 ? OndaThemeMode.Dark : OndaThemeMode.Light,
-            AccentArgb = Accents[_accent.SelectedIndex].Color.ToArgb(),
-            Radius = Corners[_corner.SelectedIndex].Radius,
-        };
-        s.ApplyTheme();
-        s.Save();
+        // Seçimi OndaApp saklar (RememberTheme)
+        OndaTheme.Radius = Corners[_corner.SelectedIndex].Radius;
+        OndaTheme.Apply(_theme.SelectedIndex == 1 ? OndaThemeMode.Dark : OndaThemeMode.Light, Accents[_accent.SelectedIndex].Color);
     }
 
-    protected override void LayoutPage(Rectangle r)
+    protected override void LayoutContent(Rectangle r)
     {
         int lookW = Math.Min(560, r.Width);
         int x = 18, w = lookW - 36, y = _look.ContentTop + 4;

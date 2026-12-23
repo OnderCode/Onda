@@ -122,6 +122,36 @@ static class Screenshots
             pp.DemoCloseChooser();
             await Task.Delay(200);
         }
+        else if (key == "appshell" && f.Page<AppShellPage>(key) is { } ap)
+        {
+            foreach (var state in new[] { "yukleniyor", "hata", "bos" })
+            {
+                ap.DemoState(state);
+                await Task.Delay(600);
+                Snap(f, dir, name + "-sayfa-" + state);
+            }
+            ap.DemoState("");
+            var shell = ap.OpenSample();
+            shell.Bounds = new Rectangle(f.Left + 40, f.Top + 40, 1180, 740);
+            await Task.Delay(900);
+            Snap(shell, dir, name + "-bugun");
+            shell.Navigate("OrdersPage");
+            await Task.Delay(300);
+            Snap(shell, dir, name + "-yukleniyor");
+            await Task.Delay(900);
+            Snap(shell, dir, name + "-siparisler");
+            shell.Navigate("OrderPage", 1044);
+            await Task.Delay(700);
+            Snap(shell, dir, name + "-ayrinti");
+            shell.Navigate("ReportPage");
+            await Task.Delay(700);
+            Snap(shell, dir, name + "-bos");
+            shell.Palette.Show(shell);
+            await Task.Delay(700);
+            SnapScreen(shell, dir, name + "-palet");
+            shell.Close();
+            await Task.Delay(300);
+        }
         else if (key == "print")
         {
             // Önizleme modal açılır; modal döngü sürerken bu async akış devam eder

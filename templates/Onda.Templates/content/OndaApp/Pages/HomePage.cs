@@ -1,12 +1,13 @@
 using System.Globalization;
 using Onda;
-using OndaApp.Data;
+using SirketApp.Data;
 
-namespace OndaApp.Pages;
+namespace SirketApp.Pages;
 
 /// <summary>Ana sayfa: özet kartları, son hareketler ve hızlı işlemler.</summary>
-sealed class HomePage : Page
+sealed class HomePage : OndaPage
 {
+    const int Gap = 20;
     static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
 
     readonly SummaryCard _customers = new("Müşteriler", "");
@@ -22,12 +23,13 @@ sealed class HomePage : Page
     readonly OndaButton _openList = new() { Text = "Müşteri listesi", Icon = "", Kind = OndaButtonKind.Outline };
     readonly OndaButton _openSettings = new() { Text = "Görünüm ayarları", Icon = "", Kind = OndaButtonKind.Ghost };
 
-    public HomePage() : base("Ana sayfa", "Hoş geldiniz. Bu şablon, kendi ekranlarınızı eklemeniz için hazır bir başlangıç noktasıdır.")
+    public HomePage()
     {
+        Subtitle = "Hoş geldiniz. Bu şablon, kendi ekranlarınızı eklemeniz için hazır bir başlangıç noktasıdır.";
         _risk.SetBar(_riskBar);
         _activity.Controls.Add(_timeline);
         _actions.Controls.AddRange(new Control[] { _newCustomer, _openList, _openSettings });
-        Controls.AddRange(new Control[] { _customers, _balance, _risk, _activity, _actions });
+        Content.Controls.AddRange(new Control[] { _customers, _balance, _risk, _activity, _actions });
 
         var now = DateTime.Now;
         _timeline.Items.Add(new OndaTimelineItem(now.AddMinutes(-12), "Fatura kesildi", "Akdeniz Gıda Ltd. Şti. • 18.450,00 ₺", OndaTimelineKind.Success, Environment.UserName));
@@ -36,14 +38,12 @@ sealed class HomePage : Page
         _timeline.Items.Add(new OndaTimelineItem(now.AddDays(-1).AddHours(-1), "Teklif onaylandı", "Hisar Otomotiv • 42 kalem", OndaTimelineKind.Success));
         _timeline.Items.Add(new OndaTimelineItem(now.AddDays(-2), "Bakiye hatırlatması", "Fırat Elektrik'e e-posta gönderildi", OndaTimelineKind.Warning));
 
-        _newCustomer.Click += (_, _) => Main?.ShowPage("customers", newRecord: true);
-        _openList.Click += (_, _) => Main?.ShowPage("customers");
-        _openSettings.Click += (_, _) => Main?.ShowPage("settings");
+        _newCustomer.Click += (_, _) => Shell?.Navigate<CustomersPage>()?.NewRecord();
+        _openList.Click += (_, _) => Shell?.Navigate<CustomersPage>();
+        _openSettings.Click += (_, _) => Shell?.Navigate<SettingsPage>();
     }
 
-    MainForm? Main => FindForm() as MainForm;
-
-    public override void OnShown()
+    protected override Task LoadAsync(CancellationToken cancellationToken)
     {
         var all = SampleData.Customers;
         int risky = all.Count(c => c.Status == "Riskli");
@@ -51,10 +51,10 @@ sealed class HomePage : Page
         _balance.Set(all.Where(c => c.Balance > 0).Sum(c => c.Balance).ToString("C0", Tr), "pozitif bakiyelerin toplamı");
         _risk.Set(risky.ToString("N0", Tr), all.Count == 0 ? "kayıt yok" : $"müşterilerin %{100.0 * risky / all.Count:0}");
         _riskBar.Value = all.Count == 0 ? 0 : 100f * risky / all.Count;
-        base.OnShown();
+        return Task.CompletedTask;
     }
 
-    protected override void LayoutPage(Rectangle r)
+    protected override void LayoutContent(Rectangle r)
     {
         // Üstte üç özet kartı
         int cardW = (r.Width - Gap * 2) / 3, cardH = 144;

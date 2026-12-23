@@ -74,7 +74,7 @@ Yeni bir .NET 10 projesi için en sade `csproj`:
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Onda.WinForms" Version="1.9.0" />
+    <PackageReference Include="Onda.WinForms" Version="1.10.0" />
   </ItemGroup>
 </Project>
 ```
@@ -102,13 +102,13 @@ Oluşan proje:
 
 | Dosya | İçerik |
 |---|---|
-| `MainForm.cs` | Yan menü ve sayfa geçişi; yeni sayfa için menüye bir öğe, `CreatePage` içine bir satır |
-| `Pages/Page.cs` | Başlık + alt başlık + içerik alanı olan sayfa iskeleti |
+| `Program.cs` | `OndaApp` açılışı, menü ve sayfalar; yeni sayfa için `BuildShell` içine bir satır |
 | `Pages/HomePage.cs` | Özet kartları, son hareketler (`OndaTimeline`), hızlı işlemler |
 | `Pages/CustomersPage.cs` | `OndaListView` + `OndaEditForm<T>` ile arama, filtre, yeni/düzenle/sil |
 | `Pages/SettingsPage.cs` | Tema, vurgu rengi, köşe ve animasyon ayarı; seçimler saklanır |
 | `Data/SampleData.cs` | Bellekteki örnek veriler; kendi veritabanı erişiminizle değiştirin |
-| `AppSettings.cs` | Tercihleri `%LOCALAPPDATA%` altında saklar |
+
+Tema, pencere konumu ve hata günlüğü `%LOCALAPPDATA%\<proje adı>` klasöründe saklanır.
 
 Paket nuget.org'da henüz görünmüyorsa `Onda.Templates`, `Onda.WinForms` ve `Onda.Core` `.nupkg` dosyalarını [GitHub Releases](https://github.com/OnderCode/Onda/releases) sayfasından indirip `dotnet new install <yol>\Onda.Templates.x.y.z.nupkg` ile kurun ve klasörü yukarıdaki gibi yerel paket kaynağı olarak ekleyin.
 
@@ -161,36 +161,39 @@ Bu kadar küçük bir örnekte bile şunları kendiliğinden alırsınız: VKN a
 
 ## Uygulama kabuğu: yan menü ve sayfalar
 
-Gerçek bir ERP ekranı genellikle solda menü, sağda sayfa düzenindedir:
+Solda menü, sağda sayfa düzeni için `OndaApp`, `OndaShell` ve `OndaPage` kullanın. Menü, sayfa geçişi, geri/ileri, `Ctrl+K` paleti, hata penceresi, tema ve pencere konumunun hatırlanması hazır gelir:
 
 ```csharp
-sealed class AnaForm : OndaForm
+static class Program
 {
-    readonly OndaSideMenu _menu = new() { Title = "Onda ERP", Subtitle = "Merkez şube", UserName = "Ayşe Demir", UserRole = "Muhasebe" };
-    readonly OndaPanel _icerik = new() { Dock = DockStyle.Fill };
-
-    public AnaForm()
+    [STAThread]
+    static int Main()
     {
-        Text = "Onda ERP";
-        Size = new Size(1380, 900);
-        _menu.Items.Add(OndaMenuItem.Header("Satış"));
-        _menu.Items.Add(new OndaMenuItem("Müşteriler", "\uE716", "musteri"));
-        _menu.Items.Add(new OndaMenuItem("Faturalar", "\uE8A5", "fatura") { Badge = "3" });
-        _menu.Items.Add(OndaMenuItem.Header("Stok"));
-        _menu.Items.Add(new OndaMenuItem("Ürünler", "\uE7B8", "urun"));
-
-        Controls.Add(_icerik);   // önce Fill, sonra yan menü
-        Controls.Add(_menu);
-        _menu.SelectedChanged += (_, _) => SayfaAc(_menu.SelectedItem?.Tag as string);
+        ApplicationConfiguration.Initialize();
+        var app = new OndaApp("Onda ERP") { SingleInstance = true };
+        return app.Run(shell =>
+        {
+            shell.AddGroup("Satış");
+            shell.AddPage<MusterilerPage>("Müşteriler", OndaIcons.People, Keys.F2);
+            shell.AddPage<FaturalarPage>("Faturalar", OndaIcons.Document, Keys.F3).Badge = "3";
+        });
     }
+}
 
-    void SayfaAc(string? anahtar) { /* _icerik içine ilgili sayfayı yerleştirin */ }
+sealed class MusterilerPage : OndaPage
+{
+    readonly OndaGrid _liste = new() { Dock = DockStyle.Fill };
+
+    public MusterilerPage() => Content.Controls.Add(_liste);
+
+    // Sayfa her açıldığında ve F5'te çalışır; yükleniyor ve hata görünümleri kendiliğinden gelir
+    protected override async Task LoadAsync(CancellationToken iptal) => _liste.DataSource = await Db.MusterilerAsync(iptal);
 }
 ```
 
-İkonlar Windows'un Segoe Fluent Icons yazı tipinden gelir; kodda `"\uE716"` gibi kaçış dizisiyle yazın. Tam bir örnek için depodaki `samples/Onda.Demo/ShellForm.cs` dosyasına bakın.
+Ayrıntılar: [OndaApp, OndaShell ve OndaPage](kabuk-ve-gezinme.md#ondaapp). Simgeler `OndaIcons` sınıfında adlarıyla durur; Segoe Fluent Icons'ın başka bir glifini `"\uE716"` gibi kaçış dizisiyle de yazabilirsiniz.
 
-![Onda demo uygulaması](images/cust-acik.png)
+![Uygulama kabuğu](images/appshell-acik-siparisler.png)
 
 ## Tema
 

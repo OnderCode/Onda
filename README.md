@@ -94,6 +94,7 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 | `OndaLookup`, `OndaComboBox`, `OndaDatePicker` | Searchable multi-column lookup, type-to-jump combo, date picker with quick typing (`5` → 5th of this month) |
 | `OndaButton` | 8 styles, predefined actions (`OndaAction.Save`), shortcuts, badges, `Busy` state |
 | `OndaSwitch`, `OndaCheckBox`, `OndaRadio`, `OndaSegmented` | Animated selection controls |
+| `OndaApp`, `OndaShell`, `OndaPage` | Application layer: startup with splash, single instance, error window and log; menu, history, shortcuts and `Ctrl+K`; pages with loading, empty and error states |
 | `OndaSideMenu`, `OndaForm`, `OndaCard`, `OndaPanel` | App shell: grouped side menu, borderless Windows 11 window, cards |
 | `OndaToast`, `OndaMessageBox` | Notifications and themed dialogs |
 | `OndaListView`, `OndaEditForm<T>` | Ready-made CRUD screens: searchable list with New/Edit/Delete, and an edit form with field binding, dirty tracking, validation and "unsaved changes" guard |

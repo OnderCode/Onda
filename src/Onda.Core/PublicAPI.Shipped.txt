@@ -1833,3 +1833,33 @@ Onda.OndaDiagnosticEventArgs.Source.get -> string!
 static Onda.OndaDiagnostics.Error -> System.EventHandler<Onda.OndaDiagnosticEventArgs!>?
 static Onda.OndaDiagnostics.Report(string! source, System.Exception! ex) -> void
 static Onda.OndaStrings.UseTurkish() -> void
+Onda.OndaStrings.AppAlreadyRunningFormat.get -> string!
+Onda.OndaStrings.AppAlreadyRunningFormat.set -> void
+Onda.OndaStrings.AppErrorClose.get -> string!
+Onda.OndaStrings.AppErrorClose.set -> void
+Onda.OndaStrings.AppErrorContinue.get -> string!
+Onda.OndaStrings.AppErrorContinue.set -> void
+Onda.OndaStrings.AppErrorCopied.get -> string!
+Onda.OndaStrings.AppErrorCopied.set -> void
+Onda.OndaStrings.AppErrorCopy.get -> string!
+Onda.OndaStrings.AppErrorCopy.set -> void
+Onda.OndaStrings.AppErrorMessage.get -> string!
+Onda.OndaStrings.AppErrorMessage.set -> void
+Onda.OndaStrings.AppErrorTitle.get -> string!
+Onda.OndaStrings.AppErrorTitle.set -> void
+Onda.OndaStrings.AppLogFormat.get -> string!
+Onda.OndaStrings.AppLogFormat.set -> void
+Onda.OndaStrings.AppStartErrorMessage.get -> string!
+Onda.OndaStrings.AppStartErrorMessage.set -> void
+Onda.OndaStrings.AppStarting.get -> string!
+Onda.OndaStrings.AppStarting.set -> void
+Onda.OndaStrings.PageLoadFailed.get -> string!
+Onda.OndaStrings.PageLoadFailed.set -> void
+Onda.OndaStrings.PageRefreshFailed.get -> string!
+Onda.OndaStrings.PageRefreshFailed.set -> void
+Onda.OndaStrings.ShellBack.get -> string!
+Onda.OndaStrings.ShellBack.set -> void
+Onda.OndaStrings.ShellCommandsGroup.get -> string!
+Onda.OndaStrings.ShellCommandsGroup.set -> void
+Onda.OndaStrings.ShellPagesGroup.get -> string!
+Onda.OndaStrings.ShellPagesGroup.set -> void

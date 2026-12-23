@@ -44,6 +44,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Zengin metin", "\uE8D2", "richtext") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("İçe aktarma", "\uE8B5", "import") { Badge = "Yeni" });
         _menu.Items.Add(OndaMenuItem.Header("Gezinme ve düzen"));
+        _menu.Items.Add(new OndaMenuItem("Uygulama kabuğu", "\uE80F", "appshell") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Sekmeler ve araçlar", "\uE737", "tabs"));
         _menu.Items.Add(new OndaMenuItem("Ağaç ve sihirbaz", "\uE8B7", "tree"));
         _menu.Items.Add(new OndaMenuItem("Yan panel", "\uE8A0", "drawer"));
@@ -137,6 +138,7 @@ sealed class ShellForm : OndaForm
                 "motion" => new MotionPage(),
                 "prims" => new PrimitivesPage(),
                 "tagbox" => new TagBoxPage(),
+                "appshell" => new AppShellPage(),
                 "drawer" => new DrawerPage(),
                 "accordion" => new AccordionPage(),
                 "address" => new AddressPage(),
