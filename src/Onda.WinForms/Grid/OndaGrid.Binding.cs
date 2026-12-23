@@ -110,7 +110,7 @@ public partial class OndaGrid
     {
         if (!_live || _liveItemsViaList || ServerMode) { DropItemSubs(); return; }
         HashSet<INotifyPropertyChanged>? now = null;
-        foreach (var o in _all)
+        foreach (var o in LiveRows)
             if (o is INotifyPropertyChanged n) (now ??= new HashSet<INotifyPropertyChanged>(RefComparer.Instance)).Add(n);
         if (_itemSubs != null)
             foreach (var n in _itemSubs)

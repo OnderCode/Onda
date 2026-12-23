@@ -34,6 +34,7 @@ Sanal çizimli veri tablosu: filtre satırı, çoklu kelime arama (vurgulu), sı
 | `HoverSelect` | `bool` | `false` | Fare üzerindeki satırı seçer (açılır listeler için). |
 | `IsColumnChooserOpen` *(salt okunur)* | `bool` | `false` | Kolon seçici açık mı. |
 | `IsLoading` | `bool` | `false` | true iken veri satırları yerine iskelet satırlar çizilir (başlık ve filtre satırı normal kalır), alt bilgi [`LoadingText`](OndaGrid.md) olur; erişilebilirlikte Busy durumu bildirilir. Veri gelince false yapın. |
+| `IsRewound` *(salt okunur)* | `bool` | `false` | Tablo şu an geçmişteki bir anı mı gösteriyor ([`OndaRewind`](OndaRewind.md)). Bu sırada tablo salt okunurdur ve [`GetValue`](OndaGrid.md) o anki değeri döner; satır nesnelerinin kendisi ise bugünkü hâlindedir. |
 | `IsServerMode` *(salt okunur)* | `bool` | `false` | Sunucu modu açık mı. |
 | `LiveUpdates` | `bool` | `true` | Veri kaynağı değişince (BindingList, DataTable/DataView, BindingSource, ObservableCollection, INotifyPropertyChanged öğeler) grid kendiliğinden yenilenir. Seçim, kaydırma konumu, sıralama, filtre ve arama korunur; art arda gelen olaylar tek çizimde birleşir. Kapatılırsa kaynak değişince [`RefreshData`](OndaGrid.md) elle çağrılmalıdır. |
 | `LoadingText` | `string` | `"Yükleniyor…"` | Yükleniyor durumunda alt bilgide görünen yazı. |

@@ -1863,3 +1863,74 @@ Onda.OndaStrings.ShellCommandsGroup.get -> string!
 Onda.OndaStrings.ShellCommandsGroup.set -> void
 Onda.OndaStrings.ShellPagesGroup.get -> string!
 Onda.OndaStrings.ShellPagesGroup.set -> void
+abstract Onda.OndaChangeLog.KeyOf(object! item) -> object?
+Onda.OndaChange
+Onda.OndaChange.Field.get -> string!
+Onda.OndaChange.Item.get -> object?
+Onda.OndaChange.Key.get -> object!
+Onda.OndaChange.Kind.get -> Onda.OndaChangeKind
+Onda.OndaChange.NewValue.get -> object?
+Onda.OndaChange.OldValue.get -> object?
+Onda.OndaChange.OndaChange(System.DateTime time, object! key, string! field, object? oldValue, object? newValue, string! user = "") -> void
+Onda.OndaChange.Time.get -> System.DateTime
+Onda.OndaChange.User.get -> string!
+Onda.OndaChangeKind
+Onda.OndaChangeKind.Added = 1 -> Onda.OndaChangeKind
+Onda.OndaChangeKind.Removed = 2 -> Onda.OndaChangeKind
+Onda.OndaChangeKind.Updated = 0 -> Onda.OndaChangeKind
+Onda.OndaChangeLog
+Onda.OndaChangeLog.Add(Onda.OndaChange! change) -> void
+Onda.OndaChangeLog.AddRange(System.Collections.Generic.IEnumerable<Onda.OndaChange!>! changes) -> void
+Onda.OndaChangeLog.Changed -> System.EventHandler?
+Onda.OndaChangeLog.Changes.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaChange!>!
+Onda.OndaChangeLog.Clear() -> void
+Onda.OndaChangeLog.Count.get -> int
+Onda.OndaChangeLog.HistoryOf(object! item, string? field = null) -> System.Collections.Generic.IReadOnlyList<Onda.OndaChange!>!
+Onda.OndaChangeLog.Load(System.Collections.Generic.IEnumerable<Onda.OndaChange!>! changes) -> void
+Onda.OndaChangeLog.PositionAt(System.DateTime time) -> int
+Onda.OndaChangeLog.RecordAdded(object! item) -> void
+Onda.OndaChangeLog.RecordRemoved(object! item) -> void
+Onda.OndaChangeLog.RecordUpdate(object! item, string! field, object? oldValue, object? newValue) -> void
+Onda.OndaChangeLog.RowsAt(System.Collections.Generic.IEnumerable<object!>! current, int position) -> System.Collections.Generic.List<object!>!
+Onda.OndaChangeLog.TryGetValueAt(object! item, string! field, int position, out object? value) -> bool
+Onda.OndaChangeLog.User.get -> string!
+Onda.OndaChangeLog.User.set -> void
+Onda.OndaChangeLog<T>
+Onda.OndaChangeLog<T>.OndaChangeLog(System.Func<T!, object?>! key) -> void
+Onda.OndaStrings.RewindAddedFormat.get -> string!
+Onda.OndaStrings.RewindAddedFormat.set -> void
+Onda.OndaStrings.RewindBackToNow.get -> string!
+Onda.OndaStrings.RewindBackToNow.set -> void
+Onda.OndaStrings.RewindBlank.get -> string!
+Onda.OndaStrings.RewindBlank.set -> void
+Onda.OndaStrings.RewindCellFormat.get -> string!
+Onda.OndaStrings.RewindCellFormat.set -> void
+Onda.OndaStrings.RewindCellNext.get -> string!
+Onda.OndaStrings.RewindCellNext.set -> void
+Onda.OndaStrings.RewindCellPrevious.get -> string!
+Onda.OndaStrings.RewindCellPrevious.set -> void
+Onda.OndaStrings.RewindChangedByFormat.get -> string!
+Onda.OndaStrings.RewindChangedByFormat.set -> void
+Onda.OndaStrings.RewindCountFormat.get -> string!
+Onda.OndaStrings.RewindCountFormat.set -> void
+Onda.OndaStrings.RewindEmpty.get -> string!
+Onda.OndaStrings.RewindEmpty.set -> void
+Onda.OndaStrings.RewindName.get -> string!
+Onda.OndaStrings.RewindName.set -> void
+Onda.OndaStrings.RewindNext.get -> string!
+Onda.OndaStrings.RewindNext.set -> void
+Onda.OndaStrings.RewindNow.get -> string!
+Onda.OndaStrings.RewindNow.set -> void
+Onda.OndaStrings.RewindPrevious.get -> string!
+Onda.OndaStrings.RewindPrevious.set -> void
+Onda.OndaStrings.RewindRemovedFormat.get -> string!
+Onda.OndaStrings.RewindRemovedFormat.set -> void
+Onda.OndaStrings.RewindRestoreFormat.get -> string!
+Onda.OndaStrings.RewindRestoreFormat.set -> void
+Onda.OndaStrings.RewindServerMode.get -> string!
+Onda.OndaStrings.RewindServerMode.set -> void
+Onda.OndaStrings.RewindUpdatedFormat.get -> string!
+Onda.OndaStrings.RewindUpdatedFormat.set -> void
+override Onda.OndaChangeLog<T>.KeyOf(object! item) -> object?
+static Onda.OndaChange.Added(System.DateTime time, object! key, string! user = "") -> Onda.OndaChange!
+static Onda.OndaChange.Removed(System.DateTime time, object! key, object? item, string! user = "") -> Onda.OndaChange!

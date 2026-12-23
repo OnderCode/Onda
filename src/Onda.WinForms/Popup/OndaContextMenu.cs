@@ -166,10 +166,12 @@ public sealed class OndaContextMenu : IMessageFilter
             _c = c; _f = f;
             c.MouseUp += OnUp; c.KeyDown += OnKey;
         }
-        void OnUp(object? s, MouseEventArgs e) { if (e.Button == MouseButtons.Right) _f()?.Show(_c, e.Location); }
+        // tablo geçmişi gösterirken bugünkü kayda işlem yapan menü açılmaz; OndaRewind kendi menüsünü gösterir
+        bool Rewound => _c is OndaGrid { IsRewound: true };
+        void OnUp(object? s, MouseEventArgs e) { if (e.Button == MouseButtons.Right && !Rewound) _f()?.Show(_c, e.Location); }
         void OnKey(object? s, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Apps || (e.Shift && e.KeyCode == Keys.F10))
+            if (!Rewound && (e.KeyCode == Keys.Apps || (e.Shift && e.KeyCode == Keys.F10)))
             {
                 e.Handled = true;
                 _f()?.Show(_c, new Point(_c.Width / 2, _c.Height / 2));

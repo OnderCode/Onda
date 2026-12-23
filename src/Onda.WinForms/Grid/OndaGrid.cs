@@ -577,13 +577,14 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         };
         LiveReset();
         _all = list?.Cast<object>().ToList() ?? new List<object>();
+        ApplyPastRows();
         _data.SetSource(_all);
 
         PropertyDescriptorCollection? props = list is ITypedList tl ? tl.GetItemProperties(null) : ElementProps(list);
         if (Columns.Count == 0 && AutoGenerateColumns) Generate(props);
         foreach (var c in Columns)
             c.Prop = c.Field.Length == 0 ? null : props?.Find(c.Field, true);
-        if (_changed.Count > 0) { var alive = new HashSet<object>(_all); _changed.RemoveWhere(x => !alive.Contains(x.item)); }
+        if (_changed.Count > 0 && _past == null) { var alive = new HashSet<object>(_all); _changed.RemoveWhere(x => !alive.Contains(x.item)); }
         SyncItemSubscriptions();
         if (_defaultLayout == null && Columns.Count > 0) _defaultLayout = SaveLayout();
         RefreshDetails();
@@ -632,7 +633,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Satırdan kolonun ham değerini okur; alan adı boşsa satırın kendisini döndürür.</summary>
     public object? GetValue(OndaGridColumn col, object item)
     {
-        if (col.Prop != null) return col.ReadValue(item);
+        if (col.Prop != null) return _past != null && _past.TryGetValue(item, col, out var then) ? then : col.ReadValue(item);
         return col.Field.Length == 0 ? item : null;
     }
 
@@ -993,7 +994,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     // ---------------- Satır içi düzenleme ----------------
 
-    bool IsEditable(OndaGridColumn col) => AllowEdit && !ServerMode && !col.ReadOnly && col.Prop is { IsReadOnly: false };
+    bool IsEditable(OndaGridColumn col) => _past == null && AllowEdit && !ServerMode && !col.ReadOnly && col.Prop is { IsReadOnly: false };
 
     /// <summary>Seçili satırın geçerli hücresini düzenlemeye başlar.</summary>
     public bool BeginEdit(char? firstChar = null)
@@ -1318,8 +1319,9 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         var col = row >= 0 ? ColumnAt(p.X) : null;
         if (col != null && Slot(row).Item is { } item && col.Kind is not (OndaColumnKind.Check or OndaColumnKind.Badge or OndaColumnKind.Progress))
         {
-            string text = GetText(col, item);
             var cr = CellRect(row, col);
+            if (_past?.Tip(item, col) is { } past) { OndaTooltip.Show(this, RtlRect(cr), past, null, 300); return; }
+            string text = GetText(col, item);
             var font = col.Kind is OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
             if (text.Length > 0 && Gfx.Measure(text, font).Width > cr.Width - CellPad * 2) { OndaTooltip.Show(this, RtlRect(cr), text, null, 600); return; }
         }
@@ -1473,6 +1475,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     protected override bool IsInputKey(Keys keyData) =>
         (keyData & Keys.KeyCode) is Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown or Keys.Home or Keys.End or Keys.Left or Keys.Right or Keys.Enter
+        || (_past != null && keyData == Keys.Escape)
         || base.IsInputKey(keyData);
 
     protected override void OnKeyPress(KeyPressEventArgs e)
@@ -1566,7 +1569,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (_rdActive) PaintRowDrag(g, c);
 
         g.Restore(state);
-        if (ShowBorder) Gfx.DrawRound(g, ShowFocusRing && _editCol == null ? ColorX.Alpha(c.Primary, 150) : c.Border, all, rad, ShowFocusRing && _editCol == null ? Dpi(1.5f) : 1f);
+        if (_past != null) Gfx.DrawRound(g, ColorX.Alpha(c.Warning, 190), all, rad, Dpi(1.5f)); // geçmişteyken belli olsun
+        else if (ShowBorder) Gfx.DrawRound(g, ShowFocusRing && _editCol == null ? ColorX.Alpha(c.Primary, 150) : c.Border, all, rad, ShowFocusRing && _editCol == null ? Dpi(1.5f) : 1f);
     }
 
     static TextFormatFlags AlignFlags(HorizontalAlignment a) => a switch
@@ -1745,7 +1749,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             if (cellFmt.Back is { } cb)
                 using (var cbb = new SolidBrush(cb)) g.FillRectangle(cbb, cr.X, cr.Y, cr.Width, cr.Height - 1);
             PaintCell(g, c, col, item, cl > 0 ? new Rectangle(cr.X + cl, cr.Y, Math.Max(0, cr.Width - cl), cr.Height) : cr, marked, cellFmt.Fore, cellFmt.Bold);
-            if (_changed.Contains((item, col)))
+            PaintPastFocus(g, c, item, col, cr);
+            if (_past == null && _changed.Contains((item, col)))
             {
                 using var tri = new SolidBrush(c.Warning);
                 g.FillPolygon(tri, new[] { new Point(cr.X + 1, cr.Y + 1), new Point(cr.X + Dpi(9), cr.Y + 1), new Point(cr.X + 1, cr.Y + Dpi(9)) });

@@ -122,6 +122,16 @@ static class Screenshots
             pp.DemoCloseChooser();
             await Task.Delay(200);
         }
+        else if (key == "rewind" && f.Page<RewindPage>(key) is { } rw)
+        {
+            foreach (var state in new[] { "gecmis", "adim" })
+            {
+                rw.DemoState(state);
+                await Task.Delay(state == "adim" ? 250 : 1100);
+                Snap(f, dir, name + "-" + state);
+            }
+            rw.DemoState("");
+        }
         else if (key == "appshell" && f.Page<AppShellPage>(key) is { } ap)
         {
             foreach (var state in new[] { "yukleniyor", "hata", "bos" })

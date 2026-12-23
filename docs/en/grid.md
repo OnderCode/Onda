@@ -14,6 +14,7 @@ Contents:
 - [In-place editing](#in-place-editing)
 - [Totals](#totals)
 - [Frozen columns and column dragging](#frozen-columns-and-column-dragging)
+- [Table history (OndaRewind)](#table-history-ondarewind)
 - [Master-detail](#master-detail)
 - [Row dragging](#row-dragging)
 - [Loading skeleton and empty text](#loading-skeleton-and-empty-text)
@@ -287,6 +288,28 @@ grid.Columns.Add(new OndaGridColumn("JanAmount", "Amount", 130, OndaColumnKind.M
 - Sort the data by the merged column; only adjacent rows are merged.
 - Cells are not merged in server mode, in `Check`/`Progress` columns, or in a first column that carries the master-detail arrow or drag handle.
 - Printing and Excel export do not include bands or merged cells.
+
+## Table history (OndaRewind)
+
+`OndaRewind` is a time bar placed under the grid. Drag it back and the grid shows the list as it was at that moment: old values appear, rows deleted later come back, rows added later disappear. Sorting, filters, search and totals are computed for that moment too.
+
+![OndaRewind](../images/rewind-koyu.png)
+
+```csharp
+var history = new OndaChangeLog<Product>(p => p.Id) { User = "Ayşe" };
+history.Load(db.ProductChanges.Select(c =>
+    new OndaChange(c.Time, c.ProductId, c.Field, c.OldValue, c.NewValue, c.User)));
+
+var rewind = new OndaRewind { Grid = grid, Log = history, Dock = DockStyle.Bottom };
+```
+
+- `OndaChangeLog<T>` stores only the changes, not copies of the list. The key returned by the function must have the same type as `OndaChange.Key`.
+- Use `OndaChange.Added(...)` and `OndaChange.Removed(...)` for added and deleted records, or `RecordUpdate`, `RecordAdded` and `RecordRemoved` as they happen. `RecordEdits = true` records cell edits made in the grid; saving them to a database is up to the application.
+- Values stored as text are converted to the column type (`"5.25"` → `decimal`, invariant format).
+- The grid is read-only while rewound. The right-click menu offers **Restore this value**, the previous and next change of the cell, and back to now. `Restoring` can cancel the restore, or write the value itself with `Handled = true`. A whole deleted record cannot be restored.
+- Computed properties show today's value unless their changes are logged as well.
+- Not available in server mode (`SetDataProvider`).
+- Keyboard: `Alt+PgUp` / `Alt+PgDn` in the grid step through changes and `Esc` returns to now. On the bar, `←` `→` move one change, `Ctrl+←` `Ctrl+→` one day, and the wheel or `+` `-` zooms the time range.
 
 ## Master-detail
 

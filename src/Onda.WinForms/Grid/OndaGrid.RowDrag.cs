@@ -79,7 +79,7 @@ public partial class OndaGrid
     /// <summary>Sürükleme şu an engelli mi (AllowRowReorder açık ama sıralama/filtre/arama etkin).</summary>
     [Browsable(false)] public bool RowReorderBlocked => RowReorderBlockedReason != null;
 
-    internal bool CanReorderRows => _allowRowReorder && !IsLoading && _all.Count > 1 && RowReorderBlockedReason == null;
+    internal bool CanReorderRows => _past == null && _allowRowReorder && !IsLoading && _all.Count > 1 && RowReorderBlockedReason == null;
     internal bool RowDragActive => _rdActive;
     internal int RowDragSource => _rdSrc;
     internal int RowDragTarget => _rdTarget;

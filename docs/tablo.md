@@ -15,6 +15,7 @@
 - [Toplamlar](#toplamlar)
 - [Sabit kolonlar ve kolon sürükleme](#sabit-kolonlar-ve-kolon-sürükleme)
 - [Bant başlıkları ve birleşik hücreler](#bant-başlıkları-ve-birleşik-hücreler)
+- [Tablo geçmişi (OndaRewind)](#tablo-geçmişi-ondarewind)
 - [Ana-detay](#ana-detay)
 - [Satır sürükleme](#satır-sürükleme)
 - [Yükleme iskeleti ve boş metin](#yükleme-iskeleti-ve-boş-metin)
@@ -287,6 +288,46 @@ grid.Columns.Add(new OndaGridColumn("OcakTutar", "Tutar", 130, OndaColumnKind.Mo
 - Sunucu kipinde (`SetDataProvider`), `Check`/`Progress` kolonlarında ve ana-detay oku ya da sürükleme tutamağı taşıyan ilk kolonda hücreler birleşmez.
 - Yazdırma ve Excel çıktısı bantları ve birleşik hücreleri içermez.
 
+## Tablo geçmişi (OndaRewind)
+
+`OndaRewind`, tablonun altına konan bir zaman çubuğudur. Çubuk geri çekilince tablo o andaki hâline döner: eski değerler görünür, sonradan silinen satırlar geri gelir, sonradan eklenenler kaybolur. Sıralama, filtre, arama ve toplamlar da o ana göre hesaplanır.
+
+![OndaRewind](images/rewind-acik.png)
+
+```csharp
+var gecmis = new OndaChangeLog<Urun>(u => u.Id) { User = "Ayşe" };
+gecmis.Load(db.UrunDegisiklikleri.Select(d =>
+    new OndaChange(d.Zaman, d.UrunId, d.Alan, d.Eski, d.Yeni, d.Kullanici)));
+
+var sarma = new OndaRewind { Grid = grid, Log = gecmis, Dock = DockStyle.Bottom };
+```
+
+`OndaChangeLog<T>` yalnız değişiklikleri tutar, listenin kopyasını çıkarmaz. Verilen işlev kaydın anahtarını döndürür; `OndaChange.Key` ile aynı türde olmalıdır (`int` anahtar için `int`).
+
+| Kayıt | Nasıl eklenir |
+|---|---|
+| Değer değişti | `new OndaChange(zaman, anahtar, alan, eski, yeni, kullanıcı)` ya da `gecmis.RecordUpdate(kayıt, alan, eski, yeni)` |
+| Kayıt eklendi | `OndaChange.Added(zaman, anahtar, kullanıcı)` ya da `gecmis.RecordAdded(kayıt)` |
+| Kayıt silindi | `OndaChange.Removed(zaman, anahtar, kayıt, kullanıcı)` ya da `gecmis.RecordRemoved(kayıt)` |
+
+- Veritabanında metin olarak saklanan eski ve yeni değerler kolonun türüne çevrilir (`"5.25"` → `decimal`, noktalı yazım).
+- `RecordEdits = true` tabloda yapılan hücre düzenlemelerini günlüğe kendiliğinden yazar. Günlük bellektedir; veritabanına yazmak uygulamanın işidir.
+- Geçmişteyken tablo salt okunurdur ve tabloya bağlı sağ tık menüsü açılmaz; yerine çubuğun menüsü gelir: **Bu değeri geri getir**, hücrenin önceki ve sonraki değişikliği, şimdiye dön.
+- **Geri getirme** bugüne döner, değeri hücreye yazar ve `CellValueChanged` tetikler. `Restoring` olayıyla iptal edebilir ya da `Handled = true` verip değeri kendiniz yazabilirsiniz. Silinmiş bir kaydın tamamı geri getirilmez.
+- Hesaplanan alanlar (`Tutar => Stok * Fiyat`) günlükte yoksa bugünkü değerini gösterir; geçmişte de doğru görünmesi gerekiyorsa o alanın değişikliğini de günlüğe yazın.
+- Sunucu kipinde (`SetDataProvider`) çalışmaz: çubuk bunu yazar ve devre dışı kalır.
+
+| Üye | Açıklama |
+|---|---|
+| `GoTo(zaman)` / `GoToNow()` | Verilen ana gider / şimdiye döner. |
+| `GoToPrevious()` / `GoToNext()` | Bir değişiklik geri / ileri. |
+| `GoToCellChange(kayıt, kolon, previous)` | Yalnız o hücrenin değişikliklerinde gezer. |
+| `Restore(kayıt, kolon)` | Hücreyi gösterilen andaki değerine döndürür. |
+| `IsRewound`, `Time`, `CurrentChange`, `PositionChanged` | Gösterilen an ve anlatılan değişiklik. |
+| `RecordName` | Kaydın çubukta görünecek adı; verilmezse ilk metin kolonu. |
+
+Çubuktayken `←` `→` bir değişiklik, `Ctrl+←` `Ctrl+→` bir gün, `PgUp` `PgDn` on değişiklik ilerler; `Home` en başa, `End` şimdiye gider. Tekerlek ve `+` `-` zaman aralığını yakınlaştırır.
+
 ## Ana-detay
 
 `DetailSource`, bir satır nesnesinden detay listesini verir. Atandığında her satırın soluna ▸/▾ oku gelir; açılan satırın altında iç bir `OndaGrid` çizilir. Detay kaynağı `DataSource`'un kabul ettiği her şey olabilir. `DetailGridSetup` her iç tabloyu yapılandırır (kolonlar, toplamlar); kolon eklemezseniz otomatik üretilir. Filtre ve sıralama açık detayları korur.
@@ -522,6 +563,7 @@ grid.SelectedItem = newCustomer;   // kaydı seç ve görünür yap
 | `Ctrl+→` / `Ctrl+←` | Ana-detayda satırı açar / kapatır. |
 | `+` / `-` | Ana-detayda açar / kapatır (`AllowEdit` kapalıyken). |
 | `Alt+↑` / `Alt+↓` | Satırı bir sıra taşır (`AllowRowReorder`). |
+| `Alt+PgUp` / `Alt+PgDn` | `OndaRewind` bağlıysa bir önceki / sonraki değişikliğe gider; `Esc` şimdiye döner. |
 | `Boşluk` / `←` `→` (grup başlığında) | Pro gruplamada grubu açar/kapatır. |
 
 ## Onda Pro ile: gruplama ve Excel

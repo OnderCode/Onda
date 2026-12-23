@@ -19,7 +19,7 @@ public partial class OndaGrid
     /// </summary>
     public event EventHandler<OndaCellFormatEventArgs>? CellFormatting;
 
-    bool HasFormatting => FormatRules.Count > 0 || CellFormatting != null;
+    bool HasFormatting => FormatRules.Count > 0 || CellFormatting != null || _past != null;
 
     readonly record struct Fmt(Color? Back, Color? Fore, bool Bold);
 
@@ -32,6 +32,7 @@ public partial class OndaGrid
             if (!r.IsRowRule || !r.Matches(item, this)) continue;
             Apply(r, c, ref back, ref fore, ref bold);
         }
+        if (_past?.IsRemoved(item) == true) { back = ToneColors(OndaFormatTone.Danger, c).back; fore = c.TextMuted; }
         return new Fmt(back, fore, bold);
     }
 
@@ -50,6 +51,7 @@ public partial class OndaGrid
             h(this, e);
             back = e.BackColor; fore = e.ForeColor; bold = e.Bold;
         }
+        PastCellFormat(item, col, c, ref back, ref fore);
         return new Fmt(back, fore, bold);
     }
 

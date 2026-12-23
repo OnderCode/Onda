@@ -3215,3 +3215,49 @@ virtual Onda.OndaPage.LayoutContent(System.Drawing.Rectangle area) -> void
 virtual Onda.OndaPage.LoadAsync(System.Threading.CancellationToken cancellationToken) -> System.Threading.Tasks.Task!
 virtual Onda.OndaPage.OnNavigatedFrom() -> void
 virtual Onda.OndaPage.OnNavigatedTo(object? parameter) -> void
+Onda.OndaGrid.IsRewound.get -> bool
+Onda.OndaRestoreEventArgs
+Onda.OndaRestoreEventArgs.Column.get -> Onda.OndaGridColumn!
+Onda.OndaRestoreEventArgs.CurrentValue.get -> object?
+Onda.OndaRestoreEventArgs.Field.get -> string!
+Onda.OndaRestoreEventArgs.Handled.get -> bool
+Onda.OndaRestoreEventArgs.Handled.set -> void
+Onda.OndaRestoreEventArgs.Item.get -> object!
+Onda.OndaRestoreEventArgs.Key.get -> object!
+Onda.OndaRestoreEventArgs.OndaRestoreEventArgs(object! item, object! key, Onda.OndaGridColumn! column, object? currentValue, object? value) -> void
+Onda.OndaRestoreEventArgs.Value.get -> object?
+Onda.OndaRewind
+Onda.OndaRewind.AllowRestore.get -> bool
+Onda.OndaRewind.AllowRestore.set -> void
+Onda.OndaRewind.CurrentChange.get -> Onda.OndaChange?
+Onda.OndaRewind.GoTo(System.DateTime time) -> void
+Onda.OndaRewind.GoToCellChange(object! item, Onda.OndaGridColumn! column, bool previous) -> bool
+Onda.OndaRewind.GoToNext() -> bool
+Onda.OndaRewind.GoToNow() -> void
+Onda.OndaRewind.GoToPrevious() -> bool
+Onda.OndaRewind.Grid.get -> Onda.OndaGrid?
+Onda.OndaRewind.Grid.set -> void
+Onda.OndaRewind.IsRewound.get -> bool
+Onda.OndaRewind.Log.get -> Onda.OndaChangeLog?
+Onda.OndaRewind.Log.set -> void
+Onda.OndaRewind.OndaRewind() -> void
+Onda.OndaRewind.PositionChanged -> System.EventHandler?
+Onda.OndaRewind.RecordEdits.get -> bool
+Onda.OndaRewind.RecordEdits.set -> void
+Onda.OndaRewind.RecordName.get -> System.Func<object!, string!>?
+Onda.OndaRewind.RecordName.set -> void
+Onda.OndaRewind.Restore(object! item, Onda.OndaGridColumn! column) -> bool
+Onda.OndaRewind.Restoring -> System.EventHandler<Onda.OndaRestoreEventArgs!>?
+Onda.OndaRewind.Time.get -> System.DateTime?
+override Onda.OndaRewind.CreateAccessibilityInstance() -> System.Windows.Forms.AccessibleObject!
+override Onda.OndaRewind.Dispose(bool disposing) -> void
+override Onda.OndaRewind.IsInputKey(System.Windows.Forms.Keys keyData) -> bool
+override Onda.OndaRewind.OnAnimate() -> bool
+override Onda.OndaRewind.OnKeyDown(System.Windows.Forms.KeyEventArgs! e) -> void
+override Onda.OndaRewind.OnMouseCaptureChanged(System.EventArgs! e) -> void
+override Onda.OndaRewind.OnMouseDown(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaRewind.OnMouseLeave(System.EventArgs! e) -> void
+override Onda.OndaRewind.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaRewind.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaRewind.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaRewind.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void

@@ -28,6 +28,7 @@ public partial class OndaGrid
     void ReplayCell(object item, OndaGridColumn col, object? value)
     {
         if (col.Prop == null || IsDisposed) return;
+        _past?.Exit(); // geri alma bugünkü değeri değiştirir: sonucu görünsün
         var current = col.Prop.GetValue(item);
         _undoReplay = true;
         try

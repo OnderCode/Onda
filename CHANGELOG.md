@@ -4,6 +4,14 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.11.0] — 2026-12-23
+
+### Eklenenler
+- **OndaRewind:** tablonun geçmişini gösteren zaman çubuğu. Çubuk geri çekilince `OndaGrid` o andaki hâline döner; değişen hücreler işaretlenir, silinen satırlar geri gelir, sıralama, filtre ve toplamlar o ana göre hesaplanır. Değişiklikler arasında klavyeyle gezilir (`Alt+PgUp`, `Alt+PgDn`), tek bir değer sağ tıkla geri getirilir.
+- **OndaChangeLog<T>** ve **OndaChange:** kim, ne zaman, hangi alanı değiştirdi; veritabanından yüklenir ya da tablodaki düzenlemeleri kendisi kaydeder (`RecordEdits`).
+- `OndaGrid.IsRewound`.
+- Demo ve Atölye: "Tablo geçmişi".
+
 ## [1.10.0] — 2026-12-23
 
 ### Eklenenler

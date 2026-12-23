@@ -551,6 +551,23 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `ReportZoomFit` | Rapor: genişliğe sığdır. "Genişliğe sığdır" |
 | `Required` | "Bu alan zorunludur." |
 | `Retry` | "Tekrar dene" |
+| `RewindAddedFormat` | Kayıt ekleme. {0} = kayıt. "{0} eklendi" |
+| `RewindBackToNow` | Bugüne dönen düğme ve menü öğesi. "Şimdiye dön" |
+| `RewindBlank` | Boş değerin yazılışı. "(boş)" |
+| `RewindCellFormat` | Geçmişteki hücrenin ipucu. {0} = o anki değer, {1} = bugünkü değer. "O an: {0} Şimdi: {1}" |
+| `RewindCellNext` | Menü: hücrenin sonraki değişikliği. "Bu hücrenin sonraki değişikliği" |
+| `RewindCellPrevious` | Menü: hücrenin önceki değişikliği. "Bu hücrenin önceki değişikliği" |
+| `RewindChangedByFormat` | İpucunda, değeri sonradan değiştiren. {0} = zaman ve kişi. "Değiştiren: {0}" |
+| `RewindCountFormat` | Günlükteki değişiklik sayısı. {0} = sayı. "{0} değişiklik" |
+| `RewindEmpty` | Günlük boşken. "Henüz değişiklik kaydı yok" |
+| `RewindName` | Geçmiş çubuğunun erişilebilirlik adı. "Tablo geçmişi" |
+| `RewindNext` | Sonraki değişiklik düğmesi. "Sonraki değişiklik" |
+| `RewindNow` | Çubuğun sağ ucu ve bugünkü hâl. "Şimdi" |
+| `RewindPrevious` | Önceki değişiklik düğmesi. "Önceki değişiklik" |
+| `RewindRemovedFormat` | Kayıt silme. {0} = kayıt. "{0} silindi" |
+| `RewindRestoreFormat` | Menü: hücreyi o anki değerine döndürür. {0} = değer. "Bu değeri geri getir: {0}" |
+| `RewindServerMode` | Tablo sunucu kipindeyken. "Sunucu kipinde geçmiş gösterilemez" |
+| `RewindUpdatedFormat` | Alan değişikliği. {0} = kayıt, {1} = alan, {2} = eski değer, {3} = yeni değer. "{0} · {1}: {2} → {3}" |
 | `RichAlignCenter` | Ortala düğmesinin ipucu. "Ortala" |
 | `RichAlignLeft` | Sola hizala düğmesinin ipucu. "Sola hizala" |
 | `RichAlignRight` | Sağa hizala düğmesinin ipucu. "Sağa hizala" |

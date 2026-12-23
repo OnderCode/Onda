@@ -74,7 +74,7 @@ Yeni bir .NET 10 projesi için en sade `csproj`:
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Onda.WinForms" Version="1.10.0" />
+    <PackageReference Include="Onda.WinForms" Version="1.11.0" />
   </ItemGroup>
 </Project>
 ```

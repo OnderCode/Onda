@@ -7,7 +7,7 @@ dotnet build src/Onda.WinForms -c Release
 dotnet run --project tools/Onda.DocGen -c Release
 ```
 
-## Kontroller (49)
+## Kontroller (50)
 
 | Tür | Açıklama |
 |---|---|
@@ -41,6 +41,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaProgress](OndaProgress.md) | İlerleme göstergesi: çubuk ya da halka, belirsiz (indeterminate) animasyon, yüzde yazısı, değer değişince yumuşak geçiş ve durum renkleri. |
 | [OndaRadio](OndaRadio.md) | Seçenek düğmesi. Aynı kapsayıcıda ve aynı GroupName'deki radiolardan yalnızca biri seçili olur. |
 | [OndaRating](OndaRating.md) | Yıldız puanlama: yarım yıldız (isteğe bağlı), üzerine gelince önizleme, klavye (ok tuşları, Home/End, rakamlar) ve salt okunur mod. |
+| [OndaRewind](OndaRewind.md) | Tablonun geçmişini gösteren zaman çubuğu. |
 | [OndaRichTextEditor](OndaRichTextEditor.md) | Zengin metin düzenleyici: üstte araç çubuğu (kalın, italik, altı çizili, üstü çizili, yazı boyutu, yazı rengi, madde işareti, hizalama, geri al/yinele), altta `RichTextBox`. |
 | [OndaSegmented](OndaSegmented.md) | Kayan göstergeli sekme/segment seçici. |
 | [OndaSideMenu](OndaSideMenu.md) | ERP yan menüsü: marka alanı, gruplu menü, rozetler, kayarak daralma, kullanıcı kartı ve tek tıkla açık/koyu tema düğmesi. |
@@ -154,7 +155,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaDropDownBase](OndaDropDownBase.md) | Açılır listeli giriş kontrollerinin tabanı (Lookup, ComboBox, DatePicker). |
 | [OndaInputBase](OndaInputBase.md) | Tüm giriş kontrollerinin ortak gövdesi: başlık, kutu, ikon, temizle düğmesi, sağ ek (₺, gün…), açılır düğme yeri, ipucu/hata satırı ve doğrulama. |
 
-## Onda.Core (arayüzden bağımsız) (45)
+## Onda.Core (arayüzden bağımsız) (48)
 
 | Tür | Açıklama |
 |---|---|
@@ -162,6 +163,9 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [IOndaMergeableUndoable](IOndaMergeableUndoable.md) | Ardışık benzer değişiklikleri tek adımda birleştirebilen komut (örn. |
 | [IOndaUndoable](IOndaUndoable.md) | Geri alınıp yinelenebilen tek bir değişiklik. |
 | [OndaAddress](OndaAddress.md) | Türkiye adresi: il, ilçe, mahalle, cadde/sokak/numara ve posta kodu. |
+| [OndaChange](OndaChange.md) | Bir kayıttaki tek değişiklik: ne zaman, hangi kayıt, hangi alan, eski ve yeni değer, kim. |
+| [OndaChangeLog](OndaChangeLog.md) | Kayıtların değişiklik günlüğü: bir tablonun geçmişteki herhangi bir andaki hâlini hesaplar. |
+| [OndaChangeLog\<T>](OndaChangeLog.md) | Belirli bir kayıt türünün değişiklik günlüğü. |
 | [OndaColumnAttribute](OndaColumnAttribute.md) | Özelliğin üretilen tablo kolonunu ayarlar (`Configure(OndaGrid)`). |
 | [OndaContrastIssue](OndaContrastIssue.md) | Bir kontrast uyarısı: hangi ön plan/zemin çifti, oran kaç. |
 | [OndaCsv](OndaCsv.md) | RFC 4180 uyumlu CSV okuyucu ve yazıcı: tırnaklı alanlar, "" ile kaçış, satır içi yeni satır, ayraç (; , sekme \|) ve kodlama (UTF-8, BOM'lu UTF-8/UTF-16, Windows-1254) otomatik algılama. |
