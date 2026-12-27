@@ -4,6 +4,13 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.12.0] — 2026-12-27
+
+### Eklenenler
+- **OndaPeek:** tabloda Boşluk'a basılı tutunca seçili kaydın kartı açılır, bırakınca kapanır. Kısa basış kartı açık bırakır; ok tuşları kayıtlar arasında gezdirir, `Enter` kaydı açar (`OpenRequested`), `Esc` kapatır. Tek satırla (`new OndaPeek(grid)`) kart kolonlardan kurulur.
+- **OndaPeekCard<T>:** kendi kartınız için başlık, alt başlık, durum etiketi ve satırlar; `LineAsync` ile sonradan gelen değerler. Başka kayda geçince eski istek iptal edilir.
+- Demo ve Atölye: "Hızlı bakış".
+
 ## [1.11.1] — 2026-12-26
 
 ### Düzeltilenler

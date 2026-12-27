@@ -16,6 +16,7 @@
 - [Sabit kolonlar ve kolon sürükleme](#sabit-kolonlar-ve-kolon-sürükleme)
 - [Bant başlıkları ve birleşik hücreler](#bant-başlıkları-ve-birleşik-hücreler)
 - [Tablo geçmişi (OndaRewind)](#tablo-geçmişi-ondarewind)
+- [Hızlı bakış (OndaPeek)](#hızlı-bakış-ondapeek)
 - [Ana-detay](#ana-detay)
 - [Satır sürükleme](#satır-sürükleme)
 - [Yükleme iskeleti ve boş metin](#yükleme-iskeleti-ve-boş-metin)
@@ -328,6 +329,51 @@ var sarma = new OndaRewind { Grid = grid, Log = gecmis, Dock = DockStyle.Bottom 
 
 Çubuktayken `←` `→` bir değişiklik, `Ctrl+←` `Ctrl+→` bir gün, `PgUp` `PgDn` on değişiklik ilerler; `Home` en başa, `End` şimdiye gider. Tekerlek ve `+` `-` zaman aralığını yakınlaştırır.
 
+## Hızlı bakış (OndaPeek)
+
+`OndaPeek`, formu açmadan bir kayda bakmak içindir. Boşluk'a basılı tutunca seçili satırın kartı açılır, bırakınca kapanır.
+
+![OndaPeek](images/peek-acik.png)
+
+```csharp
+var peek = new OndaPeek(grid);   // tek satır yeter: kart kolonlardan kurulur, gizli kolonlar da görünür
+```
+
+Kendi kartınızı kurmak için:
+
+```csharp
+peek.Card<Siparis>(s => s.Musteri)
+    .Subtitle(s => s.No)
+    .Badge(s => s.Gecikti ? "Gecikmiş" : null, OndaFormatTone.Danger)
+    .Line("Bakiye", s => s.Bakiye, "#,0.00 ₺")
+    .LineAsync("Son sipariş", (s, ct) => SonSiparisAsync(s.MusteriId, ct));
+
+peek.OpenRequested += (s, e) => SiparisAc((Siparis)e.Item);
+```
+
+| Tuş | İşlev |
+|---|---|
+| `Boşluk` (basılı tut) | Kartı gösterir, bırakınca kapatır. |
+| `Boşluk` (kısa basış) | Kartı açık bırakır; ikinci basış kapatır. |
+| `Shift+Boşluk` | Boşluk'un onay kutusunu işaretlediği hücrede (`AllowEdit`) kartı açar. |
+| `↑` `↓` `PgUp` `PgDn` | Kart açıkken kayıtlar arasında gezer. |
+| `Enter` | Kartı kapatır ve `OpenRequested` olayını verir; dinleyen yoksa tabloda her zamanki işini yapar. |
+| `Esc` | Kartı kapatır. |
+
+- **Sonradan gelen değer:** `LineAsync` satırı gelene kadar iskelet gösterir. Hızlı gezinirken istek gönderilmez; başka kayda geçince eski istek iptal edilir. Verdiğiniz işlev `CancellationToken`'ı kullanmalıdır. Hata olursa satırda "Alınamadı" yazar.
+- Boş değerler `—` olarak görünür. Uzun değer en çok üç satıra bölünür.
+- Hazır kart en çok 12 satır gösterir, kalan kolonların sayısını yazar.
+- Tablo geçmişteyken (`OndaRewind`) hazır kart o andaki değerleri gösterir. Kendi kartınız kaydın bugünkü hâlini okur ve bunu bir notla belirtir.
+- Tablo ya da pencere odağı kaybedince kart kapanır.
+- Hazır liste ekranında `new OndaPeek(listView.Grid)` yazın.
+
+| Üye | Açıklama |
+|---|---|
+| `Show()` / `Close()` / `IsOpen` | Kartı koddan açar, kapatır; açık mı. |
+| `CardWidth` | Kart genişliği (varsayılan 340 mantıksal piksel). |
+| `Enabled` | Kapalıysa Boşluk kart açmaz. |
+| `Card<T>(başlık)` | Kartın tanımı. Satır `T` türünde değilse hazır kart kullanılır. |
+
 ## Ana-detay
 
 `DetailSource`, bir satır nesnesinden detay listesini verir. Atandığında her satırın soluna ▸/▾ oku gelir; açılan satırın altında iç bir `OndaGrid` çizilir. Detay kaynağı `DataSource`'un kabul ettiği her şey olabilir. `DetailGridSetup` her iç tabloyu yapılandırır (kolonlar, toplamlar); kolon eklemezseniz otomatik üretilir. Filtre ve sıralama açık detayları korur.
@@ -555,7 +601,7 @@ grid.SelectedItem = newCustomer;   // kaydı seç ve görünür yap
 | `←` `→` | Yatay kaydırır; `AllowEdit` açıkken hücre değiştirir. |
 | `Enter` | `RowActivated`; `AllowEdit` açıkken hücreyi düzenler. |
 | `F2` | Hücreyi düzenler (`AllowEdit`). |
-| `Boşluk` | `Check` hücresini değiştirir (`AllowEdit`). |
+| `Boşluk` | `Check` hücresini değiştirir (`AllowEdit`). `OndaPeek` bağlıysa öteki hücrelerde kayıt kartını açar. |
 | `Tab` / `Shift+Tab` | Düzenlemede sonraki / önceki hücre; filtre satırında sonraki / önceki kutu. |
 | `Esc` | Düzenlemeyi, filtre kutusunu ya da sürüklemeyi iptal eder. |
 | `Ctrl+F` | Filtre satırına geçer. |

@@ -1934,3 +1934,21 @@ Onda.OndaStrings.RewindUpdatedFormat.set -> void
 override Onda.OndaChangeLog<T>.KeyOf(object! item) -> object?
 static Onda.OndaChange.Added(System.DateTime time, object! key, string! user = "") -> Onda.OndaChange!
 static Onda.OndaChange.Removed(System.DateTime time, object! key, object? item, string! user = "") -> Onda.OndaChange!
+Onda.OndaStrings.PeekBlank.get -> string!
+Onda.OndaStrings.PeekBlank.set -> void
+Onda.OndaStrings.PeekFailed.get -> string!
+Onda.OndaStrings.PeekFailed.set -> void
+Onda.OndaStrings.PeekHintClose.get -> string!
+Onda.OndaStrings.PeekHintClose.set -> void
+Onda.OndaStrings.PeekHintMove.get -> string!
+Onda.OndaStrings.PeekHintMove.set -> void
+Onda.OndaStrings.PeekHintOpen.get -> string!
+Onda.OndaStrings.PeekHintOpen.set -> void
+Onda.OndaStrings.PeekHintRelease.get -> string!
+Onda.OndaStrings.PeekHintRelease.set -> void
+Onda.OndaStrings.PeekLoading.get -> string!
+Onda.OndaStrings.PeekLoading.set -> void
+Onda.OndaStrings.PeekMoreFormat.get -> string!
+Onda.OndaStrings.PeekMoreFormat.set -> void
+Onda.OndaStrings.PeekTodayNote.get -> string!
+Onda.OndaStrings.PeekTodayNote.set -> void

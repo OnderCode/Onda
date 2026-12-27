@@ -15,6 +15,7 @@ Contents:
 - [Totals](#totals)
 - [Frozen columns and column dragging](#frozen-columns-and-column-dragging)
 - [Table history (OndaRewind)](#table-history-ondarewind)
+- [Quick peek (OndaPeek)](#quick-peek-ondapeek)
 - [Master-detail](#master-detail)
 - [Row dragging](#row-dragging)
 - [Loading skeleton and empty text](#loading-skeleton-and-empty-text)
@@ -311,6 +312,30 @@ var rewind = new OndaRewind { Grid = grid, Log = history, Dock = DockStyle.Botto
 - Not available in server mode (`SetDataProvider`).
 - Keyboard: `Alt+PgUp` / `Alt+PgDn` in the grid step through changes and `Esc` returns to now. On the bar, `←` `→` move one change, `Ctrl+←` `Ctrl+→` one day, and the wheel or `+` `-` zooms the time range.
 
+## Quick peek (OndaPeek)
+
+`OndaPeek` lets you look at a record without opening its form. Hold Space and a card for the selected row appears; release it and the card closes.
+
+![OndaPeek](../images/peek-koyu.png)
+
+```csharp
+var peek = new OndaPeek(grid);   // enough on its own: the card is built from the columns, hidden ones included
+
+peek.Card<Order>(o => o.CustomerName)          // or describe your own card
+    .Subtitle(o => o.Number)
+    .Badge(o => o.IsLate ? "Late" : null, OndaFormatTone.Danger)
+    .Line("Balance", o => o.Balance, "#,0.00")
+    .LineAsync("Last order", (o, ct) => LastOrderAsync(o.CustomerId, ct));
+
+peek.OpenRequested += (s, e) => OpenOrder((Order)e.Item);
+```
+
+- **Keys:** hold `Space` to peek, tap it to keep the card open. `↑` `↓` `PgUp` `PgDn` browse while the card is open, `Enter` raises `OpenRequested` (or does its usual job in the grid if nobody listens), `Esc` closes. In an editable check cell, where Space ticks the box, use `Shift+Space`.
+- **Late values:** a `LineAsync` row shows a placeholder until its value arrives. Nothing is requested while you browse quickly, and the request is cancelled when you move to another record. If it fails, the row says "Unavailable".
+- The automatic card shows up to 12 rows and the number of remaining columns.
+- While the grid is rewound (`OndaRewind`), the automatic card shows the values of that moment. Your own card reads today's record and says so.
+- The card closes when the grid or window loses focus. `Show()`, `Close()`, `IsOpen`, `Enabled` and `CardWidth` control it from code.
+
 ## Master-detail
 
 `DetailSource` returns the detail list for a row object. Once it is assigned, each row gets a ▸/▾ arrow on its left, and an inner `OndaGrid` is drawn below the expanded row. The detail source can be anything `DataSource` accepts. `DetailGridSetup` configures each inner grid (columns, totals); if you add no columns, they are generated automatically. Filtering and sorting keep the open details open.
@@ -496,7 +521,7 @@ grid.SelectedItem = newCustomer;   // select the record and bring it into view
 | `←` `→` | Scrolls horizontally; changes the cell when `AllowEdit` is on. |
 | `Enter` | `RowActivated`; edits the cell when `AllowEdit` is on. |
 | `F2` | Edits the cell (`AllowEdit`). |
-| `Space` | Toggles a `Check` cell (`AllowEdit`). |
+| `Space` | Toggles a `Check` cell (`AllowEdit`). With `OndaPeek` attached, shows the record card in other cells; `Shift+Space` does so in a check cell. |
 | `Tab` / `Shift+Tab` | Next / previous cell while editing; next / previous box in the filter row. |
 | `Esc` | Cancels editing, the filter box or dragging. |
 | `Ctrl+F` | Jumps to the filter row. |

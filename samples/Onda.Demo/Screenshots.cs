@@ -132,6 +132,17 @@ static class Screenshots
             }
             rw.DemoState("");
         }
+        else if (key == "peek" && f.Page<PeekPage>(key) is { } pk)
+        {
+            foreach (var state in new[] { "bekliyor", "kart", "hazir" })
+            {
+                pk.DemoState(state);
+                await Task.Delay(state == "bekliyor" ? 260 : 1100);
+                SnapScreen(f, dir, name + "-" + state);
+            }
+            pk.DemoState("");
+            await Task.Delay(200);
+        }
         else if (key == "appshell" && f.Page<AppShellPage>(key) is { } ap)
         {
             foreach (var state in new[] { "yukleniyor", "hata", "bos" })

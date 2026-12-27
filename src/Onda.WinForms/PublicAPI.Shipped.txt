@@ -3261,3 +3261,25 @@ override Onda.OndaRewind.OnMouseMove(System.Windows.Forms.MouseEventArgs! e) -> 
 override Onda.OndaRewind.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
 override Onda.OndaRewind.OnMouseWheel(System.Windows.Forms.MouseEventArgs! e) -> void
 override Onda.OndaRewind.OnPaint(System.Windows.Forms.PaintEventArgs! e) -> void
+Onda.OndaPeek
+Onda.OndaPeek.Card<T>(System.Func<T, string?>! title) -> Onda.OndaPeekCard<T>!
+Onda.OndaPeek.CardWidth.get -> int
+Onda.OndaPeek.CardWidth.set -> void
+Onda.OndaPeek.Close() -> void
+Onda.OndaPeek.Enabled.get -> bool
+Onda.OndaPeek.Enabled.set -> void
+Onda.OndaPeek.Grid.get -> Onda.OndaGrid?
+Onda.OndaPeek.Grid.set -> void
+Onda.OndaPeek.IsOpen.get -> bool
+Onda.OndaPeek.OndaPeek() -> void
+Onda.OndaPeek.OndaPeek(Onda.OndaGrid! grid) -> void
+Onda.OndaPeek.OndaPeek(System.ComponentModel.IContainer! container) -> void
+Onda.OndaPeek.OpenRequested -> System.EventHandler<Onda.OndaRowEventArgs!>?
+Onda.OndaPeek.Show() -> void
+Onda.OndaPeekCard
+Onda.OndaPeekCard<T>
+Onda.OndaPeekCard<T>.Badge(System.Func<T, string?>! text, Onda.OndaFormatTone tone) -> Onda.OndaPeekCard<T>!
+Onda.OndaPeekCard<T>.Badge(System.Func<T, string?>! text, System.Func<T, Onda.OndaFormatTone>! tone) -> Onda.OndaPeekCard<T>!
+Onda.OndaPeekCard<T>.Line(string! label, System.Func<T, object?>! value, string? format = null) -> Onda.OndaPeekCard<T>!
+Onda.OndaPeekCard<T>.LineAsync<TValue>(string! label, System.Func<T, System.Threading.CancellationToken, System.Threading.Tasks.Task<TValue>!>! value, string? format = null) -> Onda.OndaPeekCard<T>!
+Onda.OndaPeekCard<T>.Subtitle(System.Func<T, string?>! text) -> Onda.OndaPeekCard<T>!

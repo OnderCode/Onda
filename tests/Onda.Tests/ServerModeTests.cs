@@ -580,6 +580,30 @@ public class ServerModeTests
     });
 
     [Fact]
+    public void Peek_ShowsPlaceholder_UntilRowArrives() => UiPump.Run(async () =>
+    {
+        var (g, _) = MakeGrid();
+        var gate = new GateProvider<Sip>(new OndaListDataProvider<Sip>(Data(1000))) { Open = true };
+        g.SetDataProvider(gate, pageSize: 50);
+        await Until(() => g.RowCount == 1000);
+        using var peek = new OndaPeek(g) { Headless = true };
+        peek.Card<Sip>(x => "No " + x.Id);
+        gate.Open = false;
+        g.SelectedIndex = 900;
+        peek.Show();
+        Assert.True(peek.IsOpen);
+        Assert.True(peek.Content!.Pending);
+        g.EnsureVisible(900, smooth: false);
+        g.ServerEnsureVisible();
+        gate.Open = true; gate.Release();
+        await Until(() => g.SelectedItem != null);
+        ((IOndaGridPeek)peek).GridPainted(); // satır gelince tablo yeniden çizilir
+        Assert.False(peek.Content!.Pending);
+        Assert.Equal("No 901", peek.Content.Title);
+        g.Dispose();
+    });
+
+    [Fact]
     public void Grid_CtrlEnd_SelectsLastRow_AndLoadsItsPage() => UiPump.Run(async () =>
     {
         var (g, _) = MakeGrid();

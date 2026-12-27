@@ -71,10 +71,11 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaPrintPreview](OndaPrintPreview.md) | Baskı önizleme penceresi: gri zemin üzerinde gölgeli A4 sayfalar, solda sayfa küçük resimleri, üstte araç çubuğu (Yazdır, PDF olarak kaydet, Dikey/Yatay, yakınlaştırma, sayfa gezinme). |
 | [OndaShell](OndaShell.md) | Uygulama kabuğu: yan menü, sayfalar, geri/ileri geçmişi, kısayollar ve komut paleti (Ctrl+K). |
 
-## Bileşenler (1)
+## Bileşenler (2)
 
 | Tür | Açıklama |
 |---|---|
+| [OndaPeek](OndaPeek.md) | Tabloda Boşluk tuşuna basılı tutunca seçili kaydı kart olarak gösterir, bırakınca kapatır; form açmadan bakmak içindir. |
 | [OndaTour](OndaTour.md) | Uygulama içi ürün turu: yeni kullanıcıya ekranı adım adım tanıtır. |
 
 ## Statik yardımcılar (10)
@@ -92,7 +93,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaUndo](OndaUndo.md) | Form genelinde geri al / yinele: [`OndaUndo.Attach`](OndaUndo.md) kökün altındaki Onda giriş kontrollerinin değişikliklerini bir [`OndaUndoStack`](OndaUndoStack.md)'e yazar; Ctrl+Z, Ctrl+Y ve Ctrl+Shift+Z formun her yerinde çalışır. |
 | [OndaValidate](OndaValidate.md) | Türkiye'ye özgü doğrulamalar (TCKN, VKN, IBAN, telefon) ve form geneli doğrulama. |
 
-## Modeller ve yardımcı türler (49)
+## Modeller ve yardımcı türler (51)
 
 | Tür | Açıklama |
 |---|---|
@@ -129,6 +130,8 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaNotificationCenter](OndaNotificationCenter.md) | Bildirim merkezi: bildirim verisi ve olayları. |
 | [OndaPalette](OndaPalette.md) | Temanın renk paleti. Tüm Onda bileşenleri renklerini buradan alır. |
 | [OndaPaletteItem](OndaPaletteItem.md) | Arama sonucu satırı: komut ve ekranda görünecek grup başlığı. |
+| [OndaPeekCard](OndaPeekCard.md) | Kayıt kartının tanımı. |
+| [OndaPeekCard\<T>](OndaPeekCard.md) | `T` türündeki kayıtların kartı: başlık, alt başlık, durum etiketi ve satırlar. |
 | [OndaPrintColumn](OndaPrintColumn.md) | Yazdırılacak tablonun bir kolonu. |
 | [OndaPrintDocument](OndaPrintDocument.md) | Yazdırılabilir belge: başlık, üst/alt bilgi ve akıcı API ile eklenen bloklar (başlık, paragraf, bilgi kutusu, tablo, resim, imza çizgileri). |
 | [OndaPrintTable](OndaPrintTable.md) | Yazdırılacak tablo: kolonlar, satırlar ve isteğe bağlı toplam satırı. |

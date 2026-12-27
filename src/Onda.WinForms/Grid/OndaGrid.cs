@@ -1475,7 +1475,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     protected override bool IsInputKey(Keys keyData) =>
         (keyData & Keys.KeyCode) is Keys.Up or Keys.Down or Keys.PageUp or Keys.PageDown or Keys.Home or Keys.End or Keys.Left or Keys.Right or Keys.Enter
-        || (_past != null && keyData == Keys.Escape)
+        || (keyData == Keys.Escape && (_past != null || _peek is { IsOpen: true }))
         || base.IsInputKey(keyData);
 
     protected override void OnKeyPress(KeyPressEventArgs e)
@@ -1496,6 +1496,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
+        if (!e.Handled && _peek?.KeyDown(e) == true) { e.Handled = e.SuppressKeyPress = true; return; }
         if (RowDragKey(e)) { e.Handled = true; return; }
         if (MultiSelectKey(e)) { e.Handled = true; return; }
         var group = _sel >= 0 && _sel < SlotCount ? Slot(_sel).Group : null;
@@ -1571,6 +1572,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         g.Restore(state);
         if (_past != null) Gfx.DrawRound(g, ColorX.Alpha(c.Warning, 190), all, rad, Dpi(1.5f)); // geçmişteyken belli olsun
         else if (ShowBorder) Gfx.DrawRound(g, ShowFocusRing && _editCol == null ? ColorX.Alpha(c.Primary, 150) : c.Border, all, rad, ShowFocusRing && _editCol == null ? Dpi(1.5f) : 1f);
+        _peek?.GridPainted();
     }
 
     static TextFormatFlags AlignFlags(HorizontalAlignment a) => a switch

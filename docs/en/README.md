@@ -2,7 +2,7 @@
 
 <h1 align="center">Onda guide</h1>
 
-<p align="center">A modern, themeable, dependency-free component library for WinForms · version 1.11</p>
+<p align="center">A modern, themeable, dependency-free component library for WinForms · version 1.12</p>
 
 ![Onda](../images/tiles-acik.png)
 

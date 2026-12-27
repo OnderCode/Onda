@@ -3,7 +3,6 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Drawing.Text;
 using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 
 namespace Onda;
 
@@ -288,37 +287,11 @@ public static class OndaTooltip
 
     // ---------------- Pencere ----------------
 
-    sealed class OndaTooltipWindow : Form
+    sealed class OndaTooltipWindow : OndaLayeredWindow
     {
-        Bitmap? _bmp;
         Point _loc;
-        int _alpha;
 
-        public OndaTooltipWindow()
-        {
-            FormBorderStyle = FormBorderStyle.None;
-            ShowInTaskbar = false;
-            StartPosition = FormStartPosition.Manual;
-        }
-
-        protected override bool ShowWithoutActivation => true;
-
-        protected override CreateParams CreateParams
-        {
-            get
-            {
-                var cp = base.CreateParams;
-                // LAYERED | TRANSPARENT (fareyi geçirir) | NOACTIVATE | TOOLWINDOW | TOPMOST
-                cp.ExStyle |= 0x80000 | 0x20 | 0x08000000 | 0x80 | 0x8;
-                return cp;
-            }
-        }
-
-        protected override void WndProc(ref Message m)
-        {
-            if (m.Msg == 0x21) { m.Result = (IntPtr)3; return; }
-            base.WndProc(ref m);
-        }
+        public OndaTooltipWindow() : base(clickThrough: true, topMost: true) { }
 
         public void Present(Request r)
         {
@@ -329,46 +302,14 @@ public static class OndaTooltip
             int ax = r.Area.Width > OndaDpi.ScaleFor(200, dpi) ? Cursor.Position.X : scr.Left + scr.Width / 2;
             int gap = OndaDpi.ScaleFor(6, dpi);
             var p = Place(L.Bubble, scr, ax, wa, gap, L.ArrowH, r.Side);
-            _bmp?.Dispose();
-            _bmp = RenderLayout(r, L, p.Dir, p.ArrowPos, dpi, out var origin, out _);
+            using var bmp = RenderLayout(r, L, p.Dir, p.ArrowPos, dpi, out var origin, out _);
             _loc = new Point(p.Bubble.X - origin.X, p.Bubble.Y - origin.Y);
-            _alpha = 0;
-            Bounds = new Rectangle(_loc, _bmp.Size);
+            Bounds = new Rectangle(_loc, bmp.Size);
+            SetBitmap(bmp);
             if (!Visible) Show();
-            Update(0);
+            Present(_loc, 0);
         }
 
-        public void SetAlpha(float t) { _alpha = (int)(255 * Animator.EaseOut(t)); Update(_alpha); }
-
-        void Update(int alpha)
-        {
-            if (_bmp == null || !IsHandleCreated) return;
-            IntPtr screenDc = GetDC(IntPtr.Zero), memDc = CreateCompatibleDC(screenDc), hBmp = IntPtr.Zero, old = IntPtr.Zero;
-            try
-            {
-                hBmp = _bmp.GetHbitmap(Color.FromArgb(0));
-                old = SelectObject(memDc, hBmp);
-                var size = _bmp.Size; var src = Point.Empty; var dst = _loc;
-                var blend = new BLEND { BlendOp = 0, BlendFlags = 0, SourceConstantAlpha = (byte)alpha, AlphaFormat = 1 };
-                UpdateLayeredWindow(Handle, screenDc, ref dst, ref size, memDc, ref src, 0, ref blend, 2);
-            }
-            finally
-            {
-                ReleaseDC(IntPtr.Zero, screenDc);
-                if (hBmp != IntPtr.Zero) { SelectObject(memDc, old); DeleteObject(hBmp); }
-                DeleteDC(memDc);
-            }
-        }
-
-        protected override void Dispose(bool disposing) { if (disposing) _bmp?.Dispose(); base.Dispose(disposing); }
-
-        [StructLayout(LayoutKind.Sequential)] struct BLEND { public byte BlendOp, BlendFlags, SourceConstantAlpha, AlphaFormat; }
-        [DllImport("user32.dll")] static extern bool UpdateLayeredWindow(IntPtr hwnd, IntPtr hdcDst, ref Point pptDst, ref Size psize, IntPtr hdcSrc, ref Point pptSrc, int crKey, ref BLEND pblend, int dwFlags);
-        [DllImport("user32.dll")] static extern IntPtr GetDC(IntPtr hWnd);
-        [DllImport("user32.dll")] static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
-        [DllImport("gdi32.dll")] static extern IntPtr CreateCompatibleDC(IntPtr hDC);
-        [DllImport("gdi32.dll")] static extern bool DeleteDC(IntPtr hdc);
-        [DllImport("gdi32.dll")] static extern IntPtr SelectObject(IntPtr hdc, IntPtr h);
-        [DllImport("gdi32.dll")] static extern bool DeleteObject(IntPtr ho);
+        public void SetAlpha(float t) => Present(_loc, (int)(255 * Animator.EaseOut(t)));
     }
 }

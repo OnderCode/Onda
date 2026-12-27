@@ -30,6 +30,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Faturalar (ana-detay)", "\uE8A5", "invoices"));
         _menu.Items.Add(new OndaMenuItem("Bant ve birleşik hücre", "\uF0E2", "bands") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Tablo geçmişi", "\uE81C", "rewind") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Hızlı bakış", "\uE7B3", "peek") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
         _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
@@ -132,6 +133,7 @@ sealed class ShellForm : OndaForm
                 "invoices" => new InvoicesPage(),
                 "bands" => new BandsPage(),
                 "rewind" => new RewindPage(),
+                "peek" => new PeekPage(),
                 "range" => new RangePage(),
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),

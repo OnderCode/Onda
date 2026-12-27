@@ -209,6 +209,7 @@ public partial class OndaGrid
         if ((f & LiveData) != 0) RefreshData();
         else if ((f & LiveView) != 0) ApplyView();
         else Invalidate();
+        _peek?.DataChanged();
     }
 
     // Pencere yokken (henüz gösterilmemiş grid) zamanlayıcı çalışmaz: okuyan yer bekleyen değişikliği o an uygular.

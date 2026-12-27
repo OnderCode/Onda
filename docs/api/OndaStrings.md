@@ -299,6 +299,15 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `PageRefreshFailed` | Açık sayfa yenilenemediğinde görünen bildirimin başlığı (eski veriler ekranda kalır). "Veriler yenilenemedi" |
 | `PaletteFooter` | "↑↓ gezin    Enter seç    Esc kapat" |
 | `PalettePlaceholder` | "Komut, sayfa ya da kayıt arayın…" |
+| `PeekBlank` | Kayıt kartında boş değerin yazılışı. "—" |
+| `PeekFailed` | Kayıt kartında alınamayan değer. "Alınamadı" |
+| `PeekHintClose` | Kartın alt satırı: kapatma. "Esc: kapat" |
+| `PeekHintMove` | Kartın alt satırı: ok tuşlarıyla gezinme. "↑ ↓ gez" |
+| `PeekHintOpen` | Kartın alt satırı: tam kaydı açma. "Enter: aç" |
+| `PeekHintRelease` | Kartın alt satırı: tuş basılı tutulurken. "Bırakınca kapanır" |
+| `PeekLoading` | Kayıt kartında henüz gelmemiş değer (ekran okuyucu için). "yükleniyor" |
+| `PeekMoreFormat` | Karta sığmayan alanlar. {0} = sayı. "+{0} alan daha" |
+| `PeekTodayNote` | Tablo geçmişteyken bugünkü bilgileri gösteren kartın notu. "Karttaki bilgiler bugüne ait" |
 | `PieOther` | Pasta/halka grafik: sığmayan küçük dilimlerin toplandığı dilimin adı. "Diğer" |
 | `PieTotal` | Pasta/halka grafik: ortadaki toplam yazısının altındaki açıklama. "Toplam" |
 | `PivotA11yName` | "Pivot" |
