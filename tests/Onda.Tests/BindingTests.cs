@@ -357,8 +357,7 @@ public class BindingTests
         _ = g.Handle;
         items.Add(new Hisse { Kod = "C" });
         Assert.Equal(2, g.RowCount);           // pencere varken uygulama zamanlayıcıya kalır
-        var end = DateTime.UtcNow.AddSeconds(5);
-        while (g.RowCount != 3 && DateTime.UtcNow < end) { Application.DoEvents(); Thread.Sleep(5); }
+        UiPump.PumpUntil(() => g.RowCount == 3);
         Assert.Equal(3, g.RowCount);
         Assert.Equal(0, g.LivePending);
         g.Dispose();
@@ -632,10 +631,12 @@ public class BindingTests
                 try { await Task.Delay(5000, ct); } catch (OperationCanceledException) { firstCanceled = true; throw; }
                 return (IEnumerable)Liste("ESKI");
             });
-            var second = g.LoadAsync(async ct => { await Task.Delay(30, ct); return (IEnumerable)Liste("YENI1", "YENI2"); });
+            var gate = new TaskCompletionSource<bool>();
+            var second = g.LoadAsync(async ct => { await gate.Task; return (IEnumerable)Liste("YENI1", "YENI2"); });
             await first;                              // iptal edilen çağrı sessizce biter
             Assert.True(firstCanceled);
             Assert.True(g.IsLoading);                 // yenisi hâlâ sürüyor
+            gate.SetResult(true);
             await second;
             Assert.False(g.IsLoading);
             Assert.Equal(2, g.RowCount);
@@ -692,7 +693,7 @@ public class BindingTests
             lk.QueueSearch("abc");
             Assert.Equal(OndaStrings.Current.Searching, lk.ListEmptyText);   // sonuç gelene dek "Aranıyor…"
             Assert.Empty(lk.RemoteItems);
-            await Task.Delay(400);
+            await UiPump.Until(() => lk.RemoteItems.Count == 2);
             Assert.Equal(new[] { "abc" }, calls);
             Assert.Equal(2, lk.RemoteItems.Count);
             Assert.Equal("", lk.ListEmptyText);
@@ -717,8 +718,7 @@ public class BindingTests
             lk.QueueSearch("yavas");
             await Task.Delay(50);
             lk.QueueSearch("hizli");
-            await Task.Delay(200);
-            Assert.True(firstCanceled);
+            await UiPump.Until(() => firstCanceled && lk.RemoteItems.Count == 1);
             Assert.Single(lk.RemoteItems);
             Assert.Equal("hizli", ((Hisse)lk.RemoteItems[0]).Kod);
         });
@@ -736,11 +736,11 @@ public class BindingTests
             await Task.Delay(80);
             Assert.Equal(0, calls);
             lk.QueueSearch("abc");
-            await Task.Delay(80);
+            await UiPump.Until(() => lk.RemoteItems.Count == 1);
             Assert.Equal(1, calls);
             Assert.Single(lk.RemoteItems);
             lk.QueueSearch("hata");
-            await Task.Delay(80);
+            await UiPump.Until(() => lk.ListEmptyText.Length == 0); // "Aranıyor…" kalkana dek
             Assert.Empty(lk.RemoteItems);
             Assert.Equal("", lk.ListEmptyText);
         });
@@ -764,8 +764,7 @@ public class BindingTests
             var cb = new OndaComboBox { SearchDelay = 0 };
             cb.SearchProvider = (t, ct) => Task.FromResult<IEnumerable>(new[] { "x", "y" });
             cb.QueueSearch("q");
-            await Task.Delay(80);
-            Assert.Equal(2, cb.RemoteItems.Count);
+            await UiPump.Until(() => cb.RemoteItems.Count == 2);
         });
     }
 }

@@ -26,9 +26,7 @@ public class OndaAppTests
 
     static void PumpUntil(Func<bool> done, int ms = 5000)
     {
-        var end = Environment.TickCount + ms;
-        while (!done() && Environment.TickCount - end < 0) { Application.DoEvents(); Thread.Sleep(5); }
-        Assert.True(done(), "beklenen durum süresinde oluşmadı");
+        Assert.True(UiPump.PumpUntil(done, ms), "beklenen durum süresinde oluşmadı");
     }
 
     static Form Host(Control c)

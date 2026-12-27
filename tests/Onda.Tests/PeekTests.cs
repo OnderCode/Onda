@@ -1,4 +1,3 @@
-using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
 using Xunit;
@@ -47,14 +46,7 @@ public class PeekTests
 
     static void Pump(Func<bool> until)
     {
-        var sw = Stopwatch.StartNew();
-        // duraklayan CI makinesinde yalnız saate güvenilmez: ileti döngüsü de yeterince dönmüş olmalı
-        for (int turn = 0; !until() && (sw.ElapsedMilliseconds < 3000 || turn < 200); turn++)
-        {
-            Application.DoEvents();
-            Thread.Sleep(2);
-        }
-        Assert.True(until());
+        Assert.True(UiPump.PumpUntil(until, 3000));
     }
 
     static string Text(OndaPeek p, string label) => p.Content!.Lines.Single(l => l.Label == label).Text;

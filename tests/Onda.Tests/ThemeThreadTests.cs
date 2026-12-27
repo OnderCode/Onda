@@ -51,11 +51,7 @@ public class ThemeThreadTests
         }
     }
 
-    static void PumpUntil(Func<bool> done, int ms)
-    {
-        var end = Environment.TickCount + ms;
-        while (!done() && Environment.TickCount - end < 0) { Application.DoEvents(); Thread.Sleep(5); }
-    }
+    static void PumpUntil(Func<bool> done, int ms) => UiPump.PumpUntil(done, ms);
 
     [Fact]
     public void Animasyon_yalniz_kontrolun_kendi_is_parcaciginda_yurur()
