@@ -114,12 +114,18 @@ public class ServerModeTests
         }).ToList();
     }
 
+    /// <summary>
+    /// Koşul gerçekleşene kadar bekler. Yalnız saate bakmaz: yoğun CI makinesinde süreç saniyelerce durabilir, o sırada
+    /// yükleme de ilerlemez. Hem süre dolmuş hem de bu bağlam yeterince dönmüşse koşul gerçekten gerçekleşmiyor demektir.
+    /// </summary>
     static async Task Until(Func<bool> cond, int timeoutMs = 5000)
     {
+        const int MinTurns = 200;
         var sw = System.Diagnostics.Stopwatch.StartNew();
-        while (!cond())
+        for (int turn = 0; !cond(); turn++)
         {
-            if (sw.ElapsedMilliseconds > timeoutMs) throw new TimeoutException("Koşul gerçekleşmedi.");
+            if (sw.ElapsedMilliseconds > timeoutMs && turn >= MinTurns)
+                throw new TimeoutException($"Koşul gerçekleşmedi ({sw.ElapsedMilliseconds} ms, {turn} tur).");
             await Task.Delay(5);
         }
     }

@@ -48,7 +48,12 @@ public class PeekTests
     static void Pump(Func<bool> until)
     {
         var sw = Stopwatch.StartNew();
-        while (!until() && sw.ElapsedMilliseconds < 3000) { Application.DoEvents(); Thread.Sleep(2); }
+        // duraklayan CI makinesinde yalnız saate güvenilmez: ileti döngüsü de yeterince dönmüş olmalı
+        for (int turn = 0; !until() && (sw.ElapsedMilliseconds < 3000 || turn < 200); turn++)
+        {
+            Application.DoEvents();
+            Thread.Sleep(2);
+        }
         Assert.True(until());
     }
 
