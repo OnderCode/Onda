@@ -9,8 +9,6 @@
 
 <p align="center">
   <a href="https://github.com/OnderCode/Onda/actions"><img src="https://github.com/OnderCode/Onda/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://www.nuget.org/packages/Onda.WinForms"><img src="https://img.shields.io/nuget/v/Onda.WinForms.svg?label=Onda.WinForms" alt="NuGet"></a>
-  <a href="https://www.nuget.org/packages/Onda.Web"><img src="https://img.shields.io/nuget/v/Onda.Web.svg?label=Onda.Web" alt="NuGet"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT"></a>
 </p>
 
@@ -30,15 +28,20 @@ WinForms is still where a huge amount of line-of-business software lives — but
 
 ## Install
 
+Onda is not on nuget.org. Download the zip from [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda), extract it to `C:\Onda` and register its `paketler` (packages) folder once:
+
 ```powershell
+dotnet nuget add source C:\Onda\paketler --name Onda
 dotnet add package Onda.WinForms   # WinForms (.NET Framework 4.8 / .NET 8 / .NET 10)
 dotnet add package Onda.Web        # Blazor
 ```
 
+Prefer plain references? Add the two DLLs from the `kitaplik` folder to your project.
+
 Or start a new app from the project template (side menu, dashboard, customer list with edit form, theme settings):
 
 ```powershell
-dotnet new install Onda.Templates
+dotnet new install C:\Onda\paketler\Onda.Templates.1.11.1.nupkg
 dotnet new onda-app -n MyApp            # --Framework net8.0-windows | net48, --Company "My Company"
 ```
 
@@ -201,18 +204,21 @@ Requires the .NET 10 SDK (the library itself targets .NET Framework 4.8, .NET 8 
 - **Türkçe arama:** `ışık` yazınca `IŞIK` da bulunur; filtre satırında `>1000`, `<>0` gibi ifadeler.
 - **1.6 geliştirici araçları:** milyonlarca satırı belleğe almadan gösteren sunucu modlu tablo (EF Core sorgusu veritabanında çalışır), `[OndaForm]` ile derleme anında form ve kolon üreten kaynak üretici, formun her yerinde Ctrl+Z / Ctrl+Y, JSON tema dosyaları ve kod düzenleyici. Ayrıntılar: [Geliştirici araçları](docs/gelistirici-araclari.md).
 - **Aynı tasarım web'de:** `Onda.Web` ile Blazor Server, WebAssembly ve MAUI Hybrid.
-- **.NET Framework 4.8 desteği:** `Onda.WinForms` .NET Framework 4.8, .NET 8 ve .NET 10'da çalışır; mevcut .NET Framework ERP uygulamalarınızda NuGet'ten kullanabilirsiniz.
+- **.NET Framework 4.8 desteği:** `Onda.WinForms` .NET Framework 4.8, .NET 8 ve .NET 10'da çalışır; mevcut .NET Framework ERP uygulamalarınıza iki DLL ile eklenir.
 - **Dil:** bütün metinler `OndaStrings`'te; varsayılan dil arayüz kültürünü izler (`tr` ise Türkçe, değilse İngilizce). `OndaStrings.UseTurkish()` ya da `OndaStrings.Current = OndaStrings.English();` ile elle seçilir.
 - **Sağdan sola:** `RightToLeft = Yes` verilen Onda kontrolleri ve formlar Arapça/İbranice düzeninde yansıtılarak çizilir.
 
+Onda nuget.org'da değildir. [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda) sayfasından zip'i indirip `C:\Onda` klasörüne açın; içindeki `paketler` klasörünü bir kez paket kaynağı olarak tanıtın:
+
 ```powershell
+dotnet nuget add source C:\Onda\paketler --name Onda
 dotnet add package Onda.WinForms
 ```
 
-Ya da hazır şablonla yeni bir uygulama başlatın (yan menü, ana sayfa, müşteri listesi ve kayıt formu, tema ayarları):
+Paket kullanmak istemiyorsanız `kitaplik` klasöründeki iki DLL'i projenize başvuru olarak ekleyin. Hazır şablonla yeni bir uygulama başlatmak için (yan menü, ana sayfa, müşteri listesi ve kayıt formu, tema ayarları):
 
 ```powershell
-dotnet new install Onda.Templates
+dotnet new install C:\Onda\paketler\Onda.Templates.1.11.1.nupkg
 dotnet new onda-app -n StokTakip
 ```
 

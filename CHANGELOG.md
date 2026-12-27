@@ -4,6 +4,15 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.11.1] — 2026-12-26
+
+### Düzeltilenler
+- Onda Pro, iş panosu: bırakılan kart yerine kayarken filtre ya da aramayla gizlenirse çizim artık hata vermiyor.
+
+### Değişenler
+- İndirilen zip artık yalnız demoyu değil, kütüphanenin DLL ve paketlerini de içeriyor.
+- Kurulum anlatımı (README, `docs/baslarken.md`, `docs/en/getting-started.md`, `docs/tasarimci.md`) gerçek indirme yolunu gösteriyor: ondercode.com'daki zip'in içindeki `kitaplik` ve `paketler` klasörleri. nuget.org rozetleri kaldırıldı.
+
 ## [1.11.0] — 2026-12-23
 
 ### Eklenenler

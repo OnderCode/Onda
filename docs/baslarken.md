@@ -22,24 +22,22 @@ Bu sayfa Onda'yı bir WinForms projesine eklemeyi, ilk ekranı kurmayı ve temay
 
 ## Kurulum
 
-### NuGet
+Onda nuget.org'da değildir. [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda) sayfasındaki `Onda-x.y.z.zip` dosyasını indirip bir klasöre açın (aşağıda `C:\Onda`). İçinde üç klasör vardır: `demo`, `kitaplik` (DLL'ler) ve `paketler` (`.nupkg` dosyaları).
+
+### Paketle (`dotnet` CLI ya da Visual Studio)
+
+`paketler` klasörünü bir kez paket kaynağı olarak tanıtın, sonra her projede paketi ekleyin:
 
 ```powershell
+dotnet nuget add source C:\Onda\paketler --name Onda
 dotnet add package Onda.WinForms
 ```
 
-`Onda.Core` paketi bağımlılık olarak kendiliğinden gelir.
-
-Paket nuget.org'da henüz görünmüyorsa [GitHub Releases](https://github.com/OnderCode/Onda/releases) sayfasındaki `.nupkg` dosyalarını bir klasöre indirip yerel paket kaynağı olarak ekleyin:
-
-```powershell
-dotnet nuget add source C:\Paketler --name OndaYerel
-dotnet add package Onda.WinForms --source OndaYerel
-```
+`Onda.Core` paketi bağımlılık olarak kendiliğinden gelir. İnternet gerekmez.
 
 ### DLL ile (Visual Studio)
 
-[GitHub Releases](https://github.com/OnderCode/Onda/releases) sayfasındaki `Onda-x.y.z-dll.zip` dosyasında her hedef için ayrı klasör vardır: `net48`, `net8.0-windows`, `net10.0-windows`. Projenizin hedefine uyan klasördeki **iki** dosyayı birlikte kullanın: `Onda.WinForms.dll` ve `Onda.Core.dll`. Yanlarındaki `.xml` dosyaları IntelliSense açıklamalarıdır; aynı klasörde dururlarsa Visual Studio onları kendiliğinden bulur.
+Zip'teki `kitaplik` klasöründe her hedef için ayrı klasör vardır: `net48`, `net8.0-windows`, `net10.0-windows`. Projenizin hedefine uyan klasördeki **iki** dosyayı birlikte kullanın: `Onda.WinForms.dll` ve `Onda.Core.dll`. Yanlarındaki `.xml` dosyaları IntelliSense açıklamalarıdır; aynı klasörde dururlarsa Visual Studio onları kendiliğinden bulur.
 
 1. DLL'leri çözümünüzün içinde bir klasöre kopyalayın (ör. `lib\Onda`), böylece projeyle birlikte kaynak denetimine girer.
 2. **Çözüm Gezgini → Bağımlılıklar** (.NET Framework projesinde **Başvurular**) **→ sağ tık → Proje Başvurusu Ekle… → Gözat** ile iki DLL'i seçin.
@@ -74,7 +72,7 @@ Yeni bir .NET 10 projesi için en sade `csproj`:
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Onda.WinForms" Version="1.11.0" />
+    <PackageReference Include="Onda.WinForms" Version="1.11.1" />
   </ItemGroup>
 </Project>
 ```
@@ -86,7 +84,7 @@ Yeni bir .NET 10 projesi için en sade `csproj`:
 En hızlı yol `dotnet new` şablonudur. Tek komutla çalışan, düzenlenmeye hazır bir uygulama oluşturur:
 
 ```powershell
-dotnet new install Onda.Templates
+dotnet new install C:\Onda\paketler\Onda.Templates.1.11.1.nupkg
 dotnet new onda-app -n StokTakip --Company "Önder Ticaret"
 cd StokTakip
 dotnet run
@@ -110,7 +108,7 @@ Oluşan proje:
 
 Tema, pencere konumu ve hata günlüğü `%LOCALAPPDATA%\<proje adı>` klasöründe saklanır.
 
-Paket nuget.org'da henüz görünmüyorsa `Onda.Templates`, `Onda.WinForms` ve `Onda.Core` `.nupkg` dosyalarını [GitHub Releases](https://github.com/OnderCode/Onda/releases) sayfasından indirip `dotnet new install <yol>\Onda.Templates.x.y.z.nupkg` ile kurun ve klasörü yukarıdaki gibi yerel paket kaynağı olarak ekleyin.
+Şablondan üretilen proje `Onda.WinForms` paketini ister; `paketler` klasörünü [Kurulum](#kurulum) bölümündeki gibi kaynak olarak tanıtmış olmanız yeterlidir.
 
 ## İlk pencere
 

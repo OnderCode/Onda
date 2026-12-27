@@ -22,24 +22,22 @@ This page shows how to add Onda to a WinForms project, build the first screen an
 
 ## Installation
 
-### NuGet
+Onda is not on nuget.org. Download `Onda-x.y.z.zip` from [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda) and extract it to a folder (`C:\Onda` below). It has three folders: `demo`, `kitaplik` (the DLLs) and `paketler` (the `.nupkg` files).
+
+### As a package (`dotnet` CLI or Visual Studio)
+
+Register the `paketler` folder as a package source once, then add the package to each project:
 
 ```powershell
+dotnet nuget add source C:\Onda\paketler --name Onda
 dotnet add package Onda.WinForms
 ```
 
-The `Onda.Core` package is pulled in automatically as a dependency.
-
-If the package is not yet visible on nuget.org, download the `.nupkg` files from the [GitHub Releases](https://github.com/OnderCode/Onda/releases) page into a folder and add that folder as a local package source:
-
-```powershell
-dotnet nuget add source C:\Packages --name OndaLocal
-dotnet add package Onda.WinForms --source OndaLocal
-```
+The `Onda.Core` package is pulled in automatically as a dependency. No internet connection is needed.
 
 ### As DLLs (Visual Studio)
 
-The `Onda-x.y.z-dll.zip` file on the [GitHub Releases](https://github.com/OnderCode/Onda/releases) page has one folder per target: `net48`, `net8.0-windows`, `net10.0-windows`. Use **both** files from the folder that matches your project's target: `Onda.WinForms.dll` and `Onda.Core.dll`. The `.xml` files next to them contain the IntelliSense documentation; if they stay in the same folder, Visual Studio picks them up automatically.
+The `kitaplik` folder in the zip has one folder per target: `net48`, `net8.0-windows`, `net10.0-windows`. Use **both** files from the folder that matches your project's target: `Onda.WinForms.dll` and `Onda.Core.dll`. The `.xml` files next to them contain the IntelliSense documentation; if they stay in the same folder, Visual Studio picks them up automatically.
 
 1. Copy the DLLs into a folder inside your solution (for example `lib\Onda`) so they are checked into source control with the project.
 2. In **Solution Explorer → Dependencies** (**References** in a .NET Framework project) **→ right-click → Add Project Reference… → Browse**, select both DLLs.
@@ -74,7 +72,7 @@ The simplest `csproj` for a new .NET 10 project:
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Onda.WinForms" Version="1.11.0" />
+    <PackageReference Include="Onda.WinForms" Version="1.11.1" />
   </ItemGroup>
 </Project>
 ```
@@ -86,7 +84,7 @@ The simplest `csproj` for a new .NET 10 project:
 The fastest way is the `dotnet new` template. It creates a ready-to-edit application with a single command:
 
 ```powershell
-dotnet new install Onda.Templates
+dotnet new install C:\Onda\paketler\Onda.Templates.1.11.1.nupkg
 dotnet new onda-app -n StockTracker --Company "Acme Trading"
 cd StockTracker
 dotnet run
@@ -110,7 +108,7 @@ The generated project:
 
 Theme, window position and the error log are stored under `%LOCALAPPDATA%\<project name>`.
 
-If the package is not yet visible on nuget.org, download the `Onda.Templates`, `Onda.WinForms` and `Onda.Core` `.nupkg` files from the [GitHub Releases](https://github.com/OnderCode/Onda/releases) page, install the template with `dotnet new install <path>\Onda.Templates.x.y.z.nupkg`, and add the folder as a local package source as shown above.
+A generated project needs the `Onda.WinForms` package; registering the `paketler` folder as described in [Installation](#installation) is enough.
 
 ## First window
 
