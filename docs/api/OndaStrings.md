@@ -679,6 +679,19 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `TourNext` | Ürün turu: sonraki adıma geçen (birincil) düğme. "İleri" |
 | `TourSkip` | Ürün turu: turu erken kapatan bağlantı. "Turu atla" |
 | `TourStepFormat` | Ürün turu: ilerleme metni; {0} geçerli adım, {1} toplam adım. "{0} / {1}" |
+| `TrailBlank` | Boş değerin yazılışı. "(boş)" |
+| `TrailBlocked` | Yer, önde duran pencere kapanmadan açılamaz. "Önce öndeki pencereyi kapatın." |
+| `TrailEmpty` | Dönülecek yer yokken gösterilen bildirim. "Henüz değiştirdiğiniz bir yer yok." |
+| `TrailFilteredFormat` | Kayıt tablodaki filtre yüzünden görünmüyor. {0} = kayıt. "{0} şu anki filtrede görünmüyor." |
+| `TrailGoneFormat` | Kayıt silinmiş ya da artık açılamıyor. {0} = kayıt. "{0} artık bulunamıyor." |
+| `TrailHiddenFormat` | Alan var ama ekranda gösterilemiyor. {0} = alan. "{0} alanı şu an ekranda görünmüyor." |
+| `TrailHintHeld` | Listenin alt satırı: kısayolun tuşları basılı tutulurken. "↑ ↓ seç  ·  Bırakınca gider" |
+| `TrailHintOpen` | Listenin alt satırı: liste açık dururken. "↑ ↓ seç  ·  Enter: git  ·  Esc: kapat" |
+| `TrailOff` | İşaretsiz onay kutusunun değeri. "Kapalı" |
+| `TrailOn` | İşaretli onay kutusunun değeri. "Açık" |
+| `TrailOpenFailed` | Kayıt açılırken hata oluştu (bildirim başlığı). "Kayıt açılamadı" |
+| `TrailStay` | Listenin ilk satırı: hiçbir yere gitmeden kapatır. "Burada kal" |
+| `TrailTitle` | Son yerler listesinin başlığı. "Nerede kalmıştım?" |
 | `Undo` | "Geri al" |
 | `UndoChangeFormat` | Bir alanın değişikliğinin adı: {0} = alanın başlığı (örn. "Ünvan değişikliği"). "{0} değişikliği" |
 | `UndoFormat` | Geri al ipucu: {0} = adımın adı (örn. "Geri al: Ünvan değişikliği"). "Geri al: {0}" |

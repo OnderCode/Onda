@@ -31,6 +31,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Bant ve birleşik hücre", "\uF0E2", "bands") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Tablo geçmişi", "\uE81C", "rewind") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Hızlı bakış", "\uE7B3", "peek") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Nerede kalmıştım", "\uE72B", "trail") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
         _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
@@ -83,6 +84,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
         _menu.Items.Add(new OndaMenuItem("Onda hakkında", "", "about"));
 
+        EnableTrail();
         Controls.Add(_host);
         Controls.Add(_menu);
         _menu.SelectedChanged += (_, _) => Navigate(_menu.SelectedItem?.Tag as string);
@@ -92,6 +94,20 @@ sealed class ShellForm : OndaForm
         _menu.Items.Remove(dash); // gösterge paneli grafikleri Onda Pro'da
         _menu.SelectedItem = _menu.Items.First(i => i.Tag as string == "cust");
 #endif
+    }
+
+    // Ctrl+Shift+Backspace: bütün sayfalarda son değiştirilen alana döner
+    void EnableTrail()
+    {
+        OndaTrail.Enable();
+        OndaTrail.Register("Müşteri", (Customer c) => c.Code, c => c.Name, CustomerEditForm.OpenCard);
+        OndaTrail.Register("Ürün", (Product p) => p.Code, p => p.Name);
+        // Sayfa geçişi bu forma özel: gizli sayfadaki alanı göstermek için sayfayı biz açarız
+        OndaTrail.RevealRequested += (_, e) =>
+        {
+            if (e.Control.FindForm() is CustomerEditForm card) { card.Reveal(e.Control); return; }
+            foreach (var (key, page) in _pages) if (page.Contains(e.Control)) { ShowPage(key); return; }
+        };
     }
 
     /// <summary>Menüden bir sayfayı seçer.</summary>
@@ -134,6 +150,7 @@ sealed class ShellForm : OndaForm
                 "bands" => new BandsPage(),
                 "rewind" => new RewindPage(),
                 "peek" => new PeekPage(),
+                "trail" => new TrailPage(),
                 "range" => new RangePage(),
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),
@@ -178,6 +195,7 @@ sealed class ShellForm : OndaForm
             };
             page.Visible = false;
             _pages[key] = page;
+            OndaTrail.SetRecord(page, _menu.Items.First(i => i.Tag as string == key).Text);
             _host.Controls.Add(page);
         }
         _host.SuspendLayout();

@@ -143,6 +143,23 @@ static class Screenshots
             pk.DemoState("");
             await Task.Delay(200);
         }
+        else if (key == "trail" && f.Page<TrailPage>(key) is { } tr)
+        {
+            await tr.DemoEdit();
+            OndaTrail.ShowList();
+            await Task.Delay(600);
+            SnapScreen(f, dir, name + "-liste");
+            SendKeys.SendWait("{ESC}");
+            await Task.Delay(200);
+            // iki geri: kapanmış müşteri kartı yeniden açılır, imleç Vade'ye gider
+            f.BeginInvoke(new Action(() => OndaTrail.GoBack()));
+            await Task.Delay(300);
+            f.BeginInvoke(new Action(() => OndaTrail.GoBack()));
+            await Task.Delay(700);
+            SnapScreen(f, dir, name + "-kart");
+            Application.OpenForms.OfType<CustomerEditForm>().FirstOrDefault()?.Close();
+            await Task.Delay(300);
+        }
         else if (key == "appshell" && f.Page<AppShellPage>(key) is { } ap)
         {
             foreach (var state in new[] { "yukleniyor", "hata", "bos" })

@@ -1,1 +1,29 @@
 #nullable enable
+Onda.OndaTrail
+Onda.OndaTrailPlace
+Onda.OndaTrailPlace.Field.get -> string!
+Onda.OndaTrailPlace.NewText.get -> string?
+Onda.OndaTrailPlace.OldText.get -> string?
+Onda.OndaTrailPlace.Record.get -> string!
+Onda.OndaTrailPlace.Time.get -> System.DateTime
+Onda.OndaTrailRevealEventArgs
+Onda.OndaTrailRevealEventArgs.Control.get -> System.Windows.Forms.Control!
+override Onda.OndaEditForm<T>.OnFormClosed(System.Windows.Forms.FormClosedEventArgs! e) -> void
+override Onda.OndaTrailPlace.ToString() -> string!
+static Onda.OndaTrail.Capacity.get -> int
+static Onda.OndaTrail.Capacity.set -> void
+static Onda.OndaTrail.Clear() -> void
+static Onda.OndaTrail.Disable() -> void
+static Onda.OndaTrail.Enable() -> void
+static Onda.OndaTrail.GoBack() -> bool
+static Onda.OndaTrail.Ignore(System.Windows.Forms.Control! control) -> void
+static Onda.OndaTrail.IsEnabled.get -> bool
+static Onda.OndaTrail.Places.get -> System.Collections.Generic.IReadOnlyList<Onda.OndaTrailPlace!>!
+static Onda.OndaTrail.Register<T, TKey>(string! name, System.Func<T!, TKey>! key, System.Func<T!, string?>? title = null, System.Action<TKey>? open = null) -> void
+static Onda.OndaTrail.RevealRequested -> System.EventHandler<Onda.OndaTrailRevealEventArgs!>?
+static Onda.OndaTrail.SetRecord(System.Windows.Forms.Control! root, object? record) -> void
+static Onda.OndaTrail.Shortcut.get -> System.Windows.Forms.Keys
+static Onda.OndaTrail.Shortcut.set -> void
+static Onda.OndaTrail.ShowList() -> void
+static Onda.OndaTrail.ShowValues.get -> bool
+static Onda.OndaTrail.ShowValues.set -> void

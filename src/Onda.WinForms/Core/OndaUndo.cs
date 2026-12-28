@@ -184,7 +184,7 @@ public sealed class OndaUndoSession : IDisposable, IMessageFilter
             c.ControlRemoved += OnControlRemoved;
             c.Disposed += OnControlDisposed;
         }
-        if (!_fields.ContainsKey(c) && UndoField.Create(this, c) is { } f)
+        if (!_fields.ContainsKey(c) && UndoField.Create(Changed, c) is { } f)
         {
             _fields[c] = f;
             f.Last = f.Read();
@@ -298,7 +298,7 @@ public sealed class OndaUndoSession : IDisposable, IMessageFilter
 /// <summary>Bir giriş kontrolünün değerini okuma/yazma/izleme bağdaştırıcısı.</summary>
 internal sealed class UndoField
 {
-    readonly OndaUndoSession _session;
+    readonly Action<UndoField> _changed;
     readonly Func<object?> _read;
     readonly Action<object?> _write;
     readonly Action<EventHandler> _add, _remove;
@@ -306,12 +306,12 @@ internal sealed class UndoField
     readonly EventHandler _handler;
     bool _hooked;
 
-    UndoField(OndaUndoSession session, Control control, Func<object?> read, Action<object?> write,
+    UndoField(Action<UndoField> changed, Control control, Func<object?> read, Action<object?> write,
         Action<EventHandler> add, Action<EventHandler> remove, bool mergeable, Func<object?, object?, bool>? same = null)
     {
-        _session = session; Control = control; _read = read; _write = write; _add = add; _remove = remove;
+        _changed = changed; Control = control; _read = read; _write = write; _add = add; _remove = remove;
         Mergeable = mergeable; _same = same;
-        _handler = (_, _) => _session.Changed(this);
+        _handler = (_, _) => _changed(this);
     }
 
     public Control Control { get; }
@@ -351,7 +351,7 @@ internal sealed class UndoField
         return true;
     }
 
-    internal static UndoField? Create(OndaUndoSession s, Control c)
+    internal static UndoField? Create(Action<UndoField> s, Control c)
     {
         switch (c)
         {
@@ -389,6 +389,8 @@ static class UndoFlash
     sealed class Item
     {
         public Control Control = null!;
+        /// <summary>Kontrolün içinde vurgulanacak yer (tablo hücresi); null: kontrolün kendisi.</summary>
+        public Rectangle? Inner;
         public int Elapsed;
     }
 
@@ -397,11 +399,11 @@ static class UndoFlash
     static List<Item> Active => _active ??= new List<Item>();
     [ThreadStatic] static System.Windows.Forms.Timer? _timer;
 
-    public static void Show(Control c)
+    public static void Show(Control c, Rectangle? inner = null)
     {
         if (!OndaMotion.On || c.Parent == null || !c.IsHandleCreated) return;
         Active.RemoveAll(i => ReferenceEquals(i.Control, c));
-        Active.Add(new Item { Control = c });
+        Active.Add(new Item { Control = c, Inner = inner });
         if (_timer == null)
         {
             _timer = new System.Windows.Forms.Timer { Interval = 15 };
@@ -417,11 +419,12 @@ static class UndoFlash
         foreach (var it in Active.ToArray())
         {
             var c = it.Control;
-            var parent = c.Parent;
+            var parent = it.Inner != null ? c : c.Parent;
             if (c.IsDisposed || parent == null || parent.IsDisposed || !parent.IsHandleCreated) { Active.Remove(it); continue; }
             it.Elapsed += ms;
-            var area = Area(c);
-            parent.Invalidate(area, true);
+            var area = it.Inner ?? Area(c);
+            // kalem kenarın bir piksel dışına da taşar; o piksel yenilenmezse çizgi ekranda kalır
+            parent.Invalidate(Rectangle.Inflate(area, 2, 2), true);
             if (it.Elapsed >= DurationMs) { Active.Remove(it); parent.Update(); continue; }
             parent.Update();
             float t = (float)it.Elapsed / DurationMs;

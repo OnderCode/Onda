@@ -95,6 +95,7 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 | `OndaGrid` | Virtual rendering, filter row with expressions (`>1000`, `<>0`), multi-word highlighted search, sorting, inline editing with change tracking and validation, totals, badge/progress/check cells, smooth scrolling, column resizing, frozen columns, drag-to-reorder columns, master-detail rows |
 | `OndaRewind`, `OndaChangeLog<T>` | Time bar for the grid: drag back to see the list as it was at any moment — old values, deleted rows, who changed what — with sorting, filters and totals of that moment; restore a single value |
 | `OndaPeek`, `OndaPeekCard<T>` | Hold Space on a grid row to see the record as a card, release to close; browse with the arrow keys while it is open. Built from the columns with one line, or your own card with late-loading values |
+| `OndaTrail` | "Where was I?" for the whole app: `Ctrl+Shift+Backspace` returns to the last edited field — right window, right record, right cell — and reopens the record if its window was closed; hold `Ctrl+Shift` for a list with old and new values |
 | `OndaTextBox` | Text, password (reveal), integer, decimal, money, **TCKN, VKN, IBAN, phone, e-mail** — key filtering, formatting and validation |
 | `OndaLookup`, `OndaComboBox`, `OndaDatePicker` | Searchable multi-column lookup, type-to-jump combo, date picker with quick typing (`5` → 5th of this month) |
 | `OndaButton` | 8 styles, predefined actions (`OndaAction.Save`), shortcuts, badges, `Busy` state |

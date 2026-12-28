@@ -207,6 +207,19 @@ What the page does for you:
 
 ![Application shell](../images/appshell-acik-siparisler.png)
 
+### Returning to the last edited field
+
+`OndaTrail` answers "where was I?" after an interruption. `Ctrl+Shift+Backspace` goes back to the last field the user changed: right window, right record, right field or grid cell. Hold `Ctrl+Shift` to pick from a list that shows old and new values.
+
+```csharp
+OndaTrail.Enable();     // once, at startup
+// name, stable key, display title, and how to reopen a record whose window was closed
+OndaTrail.Register("Product", (Product p) => p.Code, title: p => p.Name, open: code => ProductForm.Open(code));
+OndaTrail.SetRecord(this, product);     // in your own forms; OndaEditForm<T> does this by itself
+```
+
+Only changes made by hand are remembered. Password fields are never recorded and the history stays in memory.
+
 ## Theme
 
 Light/dark theme and accent color in one line; every open window updates immediately:

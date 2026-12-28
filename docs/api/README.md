@@ -78,7 +78,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaPeek](OndaPeek.md) | Tabloda Boşluk tuşuna basılı tutunca seçili kaydı kart olarak gösterir, bırakınca kapatır; form açmadan bakmak içindir. |
 | [OndaTour](OndaTour.md) | Uygulama içi ürün turu: yeni kullanıcıya ekranı adım adım tanıtır. |
 
-## Statik yardımcılar (10)
+## Statik yardımcılar (11)
 
 | Tür | Açıklama |
 |---|---|
@@ -90,10 +90,11 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaTheme](OndaTheme.md) | Onda tema motoru. `OndaTheme.Apply(OndaThemeMode.Dark, Color.Purple)` ile açık olan bütün ekranlar anında yeni temaya geçer. |
 | [OndaToast](OndaToast.md) | Ekranın sağ altında beliren, odak çalmayan bildirimler. |
 | [OndaTooltip](OndaTooltip.md) | Modern ipucu: koyu yuvarlak balon, küçük ok, ~500 ms bekleme sonrası fade; isteğe bağlı başlık, açıklama ve kısayol. |
+| [OndaTrail](OndaTrail.md) | Son değiştirilen alanlara tek tuşla döner: doğru pencere, doğru kayıt, doğru alan. |
 | [OndaUndo](OndaUndo.md) | Form genelinde geri al / yinele: [`OndaUndo.Attach`](OndaUndo.md) kökün altındaki Onda giriş kontrollerinin değişikliklerini bir [`OndaUndoStack`](OndaUndoStack.md)'e yazar; Ctrl+Z, Ctrl+Y ve Ctrl+Shift+Z formun her yerinde çalışır. |
 | [OndaValidate](OndaValidate.md) | Türkiye'ye özgü doğrulamalar (TCKN, VKN, IBAN, telefon) ve form geneli doğrulama. |
 
-## Modeller ve yardımcı türler (51)
+## Modeller ve yardımcı türler (52)
 
 | Tür | Açıklama |
 |---|---|
@@ -146,6 +147,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaToolbarSeparator](OndaToolbarSeparator.md) | Ayırıcı çizgi. |
 | [OndaToolbarSpacer](OndaToolbarSpacer.md) | Kalan boşluğu dolduran öğe; sonrasındakiler sağa yaslanır. |
 | [OndaTourStep](OndaTourStep.md) | Ürün turunun tek adımı: vurgulanacak kontrol ve balondaki anlatım. |
+| [OndaTrailPlace](OndaTrailPlace.md) | Kullanıcının değiştirdiği bir yer: hangi kaydın hangi alanı. |
 | [OndaTreeNode](OndaTreeNode.md) | Ağaç düğümü. Hesap planı, klasör, menü gibi hiyerarşilerde kullanılır. |
 | [OndaUndoSession](OndaUndoSession.md) | [`OndaUndo.Attach`](OndaUndo.md) oturumu: izlenen kontroller, kısayol tuşları ve yığın. |
 

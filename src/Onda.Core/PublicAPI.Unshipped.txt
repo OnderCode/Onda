@@ -1,1 +1,27 @@
 #nullable enable
+Onda.OndaStrings.TrailBlank.get -> string!
+Onda.OndaStrings.TrailBlank.set -> void
+Onda.OndaStrings.TrailBlocked.get -> string!
+Onda.OndaStrings.TrailBlocked.set -> void
+Onda.OndaStrings.TrailEmpty.get -> string!
+Onda.OndaStrings.TrailEmpty.set -> void
+Onda.OndaStrings.TrailFilteredFormat.get -> string!
+Onda.OndaStrings.TrailFilteredFormat.set -> void
+Onda.OndaStrings.TrailGoneFormat.get -> string!
+Onda.OndaStrings.TrailGoneFormat.set -> void
+Onda.OndaStrings.TrailHiddenFormat.get -> string!
+Onda.OndaStrings.TrailHiddenFormat.set -> void
+Onda.OndaStrings.TrailHintHeld.get -> string!
+Onda.OndaStrings.TrailHintHeld.set -> void
+Onda.OndaStrings.TrailHintOpen.get -> string!
+Onda.OndaStrings.TrailHintOpen.set -> void
+Onda.OndaStrings.TrailOff.get -> string!
+Onda.OndaStrings.TrailOff.set -> void
+Onda.OndaStrings.TrailOn.get -> string!
+Onda.OndaStrings.TrailOn.set -> void
+Onda.OndaStrings.TrailOpenFailed.get -> string!
+Onda.OndaStrings.TrailOpenFailed.set -> void
+Onda.OndaStrings.TrailStay.get -> string!
+Onda.OndaStrings.TrailStay.set -> void
+Onda.OndaStrings.TrailTitle.get -> string!
+Onda.OndaStrings.TrailTitle.set -> void

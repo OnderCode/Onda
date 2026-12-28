@@ -24,6 +24,7 @@ Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır
 - [OndaTooltip](#ondatooltip)
 - [OndaTour](#ondatour)
 - [OndaNotificationBell ve OndaNotificationCenter](#ondanotificationbell-ve-ondanotificationcenter)
+- [OndaTrail](#ondatrail)
 
 ---
 
@@ -1392,6 +1393,79 @@ Panel açıkken:
 - `ItemClick` içinde `Tag`'e koyduğunuz kayıt nesnesiyle ilgili ekrana gidin; bildirim zaten okundu sayılmıştır.
 - Çok sık bildirim üreten kaynaklarda `MaxItems` ile listeyi sınırlayın; `ShowToastOnAdd` her bildirimde ekranı kalabalıklaştırabilir.
 - Panel metinleri (`NotifTitle`, `NotifMarkAllRead`, `NotifEmptyTitle` vb.) `OndaStrings` içindedir. Ekran okuyucuda zil, okunmamış sayısıyla birlikte okunur.
+
+---
+
+## OndaTrail
+
+İşi bölünen kullanıcıyı son değiştirdiği yere geri götürür: doğru pencere, doğru kayıt, doğru alan. Telefon gelince başka bir müşterinin kartına bakan, sonra "nerede kalmıştım" diye arayan kullanıcı için.
+
+![OndaTrail](images/trail-acik.png)
+
+### Hızlı başlangıç
+
+```csharp
+// Program açılırken bir kez
+OndaTrail.Enable();
+
+// Kayıt türlerini tanıtın: ad, değişmeyen anahtar, listede görünen ad, kaydı açan işlev
+OndaTrail.Register("Ürün", (Urun u) => u.Kod, title: u => u.Ad, open: kod => UrunForm.Ac(kod));
+```
+
+`Enable` tek başına yeter: açık pencerelerdeki alanlara dönülür. `Register` ile liste "Ürün Koli 40x30 · Fiyat" diye yazar, veri yenilense de aynı satır bulunur ve kapanmış pencere `open` ile yeniden açılır. `open` içinde `ShowDialog` kullanabilirsiniz; alan pencere görününce odaklanır.
+
+`OndaEditForm<T>` hangi kaydı gösterdiğini kendisi bildirir. Kendi formunuzda siz söyleyin:
+
+```csharp
+OndaTrail.SetRecord(this, urun);        // form bu ürünü gösteriyor; kayıt değişince yeniden çağırın
+OndaTrail.SetRecord(ayarlar, "Ayarlar"); // kaydı olmayan bölüme ad
+OndaTrail.Ignore(txtArama);             // bu kutudaki değişiklikler hatırlanmasın
+```
+
+### Neler hatırlanır
+- Kullanıcının Onda giriş alanlarında ve tablo hücrelerinde **elle** yaptığı değişiklikler. Koddan yüklenen ya da hesaplanan değerler sayılmaz.
+- Aynı alan listede bir kez durur, yeniden değişince başa gelir.
+- Parola alanları ve başlığı olmayan kutular (arama, süzme) hatırlanmaz.
+- Geçmiş yalnız bellektedir; diske yazılmaz, program kapanınca silinir.
+
+### Geri dönerken
+| Durum | Ne olur |
+|---|---|
+| Pencere açık | Öne gelir; küçültülmüşse geri açılır. |
+| `OndaShell` sayfası | Sayfa aynı parametreyle açılır, yüklenmesi beklenir. |
+| Alan kapalı sekmede ya da açılır bölümde | `OndaTabs` ve `OndaAccordion` kendiliğinden açılır. |
+| Sayfa geçişi size özel | `RevealRequested` olayı gelir; `e.Control`'ün bulunduğu sayfayı gösterin. |
+| Pencere kapanmış | `Register`'daki `open` çağrılır. Verilmediyse yer listede görünmez. |
+| Satır filtrede gizli | Filtreye dokunulmaz; "Filtreleri temizle" düğmeli bildirim çıkar. |
+| Kayıt silinmiş ya da açılamıyor | Bildirim çıkar, yer listeden düşer. |
+| Önde modal pencere var | Arkasındaki yerler soluk görünür, seçilemez. |
+| `OndaEditForm`'da değişiklikten vazgeçildi | Yer kalır, değerler gösterilmez. Hiç kaydedilmemiş yeni kaydın yerleri düşer. |
+
+### Önemli özellikler
+| Üye | Varsayılan | Açıklama |
+|---|---|---|
+| `Enable()`, `Disable()`, `IsEnabled` | kapalı | İzleme ve kısayol. `Disable` geçmişi de siler. |
+| `Register<T, TKey>(ad, anahtar, title, open)` | — | Kayıt türünü tanıtır. |
+| `SetRecord(kontrol, kayıt)`, `Ignore(kontrol)` | — | Formun kaydı; izlenmeyecek kontrol ve içindekiler. |
+| `Shortcut` | `Ctrl+Shift+Backspace` | Değiştirici tuş içermeyen bir kısayolda (`F6`) liste açılmaz, her basış bir adım geri gider. |
+| `GoBack()`, `ShowList()` | — | Aynı işlerin menü ya da düğme karşılığı. |
+| `ShowValues` | `true` | Listede eski ve yeni değer. |
+| `Capacity` | `20` | Hatırlanan en çok yer. |
+| `Places`, `Clear()` | — | Dönülebilecek yerler; geçmişi silme (kullanıcı değişince). |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Ctrl+Shift+Backspace` | Son değiştirilen yere gider; imleç oradaysa bir öncekine. |
+| `Ctrl+Shift` basılı + `Backspace` / `↓` / `↑` | Listeyi açar, satır seçer. Bırakınca gider. |
+| "Burada kal" satırı | Bırakınca hiçbir yere gidilmez. |
+| `Enter`, `Esc` | `ShowList` ile açılan listede: gider, kapatır. |
+
+### İpuçları
+- `Ctrl+Shift` basılıyken `Esc` kullanılmaz: Windows o tuşlarla Görev Yöneticisi'ni açar. Vazgeçmek için "Burada kal" satırı ya da başka bir tuş yeter.
+- `Enable`, `Register` ve geçmiş arayüz iş parçacığına özeldir. İkinci bir iş parçacığında pencere açıyorsanız orada da çağırın.
+- Sunucu modundaki tabloların hücreleri izlenmez.
+- Metinler `OndaStrings` içindedir (`TrailTitle`, `TrailStay`…). Ekran okuyucu seçili satırı okur.
 
 ---
 

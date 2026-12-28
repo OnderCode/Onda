@@ -200,7 +200,7 @@ public sealed partial class OndaPeek
         public List<(Rectangle Label, Rectangle Value)> Lines = new();
     }
 
-    static Graphics TextGraphics(Bitmap bmp, int dpi)
+    internal static Graphics TextGraphics(Bitmap bmp, int dpi)
     {
         bmp.SetResolution(dpi, dpi);
         var g = Graphics.FromImage(bmp);
@@ -208,7 +208,7 @@ public sealed partial class OndaPeek
         return g;
     }
 
-    static StringFormat TextFormat(bool rtl, bool wrap)
+    internal static StringFormat TextFormat(bool rtl, bool wrap)
     {
         var f = (StringFormat)StringFormat.GenericTypographic.Clone(); // paylaşılan GDI+ nesnesi: değiştirmeden önce kopyala
         f.Trimming = StringTrimming.EllipsisCharacter;

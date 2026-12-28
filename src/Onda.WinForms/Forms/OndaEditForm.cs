@@ -13,7 +13,7 @@ namespace Onda;
 /// });
 /// </code>
 /// </summary>
-public class OndaEditForm<T> : OndaForm where T : class
+public class OndaEditForm<T> : OndaForm, IOndaTrailRecord where T : class
 {
     int M => Dpi(28);
     int ButtonH => Dpi(36);
@@ -233,6 +233,16 @@ public class OndaEditForm<T> : OndaForm where T : class
     {
         if (disposing) { _undo?.Dispose(); _undo = null; }
         base.Dispose(disposing);
+    }
+
+    object? IOndaTrailRecord.Record => Item;
+    bool IOndaTrailRecord.IsNewRecord => IsNew;
+
+    /// <inheritdoc />
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        base.OnFormClosed(e);
+        TrailEngine.EditClosed(this, saved: DialogResult == DialogResult.OK);
     }
 
     protected override void OnShown(EventArgs e)

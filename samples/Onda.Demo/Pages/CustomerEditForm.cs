@@ -71,6 +71,28 @@ sealed class CustomerEditForm : OndaForm
         Resize += (_, _) => DoLayout();
         DoLayout();
         ShowTab(0);
+        OndaTrail.SetRecord(this, c); // geri dönünce hangi müşterinin kartı açılacak
+    }
+
+    /// <summary>Müşteri kartını açar (OndaTrail kapanmış kartı da bununla açar).</summary>
+    public static void OpenCard(string code)
+    {
+        if (DemoData.Customers.FirstOrDefault(c => c.Code == code) is not { } c) return;
+        using var f = new CustomerEditForm(c, isNew: false);
+        f.ShowDialog(ActiveForm);
+    }
+
+    /// <summary>Kontrolün bulunduğu bölümü gösterir.</summary>
+    public void Reveal(Control c) => ShowTab(_finance.Contains(c) ? 1 : 0);
+
+    /// <summary>Ekran turu: vadeyi değiştirip kaydeder.</summary>
+    public async Task DemoCall()
+    {
+        ShowTab(1);
+        TrailPage.SelectText(_due);
+        await TrailPage.Keyboard("45");
+        _c.DueDays = 45;
+        DialogResult = DialogResult.OK;
     }
 
     void ShowTab(int i)

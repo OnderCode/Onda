@@ -1094,6 +1094,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         CellValueChanged?.Invoke(this, args);
         ApplyView();
         RecordCellUndo(item, col, old, args.NewValue);
+        if (!ServerMode) TrailEngine.CellEdited(this, item, col, old, args.NewValue);
         return true;
     }
 
