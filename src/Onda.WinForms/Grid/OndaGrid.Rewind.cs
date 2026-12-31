@@ -5,6 +5,8 @@ namespace Onda;
 /// <summary>Tablonun geçmişteki bir anı: satırları ve değerleri <see cref="OndaRewind"/> verir.</summary>
 internal interface IOndaGridPast
 {
+    /// <summary>Gösterilen an.</summary>
+    DateTime Time { get; }
     /// <summary>Bugünkü satırlardan o anın satırları.</summary>
     List<object> Rows(List<object> live);
     /// <summary>Hücrenin o anki değeri; bugünküyle aynı kaynaktan okunacaksa false.</summary>
@@ -33,6 +35,9 @@ public partial class OndaGrid
     /// </summary>
     [Browsable(false)]
     public bool IsRewound => _past != null;
+
+    /// <summary>Tablo geçmişteyse gösterdiği an.</summary>
+    internal DateTime? PastTime => _past?.Time;
 
     internal IReadOnlyList<object> LiveRows => _pastLive ?? _all;
 

@@ -4,6 +4,12 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Eklenenler
+- **OndaPostcard:** tabloda seçili kayıtlar telefonda okunabilen bir resim olur. `Ctrl+Shift+C` önizlemeyi açar, `Enter` panoya kopyalar, `Ctrl+S` PNG kaydeder. Kolonlar sığmazsa kayıtlar alt alta dizilir; resim koyu temada da açık renklidir.
+- Önizlemede kolonlar resimden çıkarılır, başlık yerinde değiştirilir; toplam seçili kayıtlardan hesaplanır. Tablo geçmişteyken (`OndaRewind`) o tarih resme yazılır.
+- `NeverShow` ile işaretlenen kolonlar (maliyet, kâr) resme hiçbir zaman giremez. `WarnWhenMixed` seçimde iki müşterinin kaydı varsa kopyalamadan önce sorar. `Copying` olayı paylaşımı durdurabilir, `Render()` resmi önizlemesiz verir.
+- Demo ve Atölye: "Resim olarak paylaş".
+
 ## [1.13.0] — 2026-12-31
 
 ### Eklenenler

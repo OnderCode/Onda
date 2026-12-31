@@ -16,6 +16,7 @@ Contents:
 - [Frozen columns and column dragging](#frozen-columns-and-column-dragging)
 - [Table history (OndaRewind)](#table-history-ondarewind)
 - [Quick peek (OndaPeek)](#quick-peek-ondapeek)
+- [Sharing as an image (OndaPostcard)](#sharing-as-an-image-ondapostcard)
 - [Master-detail](#master-detail)
 - [Row dragging](#row-dragging)
 - [Loading skeleton and empty text](#loading-skeleton-and-empty-text)
@@ -336,6 +337,32 @@ peek.OpenRequested += (s, e) => OpenOrder((Order)e.Item);
 - While the grid is rewound (`OndaRewind`), the automatic card shows the values of that moment. Your own card reads today's record and says so.
 - The card closes when the grid or window loses focus. `Show()`, `Close()`, `IsOpen`, `Enabled` and `CardWidth` control it from code.
 
+## Sharing as an image (OndaPostcard)
+
+`OndaPostcard` turns the selected records into an image that reads well on a phone. `Ctrl+Shift+C` opens a preview and `Enter` copies the image, ready to paste into a message. `Ctrl+C` still copies text for Excel.
+
+![OndaPostcard](../images/postcard-koyu.png)
+
+```csharp
+grid.MultiSelect = true;
+var card = new OndaPostcard(grid) { Title = () => customer.Name, Footer = "Sample Trading" };
+card.NeverShow(nameof(Invoice.Cost), nameof(Invoice.Profit));  // never gets into the image
+card.WarnWhenMixed(nameof(Invoice.Customer));                  // asks if two customers' records are selected together
+card.Copying += (s, e) => e.Cancel = !user.CanShare;           // permission check, audit log
+
+card.Show();                             // open it from a button
+using Bitmap? image = card.Render();     // no preview, e.g. for an e-mail attachment
+```
+
+- **Keys in the preview:** `Enter` copies, `Ctrl+S` saves a PNG, `F2` edits the title in place, arrows and `Space` on the column buttons remove a column or put it back, `Esc` closes. Clicking a column header in the image removes it too.
+- **Layout:** a table when the columns fit, stacked records when they don't, and a name and value list for a single record.
+- **Look:** always light, even in the dark theme, and independent of the screen's scaling. Conditional formatting colours are not carried over.
+- **Totals** cover the whole selection, also when there are more than `MaxRows` (40) records and the rest are shown as "+12 more records". Long images may be shrunk on a phone.
+- **`NeverShow`** takes field names or captions. The user can't turn these columns on. Columns hidden in the grid never appear either.
+- **`WarnWhenMixed`** takes a column or a property of the row object, and throws if neither exists.
+- While the grid is rewound (`OndaRewind`), the image shows that moment instead of today's date.
+- `Copying` also runs before saving to a file (`ToFile`); `Render()` doesn't raise it.
+
 ## Master-detail
 
 `DetailSource` returns the detail list for a row object. Once it is assigned, each row gets a ▸/▾ arrow on its left, and an inner `OndaGrid` is drawn below the expanded row. The detail source can be anything `DataSource` accepts. `DetailGridSetup` configures each inner grid (columns, totals); if you add no columns, they are generated automatically. Filtering and sorting keep the open details open.
@@ -526,6 +553,7 @@ grid.SelectedItem = newCustomer;   // select the record and bring it into view
 | `Esc` | Cancels editing, the filter box or dragging. |
 | `Ctrl+F` | Jumps to the filter row. |
 | `Ctrl+C` | Copies the selected row to the clipboard as tab-separated text. |
+| `Ctrl+Shift+C` | With `OndaPostcard` attached, opens the preview for sharing the selected records as an image. |
 | `Ctrl+→` / `Ctrl+←` | Expands / collapses the row in master-detail. |
 | `+` / `-` | Expands / collapses in master-detail (when `AllowEdit` is off). |
 | `Alt+↑` / `Alt+↓` | Moves the row by one position (`AllowRowReorder`). |

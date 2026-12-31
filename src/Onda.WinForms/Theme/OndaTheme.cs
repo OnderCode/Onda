@@ -244,6 +244,9 @@ public static class OndaTheme
     /// <summary>Açık ve koyu tema arasında geçiş yapar.</summary>
     public static void Toggle() => Apply(Mode == OndaThemeMode.Light ? OndaThemeMode.Dark : OndaThemeMode.Light);
 
+    /// <summary>Koyu temadayken de açık temanın renkleri: ekrandan dışarı çıkan resimler (OndaPostcard) hep açık çizilir.</summary>
+    internal static OndaPalette LightColors => Mode == OndaThemeMode.Light ? Colors : _tokens != null ? ToPalette(_tokens.Light) : Build(OndaThemeMode.Light, Accent);
+
     static OndaPalette Build(OndaThemeMode m, Color a) => m == OndaThemeMode.Light
         ? new(Hex(0xF3F5F9), Hex(0xFFFFFF), Hex(0xF0F2F6), Hex(0xDCE1E8), Hex(0xB4BCC8),
               Hex(0x111827), Hex(0x6B7280), a, Color.White,

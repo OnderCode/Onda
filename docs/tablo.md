@@ -17,6 +17,7 @@
 - [Bant başlıkları ve birleşik hücreler](#bant-başlıkları-ve-birleşik-hücreler)
 - [Tablo geçmişi (OndaRewind)](#tablo-geçmişi-ondarewind)
 - [Hızlı bakış (OndaPeek)](#hızlı-bakış-ondapeek)
+- [Resim olarak paylaşma (OndaPostcard)](#resim-olarak-paylaşma-ondapostcard)
 - [Ana-detay](#ana-detay)
 - [Satır sürükleme](#satır-sürükleme)
 - [Yükleme iskeleti ve boş metin](#yükleme-iskeleti-ve-boş-metin)
@@ -374,6 +375,50 @@ peek.OpenRequested += (s, e) => SiparisAc((Siparis)e.Item);
 | `Enabled` | Kapalıysa Boşluk kart açmaz. |
 | `Card<T>(başlık)` | Kartın tanımı. Satır `T` türünde değilse hazır kart kullanılır. |
 
+## Resim olarak paylaşma (OndaPostcard)
+
+`OndaPostcard`, tabloda seçili kayıtları telefonda okunabilen bir resme çevirir. `Ctrl+Shift+C` önizlemeyi açar, `Enter` resmi panoya kopyalar; kullanıcı mesaja `Ctrl+V` ile yapıştırır. `Ctrl+C` eskisi gibi Excel için metin kopyalar.
+
+![OndaPostcard](images/postcard-acik.png)
+
+```csharp
+grid.MultiSelect = true;
+var kart = new OndaPostcard(grid) { Title = () => musteri.Unvan, Footer = "Örnek Ticaret" };
+kart.NeverShow(nameof(Fatura.Maliyet), nameof(Fatura.Kar));   // resme hiçbir zaman girmez
+kart.WarnWhenMixed(nameof(Fatura.Musteri));                   // iki müşterinin kaydı birlikte seçiliyse sorar
+kart.Copying += (s, e) => e.Cancel = !yetki.Paylasabilir;     // yetki denetimi, kayıt tutma
+
+kart.Show();                              // düğmeden açmak için
+using Bitmap? resim = kart.Render();      // önizlemesiz: e-posta eki gibi
+```
+
+![Önizleme](images/postcard-onizleme.png)
+
+| Tuş (önizlemede) | İşlev |
+|---|---|
+| `Enter` | Resmi kopyalar ve pencereyi kapatır. |
+| `Ctrl+S` | PNG olarak kaydeder. |
+| `F2` | Başlığı yerinde düzenler; başlığa tıklamak da olur. |
+| `←` `→` ve `Boşluk` | Üstteki kolon düğmelerinde gezer; kolonu resimden çıkarır ya da geri koyar. |
+| `Esc` | Kapatır. |
+
+- **Kolon çıkarma:** üstteki düğmelere ya da resimdeki kolon başlığına tıklanır. Tablo değişmez; seçim bir sonraki açılışta sıfırlanır.
+- **Yerleşim:** kolonlar sığarsa tablo çizilir, sığmazsa kayıtlar alt alta dizilir. Tek kayıt alan adı ve değer listesi olur.
+- **Görünüm:** resim koyu temada da açık renklidir ve ekranın ölçeğinden etkilenmez. Koşullu biçim renkleri resme taşınmaz; satır rengi içeriye dönük bir işaret olabilir.
+- **Toplam:** `ShowTotal` kolonlarında yalnız seçili kayıtların toplamı yazılır. `MaxRows` (40) aşılırsa kalanlar "+12 kayıt daha" diye belirtilir, toplam yine bütün seçimi kapsar. Uzun resim telefonda küçülebilir; az kayıt seçmek okunurluğu artırır.
+- **`NeverShow`:** alan adı ya da başlık verilir. Kolon tabloda görünse bile kullanıcı açamaz; önizlemede kilitli durur. Tabloda zaten gizli olan kolonlar da resme girmez.
+- **`WarnWhenMixed`:** alan kolon olabilir ya da satır nesnesinin özelliği. Bulunamayan ad hata verir, çünkü sessiz kalan bir uyarı fark edilmez.
+- Tablo geçmişteyken (`OndaRewind`) bugünün tarihi yerine gösterilen an yazılır.
+- Sunucu kipinde çoklu seçim olmadığı için tek kayıt paylaşılır.
+
+| Üye | Açıklama |
+|---|---|
+| `Title` | Başlığı veren işlev; önizleme her açıldığında çağrılır. |
+| `Footer` / `Logo` | Alttaki küçük yazı ve başlığın yanındaki logo. |
+| `ShowDate` / `ShowTotals` / `MaxRows` | Tarih, toplam satırı, en çok kayıt (1–100). |
+| `Shortcut` / `Enabled` | Önizlemeyi açan tuşlar (`Keys.None` kapatır); kısayol açık mı. |
+| `Copying` | Kopyalamadan ve kaydetmeden önce; `Items`, `Columns`, `Title`, `ToFile`, `Cancel`. `Render()` tetiklemez. |
+
 ## Ana-detay
 
 `DetailSource`, bir satır nesnesinden detay listesini verir. Atandığında her satırın soluna ▸/▾ oku gelir; açılan satırın altında iç bir `OndaGrid` çizilir. Detay kaynağı `DataSource`'un kabul ettiği her şey olabilir. `DetailGridSetup` her iç tabloyu yapılandırır (kolonlar, toplamlar); kolon eklemezseniz otomatik üretilir. Filtre ve sıralama açık detayları korur.
@@ -606,6 +651,7 @@ grid.SelectedItem = newCustomer;   // kaydı seç ve görünür yap
 | `Esc` | Düzenlemeyi, filtre kutusunu ya da sürüklemeyi iptal eder. |
 | `Ctrl+F` | Filtre satırına geçer. |
 | `Ctrl+C` | Seçili satırı sekmeyle ayrılmış metin olarak panoya kopyalar. |
+| `Ctrl+Shift+C` | `OndaPostcard` bağlıysa seçili kayıtları resim olarak paylaşma önizlemesini açar. |
 | `Ctrl+→` / `Ctrl+←` | Ana-detayda satırı açar / kapatır. |
 | `+` / `-` | Ana-detayda açar / kapatır (`AllowEdit` kapalıyken). |
 | `Alt+↑` / `Alt+↓` | Satırı bir sıra taşır (`AllowRowReorder`). |

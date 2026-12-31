@@ -189,6 +189,19 @@ static class Screenshots
             await Task.Delay(180); // alan parlarken
             Snap(f, dir, name + "-acildi");
         }
+        else if (key == "postcard" && f.Page<PostcardPage>(key) is { } po)
+        {
+            foreach (var state in new[] { "onizleme", "karisik" })
+            {
+                po.DemoShow(state); // pencere modal açılır; bu akış modal döngü sürerken devam eder
+                await Task.Delay(1100);
+                var pv = Application.OpenForms.Cast<Form>().FirstOrDefault(x => x != f && x.Visible && x.Controls.Count > 2);
+                if (pv == null) continue;
+                Snap(pv, dir, name + "-" + state);
+                pv.Close();
+                await Task.Delay(300);
+            }
+        }
         else if (key == "appshell" && f.Page<AppShellPage>(key) is { } ap)
         {
             foreach (var state in new[] { "yukleniyor", "hata", "bos" })

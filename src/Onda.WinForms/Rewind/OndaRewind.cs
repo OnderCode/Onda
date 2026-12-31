@@ -421,6 +421,8 @@ public partial class OndaRewind : OndaControl, IOndaAccessible
         readonly HashSet<object> _removed = new(ByRef.Instance);
         public Past(OndaRewind o) { _o = o; }
 
+        public DateTime Time => _o._time;
+
         sealed class ByRef : IEqualityComparer<object>
         {
             public static readonly ByRef Instance = new();

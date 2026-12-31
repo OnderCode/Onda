@@ -71,11 +71,12 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaPrintPreview](OndaPrintPreview.md) | Baskı önizleme penceresi: gri zemin üzerinde gölgeli A4 sayfalar, solda sayfa küçük resimleri, üstte araç çubuğu (Yazdır, PDF olarak kaydet, Dikey/Yatay, yakınlaştırma, sayfa gezinme). |
 | [OndaShell](OndaShell.md) | Uygulama kabuğu: yan menü, sayfalar, geri/ileri geçmişi, kısayollar ve komut paleti (Ctrl+K). |
 
-## Bileşenler (2)
+## Bileşenler (3)
 
 | Tür | Açıklama |
 |---|---|
 | [OndaPeek](OndaPeek.md) | Tabloda Boşluk tuşuna basılı tutunca seçili kaydı kart olarak gösterir, bırakınca kapatır; form açmadan bakmak içindir. |
+| [OndaPostcard](OndaPostcard.md) | Tabloda seçili kayıtları telefonda okunabilen bir resme çevirir: Ctrl+Shift+C önizlemeyi açar, Enter resmi panoya kopyalar, Ctrl+S PNG olarak kaydeder. |
 | [OndaTour](OndaTour.md) | Uygulama içi ürün turu: yeni kullanıcıya ekranı adım adım tanıtır. |
 
 ## Statik yardımcılar (13)

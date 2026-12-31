@@ -34,6 +34,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Nerede kalmıştım", "\uE72B", "trail") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Bu pencerede ara", "\uE721", "find") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Kayıt bağlantısı", "\uE71B", "link") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Resim olarak paylaş", "\uE72D", "postcard") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
         _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
@@ -165,6 +166,7 @@ sealed class ShellForm : OndaForm
                 "trail" => new TrailPage(),
                 "find" => new FindPage(),
                 "link" => new LinkPage(),
+                "postcard" => new PostcardPage(),
                 "range" => new RangePage(),
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),

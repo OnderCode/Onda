@@ -362,6 +362,31 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `PivotSum` | "Toplam" |
 | `PivotSummarizeHeader` | "Özetle" |
 | `PivotValuesTitle` | "Değerler" |
+| `PostcardAddTitle` | Başlık boşken önizlemede görünen yazı; resme çizilmez. "Başlık ekle" |
+| `PostcardColumns` | Kolon listesinin adı. "Resimdeki kolonlar" |
+| `PostcardCopied` | Resim panoya kondu. "Resim kopyalandı. Mesaja Ctrl+V ile yapıştırın." |
+| `PostcardCopy` | Resmi panoya kopyalayan düğme. "Resmi kopyala" |
+| `PostcardCopyFailed` | Pano başka programda. "Pano şu an kullanılıyor, yeniden deneyin." |
+| `PostcardDenied` | Program paylaşmaya izin vermedi. "Bu kayıtların paylaşılmasına izin verilmiyor." |
+| `PostcardEditTitle` | Başlığın ipucu. "Başlığı değiştir (F2)" |
+| `PostcardFileName` | Başlık boşsa önerilen dosya adı. "Kayıtlar" |
+| `PostcardFilter` | Kaydetme penceresinin dosya türü süzgeci. "PNG resmi (*.png)\|*.png" |
+| `PostcardHiddenFormat` | Kolon çıkarıldı (ekran okuyucu). {0} = kolon. "{0} resimden çıkarıldı" |
+| `PostcardHideFormat` | Resimdeki bir kolonun ipucu. {0} = kolon. "{0}: resimden çıkar" |
+| `PostcardInfoFormat` | Önizlemenin alt satırı. {0} = "12 kayıt", {1} ve {2} = genişlik ve yükseklik. "{0}  ·  {1} × {2} piksel" |
+| `PostcardLastColumn` | Son kolon çıkarılmak istendi. "Resimde en az bir kolon kalmalı." |
+| `PostcardLockedFormat` | Programın paylaşıma kapattığı kolon. {0} = kolon. "{0} paylaşıma kapalı" |
+| `PostcardMixedAsk` | Karışık seçimde kopyalamadan önce sorulan soru. "Yine de paylaşılsın mı?" |
+| `PostcardMixedFormat` | Seçimde birden çok değer var. {0} = sayı, {1} = kolon, {2} = değerler. "Seçimde {0} farklı {1} var: {2}" |
+| `PostcardMoreFormat` | Resme sığmayan kayıtlar. {0} = sayı. "+{0} kayıt daha" |
+| `PostcardNoColumns` | Bütün kolonlar paylaşıma kapalı. "Bu tabloda paylaşılabilecek kolon yok." |
+| `PostcardNothing` | Seçili kayıt yok. "Önce tablodan kayıt seçin." |
+| `PostcardPastFormat` | Tablo geçmişteyken resme yazılan not. {0} = tarih ve saat. "{0} tarihindeki durum" |
+| `PostcardSave` | Resmi dosyaya kaydeden düğme. "PNG kaydet" |
+| `PostcardSavedFormat` | Resim dosyaya yazıldı. {0} = dosya adı. "{0} kaydedildi" |
+| `PostcardShownFormat` | Kolon geri kondu (ekran okuyucu). {0} = kolon. "{0} resme eklendi" |
+| `PostcardTotalFormat` | Toplam satırı. {0} = "12 kayıt". "Toplam ({0})" |
+| `PostcardWindow` | Resim önizleme penceresinin başlığı. "Resim olarak paylaş" |
 | `Print` | "Yazdır" |
 | `PrintActualSize` | Gerçek boyut (yüzde yüz) yakınlaştırma. "%100" |
 | `PrintFailedFormat` | Yazdırma ya da PDF kaydı başarısız olunca. {0}: hata iletisi. "Yazdırılamadı: {0}" |

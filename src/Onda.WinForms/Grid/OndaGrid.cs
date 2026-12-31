@@ -640,7 +640,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     /// <summary>Hücrenin kolon biçimine göre ekranda görünen metnini döndürür.</summary>
     public string GetText(OndaGridColumn col, object item) => FormatValue(col, GetValue(col, item));
 
-    string FormatValue(OndaGridColumn col, object? v)
+    internal string FormatValue(OndaGridColumn col, object? v)
     {
         if (col.Formatter != null) return col.Formatter(v);
         if (v is null or DBNull) return "";
@@ -1498,6 +1498,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         base.OnKeyDown(e);
         if (!e.Handled && _peek?.KeyDown(e) == true) { e.Handled = e.SuppressKeyPress = true; return; }
+        if (!e.Handled && _postcard?.KeyDown(e) == true) { e.Handled = e.SuppressKeyPress = true; return; }
         if (RowDragKey(e)) { e.Handled = true; return; }
         if (MultiSelectKey(e)) { e.Handled = true; return; }
         var group = _sel >= 0 && _sel < SlotCount ? Slot(_sel).Group : null;
@@ -1801,7 +1802,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
             {
                 string s = GetText(col, item);
                 if (s.Length == 0) return;
-                var color = col.BadgeColor?.Invoke(v) ?? AutoBadgeColor(s);
+                var color = col.BadgeColor?.Invoke(v) ?? AutoBadgeColor(s, c);
                 int w = Gfx.Measure(s, OndaTheme.FontSemiboldSmall).Width + Dpi(22);
                 int x = col.EffectiveAlign == HorizontalAlignment.Center ? cr.X + (cr.Width - w) / 2 : col.EffectiveAlign == HorizontalAlignment.Right ? cr.Right - CellPad - w : cr.X + CellPad;
                 var br = new RectangleF(x, cr.Y + (cr.Height - Dpi(22)) / 2f, Math.Min(w, cr.Width - CellPad * 2), Dpi(22));
@@ -1853,9 +1854,8 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         Gfx.Text(g, text, font, tr, color2, AlignFlags(align));
     }
 
-    static Color AutoBadgeColor(string s)
+    internal static Color AutoBadgeColor(string s, OndaPalette c)
     {
-        var c = OndaTheme.Colors;
         var palette = new[] { c.Primary, c.Success, c.Warning, c.Danger, c.Info, Color.FromArgb(124, 58, 237), Color.FromArgb(13, 148, 136) };
         int h = 0;
         foreach (char ch in s) h = h * 31 + ch;
