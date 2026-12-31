@@ -11,6 +11,9 @@ static class Program
     public static string? TourDir { get; private set; }
     public static bool TourDocs { get; private set; }
 
+    /// <summary>"--offscreen": tur, görünmeyen bir yerde ve odak almadan yapılır; bilgisayarı kullananı bölmez.</summary>
+    public static bool Offscreen { get; private set; }
+
     [STAThread]
     static void Main(string[] args)
     {
@@ -19,6 +22,7 @@ static class Program
         int ti = Array.IndexOf(args, "--tour");
         if (ti >= 0 && ti + 1 < args.Length) TourDir = args[ti + 1];
         TourDocs = Array.IndexOf(args, "--docs") >= 0;
+        Offscreen = TourDir != null && Array.IndexOf(args, "--offscreen") >= 0;
         CultureInfo.CurrentCulture = CultureInfo.CurrentUICulture = new CultureInfo("tr-TR");
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, e) => Report(e.Exception);

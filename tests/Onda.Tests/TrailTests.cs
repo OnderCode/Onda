@@ -313,6 +313,31 @@ public class TrailTests
         Assert.True(Has(box));
     });
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Kapali_acilir_bolumdeki_alana_donulur(bool motion) => RunSta(() =>
+    {
+        bool old = OndaTheme.Animations;
+        OndaTheme.Animations = motion;
+        try
+        {
+            var icerik = new OndaPanel { Size = new Size(400, 90) };
+            var box = new OndaTextBox { Label = "IBAN" };
+            icerik.Controls.Add(box);
+            var acc = new OndaAccordion { Size = new Size(500, 300) };
+            acc.Sections.Add(new OndaAccordionSection("Banka", icerik, true));
+            using var f = Window("Cari", acc);
+            Type(box, "x");
+            acc.Sections[0].Expanded = false;
+            Pump(() => !box.Visible);
+            Assert.True(OndaTrail.GoBack());
+            Assert.True(acc.Sections[0].Expanded);
+            Assert.True(Has(box));
+        }
+        finally { OndaTheme.Animations = old; }
+    });
+
     [Fact]
     public void Uygulamanin_kendi_sayfa_gecisi_olayla_acilir() => RunSta(() =>
     {

@@ -21,7 +21,7 @@ Her arayüz iş parçacığının kendi geçmişi vardır. Geçmiş yalnız bell
 
 | Olay | Bağımsız değişken | Açıklama |
 |---|---|---|
-| `RevealRequested` *(statik)* | `OndaTrailRevealEventArgs` | Dönülecek alan kapalı bir sayfada kaldı: sayfayı gösterin. [`OndaShell`](OndaShell.md), [`OndaTabs`](OndaTabs.md) ve [`OndaAccordion`](OndaAccordion.md) kendiliğinden açılır; yalnız kendi sayfa geçişiniz varsa gerekir. |
+| `RevealRequested` *(statik)* | `OndaRevealEventArgs` | Dönülecek alan kapalı bir sayfada kaldı: sayfayı gösterin. [`OndaShell`](OndaShell.md), [`OndaTabs`](OndaTabs.md) ve [`OndaAccordion`](OndaAccordion.md) kendiliğinden açılır; yalnız kendi sayfa geçişiniz varsa gerekir. |
 
 ## Metotlar
 
@@ -32,15 +32,15 @@ Her arayüz iş parçacığının kendi geçmişi vardır. Geçmiş yalnız bell
 | `Enable()` | İzlemeyi ve kısayolu bu arayüz iş parçacığındaki bütün pencerelerde açar. Program açılırken bir kez çağırın. |
 | `GoBack() → bool` | Son değiştirilen yere döner; imleç zaten oradaysa bir öncekine. Dönülecek yer yoksa false. |
 | `Ignore(Control control)` | Bu kontroldeki ve içindekilerdeki değişiklikler hatırlanmaz. |
-| `Register<T, TKey>(string name, Func<T, TKey> key, Func<T, string> title = null, Action<TKey> open = null)` | Bir kayıt türünü tanıtır. Kayıt anahtarıyla saklanır: liste yenilense de aynı kayıt bulunur, penceresi kapandıysa `open` ile yeniden açılır. |
+| `Register<T, TKey>(string name, Func<T, TKey> key, Func<T, string> title = null, Action<TKey> open = null)` | Bir kayıt türünü tanıtır. Kayıt anahtarıyla saklanır: liste yenilense de aynı kayıt bulunur, penceresi kapandıysa `open` ile yeniden açılır. Tanım [`OndaLink`](OndaLink.md) ile ortaktır: birine yapılan ötekinde de geçerlidir. |
 | `SetRecord(Control root, object record)` | Kendi formunuzun ya da panelinizin hangi kaydı gösterdiğini söyler; kayıt değişince yeniden çağırın, null kaldırır. [`OndaEditForm`](OndaEditForm.md) bunu kendisi yapar. Kaydı olmayan bir bölüme ad vermek için düz yazı da verilebilir ("Ayarlar"). |
 | `ShowList()` | Son yerlerin listesini açar (menü ya da düğme için). Enter gider, Esc kapatır. |
 
 ## İlgili türler
 
-### OndaTrailRevealEventArgs
+### OndaRevealEventArgs
 
-[`RevealRequested`](OndaTrail.md) olayının bilgisi.
+[`RevealRequested`](OndaTrail.md) ve [`OndaFind.RevealRequested`](OndaFind.md) olaylarının bilgisi: gidilecek alan kapalı bir sayfada.
 
 | Özellik | Tür | Açıklama |
 |---|---|---|

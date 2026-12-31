@@ -379,5 +379,6 @@ public class OndaNumericUpDown : OndaInputBase
             using var fb = new SolidBrush(col);
             g.FillPolygon(fb, tri);
         }
+        PaintFindMark(g, BoxRect);
     }
 }

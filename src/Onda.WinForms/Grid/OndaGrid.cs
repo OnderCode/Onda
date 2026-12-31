@@ -1598,6 +1598,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 var clipSt = ClipScrolling(g, frozen, r, fw, 0, HeaderH);
                 if (col == _hdrCol && _reordering) // sürüklenen kolonun yeri soluk
                     using (var gb = new SolidBrush(ColorX.Alpha(c.Text, 14))) g.FillRectangle(gb, r);
+                PaintFind(g, col, null, r);
                 if (i == _hoverHeader && col.Sortable)
                     using (var hb = new SolidBrush(ColorX.Alpha(c.Text, 10))) g.FillRectangle(hb, r);
 
@@ -1778,6 +1779,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
 
     void PaintCell(Graphics g, OndaPalette c, OndaGridColumn col, object item, Rectangle cr, bool selected, Color? fore = null, bool bold = false)
     {
+        PaintFind(g, col, item, cr);
         var v = GetValue(col, item);
         switch (col.Kind)
         {

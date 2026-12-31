@@ -72,6 +72,7 @@ sealed class CustomerEditForm : OndaForm
         DoLayout();
         ShowTab(0);
         OndaTrail.SetRecord(this, c); // geri dönünce hangi müşterinin kartı açılacak
+        OndaFind.Include(_general); OndaFind.Include(_finance); // sayfaları bu form gösterip gizliyor
     }
 
     /// <summary>Müşteri kartını açar (OndaTrail kapanmış kartı da bununla açar).</summary>

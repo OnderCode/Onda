@@ -157,6 +157,10 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `Filter` | "Filtrele" |
 | `FilterHint` | "Filtre" |
 | `FilteredRecordsFormat` | {0}: görünen, {1}: toplam kayıt. "{0:N0} / {1:N0} kayıt" |
+| `FindCountFormat` | Sonuç sayısı. {0} = sayı. "{0} sonuç" |
+| `FindHiddenFormat` | Bulunan yer ekranda gösterilemiyor. {0} = alan. "{0} şu an ekranda gösterilemiyor." |
+| `FindNone` | Aranan metin pencerede yok. "Sonuç yok" |
+| `FindPlaceholder` | Pencerede arama kutusunun silik yazısı ve ekran okuyucudaki adı. "Bu pencerede ara" |
 | `Finish` | "Bitir" |
 | `FixInvalidFields` | "Kırmızı işaretli alanları düzeltin." |
 | `FolderRejected` | "Klasörler eklenemez" |
@@ -253,6 +257,19 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `KanbanPriorityLow` | "Düşük öncelik" |
 | `KanbanPriorityUrgent` | "Acil öncelik" |
 | `KanbanWipFull` | "Limit dolu" |
+| `LinkClipboardEmpty` | Panoda bu programın bağlantısı yok. "Panoda bir kayıt bağlantısı yok." |
+| `LinkCopied` | Kayıt bağlantısı panoya kopyalandı (bildirim başlığı). "Bağlantı kopyalandı" |
+| `LinkCopyFailed` | Panoya yazılamadı. "Pano şu an kullanılamıyor, yeniden deneyin." |
+| `LinkHintFormat` | Şeridin alt satırı. {0} = kısayol. "Kayıt bağlantısı  ·  {0}" |
+| `LinkNoFieldFormat` | Kayıt açıldı ama alan bu ekranda yok. {0} = alan. "{0} alanı bu ekranda bulunamadı." |
+| `LinkNoScreenFormat` | Kayıt yalnız listeden gösterilebiliyor ve liste açık değil. {0} = kayıt. "{0} için açık bir liste yok. Listeyi açıp yeniden deneyin." |
+| `LinkNotFoundFormat` | Kayıt yok ya da kullanıcı açamıyor. {0} = kayıt. "{0} bulunamadı ya da açma yetkiniz yok." |
+| `LinkNothing` | İmlecin bulunduğu yerde bağlantısı alınacak kayıt yok. "Burada bağlantısı alınacak bir kayıt yok." |
+| `LinkOpen` | Şeritteki düğme: kaydı açar. "Aç" |
+| `LinkScopeFormat` | Bağlantı başka firmadan (ya da şubeden, yıldan). {0} = bağlantınınki, {1} = açık olan. "Bağlantı “{0}” için, açık olan “{1}”." |
+| `LinkScopeNone` | Bağlantıda ya da programda firma belirtilmemiş. "belirtilmemiş" |
+| `LinkUnknown` | Metin bu programın tanıdığı bir bağlantı değil. "Bu bağlantı tanınmadı." |
+| `LinkUnsaved` | Kayıt daha kaydedilmediği için bağlantısı yok. "Kayıt henüz kaydedilmedi. Önce kaydedin." |
 | `ListFileName` | "Liste" |
 | `Loading` | "Yükleniyor" |
 | `LookupPlaceholder` | "Seçin veya yazıp arayın…" |

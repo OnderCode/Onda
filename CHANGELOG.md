@@ -7,7 +7,11 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 ### Eklenenler
 - **OndaTrail:** `Ctrl+Shift+Backspace` kullanıcıyı son değiştirdiği alana geri götürür: doğru pencere, doğru kayıt, doğru alan ya da tablo hücresi. İmleç zaten oradaysa bir öncekine gider. `Ctrl+Shift` basılı kalırsa son yerler eski ve yeni değerleriyle liste olarak açılır.
 - Kapanmış kayıt penceresi `OndaTrail.Register(..., open:)` ile yeniden açılır. `OndaShell` sayfaları, sekmeler ve açılır bölümler kendiliğinden gösterilir; `OndaEditForm` kaydını kendisi bildirir. Koddan yüklenen değerler ve parola alanları izlenmez, geçmiş yalnız bellekte durur.
-- Demo ve Atölye: "Nerede kalmıştım".
+- **OndaFind:** `Ctrl+F` pencerenin tamamında arar: alan adları, değerler, düğme ve onay kutusu yazıları, tablo başlıkları ve hücreleri. Kapalı sekmeler ve bölümler de aranır, başlıklarında kaç sonuç olduğu görünür. `Enter` sonrakine gider ve gerekirse sekmeyi açar; `Esc` kapatır, imleç bulunan alanda kalır. `vade 45` gibi sözcükler alanın adında ve değerinde birlikte aranır.
+- OndaFind, programın gizlediği alanları (`Visible = false`), parola değerlerini ve filtreye takılan satırları göstermez. Kendi sayfa geçişiniz varsa `OndaFind.Include` ve `RevealRequested` ile tanıtılır.
+- **OndaLink:** `Ctrl+Shift+L` imlecin bulunduğu kaydın ve alanın bağlantısını kopyalar. İş arkadaşınız mesajı kopyalayıp kendi programına dönünce altta bir şerit çıkar; "Aç" ya da `Ctrl+Shift+O` aynı kaydı açar, doğru sekmeye geçer ve alanı parlatır.
+- OndaLink bağlantısında değer ve kayıt adı yoktur, bağlantı hiçbir şeyi değiştirmez. Programın gizlediği alan açılmaz, `Opening` olayıyla yetki denetlenir, `Scope` başka firmanın aynı numaralı kaydının açılmasını önler.
+- Demo ve Atölye: "Nerede kalmıştım", "Bu pencerede ara" ve "Kayıt bağlantısı".
 
 ### Düzeltilenler
 - Geri al ve yinele: alanın çevresinde kısa süre parlayan çerçevenin sağ ve alt kenarında ince bir çizgi kalabiliyordu.

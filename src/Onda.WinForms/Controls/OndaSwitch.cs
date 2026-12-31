@@ -50,6 +50,7 @@ public class OndaSwitch : OndaCheckableControl
 
         DrawFocus(g, track, TrackH / 2f);
         DrawLabel(g, TrackW + Dpi(10));
+        PaintFindMark(g);
     }
 }
 

@@ -213,6 +213,7 @@ public class OndaBadge : OndaControl
         {
             Gfx.Text(g, t, Font, tr, fg, Gfx.Center);
         }
+        PaintFindMark(g);
     }
 
     void DrawDot(Graphics g, PointF c, float r, Color col)

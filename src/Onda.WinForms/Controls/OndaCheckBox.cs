@@ -66,5 +66,6 @@ public class OndaCheckBox : OndaCheckableControl
 
         DrawFocus(g, r, Dpi(4f));
         DrawLabel(g, Box + Dpi(10));
+        PaintFindMark(g);
     }
 }

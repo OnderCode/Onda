@@ -78,6 +78,17 @@ public class OndaAccordionSection
     public object? Tag { get; set; }
 
     internal bool ExpandedRaw { get => _expanded; set => _expanded = value; }
+
+    int _findCount;
+    FindMark _findTitle;
+
+    /// <summary>Pencerede arama: bu bölümdeki sonuç sayısı. Arama sürerken rozetin yerinde görünür.</summary>
+    internal int FindCount { get => _findCount; set { if (_findCount != value) { _findCount = value; Owner?.SectionChanged(); } } }
+
+    /// <summary>Pencerede arama: başlığın kendisi aranan metni içeriyor.</summary>
+    internal FindMark FindTitle { get => _findTitle; set { if (_findTitle != value) { _findTitle = value; Owner?.SectionChanged(); } } }
+
+    internal string ShownBadge => _findCount > 0 ? _findCount.ToString() : _badge;
 }
 
 /// <summary>Bölüm olayı verisi.</summary>
@@ -308,6 +319,9 @@ public class OndaAccordion : OndaControl, IOndaAccessible
         Invalidate();
     }
 
+    /// <summary>Bölüm başlığının yeri (kontrol koordinatı).</summary>
+    internal Rectangle SectionHeader(int i) => HeaderRect(i, Tops(out _));
+
     internal void ContentChanged(OndaAccordionSection s, Control? old)
     {
         if (old != null)
@@ -365,6 +379,27 @@ public class OndaAccordion : OndaControl, IOndaAccessible
         SectionExpandedChanged?.Invoke(this, new OndaAccordionSectionEventArgs(s));
         int i = _sections.IndexOf(s);
         A11yNotify(AccessibleEvents.StateChange, i);
+    }
+
+    /// <summary>İçinde kontrol gösterilecek bölümü animasyonu beklemeden açar.</summary>
+    internal void ExpandNow(OndaAccordionSection s)
+    {
+        s.Expanded = true;
+        s.Open.Snap(1f);
+        _reveal = -1;
+        DoLayout();
+        Invalidate();
+    }
+
+    /// <summary>Kontrolün içindeki bir yeri (istemci koordinatı) görünür alana kaydırır.</summary>
+    internal void ScrollIntoView(Rectangle r)
+    {
+        int d = r.Top < 0 || r.Height > Height ? r.Top : r.Bottom > Height ? r.Bottom - Height : 0;
+        if (d == 0) return;
+        _scroll += d;
+        ClampScroll();
+        DoLayout();
+        Invalidate();
     }
 
     /// <summary>Bölümü açar.</summary>
@@ -963,7 +998,7 @@ public class OndaAccordion : OndaControl, IOndaAccessible
     {
         int w = CardW - Dpi(14) - Dpi(14) - Dpi(24);
         if (s.Icon.Length > 0) w -= Dpi(44);
-        if (s.Badge.Length > 0) w -= BadgeWidth(s.Badge) + Dpi(10);
+        if (s.ShownBadge.Length > 0) w -= BadgeWidth(s.ShownBadge) + Dpi(10);
         return Math.Max(Dpi(20), w);
     }
 
@@ -1055,12 +1090,13 @@ public class OndaAccordion : OndaControl, IOndaAccessible
         float rx = r.Right - Dpi(14);
         DrawChevron(g, new PointF(rx - Dpi(6), cy), open, hover, c);
         rx -= Dpi(12) + Dpi(12);
-        if (s.Badge.Length > 0)
+        if (s.ShownBadge.Length > 0)
         {
-            int bw = BadgeWidth(s.Badge);
+            bool found = s.FindCount > 0;
+            int bw = BadgeWidth(s.ShownBadge);
             var br = new RectangleF(rx - bw, cy - Dpi(10), bw, Dpi(20));
-            Gfx.FillRound(g, ColorX.Alpha(c.Primary, 30), br, Dpi(10f));
-            Txt(s.Badge, OndaTheme.FontSemiboldSmall, br, ColorX.Readable(c.Primary), Gfx.Center);
+            Gfx.FillRound(g, found ? c.Warning : ColorX.Alpha(c.Primary, 30), br, Dpi(10f));
+            Txt(s.ShownBadge, OndaTheme.FontSemiboldSmall, br, found ? FindPaint.OnWarning : ColorX.Readable(c.Primary), Gfx.Center);
             rx -= bw + Dpi(12);
         }
 
@@ -1079,6 +1115,7 @@ public class OndaAccordion : OndaControl, IOndaAccessible
         }
         if (focus)
             Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 150), new RectangleF(r.X + Dpi(1.5f), r.Y + Dpi(1.5f), r.Width - Dpi(3), HeaderH - Dpi(3)), rad - Dpi(1f), Dpi(1.5f));
+        if (!ghost) FindPaint.Mark(g, new RectangleF(r.X, r.Y, r.Width, HeaderH), s.FindTitle, rad, DpiScale, true);
     }
 
     /// <summary>Çizgiden ok: kapalıyken sağa, açıkken aşağı bakar; arada döner.</summary>
@@ -1127,7 +1164,8 @@ public class OndaAccordion : OndaControl, IOndaAccessible
         var s = _sections[i];
         var tops = Tops(out _);
         string name = s.Subtitle.Length > 0 ? s.Title + ", " + s.Subtitle : s.Title;
-        if (s.Badge.Length > 0) name += ", " + s.Badge;
+        if (s.FindCount > 0) name += ", " + OndaStrings.Format(OndaStrings.Current.FindCountFormat, s.FindCount);
+        else if (s.Badge.Length > 0) name += ", " + s.Badge;
         var st = AccessibleStates.Focusable | (s.ExpandedRaw ? AccessibleStates.Expanded : AccessibleStates.Collapsed)
                  | (i == _sel ? AccessibleStates.Focused : AccessibleStates.None);
         return new(name, AccessibleRole.OutlineItem, st, HeaderRect(i, tops), null,

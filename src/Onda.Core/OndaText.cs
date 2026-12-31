@@ -15,23 +15,26 @@ public static class OndaText
     {
         if (string.IsNullOrEmpty(s)) return "";
         var a = new char[s!.Length];
-        for (int i = 0; i < s.Length; i++)
-        {
-            char ch = char.ToLower(s[i], OndaFormat.Tr);
-            a[i] = ch switch
-            {
-                'ı' or 'i' or 'î' or 'ì' or 'í' or 'İ' => 'i',
-                'ş' => 's',
-                'ğ' => 'g',
-                'ü' or 'û' or 'ù' or 'ú' => 'u',
-                'ö' or 'ô' or 'ò' or 'ó' => 'o',
-                'ç' => 'c',
-                'â' or 'à' or 'á' or 'ä' => 'a',
-                'é' or 'è' or 'ê' => 'e',
-                _ => ch,
-            };
-        }
+        for (int i = 0; i < s.Length; i++) a[i] = FoldChar(s[i]);
         return new string(a);
+    }
+
+    static char FoldChar(char c)
+    {
+        if (c < 128) return c is >= 'A' and <= 'Z' ? (char)(c + 32) : c;
+        char ch = char.ToLower(c, OndaFormat.Tr);
+        return ch switch
+        {
+            'ı' or 'i' or 'î' or 'ì' or 'í' or 'İ' => 'i',
+            'ş' => 's',
+            'ğ' => 'g',
+            'ü' or 'û' or 'ù' or 'ú' => 'u',
+            'ö' or 'ô' or 'ò' or 'ó' => 'o',
+            'ç' => 'c',
+            'â' or 'à' or 'á' or 'ä' => 'a',
+            'é' or 'è' or 'ê' => 'e',
+            _ => ch,
+        };
     }
 
     /// <summary>Aranacak ifadeyi boşluklardan kelimelere böler ve katlar.</summary>
@@ -39,8 +42,18 @@ public static class OndaText
         Fold(query).Split(new[] { ' ', '\t' }, StringSplitOptions.RemoveEmptyEntries);
 
     /// <summary>Katlanmış kelime metinde geçiyor mu (metin burada katlanır).</summary>
-    public static bool Contains(string? text, string foldedWord) =>
-        !string.IsNullOrEmpty(text) && Fold(text).IndexOf(foldedWord, StringComparison.Ordinal) >= 0;
+    public static bool Contains(string? text, string foldedWord)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        // yüz binlerce hücrede arandığı için katlanmış kopya oluşturulmaz
+        for (int i = 0; i <= text!.Length - foldedWord.Length; i++)
+        {
+            int k = 0;
+            while (k < foldedWord.Length && FoldChar(text[i + k]) == foldedWord[k]) k++;
+            if (k == foldedWord.Length) return true;
+        }
+        return false;
+    }
 
     /// <summary>Kelimelerin hepsi, verilen metinlerden en az birinde geçiyor mu. Grid aramasının kuralı.</summary>
     public static bool MatchesAll(IReadOnlyList<string> foldedWords, IEnumerable<string?> texts)

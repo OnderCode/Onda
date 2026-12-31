@@ -50,5 +50,6 @@ public class OndaRadio : OndaCheckableControl
 
         DrawFocus(g, r, Size_ / 2f);
         DrawLabel(g, Size_ + Dpi(10));
+        PaintFindMark(g);
     }
 }

@@ -25,6 +25,8 @@ Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır
 - [OndaTour](#ondatour)
 - [OndaNotificationBell ve OndaNotificationCenter](#ondanotificationbell-ve-ondanotificationcenter)
 - [OndaTrail](#ondatrail)
+- [OndaFind](#ondafind)
+- [OndaLink](#ondalink)
 
 ---
 
@@ -1466,6 +1468,143 @@ OndaTrail.Ignore(txtArama);             // bu kutudaki değişiklikler hatırlan
 - `Enable`, `Register` ve geçmiş arayüz iş parçacığına özeldir. İkinci bir iş parçacığında pencere açıyorsanız orada da çağırın.
 - Sunucu modundaki tabloların hücreleri izlenmez.
 - Metinler `OndaStrings` içindedir (`TrailTitle`, `TrailStay`…). Ekran okuyucu seçili satırı okur.
+
+## OndaFind
+
+Tarayıcıdaki `Ctrl+F`'in masaüstü penceresi için olanı. Sekiz sekmeli bir müşteri kartında "vade neredeydi?" diye sekme sekme gezmek yerine `Ctrl+F`, `vade`, `Enter`.
+
+![OndaFind](images/find-acik.png)
+
+### Hızlı başlangıç
+
+```csharp
+// Program açılırken bir kez
+OndaFind.Enable();
+
+// Düğmeden ya da menüden
+OndaFind.Show(this);
+OndaFind.Show(this, "vade");
+```
+
+Yazdıkça bulunan alanlar ve hücreler parlar; kapalı sekmelerin ve açılır bölümlerin başlığında kaç sonuç olduğu görünür. Yazarken sekme değişmez: sekmeyi `Enter` açar.
+
+### Nerelerde arar
+- Alan başlıkları ve değerleri; onay kutusu, düğme, etiket ve rozet yazıları; `OndaSegmented` seçenekleri, `OndaTagBox` etiketleri, kart başlıkları.
+- Tablo başlıkları ve hücreleri. Hücre ekranda yazdığı biçimiyle aranır (`1.250,00`).
+- `OndaTabs` sekmeleri ve `OndaAccordion` bölümleri, kapalı olsalar da.
+- Türkçe harfe ve büyük/küçük harfe duyarsızdır: `isik`, "IŞIK" yazısını bulur. Birden çok sözcük alanın adında ve değerinde birlikte aranır: `vade 45`, Vade alanındaki 45'i ve Vade kolonundaki 45'leri bulur.
+
+### Nerelerde aramaz
+| Yer | Neden |
+|---|---|
+| `Visible = false` yapılmış alan | Yetkisi olmadığı için gizlenmiş bir alan aramayla ortaya çıkmasın. |
+| Parola değeri | Yalnız alanın başlığı bulunur. |
+| Filtreyle elenmiş satırlar | Görünen liste aranır, filtreye dokunulmaz. |
+| Sunucu kipindeki tablonun hücreleri | Arama bütün veriyi indirmesin; başlıklar aranır. |
+| `OndaShell`'in açık olmayan sayfaları | Sayfalar için komut paleti (`Ctrl+K`) vardır. |
+| `OndaCodeEditor`, `OndaRichTextEditor`, `OndaTreeView`, `OndaListView`, `OndaMentionBox` | Kod düzenleyicinin kendi araması vardır; ötekiler henüz aranmaz. |
+
+Bir bölümü siz dışarıda bırakabilir ya da kendi sayfa geçişinizi tanıtabilirsiniz:
+
+```csharp
+OndaFind.Ignore(txtArama);      // bu kutuda arama
+OndaFind.Include(pnlFinans);    // gizli ama aranabilir: sayfayı siz gösteriyorsunuz
+OndaFind.RevealRequested += (_, e) => SayfayiGoster(e.Control);
+```
+
+### Önemli özellikler
+| Üye | Varsayılan | Açıklama |
+|---|---|---|
+| `Enable()`, `Disable()`, `IsEnabled` | kapalı | Kısayol. `Show` kapalıyken de çalışır. |
+| `Shortcut` | `Ctrl+F` | Aramayı açan tuş. |
+| `Show(kontrol, metin)` | — | Kontrolün penceresinde açar. Metin verilmezse seçili metin ya da son aranan yazılır. |
+| `Close()` | — | `Esc` ile aynı. |
+| `Ignore(kontrol)`, `Include(kontrol)` | — | Aranmayacak yer; gizliyken de aranacak yer. |
+| `RevealRequested` | — | Sonuç, `Include` ile tanıtılan gizli bölümde: bölümü gösterin. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Ctrl+F` | Aramayı açar; açıksa kutuya döner. |
+| `Enter`, `↓`, `F3` | Sonraki sonuç; sondan başa döner. |
+| `Shift+Enter`, `↑`, `Shift+F3` | Önceki sonuç. |
+| `Esc` | Kapatır. İmleç bulunan alanda ya da hücrede kalır; sonuç yoksa eski yerine döner. |
+
+### İpuçları
+- Filtre satırı olan tabloda `Ctrl+F` önce filtreye gider, ikinci basış aramayı açar.
+- `Enable` programınızın kendi `Ctrl+F` tuşunun önüne geçer. O tuş başka bir iş yapıyorsa `Shortcut`'ı değiştirin.
+- Arama imlecin bulunduğu yerden başlar. Çok sonuçta sayım 10.000'de durur.
+- Büyük tablo parça parça taranır; yazarken pencere takılmaz.
+- Metinler `OndaStrings` içindedir (`FindPlaceholder`, `FindNone`…). Ekran okuyucu her sonuçta alanın adını ve değerini okur.
+
+## OndaLink
+
+"1042 numaralı siparişi aç, Finans'a gir, vadeye bak" demek yerine bağlantı gönderilir. Karşı tarafın programı aynı kaydı aynı alanda açar.
+
+![OndaLink](images/link-acik.png)
+
+### Hızlı başlangıç
+
+```csharp
+// Kullanıcı giriş yaptıktan sonra bir kez
+OndaLink.Enable("stoktakip");
+
+// Kayıt türleri: ad, değişmeyen anahtar, kaydı açan işlev
+OndaLink.Register("Sipariş", (Siparis s) => s.No, open: no => SiparisForm.Ac(no));
+
+// Kendi formunuz hangi kaydı gösteriyor (OndaEditForm<T> bunu kendisi bildirir)
+OndaLink.SetRecord(this, siparis);
+```
+
+Tanımlar `OndaTrail` ile ortaktır; birine yaptığınızı ötekinde yinelemeyin.
+
+### Nasıl çalışır
+1. Kullanıcı alanda ya da tablo hücresindeyken `Ctrl+Shift+L`'ye basar. Panoya şu metin gider:
+   ```
+   Sipariş 1042 · Vade
+   stoktakip://Siparis/1042?field=Vade
+   ```
+2. Metni istediği yerden gönderir.
+3. Karşı taraf mesajı kopyalayıp programına dönünce altta "Sipariş 1042 · Vade" şeridi çıkar. Program kapalıysa açılışta çıkar.
+4. "Aç" ya da `Ctrl+Shift+O` kaydı açar, sekmeyi bulur ve alanı parlatır.
+
+Kayıt zaten açıksa o pencereye gidilir. `open` vermediyseniz kayıt, açık bir listedeki satırında gösterilir.
+
+Bağlantıya tıklamak programı açmaz; mesajlaşma programlarının çoğu bu adresleri tıklanabilir göstermez. Mesajı kopyalamak yeterlidir.
+
+### Güvenlik ve gizlilik
+- Bağlantı yalnız gösterir: değer değiştirmez, düğmeye basmaz.
+- İçinde kaydın türü, anahtarı ve alanın adı vardır. Alanın değeri ve kaydın adı yoktur; parola alanının adı da yazılmaz.
+- Anahtar dışarıdan gelir. Yetkiyi `open` içinde ya da `Opening` olayında denetleyin.
+- `Visible = false` yapılmış alan bağlantıyla açılmaz.
+- Pano yalnız program öne gelince ve içeriği değişmişse okunur; bağlantı değilse metin hemen bırakılır. `WatchClipboard = false` bunu kapatır.
+
+```csharp
+OndaLink.Scope = firma.Kod;   // 1042 başka firmada başka bir sipariştir: uyuşmazsa açılmaz, nedeni söylenir
+OndaLink.Opening += (_, e) => e.Cancel = !yetki.Var(e.RecordType);
+```
+
+### Önemli özellikler
+| Üye | Varsayılan | Açıklama |
+|---|---|---|
+| `Enable(ad)`, `Disable()`, `IsEnabled` | kapalı | Kısayollar ve pano izleme. Oturum kapanınca `Disable` çağırın. |
+| `Register<T, TKey>(ad, anahtar, title, open)` | — | Kayıt türünü tanıtır. Anahtar metin, sayı ya da `Guid` olabilir. |
+| `Scope` | `null` | Açık olan firma, şube ya da yıl. |
+| `Copy()`, `Copy(kayıt, alan)` | — | Panoya koyar: imlecin yerini ya da verilen kaydı. |
+| `Create(kayıt, alan)` | — | Bağlantı metni; e-posta ya da bildirim için. |
+| `Open(metin)`, `OpenClipboard()` | — | Hemen açar. |
+| `Offer(metin)` | — | Açmadan şeritte önerir; program içi mesajlar için. |
+| `Opening`, `RevealRequested` | — | Yetki denetimi; kendi sayfa geçişinizde alanın bölümünü gösterme. |
+| `Shortcut`, `OpenShortcut` | `Ctrl+Shift+L`, `Ctrl+Shift+O` | Kopyalama ve açma tuşları. |
+| `WatchClipboard` | `true` | Panodaki bağlantı kendiliğinden önerilsin mi. |
+
+### İpuçları
+- Giriş ekranı olan programda `Enable`'ı girişten sonra çağırın.
+- Bağlantıdaki tür, sınıfın kod adıdır (`Siparis`). Sınıfın adını değiştirirseniz eski bağlantılar tanınmaz.
+- Alan önce kontrolün `Name` değeriyle, sonra başlığıyla aranır. İki tarafın dili farklıysa kontrollere ad verin.
+- Önde kalıcı (modal) bir pencere varken şerit bekler, pencere kapanınca çıkar.
+- Şerit odağı almaz ve 20 saniye sonra gider; fare üstündeyken ya da kullanıcı başka programdayken süre durur.
+- Metinler `OndaStrings` içindedir (`LinkOpen`, `LinkCopied`…).
 
 ---
 

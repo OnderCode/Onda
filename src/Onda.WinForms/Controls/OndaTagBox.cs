@@ -783,6 +783,7 @@ public partial class OndaTagBox : OndaControl, IOndaAccessible
             var halo = RectangleF.Inflate(box, -Dpi(1.2f), -Dpi(1.2f));
             Gfx.DrawRound(g, ColorX.Alpha(c.Primary, (int)(60 * _focusV)), halo, Math.Max(1f, rad - Dpi(1.2f)), Dpi(3f * _focusV));
         }
+        PaintFindMark(g);
     }
 
     RectangleF CloseRectOf(Rectangle r)

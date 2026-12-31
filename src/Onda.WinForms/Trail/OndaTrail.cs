@@ -33,18 +33,11 @@ public sealed class OndaTrailPlace
     internal TrailRecord? Owner;
     internal string? PageKey;
     internal object? PageParameter;
+    /// <summary>Yer bir bağlantıdan geldiyse aranacak alan (<see cref="OndaLink"/>); değilse null.</summary>
+    internal LinkField? Link;
 
     /// <inheritdoc />
     public override string ToString() => Record.Length > 0 ? Record + " · " + Field : Field;
-}
-
-/// <summary><see cref="OndaTrail.RevealRequested"/> olayının bilgisi.</summary>
-public sealed class OndaTrailRevealEventArgs : EventArgs
-{
-    internal OndaTrailRevealEventArgs(Control control) => Control = control;
-
-    /// <summary>Görünür olması gereken kontrol. İçinde bulunduğu sayfayı ya da bölümü gösterin.</summary>
-    public Control Control { get; }
 }
 
 /// <summary>
@@ -86,7 +79,7 @@ public static class OndaTrail
 
     /// <summary>
     /// Bir kayıt türünü tanıtır. Kayıt anahtarıyla saklanır: liste yenilense de aynı kayıt bulunur, penceresi kapandıysa
-    /// <paramref name="open"/> ile yeniden açılır.
+    /// <paramref name="open"/> ile yeniden açılır. Tanım <see cref="OndaLink"/> ile ortaktır: birine yapılan ötekinde de geçerlidir.
     /// </summary>
     /// <param name="name">Türün kullanıcıya görünen adı: "Ürün", "Cari".</param>
     /// <param name="key">Kaydın değişmeyen anahtarı.</param>
@@ -95,7 +88,7 @@ public static class OndaTrail
     public static void Register<T, TKey>(string name, Func<T, TKey> key, Func<T, string?>? title = null, Action<TKey>? open = null) where T : class
     {
         if (key == null) throw new ArgumentNullException(nameof(key));
-        TrailEngine.Current.Register(new TrailType(typeof(T), name ?? "", o => key((T)o),
+        TrailEngine.Current.Register(new TrailType(typeof(T), typeof(TKey), name ?? "", o => key((T)o),
             title == null ? null : o => title((T)o), open == null ? null : k => open((TKey)k!)));
     }
 
@@ -122,7 +115,7 @@ public static class OndaTrail
     /// <see cref="OndaAccordion"/> kendiliğinden açılır; yalnız kendi sayfa geçişiniz varsa gerekir.
     /// </summary>
     [SuppressMessage("Design", "CA1003", Justification = "Statik olay, gönderen yok")]
-    public static event EventHandler<OndaTrailRevealEventArgs>? RevealRequested
+    public static event EventHandler<OndaRevealEventArgs>? RevealRequested
     {
         add => TrailEngine.Current.RevealRequested += value;
         remove => TrailEngine.Current.RevealRequested -= value;

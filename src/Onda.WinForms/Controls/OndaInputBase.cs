@@ -446,7 +446,7 @@ public abstract class OndaInputBase : OndaControl
         SyncMotionTargets();
         if (!_focusT.Done || !_errT.Done || !_shakeT.Done) StartMotion();
         float dx = ShakeOffset;
-        if (Math.Abs(dx) < 0.01f) { PaintBody(e.Graphics); return; }
+        if (Math.Abs(dx) < 0.01f) { PaintBody(e.Graphics); PaintFindMark(e.Graphics, BoxRect); return; }
         var st = e.Graphics.Save();
         e.Graphics.TranslateTransform(dx, 0);
         PaintBody(e.Graphics);

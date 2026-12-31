@@ -10,7 +10,7 @@ internal interface IOndaTrailRecord
 }
 
 /// <summary>Tanıtılmış kayıt türü.</summary>
-internal sealed record TrailType(Type Type, string Name, Func<object, object?> Key, Func<object, string?>? Title, Action<object?>? Open);
+internal sealed record TrailType(Type Type, Type KeyType, string Name, Func<object, object?> Key, Func<object, string?>? Title, Action<object?>? Open);
 
 /// <summary>Bir kaydın kimliği. Tanıtılmış türde anahtar, değilse nesnenin kendisi (zayıf başvuru: kaydı bellekte tutmaz).</summary>
 internal sealed class TrailRecord
@@ -72,7 +72,7 @@ internal sealed partial class TrailEngine : IMessageFilter
     public bool Enabled { get; private set; }
     public Keys Shortcut { get; set; } = Keys.Control | Keys.Shift | Keys.Back;
     public bool ShowValues { get; set; } = true;
-    public event EventHandler<OndaTrailRevealEventArgs>? RevealRequested;
+    public event EventHandler<OndaRevealEventArgs>? RevealRequested;
 
     /// <summary>Test: saat.</summary>
     internal Func<DateTime> Now = () => DateTime.Now;
@@ -95,6 +95,9 @@ internal sealed partial class TrailEngine : IMessageFilter
 
     public void Register(TrailType type)
     {
+        // OndaTrail ve OndaLink ayrı ayrı tanıtabilir: sonrakinde verilmeyen, öncekinden kalır
+        if (_types.Find(t => t.Type == type.Type && t.KeyType == type.KeyType) is { } old)
+            type = type with { Title = type.Title ?? old.Title, Open = type.Open ?? old.Open };
         _types.RemoveAll(t => t.Type == type.Type);
         _types.Add(type);
     }
@@ -162,9 +165,7 @@ internal sealed partial class TrailEngine : IMessageFilter
         _leaving = _leavingBox = null;
     }
 
-    [System.Runtime.InteropServices.DllImport("user32.dll")] static extern IntPtr GetFocus();
-
-    static Control? FocusedControl() => GetFocus() is var h && h != IntPtr.Zero ? Control.FromChildHandle(h) : null;
+    static Control? FocusedControl() => FieldAccess.Focused();
 
     // İzlenebilen giriş kontrolü (kendisi ya da üstü). Tablonun iç kutuları alan değildir; hücreyi tablo haber verir.
     static Control? FieldOf(Control? c)
@@ -292,26 +293,24 @@ internal sealed partial class TrailEngine : IMessageFilter
     /// <summary>Kontrolün içinde bulunduğu formun gösterdiği kayıt.</summary>
     TrailRecord? OwnerOf(Control c)
     {
-        for (Control? p = c; p != null; p = p.Parent)
-        {
-            if (_records.TryGetValue(p, out var box)) return Describe(box.Value!);
-            if (p is IOndaTrailRecord { Record: { } rec })
-            {
-                var r = Describe(rec);
-                if (r.Text.Length == 0) r.Text = p.Text.TrimEnd(' ', '•');
-                return r;
-            }
-            if (p is OndaPage { Parameter: { } prm } && TypeOf(prm) != null) return Describe(prm);
-        }
+        for (Control? p = c; p != null; p = p.Parent) if (RecordAt(p) is { } r) return r;
         return null;
     }
 
-    static string LabelOf(Control c)
+    /// <summary>Kontrolün kendisinin gösterdiği kayıt (üstündekilere bakmaz).</summary>
+    TrailRecord? RecordAt(Control p)
     {
-        string s = c is OndaInputBase i ? i.Label : c is OndaCheckableControl ch ? ch.Text : "";
-        if (string.IsNullOrWhiteSpace(s)) s = c.AccessibleName ?? "";
-        return s.Trim().TrimEnd(':', '*', ' ');
+        if (_records.TryGetValue(p, out var box)) return Describe(box.Value!);
+        if (p is IOndaTrailRecord { Record: { } rec })
+        {
+            var r = Describe(rec);
+            if (r.Text.Length == 0) r.Text = p.Text.TrimEnd(' ', '•');
+            return r;
+        }
+        return p is OndaPage { Parameter: { } prm } && TypeOf(prm) != null ? Describe(prm) : null;
     }
+
+    static string LabelOf(Control c) => FieldAccess.LabelOf(c);
 
     static string IdOf(Control c) => c.GetType().Name + "|" + c.Name + "|" + (c is OndaGrid ? "" : LabelOf(c));
 

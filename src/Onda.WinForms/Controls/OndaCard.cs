@@ -13,6 +13,9 @@ namespace Onda;
 public class OndaCard : Panel
 {
     int HeaderH => OndaDpi.ScaleFor(52, DeviceDpi);
+
+    /// <summary>Başlık şeridinin yeri (kontrol koordinatı).</summary>
+    internal Rectangle TitleBar { get { int p = _hoverable ? Dpi(4) : 0; return new Rectangle(p, p, Math.Max(0, Width - p * 2), HeaderH); } }
     int Dpi(int px) => OndaDpi.ScaleFor(px, DeviceDpi);
     float Dpi(float px) => OndaDpi.ScaleFor(px, DeviceDpi);
     string _title = "", _icon = "";

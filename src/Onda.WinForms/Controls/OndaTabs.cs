@@ -33,6 +33,19 @@ public class OndaTabPage : OndaPanel
     protected override void OnTextChanged(EventArgs e) { base.OnTextChanged(e); Changed(); }
 
     void Changed() => (Parent as OndaTabs)?.StripChanged();
+
+    int _findCount;
+    FindMark _findTitle;
+
+    /// <summary>Pencerede arama: bu sayfadaki sonuç sayısı. Arama sürerken rozetin yerinde görünür.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal int FindCount { get => _findCount; set { if (_findCount != value) { _findCount = value; Changed(); } } }
+
+    /// <summary>Pencerede arama: başlığın kendisi aranan metni içeriyor.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal FindMark FindTitle { get => _findTitle; set { if (_findTitle != value) { _findTitle = value; Changed(); } } }
+
+    internal string ShownBadge => _findCount > 0 ? _findCount.ToString() : _badge;
 }
 
 /// <summary>Sekme olayı verisi.</summary>
@@ -256,6 +269,9 @@ public class OndaTabs : OndaControl, IOndaAccessible
 
     internal void StripChanged() { _rects = null; ClampScroll(); Invalidate(); }
 
+    /// <summary>Sekme başlığının yeri (kontrol koordinatı).</summary>
+    internal Rectangle TabRect(int i) { var r = Rects()[i]; r.Offset(-_scroll, 0); return RtlRect(r); }
+
     /// <summary>Sekmeyi kapatma isteği: önce TabClosing, iptal edilmediyse kaldırır ve sayfayı yok eder.</summary>
     public bool CloseTab(OndaTabPage page)
     {
@@ -295,7 +311,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
             bool hasIcon = p.Icon.Length > 0;
             if (hasIcon) w += Dpi(16) + Dpi(6);
             w += TitleWidth(p);
-            if (p.Badge.Length > 0) w += Dpi(8) + BadgeWidth(p.Badge);
+            if (p.ShownBadge.Length > 0) w += Dpi(8) + BadgeWidth(p.ShownBadge);
             if (p.Closable) w += Dpi(8) + Dpi(18);
             res[i] = new Rectangle(x, 0, w, StripH);
             x += w + Gap;
@@ -852,12 +868,13 @@ public class OndaTabs : OndaControl, IOndaAccessible
         Txt(p.Text, sel ? OndaTheme.FontSemibold : OndaTheme.Font, new Rectangle(x, 0, tw + Dpi(2), StripH - Dpi(2)),
             sel ? c.Text : col2, Gfx.Left);
         x += tw + Dpi(8);
-        if (p.Badge.Length > 0)
+        if (p.ShownBadge.Length > 0)
         {
-            int bw = BadgeWidth(p.Badge);
+            bool found = p.FindCount > 0;
+            int bw = BadgeWidth(p.ShownBadge);
             var br = new RectangleF(x, (StripH - Dpi(2) - Dpi(18)) / 2f, bw, Dpi(18));
-            Gfx.FillRound(g, sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), IsRtl ? new RectangleF(r.X + r.Right - br.Right, br.Y, br.Width, br.Height) : br, Dpi(9f));
-            Txt(p.Badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), sel ? Color.White : c.Text, Gfx.Center);
+            Gfx.FillRound(g, found ? c.Warning : sel ? c.Primary : ColorX.Alpha(c.TextMuted, 50), IsRtl ? new RectangleF(r.X + r.Right - br.Right, br.Y, br.Width, br.Height) : br, Dpi(9f));
+            Txt(p.ShownBadge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), found ? FindPaint.OnWarning : sel ? Color.White : c.Text, Gfx.Center);
         }
         if (p.Closable)
         {
@@ -865,6 +882,8 @@ public class OndaTabs : OndaControl, IOndaAccessible
             if (hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), InTab(r, cr), Dpi(5f));
             Txt("", OndaTheme.IconFontSmall, cr, hoverClose ? c.Danger : c.TextMuted, Gfx.Center);
         }
+        if (!ghost && p.FindTitle != FindMark.None)
+            FindPaint.Mark(g, new RectangleF(r.X + Dpi(1), Dpi(5), r.Width - Dpi(2), StripH - Dpi(10)), p.FindTitle, Dpi((float)OndaTheme.Radius), DpiScale, true);
     }
 
     void DrawArrow(Graphics g, Rectangle r, string glyph, bool enabled, bool hover)
@@ -895,7 +914,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
     {
         var p = _pages[i];
         var r = Rects()[i]; r.Offset(-_scroll, 0);
-        string name = p.Badge.Length > 0 ? p.Text + ", " + p.Badge : p.Text;
+        string name = p.FindCount > 0 ? p.Text + ", " + OndaStrings.Format(OndaStrings.Current.FindCountFormat, p.FindCount) : p.Badge.Length > 0 ? p.Text + ", " + p.Badge : p.Text;
         return new(name, AccessibleRole.PageTab,
             AccessibleStates.Selectable | AccessibleStates.Focusable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
             r, null, OndaStrings.Current.ActionSelect);

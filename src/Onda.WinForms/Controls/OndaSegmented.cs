@@ -100,6 +100,7 @@ public class OndaSegmented : OndaControl, IOndaAccessible
             var col = sel ? c.Text : i == _hover ? ColorX.Blend(c.TextMuted, c.Text, 0.6f) : c.TextMuted;
             Gfx.Text(g, _items[i], sel ? OndaTheme.FontSemibold : OndaTheme.Font, r, col, Gfx.Center);
         }
+        PaintFindMark(g);
     }
 
     // ---------------- Erişilebilirlik ----------------

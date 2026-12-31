@@ -220,6 +220,37 @@ OndaTrail.SetRecord(this, product);     // in your own forms; OndaEditForm<T> do
 
 Only changes made by hand are remembered. Password fields are never recorded and the history stays in memory.
 
+### Find in this window
+
+`OndaFind` is the browser's `Ctrl+F` for a desktop form. It searches field labels, values, buttons, grid headers and cells, including closed `OndaTabs` pages and `OndaAccordion` sections; each tab shows how many hits it holds. `Enter` opens the right tab and highlights the field, `Esc` closes the bar and leaves the cursor there.
+
+```csharp
+OndaFind.Enable();             // once, at startup
+OndaFind.Show(this, "due");    // from a button or menu
+OndaFind.Ignore(txtSearch);    // don't search here
+OndaFind.Include(pnlFinance);  // a panel you show and hide yourself; reveal it in OndaFind.RevealRequested
+```
+
+Words are matched against the label and the value together, so `due 45` finds the Due field that contains 45. Fields hidden by your code (`Visible = false`), password values and rows removed by a filter are never found. In a grid with a filter row, the first `Ctrl+F` goes to the filter and the second one opens the search.
+
+![Find in this window](../images/find-acik.png)
+
+### Links to a record
+
+"Open order 1042, go to Finance, look at the due date" becomes a link. `Ctrl+Shift+L` copies one for the record and field under the cursor. A colleague copies your message and returns to their own app: a bar offers the record, and **Open** (or `Ctrl+Shift+O`) shows it on the right tab with the field highlighted.
+
+```csharp
+OndaLink.Enable("stockapp");     // after sign-in
+OndaLink.Scope = company.Code;   // optional: the same number in another company is another order
+OndaLink.Register("Order", (Order o) => o.No, open: no => OrderForm.Open(no));
+OndaLink.SetRecord(this, order); // in your own forms; OndaEditForm<T> does this by itself
+OndaLink.Opening += (_, e) => e.Cancel = !user.CanOpen(e.RecordType);
+```
+
+The link holds the record type, its key and the field name, never a value or the record's title. Opening a link only shows the record. Fields hidden by your code stay hidden. The clipboard is read only when your app comes to the front and the content has changed; set `WatchClipboard = false` to turn that off. Record types are shared with `OndaTrail`, so register them once.
+
+![Links to a record](../images/link-acik.png)
+
 ## Theme
 
 Light/dark theme and accent color in one line; every open window updates immediately:

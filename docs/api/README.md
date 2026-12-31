@@ -78,13 +78,15 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaPeek](OndaPeek.md) | Tabloda Boşluk tuşuna basılı tutunca seçili kaydı kart olarak gösterir, bırakınca kapatır; form açmadan bakmak içindir. |
 | [OndaTour](OndaTour.md) | Uygulama içi ürün turu: yeni kullanıcıya ekranı adım adım tanıtır. |
 
-## Statik yardımcılar (11)
+## Statik yardımcılar (13)
 
 | Tür | Açıklama |
 |---|---|
 | [OndaActions](OndaActions.md) | — |
+| [OndaFind](OndaFind.md) | Pencerede arama: Ctrl+F sağ üstte küçük bir çubuk açar; alan adlarında, değerlerde, düğme ve onay kutusu yazılarında, tablo başlıklarında ve hücrelerinde arar. |
 | [OndaIcons](OndaIcons.md) | Sık kullanılan simgeler (Segoe Fluent Icons / Segoe MDL2 Assets karakterleri). |
 | [OndaImportDialog](OndaImportDialog.md) | CSV / Excel içe aktarma penceresi: dosya seç ya da sürükle, Excel'de sayfa seç, ilk 50 satırı önizle, her sütunu hedef özelliğe eşle (başlıklara göre otomatik önerilir), hatalı satırları kırmızı gör ve aktar. |
+| [OndaLink](OndaLink.md) | Kayıt bağlantısı: Ctrl+Shift+L imlecin bulunduğu kaydın ve alanın bağlantısını panoya koyar. |
 | [OndaMessageBox](OndaMessageBox.md) | Temalı mesaj kutusu. `if (OndaMessageBox.Ask(this, "Silinsin mi?")) ...` |
 | [OndaPersist](OndaPersist.md) | Kullanıcının arayüz tercihlerini kendiliğinden saklayıp geri yükler: pencere konumu/boyutu, grid düzeni (kolon sırası, genişlik, sıralama), bölücü konumu ve seçili sekme. |
 | [OndaTheme](OndaTheme.md) | Onda tema motoru. `OndaTheme.Apply(OndaThemeMode.Dark, Color.Purple)` ile açık olan bütün ekranlar anında yeni temaya geçer. |

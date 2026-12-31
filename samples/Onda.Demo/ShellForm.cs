@@ -32,6 +32,8 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Tablo geçmişi", "\uE81C", "rewind") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Hızlı bakış", "\uE7B3", "peek") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Nerede kalmıştım", "\uE72B", "trail") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Bu pencerede ara", "\uE721", "find") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Kayıt bağlantısı", "\uE71B", "link") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
         _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
@@ -85,6 +87,9 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Onda hakkında", "", "about"));
 
         EnableTrail();
+        EnableFind();
+        OndaLink.Enable("ondademo"); // kayıt türleri OndaTrail ile ortak: müşteri bağlantısı kartı açar
+        if (Program.Offscreen) { StartPosition = FormStartPosition.Manual; Location = new Point(-20000, -20000); ShowInTaskbar = false; }
         Controls.Add(_host);
         Controls.Add(_menu);
         _menu.SelectedChanged += (_, _) => Navigate(_menu.SelectedItem?.Tag as string);
@@ -108,6 +113,13 @@ sealed class ShellForm : OndaForm
             if (e.Control.FindForm() is CustomerEditForm card) { card.Reveal(e.Control); return; }
             foreach (var (key, page) in _pages) if (page.Contains(e.Control)) { ShowPage(key); return; }
         };
+    }
+
+    // Ctrl+F: bütün pencerelerde alan ve değer arar
+    static void EnableFind()
+    {
+        OndaFind.Enable();
+        OndaFind.RevealRequested += (_, e) => (e.Control.FindForm() as CustomerEditForm)?.Reveal(e.Control);
     }
 
     /// <summary>Menüden bir sayfayı seçer.</summary>
@@ -151,6 +163,8 @@ sealed class ShellForm : OndaForm
                 "rewind" => new RewindPage(),
                 "peek" => new PeekPage(),
                 "trail" => new TrailPage(),
+                "find" => new FindPage(),
+                "link" => new LinkPage(),
                 "range" => new RangePage(),
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),
@@ -203,6 +217,8 @@ sealed class ShellForm : OndaForm
         _host.ResumeLayout();
         page.OnShown();
     }
+
+    protected override bool ShowWithoutActivation => Program.Offscreen;
 
     protected override void OnShown(EventArgs e)
     {

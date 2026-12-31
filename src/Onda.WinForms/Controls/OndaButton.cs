@@ -502,6 +502,7 @@ public class OndaButton : OndaControl, IButtonControl, IOndaAccessible
             Gfx.FillRound(g, C.Danger, br, Dpi(9f));
             Gfx.Text(g, _badge, OndaTheme.FontSemiboldSmall, Rectangle.Round(br), Color.White, Gfx.Center);
         }
+        PaintFindMark(g);
     }
 
     // ---------------- Erişilebilirlik ----------------

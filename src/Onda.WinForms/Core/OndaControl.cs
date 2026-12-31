@@ -203,6 +203,25 @@ public abstract class OndaControl : Control
     /// <summary>Klavyeyle gelindiğinde gösterilecek odak halkası.</summary>
     protected bool ShowFocusRing => Focused && ShowFocusCues;
 
+    // ---------------- Pencerede arama (OndaFind) ----------------
+
+    FindMark _findMark;
+
+    /// <summary>Pencerede aramanın bu kontroldeki işareti.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    internal FindMark FindMark
+    {
+        get => _findMark;
+        set { if (_findMark != value) { _findMark = value; Invalidate(); } }
+    }
+
+    /// <summary>Aranan metin bu kontroldeyse çevresini işaretler; çizimin sonunda çağrılır.</summary>
+    private protected void PaintFindMark(Graphics g) => PaintFindMark(g, new RectangleF(0, 0, Width, Height));
+
+    /// <summary>İşareti kontrolün bir parçasına çizer (giriş kutusunun başlığı dışında kalan yeri gibi).</summary>
+    private protected void PaintFindMark(Graphics g, RectangleF r) =>
+        FindPaint.Mark(g, r, _findMark, Dpi((float)OndaTheme.Radius), DpiScale, false);
+
     // ---------------- Yüksek DPI ----------------
 
     /// <summary>Geçerli ölçek (1.0 = 96 DPI, 1.5 = 144 DPI).</summary>

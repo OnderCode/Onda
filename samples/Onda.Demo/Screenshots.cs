@@ -73,7 +73,7 @@ static class Screenshots
                 OndaTheme.Apply(mode);
                 foreach (var sz in sizes)
                 {
-                    f.Bounds = new Rectangle(10, 10, sz.Width, sz.Height);
+                    f.Bounds = Program.Offscreen ? new Rectangle(-20000, -20000, sz.Width, sz.Height) : new Rectangle(10, 10, sz.Width, sz.Height);
                     await Task.Delay(500);
                     // ONDA_TOUR_PAGES=report,print: yalnız bu sayfalar (hızlı kontrol)
                     var only = (Environment.GetEnvironmentVariable("ONDA_TOUR_PAGES") ?? "").Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
@@ -102,7 +102,7 @@ static class Screenshots
     /// <summary>Üst katman/açılır pencere gösteren sayfalar: ekranın kendisinden ikinci bir görüntü (…-acik.png).</summary>
     static async Task Extra(ShellForm f, string key, string dir, string name)
     {
-        f.Activate();   // önce öne getir: açılır panel sonradan odak kaybedip kapanmasın
+        if (!Program.Offscreen) f.Activate();   // önce öne getir: açılır panel sonradan odak kaybedip kapanmasın
         await Task.Delay(200);
         if (key == "tour" && f.Page<TourPage>(key) is { } tp)
         {
@@ -149,7 +149,7 @@ static class Screenshots
             OndaTrail.ShowList();
             await Task.Delay(600);
             SnapScreen(f, dir, name + "-liste");
-            SendKeys.SendWait("{ESC}");
+            await TrailPage.Keyboard(Keys.Escape);
             await Task.Delay(200);
             // iki geri: kapanmış müşteri kartı yeniden açılır, imleç Vade'ye gider
             f.BeginInvoke(new Action(() => OndaTrail.GoBack()));
@@ -159,6 +159,35 @@ static class Screenshots
             SnapScreen(f, dir, name + "-kart");
             Application.OpenForms.OfType<CustomerEditForm>().FirstOrDefault()?.Close();
             await Task.Delay(300);
+        }
+        else if (key == "find" && f.Page<FindPage>(key) is { } fi)
+        {
+            fi.DemoTab(0);
+            OndaFind.Show(f, "vade");
+            await Task.Delay(500);
+            Snap(f, dir, name + "-yazinca");
+            foreach (var (query, steps, state) in new[] { ("vade", 1, "alan"), ("vade 45", 5, "tablo"), ("koşul", 1, "bolum"), ("zzz", 0, "yok") })
+            {
+                fi.DemoTab(0);
+                OndaFind.Show(f, "");
+                OndaFind.Show(f, query);
+                await Task.Delay(300);
+                for (int i = 0; i < steps; i++) await TrailPage.Keyboard(Keys.Enter);
+                await Task.Delay(400);
+                Snap(f, dir, name + "-" + state);
+            }
+            OndaFind.Show(f, "");
+            OndaFind.Close();
+            fi.DemoTab(0);
+        }
+        else if (key == "link" && f.Page<LinkPage>(key) is { } li)
+        {
+            li.DemoOffer();
+            await Task.Delay(500);
+            Snap(f, dir, name + "-serit");
+            li.DemoOpen();
+            await Task.Delay(180); // alan parlarken
+            Snap(f, dir, name + "-acildi");
         }
         else if (key == "appshell" && f.Page<AppShellPage>(key) is { } ap)
         {
@@ -199,7 +228,7 @@ static class Screenshots
             if (pv != null)
             {
                 Snap(pv, dir, name + "-preview");
-                SendKeys.SendWait("{END}");
+                await TrailPage.Keyboard(Keys.End);
                 await Task.Delay(700);
                 Snap(pv, dir, name + "-preview-last");
                 pv.Close();
@@ -218,7 +247,7 @@ static class Screenshots
             if (pv != null)
             {
                 Snap(pv, dir, name + "-preview");
-                SendKeys.SendWait("{END}");
+                await TrailPage.Keyboard(Keys.End);
                 await Task.Delay(700);
                 Snap(pv, dir, name + "-preview-last");
                 pv.Close();
@@ -240,6 +269,7 @@ static class Screenshots
     static void SnapScreen(Form f, string dir, string name)
     {
         Application.DoEvents();
+        if (Program.Offscreen) { Snap(f, dir, name); return; } // üstteki ayrı pencereler bu görüntüde yoktur
         var b = f.Bounds;
         using var bmp = new Bitmap(b.Width, b.Height);
         using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(b.Location, Point.Empty, b.Size);
@@ -251,6 +281,8 @@ static class Screenshots
         target.Refresh();
         using var bmp = new Bitmap(target.Width, target.Height);
         target.DrawToBitmap(bmp, new Rectangle(Point.Empty, target.Size));
+        // DrawToBitmap üst üste duranları ters sırayla çizer: arama çubuğu gibi en üstteki küçük parçayı yeniden çiz
+        if (target is Form && target.Controls.Count > 0 && target.Controls[0] is { Visible: true, Dock: DockStyle.None } top) top.DrawToBitmap(bmp, top.Bounds);
         bmp.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
     }
 }

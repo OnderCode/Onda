@@ -22,16 +22,24 @@ public partial class OndaGrid
             i = OpenGroupOf(item);
             if (i < 0) return CellGoResult.Filtered;
         }
-        SelectedIndex = i;
-        EnsureVisible(i, false);
-        if (ColumnOf(field) is { } col && VisCols.IndexOf(col) is >= 0 and var c)
+        SelectCell(i, ColumnOf(field));
+        return CellGoResult.Done;
+    }
+
+    /// <summary>Koşula uyan satır var mı (filtreyle elenmiş olabilir). Sunucu kipinde bakılmaz.</summary>
+    internal bool HasRow(Func<object, bool> match) => !ServerMode && _all.Any(match);
+
+    void SelectCell(int row, OndaGridColumn? col)
+    {
+        SelectedIndex = row;
+        EnsureVisible(row, false);
+        if (col != null && VisCols.IndexOf(col) is >= 0 and var c)
         {
             _curCol = c;
             EnsureColumnVisible(col);
         }
         Focus();
         Invalidate();
-        return CellGoResult.Done;
     }
 
     // Satır kapalı bir grubun içinde: doğru grubu bulana kadar açar, yanlış olanları geri kapatır.

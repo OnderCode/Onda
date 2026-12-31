@@ -121,15 +121,16 @@ internal sealed partial class TrailEngine
         if (PageOf(c) is OndaPage { State: OndaPageState.Loading }) return Step.Wait;
         if (!TrailRecord.Same(OwnerOf(c), owner)) { Gone(p); return Step.Stop; }
 
-        if (!form.Visible) form.Show();
-        if (form.WindowState == FormWindowState.Minimized) ShowWindow(form.Handle, 9); // SW_RESTORE: ekranı kaplıyorsa öyle döner
-        form.Activate();
-        ShowParents(c);
-        if (!c.Visible) RevealRequested?.Invoke(null, new OndaTrailRevealEventArgs(c));
-        if (!c.Visible) { OndaToast.Info(string.Format(OndaStrings.Current.TrailHiddenFormat, p.Field)); return Step.Stop; }
+        // Bağlantı dışarıdan gelir: programın bu kullanıcıdan gizlediği alan onunla açılmaz
+        if (p.Link != null && !FieldAccess.ShownItself(c)) { ShowForm(form); Hidden(p); return Step.Stop; }
 
-        for (Control? s = c.Parent; s != null; s = s.Parent)
-            if (s is ScrollableControl { AutoScroll: true } sc) sc.ScrollControlIntoView(c);
+        if (!form.Visible) form.Show();
+        ShowForm(form);
+        FieldAccess.ShowParents(c);
+        if (!c.Visible) RevealRequested?.Invoke(null, new OndaRevealEventArgs(c));
+        if (!c.Visible) { Hidden(p); return Step.Stop; }
+
+        FieldAccess.ScrollIntoView(c);
 
         if (c is OndaGrid g && p.Column != null && p.Row != null)
         {
@@ -154,20 +155,19 @@ internal sealed partial class TrailEngine
         return Step.Done;
     }
 
-    static void ShowParents(Control c)
+    static void ShowForm(Form form)
     {
-        for (Control? p = c; p?.Parent != null; p = p.Parent)
-        {
-            if (p is OndaTabPage tab && p.Parent is OndaTabs tabs) tabs.SelectedTab = tab;
-            else if (p.Parent is OndaAccordion acc)
-                foreach (var s in acc.Sections) if (s.Body == p) s.Expanded = true;
-        }
+        if (form.WindowState == FormWindowState.Minimized) ShowWindow(form.Handle, 9); // SW_RESTORE: ekranı kaplıyorsa öyle döner
+        form.Activate();
     }
+
+    static void Hidden(OndaTrailPlace p) => OndaToast.Info(string.Format(OndaStrings.Current.TrailHiddenFormat, p.Field));
 
     void Gone(OndaTrailPlace p)
     {
         History.Remove(p);
-        OndaToast.Warning(string.Format(OndaStrings.Current.TrailGoneFormat, p.Record.Length > 0 ? p.Record : p.Field));
+        var s = OndaStrings.Current;
+        OndaToast.Warning(string.Format(p.Link != null ? s.LinkNotFoundFormat : s.TrailGoneFormat, p.Record.Length > 0 ? p.Record : p.Field));
     }
 
     // ---------------- Kapanmış pencere ----------------
@@ -214,13 +214,18 @@ internal sealed partial class TrailEngine
         var p = w.Place;
         Control? c;
         if (w.Reopened == null) p.Target.TryGetTarget(out c);
+        else if (p.Link != null)
+        {
+            LookForWindow(w);
+            if (FollowReopened(w, out c)) return;
+        }
         else { LookForWindow(w); c = FindField(p, w.Reopened); }
 
         if (c != null)
         {
-            if (Arrive(p, c, w.Reopened ?? p.Owner) is var step && step != Step.Wait)
+            if (Arrive(p, c, p.Link != null ? OwnerOf(c) : w.Reopened ?? p.Owner) is var step && step != Step.Wait)
             {
-                if (step == Step.Done && w.Reopened != null && w.Reopened == p.Owner) p.Target = new WeakReference<Control>(c);
+                if (step == Step.Done && w.Reopened != null && w.Reopened == p.Owner && p.Link == null) p.Target = new WeakReference<Control>(c);
                 if (_waiting == w) StopWaiting(); // Arrive yeni bir bekleme başlatmış olabilir
                 return;
             }
