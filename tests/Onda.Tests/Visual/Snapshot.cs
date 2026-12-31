@@ -17,11 +17,18 @@ static class Snapshot
     /// <summary>Farklı piksellerin izin verilen en büyük oranı.</summary>
     const double MaxDiffRatio = 0.012;
 
+    /// <summary>
+    /// En büyük görüntü. Windows bir pencereyi ekrandan büyük açtırmaz; CI makinesinin ekranı 1024×768 sayılır.
+    /// Daha büyük görüntü yerelde geçer, orada kenarı kesildiği için düşer: bunu burada yakala.
+    /// </summary>
+    static readonly Size MaxSize = new(1024, 768);
+
     static bool Update => Environment.GetEnvironmentVariable("ONDA_UPDATE_SNAPSHOTS") == "1";
 
     /// <summary>Kontrolü açık ve koyu temada çizip karşılaştırır.</summary>
     public static void Verify(string name, Func<Control> create, Size size, [CallerFilePath] string sourceFile = "")
     {
+        Assert.True(size.Width <= MaxSize.Width && size.Height <= MaxSize.Height, $"{name}: {size.Width}×{size.Height} çok büyük, en çok {MaxSize.Width}×{MaxSize.Height}.");
         foreach (var mode in new[] { OndaThemeMode.Light, OndaThemeMode.Dark })
             VerifyOne($"{name}-{(mode == OndaThemeMode.Light ? "light" : "dark")}", mode, create, size, sourceFile);
     }

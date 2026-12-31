@@ -35,17 +35,21 @@ public class PostcardSnapshotTests
         return (g, card);
     }
 
+    // Tek kat ölçekte: gerçek resim iki kat büyüktür ama yerleşimi aynıdır ve test penceresine sığmaz
+    static Bitmap Draw(OndaGrid g, OndaPostcard card)
+        => new PostcardCard(card.Read(g, g.SelectedItems, g.ShownColumns.Where(c => !card.IsLocked(c)).ToArray(), card.Title!()!)).Render(1f);
+
     static Control Picture(int select, bool wide = false, bool rtl = false)
     {
         var (g, card) = Make(select, wide, rtl);
-        using (g) using (card) return new PictureBox { Image = card.Render(), SizeMode = PictureBoxSizeMode.Normal };
+        using (g) using (card) return new PictureBox { Image = Draw(g, card), SizeMode = PictureBoxSizeMode.Normal };
     }
 
     static Size SizeOf(int select, bool wide = false, bool rtl = false)
     {
         OndaStrings.Current = OndaStrings.Turkish();
         var (g, card) = Make(select, wide, rtl);
-        using (g) using (card) using (var b = card.Render()!) return b.Size;
+        using (g) using (card) using (var b = Draw(g, card)) return b.Size;
     }
 
     static Control Window(bool rtl, bool mixed)
