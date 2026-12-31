@@ -4,6 +4,8 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.13.0] — 2026-12-31
+
 ### Eklenenler
 - **OndaTrail:** `Ctrl+Shift+Backspace` kullanıcıyı son değiştirdiği alana geri götürür: doğru pencere, doğru kayıt, doğru alan ya da tablo hücresi. İmleç zaten oradaysa bir öncekine gider. `Ctrl+Shift` basılı kalırsa son yerler eski ve yeni değerleriyle liste olarak açılır.
 - Kapanmış kayıt penceresi `OndaTrail.Register(..., open:)` ile yeniden açılır. `OndaShell` sayfaları, sekmeler ve açılır bölümler kendiliğinden gösterilir; `OndaEditForm` kaydını kendisi bildirir. Koddan yüklenen değerler ve parola alanları izlenmez, geçmiş yalnız bellekte durur.

@@ -41,7 +41,7 @@ Prefer plain references? Add the two DLLs from the `kitaplik` folder to your pro
 Or start a new app from the project template (side menu, dashboard, customer list with edit form, theme settings):
 
 ```powershell
-dotnet new install C:\Onda\paketler\Onda.Templates.1.12.0.nupkg
+dotnet new install C:\Onda\paketler\Onda.Templates.1.13.0.nupkg
 dotnet new onda-app -n MyApp            # --Framework net8.0-windows | net48, --Company "My Company"
 ```
 
@@ -222,7 +222,7 @@ dotnet add package Onda.WinForms
 Paket kullanmak istemiyorsanız `kitaplik` klasöründeki iki DLL'i projenize başvuru olarak ekleyin. Hazır şablonla yeni bir uygulama başlatmak için (yan menü, ana sayfa, müşteri listesi ve kayıt formu, tema ayarları):
 
 ```powershell
-dotnet new install C:\Onda\paketler\Onda.Templates.1.12.0.nupkg
+dotnet new install C:\Onda\paketler\Onda.Templates.1.13.0.nupkg
 dotnet new onda-app -n StokTakip
 ```
 

@@ -72,7 +72,7 @@ Yeni bir .NET 10 projesi için en sade `csproj`:
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Onda.WinForms" Version="1.12.0" />
+    <PackageReference Include="Onda.WinForms" Version="1.13.0" />
   </ItemGroup>
 </Project>
 ```
@@ -84,7 +84,7 @@ Yeni bir .NET 10 projesi için en sade `csproj`:
 En hızlı yol `dotnet new` şablonudur. Tek komutla çalışan, düzenlenmeye hazır bir uygulama oluşturur:
 
 ```powershell
-dotnet new install C:\Onda\paketler\Onda.Templates.1.12.0.nupkg
+dotnet new install C:\Onda\paketler\Onda.Templates.1.13.0.nupkg
 dotnet new onda-app -n StokTakip --Company "Önder Ticaret"
 cd StokTakip
 dotnet run
