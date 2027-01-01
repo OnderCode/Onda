@@ -110,7 +110,7 @@ public class OndaRating : OndaControl, IOndaAccessible
     }
 
     /// <summary>Puan metni: 4,5 → "4,5"; 4 → "4".</summary>
-    internal static string ValueText(float v) => v.ToString("0.#", CultureInfo.GetCultureInfo("tr-TR"));
+    internal static string ValueText(float v) => v.ToString("0.#", OndaStrings.Current.GetCulture());
 
     float Step => _half ? 0.5f : 1f;
     float StarW => Dpi(_starSize);

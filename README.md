@@ -139,7 +139,6 @@ Type `>1000` in a numeric filter cell, `ist` in a text filter, or search several
 - **Source generator:** put `[OndaForm]` on a class and get an edit form and grid columns at compile time — no reflection, AOT-friendly, eleven diagnostics.
 - **Undo / redo everywhere:** `OndaUndo.Attach(form)` makes Ctrl+Z / Ctrl+Y work for every Onda input on the form, plus grid edits and your own commands.
 - **Theme files:** export, edit and load themes as JSON, with WCAG contrast checks; the demo includes a theme editor.
-- **SourceLink and symbol packages:** step into Onda's source while debugging.
 
 | Blazor (`Onda.Web`) | |
 |---|---|

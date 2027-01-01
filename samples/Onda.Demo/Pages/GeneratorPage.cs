@@ -28,6 +28,12 @@ sealed class GeneratorPage : PageBase
         _sourceCard.Controls.Add(_sourceScroll);
 
         PersonelOndaForm.Configure(_grid);   // kolonlar [OndaColumn] / özellik türlerinden üretildi
+        _grid.Columns.First(c => c.Field == nameof(Personel.Durum)).BadgeColor = v => v switch
+        {
+            PersonelDurum.Aktif => OndaTheme.Colors.Success,
+            PersonelDurum.Izinde => OndaTheme.Colors.Warning,
+            _ => OndaTheme.Colors.TextMuted,
+        };
         _grid.DataSource = _people;
 
         _generated.Text = PersonelOndaForm.GeneratedSource.Replace("\n", Environment.NewLine);

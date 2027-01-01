@@ -37,6 +37,26 @@
   <!-- İçe aktarma sayfasının örnek dosyası -->
   <ItemGroup>
     <None Include="ornek-urunler.csv" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="sample-products.csv" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+
+  <!-- Demo'nun İngilizcesi: kaynakların çevrilmiş kopyası obj altında üretilir (Ceviri\CeviriGorevi.cs, metinler Ceviri\en.txt) -->
+  <UsingTask TaskName="CeviriGorevi" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <Task>
+      <Code Type="Class" Language="cs" Source="$(MSBuildThisFileDirectory)Ceviri\CeviriGorevi.cs" />
+    </Task>
+  </UsingTask>
+  <ItemGroup>
+    <Compile Remove="Ceviri\**" />
+    <CeviriKaynak Include="*.cs;Pages\*.cs" Exclude="Program.cs;MainForm.cs" />
+    <UpToDateCheckInput Include="Ceviri\*" />
+  </ItemGroup>
+  <Target Name="DemoCevir" BeforeTargets="BeforeBuild;AssignTargetPaths;CoreCompile" Condition="'$(DesignTimeBuild)' != 'true'">
+    <CeviriGorevi Kaynaklar="@(CeviriKaynak)" Sozluk="Ceviri\en.txt" Hedef="$(IntermediateOutputPath)en" />
+    <ItemGroup>
+      <Compile Include="@(CeviriKaynak->'$(IntermediateOutputPath)en\%(Identity)')" />
+      <EmbeddedResource Include="$(IntermediateOutputPath)en\Pages\Personel.cs" LogicalName="Personel.en.cs.txt" />
+    </ItemGroup>
+  </Target>
 
 </Project>

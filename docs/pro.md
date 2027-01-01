@@ -1,6 +1,6 @@
 # Onda Pro bileşenleri
 
-Onda Pro, açık çekirdeğin (MIT) üstüne gelen vitrin bileşenlerinden oluşur: randevu takvimi, iş panosu, çapraz tablo, yönetici panosu, proje çizelgesi, grafik ve gösterge kartı ile tabloya (OndaGrid) gruplama ve Excel dışa aktarma. Pro derlemesi açık sürümle aynı assembly adını (`Onda.WinForms`) taşır. Bu yüzden Pro DLL'ini açık sürümün yerine koymanız yeterlidir; kodunuz değişmez. Pro olmayan sürümde bu bileşenler yoktur.
+Onda Pro, açık çekirdeğin (MIT) üstüne gelen vitrin bileşenlerinden oluşur: randevu takvimi, iş panosu, çapraz tablo, yönetici panosu, proje çizelgesi, grafik ve gösterge kartı, rapor tasarımcısı ile tabloya (OndaGrid) gruplama ve Excel dışa aktarma. Pro derlemesi açık sürümle aynı assembly adını (`Onda.WinForms`) taşır. Bu yüzden Pro DLL'ini açık sürümün yerine koymanız yeterlidir; kodunuz değişmez. Pro olmayan sürümde bu bileşenler yoktur.
 
 Onda Pro hakkında bilgi için ondercode.com adresine bakın.
 
@@ -14,6 +14,7 @@ Bu sayfadaki örnekler `using Onda;` ile derlenir. Metinler varsayılan olarak T
 - [OndaDashboard](#ondadashboard) — sürüklenebilir kutucuk panosu
 - [OndaGantt](#ondagantt) — proje çizelgesi
 - [OndaChart ve OndaStatCard](#ondachart-ve-ondastatcard) — grafik ve gösterge kartı
+- [OndaReportDesigner](#ondareportdesigner) — fatura ve liste raporu tasarımcısı
 - [OndaGrid: gruplama ve Excel](#ondagrid-gruplama-ve-excel)
 
 ---
@@ -622,6 +623,59 @@ Yöntem: `Replay()` sayma animasyonunu baştan oynatır.
 - Para birimi gerekiyorsa `OndaStatCard` için `Prefix = "₺"`, grafik için `ValueFormat` kullanın.
 - Her iki denetim de kart zeminini kendi çizer. Başka bir kartın içine koyacaksanız `OndaChart.ShowCard = false` yapın.
 - Birden çok kart ve grafiği tek ekranda toplamak için [OndaDashboard](#ondadashboard) kutucuklarına yerleştirin.
+
+---
+
+## OndaReportDesigner
+Fatura, irsaliye, teklif ve liste raporlarının tasarımcısı. Solda araçlar ve veri alanları, ortada milimetre cetvelli sayfa, sağda özellikler durur. Alanlar sayfaya sürüklenir, öğeler birbirine hizalanır, her işlem geri alınır. İsterseniz son kullanıcıya da açarsınız; kendi fatura şablonunu kendisi düzenler.
+
+### Hızlı başlangıç
+```csharp
+using Onda;
+
+// Tasarım: hazır fatura şablonundan başlayıp pencerede düzenletmek
+var rapor = OndaReport.InvoiceTemplate();
+if (OndaReportDesigner.ShowDialog(this, rapor, fatura.Kalemler, fatura))
+    rapor.Save("fatura.ondarpt");          // JSON dosyası
+
+// Basım: tasarımcı olmadan
+OndaReport.Load("fatura.ondarpt").Preview(this, fatura.Kalemler, fatura);
+```
+
+İlk veri satırlardır (`IEnumerable` ya da `DataTable`), ikincisi başlık nesnesidir: satırda bulunmayan alanlar (fatura no, müşteri) orada aranır.
+
+### Bantlar
+Sayfa yukarıdan aşağıya şu sırayla basılır: rapor başı, sayfa başı, grup başı, satır, grup sonu, rapor sonu, sayfa sonu. Grup bantları `GroupField` doluysa çıkar.
+
+### İfadeler
+| İfade | Sonuç |
+|---|---|
+| `[Musteri]`, `[Fiyat:N2]` | Alanın değeri; iki noktadan sonrası biçimdir. |
+| `{Sum:Tutar}`, `{Avg:…}`, `{Min:…}`, `{Max:…}`, `{Count}` | Bandın kapsamındaki toplam: grup sonunda grubun, rapor sonunda bütün raporun. |
+| `{RunSum:Tutar}` | O satıra kadarki yürüyen toplam (devreden, nakli yekûn). |
+| `{Words:Sum:Tutar}` | Tutarın Türkçe yazıyla karşılığı. |
+| `{Row}`, `{Page}`, `{Pages}`, `{Date}`, `{Time}` | Satır ve sayfa numarası, basım tarihi ve saati. |
+
+### Önemli üyeler
+| Üye | Açıklama |
+|---|---|
+| `Report` | Düzenlenen rapor. |
+| `DataSource`, `HeaderData` | Alan listesini dolduran ve önizlemede kullanılan örnek veri. |
+| `IsDirty`, `Save()`, `SaveAs()`, `OpenFile()` | Dosya işlemleri; dosya uzantısı `.ondarpt`. |
+| `SaveRequested` | Kaydı kendiniz yapmak için (ör. veritabanına); `e.Handled = true` verin. |
+| `OndaReport.CreateDocument(veri, başlık)` | Yazdırılmaya hazır `OndaPrintDocument`. |
+| `OndaReport.ToJson()`, `FromJson(metin)` | Raporu metin olarak saklamak için. |
+
+### Klavye
+| Tuş | İşlev |
+|---|---|
+| `Ctrl+S`, `Ctrl+Shift+S`, `Ctrl+O` | Kaydet, farklı kaydet, aç. |
+| `Ctrl+P` | Önizleme. |
+| `Ctrl+Z`, `Ctrl+Y` | Geri al, yinele. |
+| `Ctrl+C`, `Ctrl+X`, `Ctrl+V`, `Ctrl+D`, `Ctrl+A` | Kopyala, kes, yapıştır, çoğalt, hepsini seç. |
+| `Ctrl++`, `Ctrl+-`, `Ctrl+0` | Yakınlaştır, uzaklaştır, gerçek boyut. |
+
+Sınırları: gruplama tek düzeydir; barkod, grafik ve alt rapor öğesi yoktur.
 
 ---
 

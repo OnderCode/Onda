@@ -1,0 +1,45 @@
+﻿ONDA v{SURUM} - WinForms ve Blazor bileşenleri
+ondercode.com/projeler/onda
+
+BU KLASÖRDE
+  demo\       Onda.Demo.exe: kurulum istemez, çift tıklayın.
+  kitaplik\   Projenize ekleyeceğiniz DLL'ler (net48, net8.0-windows, net10.0-windows)
+  paketler\   Aynı bileşenlerin paket hâli, Blazor paketi ve proje şablonu
+  kilavuz\    Kılavuz ve API belgesi: index.html dosyasını açın, internet gerekmez.
+
+English: README.txt
+
+EN KISA YOL: DLL
+  1. kitaplik klasöründen projenizin hedefine uyan klasörü açın.
+  2. Onda.WinForms.dll ve Onda.Core.dll dosyalarını projenize başvuru olarak ekleyin
+     (Visual Studio: Bağımlılıklar > Proje Başvurusu Ekle > Gözat).
+  3. Formunuzu Form yerine OndaForm'dan türetin:
+
+     using Onda;
+     public class AnaForm : OndaForm
+     {
+         public AnaForm()
+         {
+             Text = "Merhaba";
+             Controls.Add(new OndaButton { Text = "Kaydet", Left = 30, Top = 80 });
+         }
+     }
+
+PAKETLE (bu klasörü C:\Onda'ya açtığınızı varsayar)
+  dotnet nuget add source C:\Onda\paketler --name Onda
+  dotnet add package Onda.WinForms
+
+HAZIR UYGULAMA ŞABLONU (menü, müşteri listesi, kayıt formu, ayarlar)
+  dotnet new install C:\Onda\paketler\Onda.Templates.{SURUM}.nupkg
+  dotnet new onda-app -n StokTakip
+
+"Windows bilgisayarınızı korudu" uyarısı çıkarsa: demo dijital olarak imzalı değildir.
+"Ek bilgi" > "Yine de çalıştır".
+
+Demo, Onda Pro sayfalarını da gösterir (takvim, iş panosu, pivot, Gantt, grafikler).
+Pro bileşenleri kitaplik ve paketler klasörlerinde yoktur.
+
+Kullanım koşulları: LICENSE.txt
+Demodaki bütün firma, kişi ve tutarlar uydurmadır.
+
+(c) 2026 Abdurrahman Önder

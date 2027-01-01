@@ -323,19 +323,18 @@ public partial class OndaFormLayout : OndaPanel
         _inLayout = true;
         try
         {
-            // kaydırma çubuğu görününce ClientSize.Width değişir: genişlik oturana kadar (en çok 3 tur) yeniden hesapla
-            for (int pass = 0; pass < 3; pass++)
-            {
-                int w = ClientSize.Width;
-                var input = BuildInput(out var order);
-                var res = FormLayoutEngine.Compute(input, w, _columns, _labelPosition == OndaLabelPosition.Top, Metrics());
-                _result = res;
-                _laidOut = order;
-                var min = new Size(0, res.ContentHeight);
-                if (AutoScrollMinSize != min) AutoScrollMinSize = min;
-                Apply(res, order);
-                if (ClientSize.Width == w) break;
-            }
+            int w = ClientSize.Width;
+            var input = BuildInput(out var order);
+            FormLayoutResult Fit(int width) => FormLayoutEngine.Compute(input, width, _columns, _labelPosition == OndaLabelPosition.Top, Metrics());
+            var res = Fit(w);
+            // sığmıyorsa kaydırma çubuğuna sağda yer ayır
+            if (AutoScroll && res.ContentHeight > ClientSize.Height && ClientSize.Height > 0) res = Fit(Math.Max(0, w - Gutter));
+            _result = res;
+            _laidOut = order;
+            var min = new Size(0, res.ContentHeight);
+            if (AutoScrollMinSize != min) AutoScrollMinSize = min;
+            Apply(res, order);
+            AdjustFormScrollbars(AutoScroll); // alanların son yerine göre: eski genişlikten kalan yatay çubuk çıkmasın
         }
         finally { _inLayout = false; }
         Invalidate();
@@ -404,6 +403,56 @@ public partial class OndaFormLayout : OndaPanel
         return i >= 0 && _result?.Entries.Length > i ? _result.Entries[i]?.Label ?? Rectangle.Empty : Rectangle.Empty;
     }
 
+    // ---------------- Kaydırma çubuğu ----------------
+    // Kaydırmayı WinForms yapar (tekerlek, Tab ile görünür alana getirme), çubuğu tablodaki gibi Onda çizer.
+
+    int Gutter => Dpi(14);
+    bool _dragBar, _overBar;
+    int _dragStart, _dragFrom, _paintedY;
+
+    int MaxScroll => _result == null || !AutoScroll ? 0 : Math.Max(0, _result.ContentHeight - ClientSize.Height);
+
+    /// <summary>Kaydırma çubuğunun tutamağı; içerik sığıyorsa boş.</summary>
+    internal Rectangle ScrollThumb
+    {
+        get
+        {
+            if (MaxScroll == 0) return Rectangle.Empty;
+            int track = ClientSize.Height - Dpi(8);
+            int h = Math.Min(track, Math.Max(Dpi(30), (int)((long)track * ClientSize.Height / _result!.ContentHeight)));
+            if (h <= 0) return Rectangle.Empty;
+            return new Rectangle(ClientSize.Width - Dpi(9), Dpi(4) + (int)((long)(track - h) * -AutoScrollPosition.Y / MaxScroll), Dpi(6), h);
+        }
+    }
+
+    bool OverBar(Point p) => MaxScroll > 0 && p.X >= ClientSize.Width - Gutter;
+
+    void PaintBar(Graphics g)
+    {
+        int y = AutoScrollPosition.Y;
+        // kaydırırken Windows eski görüntüyü taşır, yalnız açılan şeridi yeniden çizdirir: çubuğun tamamını yenile
+        if (y != _paintedY) { _paintedY = y; Invalidate(new Rectangle(ClientSize.Width - Gutter, 0, Gutter, ClientSize.Height)); }
+        var r = ScrollThumb;
+        if (r.IsEmpty) return;
+        g.Smooth();
+        Gfx.FillRound(g, ColorX.Alpha(OndaTheme.Colors.Text, _overBar || _dragBar ? 120 : 60), r, r.Width / 2f);
+    }
+
+    /// <inheritdoc />
+    protected override void WndProc(ref Message m)
+    {
+        // Windows'un çubuğu yer kaplamasın: istemci alanı kontrolün tamamıdır, çubuk dışarıda kalıp çizilmez
+        if (m.Msg == 0x83 && BorderStyle == BorderStyle.None) { m.Result = IntPtr.Zero; return; } // WM_NCCALCSIZE
+        base.WndProc(ref m);
+    }
+
+    /// <inheritdoc />
+    protected override void OnMouseUp(MouseEventArgs e)
+    {
+        if (_dragBar) { _dragBar = false; Invalidate(); return; }
+        base.OnMouseUp(e);
+    }
+
     // ---------------- Çizim ----------------
 
     Rectangle V(Rectangle r) { var o = AutoScrollPosition; r.Offset(o.X, o.Y); return r; }
@@ -413,6 +462,7 @@ public partial class OndaFormLayout : OndaPanel
     {
         base.OnPaint(e);
         if (_result == null) return;
+        PaintBar(e.Graphics);
         var g = e.Graphics;
         var c = OndaTheme.Colors;
         bool top = _labelPosition == OndaLabelPosition.Top;
@@ -513,6 +563,14 @@ public partial class OndaFormLayout : OndaPanel
     {
         base.OnMouseDown(e);
         if (e.Button != MouseButtons.Left) return;
+        if (OverBar(e.Location))
+        {
+            var th = ScrollThumb;
+            if (e.Y >= th.Top && e.Y < th.Bottom) (_dragBar, _dragStart, _dragFrom) = (true, e.Y, -AutoScrollPosition.Y);
+            else AutoScrollPosition = new Point(0, -AutoScrollPosition.Y + (e.Y < th.Top ? -1 : 1) * ClientSize.Height); // boşluğa tık: bir sayfa
+            Invalidate();
+            return;
+        }
         int h = HeaderAt(e.Location);
         if (h >= 0) { ((OndaFormGroup)_laidOut[h]).Collapsed ^= true; return; }
         var it = LabelAt(e.Location, out _);
@@ -526,6 +584,14 @@ public partial class OndaFormLayout : OndaPanel
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_dragBar)
+        {
+            int track = ClientSize.Height - Dpi(8) - ScrollThumb.Height;
+            if (track > 0) AutoScrollPosition = new Point(0, _dragFrom + (int)((long)(e.Y - _dragStart) * MaxScroll / track));
+            Invalidate();
+            return;
+        }
+        if (OverBar(e.Location) != _overBar) { _overBar = !_overBar; Invalidate(); }
         int h = HeaderAt(e.Location);
         if (h != _hotHeader) { _hotHeader = h; Cursor = h >= 0 ? Cursors.Hand : Cursors.Default; Invalidate(); }
         var it = LabelAt(e.Location, out var rect);
@@ -542,6 +608,7 @@ public partial class OndaFormLayout : OndaPanel
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
+        if (_overBar) { _overBar = false; Invalidate(); }
         if (_hotHeader >= 0) { _hotHeader = -1; Cursor = Cursors.Default; Invalidate(); }
         OndaTooltip.Hide();
     }

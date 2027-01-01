@@ -60,6 +60,8 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `Back` | "Geri" |
 | `Cancel` | "Vazgeç" |
 | `ChangesFormat` | {0}: kaydedilmemiş değişiklik sayısı. "{0:N0} değişiklik" |
+| `ChartMillionSuffix` | Grafik ekseni: milyon kısaltması. " Mn" |
+| `ChartThousandSuffix` | Grafik ekseni: bin kısaltması. " B" |
 | `Clear` | "Temizle" |
 | `Close` | "Kapat" |
 | `CloseWithEsc` | "Kapat (Esc)" |
@@ -92,6 +94,7 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `ColorPickerSwatches` | Renk seçici: hazır renkler başlığı. "Hazır renkler" |
 | `Confirm` | "Onay" |
 | `Copy` | "Kopyala" |
+| `CultureName` | Takvim, pano, Gantt ve pivot gibi bileşenlerin ay ve gün adlarını, sayılarını yazdığı kültür. Metinleri başka bir dile çeviriyorsanız bunu da o dile alın (ör. "de-DE"). "tr-TR" |
 | `Current` *(statik)* | [OndaStrings](OndaStrings.md) |  | Bileşenlerin kullandığı metinler. İlk erişimde arayüz diline göre seçilir. |
 | `DashboardA11yName` | "Pano" |
 | `DashboardEmptyHint` | "Kutucuk eklediğinizde burada görünür." |
@@ -325,6 +328,7 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `PeekLoading` | Kayıt kartında henüz gelmemiş değer (ekran okuyucu için). "yükleniyor" |
 | `PeekMoreFormat` | Karta sığmayan alanlar. {0} = sayı. "+{0} alan daha" |
 | `PeekTodayNote` | Tablo geçmişteyken bugünkü bilgileri gösteren kartın notu. "Karttaki bilgiler bugüne ait" |
+| `PercentFormat` | Yüzde yazımı: Türkçede %25, İngilizcede 25%. "%{0}" |
 | `PieOther` | Pasta/halka grafik: sığmayan küçük dilimlerin toplandığı dilimin adı. "Diğer" |
 | `PieTotal` | Pasta/halka grafik: ortadaki toplam yazısının altındaki açıklama. "Toplam" |
 | `PivotA11yName` | "Pivot" |
@@ -685,6 +689,7 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `StampSaveFailed` | Kaşe saklanamadı. "Kaşe kaydedilemedi, yeniden deneyin." |
 | `StampThereFormat` | Basılmış, kullanıcının kaldıramadığı kaşenin menü satırı. {0} = kaşe, {1} = basan ve tarih. "{0} ({1})" |
 | `StampUnsaved` | Kayıt henüz anahtar almadı. "Kaşe basmak için önce kaydı kaydedin." |
+| `StatCardDeltaText` | Gösterge kartı: değişim yüzdesinin yanındaki açıklama. "geçen aya göre" |
 | `StatusFlowCurrent` | Durum akışı: süren adımın durum metni. "Sürüyor" |
 | `StatusFlowDone` | Durum akışı: tamamlanan adımın durum metni. "Tamamlandı" |
 | `StatusFlowFailed` | Durum akışı: hata veren adımın durum metni. "Başarısız" |
@@ -789,6 +794,7 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 |---|---|
 | `English() → OndaStrings` *(statik)* | İngilizce metinlerin yeni bir kopyası. |
 | `Format(string format, params object[] args) → string` *(statik)* | Biçim metnini o anki kültürle doldurur. |
+| `GetCulture() → CultureInfo` | [`CultureName`](OndaStrings.md) karşılığı. Programın kültürü aynı dildeyse o kullanılır (ör. en-GB); böylece kullanıcının bölge ayarı korunur ama metinle tarih ayrı dillerde çıkmaz. |
 | `ImportColumnName(int number) → string` | "Sütun N" adını üretir. |
 | `Turkish() → OndaStrings` *(statik)* | Türkçe metinlerin yeni bir kopyası. |
 | `UseTurkish()` *(statik)* | Metinleri, işletim sistemi dili ne olursa olsun Türkçeye alır (`Current = Turkish()` kısayolu). |

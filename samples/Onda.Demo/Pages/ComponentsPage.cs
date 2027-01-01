@@ -16,7 +16,7 @@ sealed class ComponentsPage : PageBase
         _actions = new[] { OndaAction.Save, OndaAction.New, OndaAction.Edit, OndaAction.Delete, OndaAction.Print, OndaAction.Excel, OndaAction.Search, OndaAction.Refresh }
             .Select(a => (Control)new OndaButton { Action = a }).ToArray();
 
-        var busy = new OndaButton { Text = "Tıkla: yükleniyor", Icon = "", Kind = OndaButtonKind.Soft };
+        var busy = new OndaButton { Text = "Beklet", Icon = "", Kind = OndaButtonKind.Soft };
         busy.Click += async (_, _) => { busy.Busy = true; await Task.Delay(1800); busy.Busy = false; OndaToast.Success("İşlem tamamlandı."); };
         var mail = new OndaButton { Icon = "", Text = "", Kind = OndaButtonKind.Secondary, Badge = "3", Width = 44 };
         mail.Click += (_, _) => { mail.Badge = ""; OndaToast.Info("3 yeni mesaj okundu."); };

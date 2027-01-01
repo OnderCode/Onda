@@ -56,3 +56,14 @@ Onda.OndaStrings.StampThereFormat.set -> void
 Onda.OndaStrings.StampUnsaved.get -> string!
 Onda.OndaStrings.StampUnsaved.set -> void
 const Onda.OndaStampMark.MaxNameLength = 24 -> int
+Onda.OndaStrings.CultureName.get -> string!
+Onda.OndaStrings.CultureName.set -> void
+Onda.OndaStrings.PercentFormat.get -> string!
+Onda.OndaStrings.PercentFormat.set -> void
+Onda.OndaStrings.StatCardDeltaText.get -> string!
+Onda.OndaStrings.StatCardDeltaText.set -> void
+Onda.OndaStrings.ChartMillionSuffix.get -> string!
+Onda.OndaStrings.ChartMillionSuffix.set -> void
+Onda.OndaStrings.ChartThousandSuffix.get -> string!
+Onda.OndaStrings.ChartThousandSuffix.set -> void
+Onda.OndaStrings.GetCulture() -> System.Globalization.CultureInfo!

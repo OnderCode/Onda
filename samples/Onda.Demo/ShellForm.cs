@@ -87,6 +87,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(OndaMenuItem.Header("Onda"));
         _menu.Items.Add(new OndaMenuItem("Bileşenler", "", "comp"));
         _menu.Items.Add(new OndaMenuItem("Görünüm", "", "look"));
+        _menu.Items.Add(new OndaMenuItem("English", "\uE774", "lang"));
         _menu.Items.Add(new OndaMenuItem("Onda hakkında", "", "about"));
 
         EnableTrail();
@@ -134,13 +135,14 @@ sealed class ShellForm : OndaForm
 
     /// <summary>Menüdeki sayfa anahtarları (başlıklar ve "hakkında" hariç).</summary>
     public IEnumerable<(string Key, string Text)> PageKeys =>
-        _menu.Items.Where(i => i.Tag is string k && k != "about").Select(i => ((string)i.Tag!, i.Text)).ToList();
+        _menu.Items.Where(i => i.Tag is string k && k is not ("about" or "lang")).Select(i => ((string)i.Tag!, i.Text)).ToList();
 
     public T? Page<T>(string key) where T : PageBase => _pages.TryGetValue(key, out var p) ? p as T : null;
 
     void Navigate(string? key)
     {
         if (key == null) return;
+        if (key == "lang") { Program.SwitchLanguage(); return; }
         if (key == "about")
         {
             OndaMessageBox.Info(this,

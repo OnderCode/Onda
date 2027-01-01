@@ -26,3 +26,5 @@ static Onda.OndaStamp.Show(System.Windows.Forms.Control! control) -> bool
 static Onda.OndaStamp.ShowIn(Onda.OndaGrid! grid, string! field) -> void
 static Onda.OndaStamp.Stamped -> System.EventHandler<Onda.OndaStampEventArgs!>?
 static Onda.OndaStamp.Stamping -> System.EventHandler<Onda.OndaStampingEventArgs!>?
+override Onda.OndaFormLayout.OnMouseUp(System.Windows.Forms.MouseEventArgs! e) -> void
+override Onda.OndaFormLayout.WndProc(ref System.Windows.Forms.Message m) -> void

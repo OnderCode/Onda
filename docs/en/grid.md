@@ -422,13 +422,13 @@ grid.RowsReordered += (_, e) =>
 | `RowsReordering` | Before the move; `e.Cancel = true` stops it. |
 | `RowsReordered` | After the move; provides `Item`, `OldIndex`, `NewIndex`. |
 | `MoveRow(oldIndex, newIndex)` | Moves from code; returns `false` if blocked or cancelled. Open master-detail rows are closed first. |
-| `RowReorderBlockedText` | The "blocked" message; if empty, the default Turkish text is used. |
+| `RowReorderBlockedText` | The "blocked" message; if empty, the default text is used. |
 
 With `List<T>` and `BindingList<T>` sources the item is actually moved. A `DataTable` source is left untouched and only the grid view changes: apply the persistent order yourself in `RowsReordered`. Dragging is cancelled with `Esc`, and the grid scrolls on its own when you get close to its edge.
 
 ## Loading skeleton and empty text
 
-While data is coming from a remote source, set `IsLoading = true`: instead of data rows, gray skeleton bars are drawn with a shimmer that sweeps from left to right. The header and filter row stay normal, and the footer shows `LoadingText` (default "Yükleniyor…", Turkish for "Loading…"). Set `IsLoading = false` when the data arrives. The shimmer animation honors the `OndaTheme.Animations` setting.
+While data is coming from a remote source, set `IsLoading = true`: instead of data rows, gray skeleton bars are drawn with a shimmer that sweeps from left to right. The header and filter row stay normal, and the footer shows `LoadingText` (default "Loading…", or "Yükleniyor…" in Turkish). Set `IsLoading = false` when the data arrives. The shimmer animation honors the `OndaTheme.Animations` setting.
 
 ```csharp
 grid.IsLoading = true;
@@ -437,7 +437,7 @@ grid.DataSource = rows;
 grid.IsLoading = false;
 ```
 
-The text shown when the list is empty is set with `EmptyText`; if left empty, `OndaStrings.Current.NoRecords` ("Kayıt bulunamadı", Turkish for "No records found") is used. You can replace all built-in texts (`NoRecords`, `Loading`, `ChangesFormat`, `Yes`, `No` and so on) at once through `OndaStrings`.
+The text shown when the list is empty is set with `EmptyText`; if left empty, `OndaStrings.Current.NoRecords` ("No records") is used. You can replace all built-in texts (`NoRecords`, `Loading`, `ChangesFormat`, `Yes`, `No` and so on) at once through `OndaStrings`.
 
 ```csharp
 grid.EmptyText = "No customers have been added yet.";

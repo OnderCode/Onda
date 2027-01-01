@@ -1824,7 +1824,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 var bar = new RectangleF(cr.X + CellPad, cr.Y + cr.Height / 2f - Dpi(3), Math.Max(Dpi(10), cr.Width - CellPad * 2 - textW), Dpi(6));
                 Gfx.FillRound(g, ColorX.Alpha(c.Text, 22), bar, Dpi(3f));
                 if (ratio > 0) Gfx.FillRound(g, color, new RectangleF(bar.X, bar.Y, Math.Max(Dpi(6), (float)(bar.Width * ratio)), bar.Height), Dpi(3f));
-                Gfx.Text(g, col.Format != null || col.Formatter != null ? GetText(col, item) : $"%{d:0}", OndaTheme.FontSmall, new Rectangle((int)bar.Right + Dpi(6), cr.Y, textW - Dpi(6), cr.Height), c.TextMuted, Gfx.Left);
+                Gfx.Text(g, col.Format != null || col.Formatter != null ? GetText(col, item) : OndaStrings.Format(OndaStrings.Current.PercentFormat, d.ToString("0")), OndaTheme.FontSmall, new Rectangle((int)bar.Right + Dpi(6), cr.Y, textW - Dpi(6), cr.Height), c.TextMuted, Gfx.Left);
                 return;
             }
         }

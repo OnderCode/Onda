@@ -149,6 +149,7 @@ OndaStrings.Current = null!;
 | Üye | Açıklama |
 |---|---|
 | `OndaStrings.Current` | Bileşenlerin kullandığı metin kümesi. İlk erişimde arayüz kültürüne göre seçilir (`tr` → Türkçe, aksi halde İngilizce). `null` atanırsa yeniden kültüre göre seçilir. |
+| `CultureName`, `GetCulture()` | Ay ve gün adlarının, sayıların yazıldığı kültür (`tr-TR` ya da `en-US`). Metinleri başka dile çevirirseniz bunu da o dile alın; programın kültürü aynı dildeyse (ör. `en-GB`) o kullanılır. |
 | `OndaStrings.UseTurkish()` | `Current`'ı Türkçe yapar (kültürden bağımsız). |
 | `OndaStrings.Turkish()` | Türkçe metinlerin yeni bir kopyası. |
 | `OndaStrings.English()` | İngilizce metinlerin yeni bir kopyası. |

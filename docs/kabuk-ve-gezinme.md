@@ -176,6 +176,8 @@ sealed class SiparislerPage : OndaPage
 ## OndaForm
 Kenarlıksız, Windows 11 görünümlü pencere: kendi başlık çubuğu, küçült/büyüt/kapat düğmeleri, kenardan boyutlandırma ve tema desteği vardır. Formlarınızı `Form` yerine `OndaForm`'dan türetin. Büyütülünce görev çubuğunu örtmez (çalışma alanına sığar).
 
+Windows'un pencere alışkanlıkları çalışır: `Win+Sol` / `Win+Sağ` yarım ekrana yaslar, başlığı ekran kenarına sürüklemek ve başlığa çift tıklamak da öyle. Windows 11'de büyüt düğmesinin üstünde bekleyince yerleşim seçenekleri açılır. Başka programa geçince başlık yazısı ve düğmeler solar.
+
 ![Onda penceresi, koyu tema](images/cust-koyu.png)
 
 ### Hızlı başlangıç
@@ -227,6 +229,8 @@ sealed class AyarForm : OndaForm
 ### Klavye
 | Tuş | İşlev |
 |---|---|
+| `Win+Sol`, `Win+Sağ` | Pencereyi ekranın yarısına yaslar (`Resizable` açıksa). |
+| `Win+Yukarı`, `Win+Aşağı` | Büyütür, geri alır, küçültür. |
 | `Esc` | `CloseOnEscape` açıksa pencereyi kapatır. |
 | `OndaButton.Shortcut` | Formdaki herhangi bir `OndaButton`'ın `Shortcut` tuşu, form etkinken o düğmeyi tıklatır (görünür ve etkinse). |
 

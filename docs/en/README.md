@@ -8,34 +8,29 @@
 
 Onda is a component library for building business application screens (accounts, stock, invoices, service desks, projects and so on) that look as modern as today's web apps. It replaces the standard WinForms controls: the data grid, input fields, pickers, tabs, tree, side menu, notifications and the theme engine all ship in a single DLL.
 
-- **Open core (MIT):** more than 50 components, free, with source available.
-- **Onda Pro:** scheduler, kanban, pivot table, draggable dashboard, Gantt and charts.
+- **Onda (MIT):** more than 50 components, free for commercial use too.
+- **Onda Pro:** scheduler, kanban, pivot table, draggable dashboard, Gantt, charts and a report designer.
 - **.NET Framework 4.8, .NET 8, .NET 10** with the same API.
 - **Turkish-first, English-ready:** built-in fields for Turkish identifiers (TCKN, VKN, IBAN), Turkish-aware text search and Turkish default strings; an English string set is included.
 
 ## Contents
-
-The English guide currently covers the pages below. The rest of the guide is available in Turkish only; those pages are linked in the second table.
 
 | | Page | Contents |
 |---|---|---|
 | 1 | [Getting started](getting-started.md) | Installation, first window, side-menu application shell, theme, language |
 | 2 | [Grid (OndaGrid)](grid.md) | Data binding, column kinds, filter row and search, editing, totals, master-detail, row drag and drop |
 | 3 | [List and form](list-and-form.md) | Ready-made list/edit screens (`OndaListView`, `OndaEditForm<T>`), form layout, validation |
-
-Pages available in Turkish only:
-
-| Page | Contents |
-|---|---|
-| [Giriş alanları](../girisler.md) (input fields) | Smart text box, lookup, date/time/number, tag input, selection controls, file drop, address picker, signature pad, mention box, color picker |
-| [Kabuk ve gezinme](../kabuk-ve-gezinme.md) (shell and navigation) | Application startup, shell and pages (`OndaApp`, `OndaShell`, `OndaPage`), window, side menu, cards, tabs, toolbar, tree, wizard, splitter, accordion, drawer, command palette, menus and tooltips, product tour, notification center |
-| [Geri bildirim](../geri-bildirim.md) (feedback) | Buttons, notifications, message boxes, skeleton, progress, badge, avatar, empty state, timeline, calendar heatmap, status flow, split button, motion |
-| [Tema ve yerelleştirme](../tema-ve-yerellestirme.md) (theme and localization) | Theme engine, color palette, UI strings, high DPI, accessibility, writing your own control |
-| [Yazdırma ve önizleme](../yazdirma.md) (printing and preview) | Building documents, printing from the grid, print preview, saving to PDF |
-| [Geliştirici araçları](../gelistirici-araclari.md) (developer tools) | Server-mode grid for millions of rows, source generator for forms, undo/redo, theme files, code editor |
-| [Onda Pro](../pro.md) | Scheduler, kanban, pivot, dashboard, Gantt, charts, grouping and Excel export |
-| [Karşılaştırma](../karsilastirma.md) (comparison) | Onda versus large commercial suites and styling libraries |
-| [API reference](../api/README.md) | Every property, event, method and enum value of each component (generated from code) |
+| 4 | [Input controls](inputs.md) | Smart text box, lookup, date/time/number, tag input, selection controls, file drop, address picker, signature pad, mention box, colour picker |
+| 5 | [Shell and navigation](shell-and-navigation.md) | Application startup, shell and pages, window, side menu, cards, tabs, toolbar, tree, wizard, splitter, drawer, command palette, menus, product tour, notification centre, search, links, notes and stamps |
+| 6 | [Feedback](feedback.md) | Buttons, notifications, message boxes, skeleton, progress, badge, avatar, empty state, timeline, heatmap, status flow, split button, motion |
+| 7 | [Theme and localization](theme-and-localization.md) | Theme engine, colour palette, UI strings, right to left, high DPI, accessibility, writing your own control |
+| 8 | [Printing and preview](printing.md) | Building documents, printing from the grid, print preview, saving to PDF |
+| 9 | [Developer tools](developer-tools.md) | Server-mode grid for millions of rows, source generator for forms, undo/redo, theme files, code editor |
+| 10 | [Import, settings, rich text](import.md) | CSV and Excel import, storing user settings, rich text editor |
+| 11 | [Visual Studio designer](designer.md) | Smart tags, columns and forms from a class, templates |
+| 12 | [Onda Pro](pro.md) | Scheduler, kanban, pivot, dashboard, Gantt, charts, report designer, grouping and Excel export |
+| 13 | [Comparison](comparison.md) | Onda versus large commercial suites and look-and-feel libraries |
+| | [API reference](../api/README.md) | Every property, event, method and enum value of each component (generated from code; descriptions are in Turkish) |
 
 ## At a glance
 
@@ -58,6 +53,6 @@ The demo source (`samples/Onda.Demo/Pages`) contains a realistic usage of every 
 
 ## Support and contributing
 
-- Bug reports and suggestions: [GitHub Issues](https://github.com/OnderCode/Onda/issues)
+- Bug reports and suggestions: the comment box on the [Onda page](https://ondercode.com/projeler/onda?lang=en)
 - Contribution guidelines: [CONTRIBUTING.md](../../CONTRIBUTING.md)
 - Release notes: [CHANGELOG.md](../../CHANGELOG.md)

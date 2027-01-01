@@ -23,7 +23,7 @@ sealed class RewindPage : PageBase
     {
         _grid.Columns.Add(new OndaGridColumn("Name", "Ürün", 220) { Fill = true });
         _grid.Columns.Add(new OndaGridColumn("Group", "Grup", 130));
-        _grid.Columns.Add(new OndaGridColumn("Status", "Durum", 120, OndaColumnKind.Badge));
+        _grid.Columns.Add(new OndaGridColumn("Status", "Durum", 120, OndaColumnKind.Badge) { BadgeColor = v => (string?)v == "Satışta" ? OndaTheme.Colors.Success : OndaTheme.Colors.Warning });
         _grid.Columns.Add(new OndaGridColumn("Stock", "Stok", 100, OndaColumnKind.Number) { ShowTotal = true });
         _grid.Columns.Add(new OndaGridColumn("Price", "Fiyat", 130, OndaColumnKind.Money));
 

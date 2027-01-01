@@ -10,8 +10,8 @@
 
 Onda, iş yazılımı ekranlarını (cari, stok, fatura, servis, proje…) bugünün web uygulamaları kadar modern yapmanız için tasarlanmış bir bileşen çatısıdır. Standart WinForms kontrollerinin yerine geçer; tablo, giriş alanları, seçiciler, sekmeler, ağaç, yan panel, bildirimler ve tema motoru tek bir DLL içindedir.
 
-- **Açık çekirdek (MIT):** 50'den fazla bileşen, ücretsiz, kaynağı açık.
-- **Onda Pro:** takvim, kanban, pivot tablo, sürüklenebilir pano, Gantt ve grafikler.
+- **Onda (MIT):** 50'den fazla bileşen; ticari programda da ücretsiz.
+- **Onda Pro:** takvim, kanban, pivot tablo, sürüklenebilir pano, Gantt, grafikler ve rapor tasarımcısı.
 - **.NET Framework 4.8, .NET 8, .NET 10** — aynı API.
 - **Türkçe öncelikli:** TCKN, VKN, IBAN alanları, Türkçe duyarsız arama, Türkçe varsayılan metinler; İngilizce hazır.
 
@@ -30,7 +30,7 @@ Onda, iş yazılımı ekranlarını (cari, stok, fatura, servis, proje…) bugü
 | 8b | [İçe aktarma ve ayarlar](ice-aktarma.md) | CSV / Excel içe aktarma (`OndaImportDialog`, `OndaImportMapper<T>`), ayar deposu (`OndaSettingsStore`), pencere/grid düzenini saklama (`OndaPersist`), zengin metin (`OndaRichTextEditor`) |
 | 8c | [Visual Studio tasarımcısı](tasarimci.md) | Akıllı etiketler, sınıftan kolon ve bağlı form üretimi, örnek satır önizlemesi, form yerleşimi özellikleri, şablonlar, Tasarım Stüdyosu |
 | 9 | [Geliştirici araçları](gelistirici-araclari.md) | Milyonlarca satırlık sunucu modlu tablo, sınıftan form üreten kaynak üretici, geri al / yinele, tema dosyaları, kod düzenleyici (`OndaCodeEditor`) |
-| 10 | [Onda Pro](pro.md) | Randevu takvimi, kanban, pivot, yönetici panosu, Gantt, grafikler, gruplama ve Excel |
+| 10 | [Onda Pro](pro.md) | Randevu takvimi, kanban, pivot, yönetici panosu, Gantt, grafikler, rapor tasarımcısı (`OndaReportDesigner`), gruplama ve Excel |
 | 11 | [Karşılaştırma](karsilastirma.md) | Onda, büyük ticari paketler ve görünüm kütüphaneleri: hangisi ne zaman? |
 | 12 | [API başvurusu](api/README.md) | Her bileşenin bütün özellikleri (tür, varsayılan değer), olayları, metotları ve enum değerleri; koddan üretilir |
 
@@ -55,6 +55,6 @@ Demo kodu (`samples/Onda.Demo/Pages`) bu kılavuzdaki her bileşenin gerçekçi 
 
 ## Destek ve katkı
 
-- Hata bildirimi ve öneriler: [GitHub Issues](https://github.com/OnderCode/Onda/issues)
+- Hata bildirimi ve öneriler: [Onda sayfasındaki](https://ondercode.com/projeler/onda) yorum alanı
 - Katkı kuralları: [CONTRIBUTING.md](../CONTRIBUTING.md)
 - Sürüm notları: [CHANGELOG.md](../CHANGELOG.md)

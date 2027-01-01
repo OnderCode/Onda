@@ -10,6 +10,17 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 - Kimin hangi kaşeyi basabileceği `Define` ile verilir, program `Stamping` olayında nedenini söyleyerek engelleyebilir. Kaşeyi yalnız basan kaldırır, geri alınabilir.
 - Kaşeler ortak bir klasörde (`OndaStampFolder`) ya da üç yöntemli `IOndaStampStore` ile kendi veritabanınızda durur. Kaşe imza yerine geçmez.
 - Demo ve Atölye: "Kaşe".
+- **Kılavuz artık zip'in içinde:** `kilavuz` klasöründe Türkçe ve İngilizce kılavuz ile API belgesi, internet gerekmeden tarayıcıda açılır. Yanında İngilizce `README.txt` var.
+- **İngilizce kılavuz tamamlandı:** giriş alanları, kabuk, geri bildirim, tema, yazdırma, içe aktarma, tasarımcı, geliştirici araçları, Pro ve karşılaştırma sayfaları eklendi.
+- **Demo İngilizce de açılıyor:** Windows'un diline göre seçilir, menünün altından ya da `--lang en|tr` ile değiştirilir.
+- `OndaStrings.CultureName` ve `GetCulture()`: bileşenlerin ay, gün ve sayı yazımı metinlerin diliyle aynı olur. `PercentFormat`, `StatCardDeltaText`, `ChartMillionSuffix`, `ChartThousandSuffix`.
+
+### Düzeltilenler
+- `OndaForm`: yarım ekrana yaslanan pencere (Win+Sol, Win+Sağ) yaslanmış gibi davranıyor; kenarda boşluk ve çerçeve kalmıyor. Büyüt düğmesi Windows 11'in yerleşim menüsüne tanıtıldı. Pencere etkin değilken başlığı soluklaşıyor.
+- `OndaFormLayout`: içerik sığmayınca Windows'un gri kaydırma çubuğu yerine Onda'nınki çıkıyor.
+- Dil İngilizceyken tablodaki ilerleme yüzdesi `%25` yerine `25%` yazılıyor.
+- Onda Pro: dil İngilizceyken takvim, Gantt, iş panosu ve pivot Türkçe ay adı ve sayı yazımı kullanıyordu; grafik ve gösterge kartlarında da `Mn`, `%` ve "geçen aya göre" kalıyordu.
+- Onda Pro, `OndaStatCard`: dar kartta açıklama yazısı küçük grafiğin üstüne binmiyor.
 
 ## [1.15.0] — 2027-01-01
 

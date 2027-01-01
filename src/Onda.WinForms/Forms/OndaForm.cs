@@ -47,7 +47,7 @@ public class OndaForm : Form
 
     /// <summary>Pencere kenarından sürüklenerek yeniden boyutlandırılabilsin mi? Kapalıysa büyüt düğmesi de gizlenir.</summary>
     [Category("Onda"), DefaultValue(true)]
-    public bool Resizable { get => _resizable; set { _resizable = value; PerformLayout(); } }
+    public bool Resizable { get => _resizable; set { _resizable = value; UpdateFrame(); PerformLayout(); Invalidate(); } }
 
     /// <summary>Başlığın solundaki ikon glifi (Segoe Fluent Icons).</summary>
     [Category("Onda"), DefaultValue("")]
@@ -125,6 +125,7 @@ public class OndaForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        UpdateFrame();
         Native.RoundCorners(Handle, 2);
         Native.BorderColor(Handle, OndaTheme.Colors.Border);
         if (_themeGate.TakeDirty()) ApplyThemeAll();
@@ -160,13 +161,13 @@ public class OndaForm : Form
     protected override void OnMouseMove(MouseEventArgs e)
     {
         int h = ButtonAt(e.Location);
-        if (h != _hover) { _hover = h; Invalidate(new Rectangle(0, 0, Width, CaptionPx)); }
+        SetHover(h);
         base.OnMouseMove(e);
     }
 
     protected override void OnMouseLeave(EventArgs e)
     {
-        if (_hover != -1) { _hover = -1; Invalidate(new Rectangle(0, 0, Width, CaptionPx)); }
+        SetHover(-1);
         base.OnMouseLeave(e);
     }
 
@@ -178,16 +179,90 @@ public class OndaForm : Form
         if (b >= 0 && b == _down)
         {
             if (b == 0) Close();
-            else if (b == 1) WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+            else if (b == 1) ToggleMaximized();
             else WindowState = FormWindowState.Minimized;
         }
         _down = -1;
         base.OnMouseUp(e);
     }
 
-    // ---------------- Win32: sürükleme, boyutlandırma, ekranı kaplamadan büyütme ----------------
+    // ---------------- Win32: sürükleme, boyutlandırma, yaslama, ekranı kaplamadan büyütme ----------------
 
-    const int WM_NCHITTEST = 0x84, WM_GETMINMAXINFO = 0x24, HTCAPTION = 2;
+    const int WM_NCHITTEST = 0x84, WM_GETMINMAXINFO = 0x24, HTCAPTION = 2, HTMAXBUTTON = 9;
+    const int WM_ACTIVATE = 0x6, WM_STYLECHANGING = 0x7C, WM_NCCALCSIZE = 0x83, WM_NCACTIVATE = 0x86;
+    const int WM_NCMOUSEMOVE = 0xA0, WM_NCLBUTTONDOWN = 0xA1, WM_NCLBUTTONUP = 0xA2, WM_NCLBUTTONDBLCLK = 0xA3, WM_NCMOUSELEAVE = 0x2A2;
+    const int GWL_STYLE = -16, WS_THICKFRAME = 0x40000;
+
+    [StructLayout(LayoutKind.Sequential)] struct STYLESTRUCT { public int Old, New; }
+    [StructLayout(LayoutKind.Sequential)] struct TRACKMOUSEEVENT { public int Size, Flags; public IntPtr Hwnd; public int Hover; }
+
+    [DllImport("user32.dll")] static extern int GetWindowLong(IntPtr h, int index);
+    [DllImport("user32.dll")] static extern int SetWindowLong(IntPtr h, int index, int value);
+    [DllImport("user32.dll")] static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("user32.dll")] static extern bool TrackMouseEvent(ref TRACKMOUSEEVENT e);
+
+    /// <summary>
+    /// Windows yalnız WS_THICKFRAME taşıyan pencereyi yaslar (Win+ok, kenara sürükleme, yerleşim menüsü). Stil CreateParams'a
+    /// yazılmaz: WinForms o zaman ClientSize'a görünmeyen bir çerçeve ekler. Çerçevenin kapladığı yer WM_NCCALCSIZE'da sıfırlanır.
+    /// </summary>
+    bool HasFrame => _resizable && FormBorderStyle == FormBorderStyle.None && TopLevel && !DesignMode;
+
+    void UpdateFrame()
+    {
+        if (!IsHandleCreated) return;
+        int old = GetWindowLong(Handle, GWL_STYLE), now = HasFrame ? old | WS_THICKFRAME : old & ~WS_THICKFRAME;
+        if (old == now || FormBorderStyle != FormBorderStyle.None) return;
+        SetWindowLong(Handle, GWL_STYLE, now);
+        SetWindowPos(Handle, IntPtr.Zero, 0, 0, 0, 0, 0x1 | 0x2 | 0x4 | 0x10 | 0x20); // NOSIZE | NOMOVE | NOZORDER | NOACTIVATE | FRAMECHANGED
+    }
+
+    bool _captionActive = true;
+    /// <summary>Başlık etkin pencere renginde mi (test için).</summary>
+    internal bool CaptionActive => _captionActive;
+
+    void SetCaptionActive(bool on)
+    {
+        if (_captionActive == on) return;
+        _captionActive = on;
+        Invalidate(new Rectangle(0, 0, Width, CaptionPx));
+    }
+
+    void SetHover(int id)
+    {
+        if (_hover == id) return;
+        _hover = id;
+        Invalidate(new Rectangle(0, 0, Width, CaptionPx));
+    }
+
+    void ToggleMaximized() => WindowState = WindowState == FormWindowState.Maximized ? FormWindowState.Normal : FormWindowState.Maximized;
+
+    /// <summary>Büyüt düğmesi Windows 11'in yerleşim menüsü için istemci dışı sayılır; fare iletileri de istemci dışı gelir.</summary>
+    bool MaxButtonMessage(ref Message m)
+    {
+        if (m.Msg == WM_NCMOUSELEAVE) { _down = -1; SetHover(-1); return false; }
+        if (m.Msg is not (WM_NCMOUSEMOVE or WM_NCLBUTTONDOWN or WM_NCLBUTTONUP or WM_NCLBUTTONDBLCLK)) return false;
+        if ((int)m.WParam != HTMAXBUTTON)
+        {
+            if (m.Msg == WM_NCMOUSEMOVE) SetHover(-1);
+            return false;
+        }
+        switch (m.Msg)
+        {
+            case WM_NCMOUSEMOVE:
+                SetHover(1);
+                var t = new TRACKMOUSEEVENT { Size = Marshal.SizeOf<TRACKMOUSEEVENT>(), Flags = 0x2 | 0x10, Hwnd = Handle }; // LEAVE | NONCLIENT
+                TrackMouseEvent(ref t);
+                return false; // yerleşim menüsünü Windows açar
+            case WM_NCLBUTTONUP:
+                bool click = _down == 1;
+                _down = -1;
+                if (click) ToggleMaximized();
+                break;
+            default: _down = 1; break; // Windows kendi eski düğmesini çizmesin
+        }
+        m.Result = IntPtr.Zero;
+        return true;
+    }
 
     [StructLayout(LayoutKind.Sequential)] struct POINT { public int X, Y; }
     [StructLayout(LayoutKind.Sequential)] struct MINMAXINFO { public POINT Reserved, MaxSize, MaxPosition, MinTrackSize, MaxTrackSize; }
@@ -201,6 +276,26 @@ public class OndaForm : Form
             finally { Gfx.SetAmbient(old); }
             return;
         }
+        if (m.Msg == WM_STYLECHANGING && (int)m.WParam == GWL_STYLE)
+        {
+            base.WndProc(ref m);
+            if (!HasFrame) return;
+            // WinForms stilleri kendi CreateParams'ından yeniden yazar: çerçeve kaybolmasın
+            var s = Marshal.PtrToStructure<STYLESTRUCT>(m.LParam);
+            s.New |= WS_THICKFRAME;
+            Marshal.StructureToPtr(s, m.LParam, false);
+            return;
+        }
+        if (m.Msg == WM_NCCALCSIZE && HasFrame) { m.Result = IntPtr.Zero; return; } // pencerenin tamamı istemci alanı
+        if (m.Msg == WM_NCACTIVATE && HasFrame) m.LParam = (IntPtr)(-1); // Windows kendi çerçevesini çizmesin
+        if (m.Msg == WM_ACTIVATE)
+        {
+            base.WndProc(ref m);
+            // kendi açılır listemiz ya da kartımız öne geçince pencere hâlâ kullanılıyordur
+            SetCaptionActive(((int)(long)m.WParam & 0xFFFF) != 0 || Control.FromHandle(m.LParam) is OndaPopup or OndaLayeredWindow);
+            return;
+        }
+        if (MaxButtonMessage(ref m)) return;
         if (m.Msg == WM_NCHITTEST)
         {
             base.WndProc(ref m);
@@ -212,7 +307,10 @@ public class OndaForm : Form
                 int ht = t && l ? 13 : t && r ? 14 : b && l ? 16 : b && r ? 17 : l ? 10 : r ? 11 : t ? 12 : b ? 15 : 0;
                 if (ht != 0) { m.Result = (IntPtr)ht; return; }
             }
-            if (p.Y >= 0 && p.Y < CaptionPx && ButtonAt(p) < 0) m.Result = (IntPtr)HTCAPTION;
+            if (p.Y < 0 || p.Y >= CaptionPx) return;
+            int button = ButtonAt(p);
+            if (button < 0) m.Result = (IntPtr)HTCAPTION;
+            else if (button == 1) m.Result = (IntPtr)HTMAXBUTTON;
             return;
         }
         if (m.Msg == WM_GETMINMAXINFO)
@@ -269,10 +367,10 @@ public class OndaForm : Form
         int x = Dpi(14);
         if (_titleIcon.Length > 0)
         {
-            Gfx.Text(g, _titleIcon, OndaTheme.IconFont, RtlM(new Rectangle(x, 0, Dpi(20), CaptionPx)), c.Primary, Gfx.Center);
+            Gfx.Text(g, _titleIcon, OndaTheme.IconFont, RtlM(new Rectangle(x, 0, Dpi(20), CaptionPx)), _captionActive ? c.Primary : c.TextMuted, Gfx.Center);
             x += Dpi(30);
         }
-        Gfx.Text(g, Text, OndaTheme.FontSemibold, RtlM(new Rectangle(x, 0, Math.Max(0, Width - x - BtnW * 3 - Dpi(8)), CaptionPx)), c.Text);
+        Gfx.Text(g, Text, OndaTheme.FontSemibold, RtlM(new Rectangle(x, 0, Math.Max(0, Width - x - BtnW * 3 - Dpi(8)), CaptionPx)), _captionActive ? c.Text : c.TextMuted);
 
         foreach (var (id, r) in Buttons())
         {
@@ -283,7 +381,7 @@ public class OndaForm : Form
                 g.FillRectangle(hb, r);
             }
             string glyph = id == 0 ? "" : id == 1 ? (WindowState == FormWindowState.Maximized ? "" : "") : "";
-            Gfx.Text(g, glyph, OndaTheme.IconFontSmall, r, h && id == 0 ? Color.White : c.Text, Gfx.Center);
+            Gfx.Text(g, glyph, OndaTheme.IconFontSmall, r, h && id == 0 ? Color.White : _captionActive || h ? c.Text : c.TextMuted, Gfx.Center);
         }
     }
 

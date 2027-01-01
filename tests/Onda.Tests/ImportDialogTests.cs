@@ -38,6 +38,30 @@ public class ImportDialogTests : IDisposable
         Assert.Equal(1000m, f.Result[1].Fiyat);
     }
 
+    sealed class Urun
+    {
+        [System.ComponentModel.DataAnnotations.Required] public string Code { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Required, System.ComponentModel.DataAnnotations.Display(Name = "Product Name")] public string ProductName { get; set; } = "";
+        [System.ComponentModel.DataAnnotations.Display(Name = "Unit Price")] public decimal UnitPrice { get; set; }
+        [System.ComponentModel.DataAnnotations.Display(Name = "Last Purchase")] public DateTime? LastPurchase { get; set; }
+        public bool Active { get; set; }
+    }
+
+    /// <summary>Demonun İngilizce örnek dosyası: virgül ayraç, 1,234.50 yazımı, Yes/No, ISO tarih ve bilerek hatalı iki satır.</summary>
+    [Fact]
+    public void Ingilizce_csv_yuklenir()
+    {
+        var path = Write("en.csv", "Code,Product Name,Unit Price,Last Purchase,Active\r\nP1,\"Steel pipe 2\"\" (6 m)\",\"1,234.50\",2026-03-12,Yes\r\nP2,Mixer,abc,2026-04-05,Yes\r\nP3,,99.90,2026-02-31,No\r\nP4,Valve,349.90,2026-02-28,No\r\n");
+        using var f = new OndaImportDialog.ImportForm<Urun>(null);
+        Assert.True(f.LoadFile(path));
+        Assert.Equal(new string?[] { "Code", "ProductName", "UnitPrice", "LastPurchase", "Active" }, f.Mapping);
+        Assert.Equal(2, f.ErrorRowCount);
+        Assert.Equal(1234.50m, f.Result[0].UnitPrice);
+        Assert.Equal(new DateTime(2026, 3, 12), f.Result[0].LastPurchase);
+        Assert.True(f.Result[0].Active);
+        Assert.False(f.Result[1].Active);
+    }
+
     [Fact]
     public void Eslesme_yoksa_dugme_pasif()
     {

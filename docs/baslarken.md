@@ -22,7 +22,7 @@ Bu sayfa Onda'yı bir WinForms projesine eklemeyi, ilk ekranı kurmayı ve temay
 
 ## Kurulum
 
-Onda nuget.org'da değildir. [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda) sayfasındaki `Onda-x.y.z.zip` dosyasını indirip bir klasöre açın (aşağıda `C:\Onda`). İçinde üç klasör vardır: `demo`, `kitaplik` (DLL'ler) ve `paketler` (`.nupkg` dosyaları).
+Onda nuget.org'da değildir. [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda) sayfasındaki `Onda-x.y.z.zip` dosyasını indirip bir klasöre açın (aşağıda `C:\Onda`). İçinde dört klasör vardır: `demo`, `kitaplik` (DLL'ler), `paketler` (`.nupkg` dosyaları) ve `kilavuz` (bu kılavuzun internetsiz okunan hâli; `index.html` ile açılır).
 
 ### Paketle (`dotnet` CLI ya da Visual Studio)
 

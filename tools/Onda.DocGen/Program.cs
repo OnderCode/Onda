@@ -11,7 +11,7 @@ namespace Onda.DocGen;
 /// Onda API başvurusunu üretir: her kontrol, bileşen ve yardımcı sınıf için docs/api/&lt;Tür&gt;.md
 /// (özellikler, olaylar, metotlar, ilgili sabit listeleri ve olay bağımsız değişkenleri) ve docs/api/README.md dizini.
 /// Açıklamalar koddaki XML belgelerinden gelir; yalnız açık çekirdek (src/*/bin) DLL'leri okunur.
-/// Kullanım: dotnet run --project tools/Onda.DocGen -c Release [-- depo-kökü]
+/// Kullanım: dotnet run --project tools/Onda.DocGen -c Release [-- depo-kökü]; HTML kılavuz için -- --html çıktı-klasörü
 /// </summary>
 static class Program
 {
@@ -25,6 +25,7 @@ static class Program
     [STAThread]
     static int Main(string[] args)
     {
+        if (args.Length == 2 && args[0] == "--html") return Html.Run(FindRoot(), args[1]);
         Root = args.Length > 0 ? Path.GetFullPath(args[0]) : FindRoot();
         string bin = Path.Combine(Root, "src", "Onda.WinForms", "bin", "Release", "net10.0-windows");
         string winforms = Path.Combine(bin, "Onda.WinForms.dll");

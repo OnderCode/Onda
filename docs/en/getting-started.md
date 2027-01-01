@@ -22,7 +22,7 @@ This page shows how to add Onda to a WinForms project, build the first screen an
 
 ## Installation
 
-Onda is not on nuget.org. Download `Onda-x.y.z.zip` from [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda) and extract it to a folder (`C:\Onda` below). It has three folders: `demo`, `kitaplik` (the DLLs) and `paketler` (the `.nupkg` files).
+Onda is not on nuget.org. Download `Onda-x.y.z.zip` from [ondercode.com/projeler/onda](https://ondercode.com/projeler/onda) and extract it to a folder (`C:\Onda` below). It has four folders: `demo`, `kitaplik` ("library", the DLLs), `paketler` ("packages", the `.nupkg` files) and `kilavuz` (this guide for offline reading; open `index.html`).
 
 ### As a package (`dotnet` CLI or Visual Studio)
 
@@ -77,7 +77,7 @@ The simplest `csproj` for a new .NET 10 project:
 </Project>
 ```
 
-`ApplicationHighDpiMode` is recommended for sharp rendering on high-resolution displays; Onda draws every control according to the monitor's scale (details: [Theme and localization](../tema-ve-yerellestirme.md), Turkish).
+`ApplicationHighDpiMode` is recommended for sharp rendering on high-resolution displays; Onda draws every control according to the monitor's scale (details: [Theme and localization](theme-and-localization.md)).
 
 ## Starting from a template
 
@@ -203,7 +203,7 @@ What the page does for you:
 - If the first load fails, the page shows the error with a "Retry" button. If data is already on screen it stays there and the error appears as a notification.
 - Set `HasUnsavedChanges = true` while editing: the shell asks before leaving the page or closing the window.
 
-`Alt+Left` / `Alt+Right` and the mouse side buttons move through the history. Setting `Visible = false` on the entry returned by `AddPage` hides a page from the menu, the palette and the shortcuts. The full reference is in [Kabuk ve gezinme](../kabuk-ve-gezinme.md#ondaapp) (Turkish).
+`Alt+Left` / `Alt+Right` and the mouse side buttons move through the history. Setting `Visible = false` on the entry returned by `AddPage` hides a page from the menu, the palette and the shortcuts. The full reference is in [Shell and navigation](shell-and-navigation.md#ondaapp).
 
 ![Application shell](../images/appshell-acik-siparisler.png)
 
@@ -298,21 +298,21 @@ OndaTheme.Radius = 8;   // corner radius
 
 ## Language
 
-All text that the components display on screen (`Save`, `No records found`, validation messages, calendar names and so on) comes from the `OndaStrings` class. The default is Turkish; to switch to English, set it once at application startup:
+All text that the components display on screen (`Save`, `No records found`, validation messages, calendar names and so on) comes from the `OndaStrings` class. The default follows the UI culture of Windows: Turkish for `tr`, English otherwise. To fix the language, set it once at application startup:
 
 ```csharp
 OndaStrings.Current = OndaStrings.English();
 ```
 
-For details, and for defining your own language, see [Theme and localization](../tema-ve-yerellestirme.md) (Turkish).
+For details, and for defining your own language, see [Theme and localization](theme-and-localization.md).
 
 ## Next steps
 
 - Listing data: [Grid (OndaGrid)](grid.md)
 - Ready-made list/edit screens: [List and form](list-and-form.md)
-- All input fields: [Giriş alanları](../girisler.md) (Turkish)
-- Tabs, tree, drawer, command palette: [Kabuk ve gezinme](../kabuk-ve-gezinme.md) (Turkish)
-- Notifications, empty states, progress: [Geri bildirim](../geri-bildirim.md) (Turkish)
-- Scheduler, kanban, pivot, dashboard, Gantt: [Onda Pro](../pro.md) (Turkish)
+- All input fields: [Input controls](inputs.md)
+- Tabs, tree, drawer, command palette: [Shell and navigation](shell-and-navigation.md)
+- Notifications, empty states, progress: [Feedback](feedback.md)
+- Scheduler, kanban, pivot, dashboard, Gantt: [Onda Pro](pro.md)
 
 [← Guide home](README.md)

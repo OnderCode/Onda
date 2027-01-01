@@ -1,0 +1,8 @@
+Code,Product Name,Category,Unit Price,Stock,Last Purchase,Active
+P-1001,"Steel pipe 2"" (6 m)",Pipes,"1,234.50",120,2026-03-12,Yes
+P-1002,Brass valve,Valves,349.90,45,2026-02-28,Yes
+P-1003,"Connection kit, 12 pieces",Fittings,89.00,310,2026-01-15,Yes
+P-1004,Silicone (clear),Adhesives,68.00,96,2026-04-03,No
+P-1005,Thermostatic mixer,Valves,abc,10,2026-04-05,Yes
+P-1006,,Valves,99.90,5,2026-02-31,No
+P-1007,Radiator 600x1000,Heating,"2,380.00",12,2026-03-19,Yes

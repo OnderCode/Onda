@@ -20,7 +20,7 @@ sealed class DashboardPage : PageBase
     };
     readonly OndaStatCard _returns = new()
     {
-        Title = "İade oranı", Icon = "", Prefix = "%", Value = 2.1m, Decimals = 1, Delta = -0.6, InverseDelta = true, IconColor = Color.FromArgb(245, 158, 11),
+        Title = "İade oranı", Icon = "", Prefix = Program.English ? "" : "%", Suffix = Program.English ? "%" : "", Value = 2.1m, Decimals = 1, Delta = -0.6, InverseDelta = true, IconColor = Color.FromArgb(245, 158, 11),
         Sparkline = new double[] { 3.1, 2.9, 3.0, 2.7, 2.8, 2.5, 2.4, 2.3, 2.2, 2.1 },
     };
 

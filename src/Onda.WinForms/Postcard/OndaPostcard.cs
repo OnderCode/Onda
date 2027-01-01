@@ -212,7 +212,7 @@ public sealed class OndaPostcard : Component, IOndaGridPostcard
             case OndaColumnKind.Badge when text.Length > 0:
                 return new(text, col.BadgeColor?.Invoke(v) is { } c ? ToLight(c, light) : OndaGrid.AutoBadgeColor(text, light));
             case OndaColumnKind.Progress when col.Format == null && col.Formatter == null:
-                return new(OndaValues.ToNumber(v) is { } d ? $"%{d:0}" : "");
+                return new(OndaValues.ToNumber(v) is { } d ? OndaStrings.Format(OndaStrings.Current.PercentFormat, d.ToString("0")) : "");
             case OndaColumnKind.Money when OndaValues.ToNumber(v) is < 0:
                 return new(text, light.Danger);
         }

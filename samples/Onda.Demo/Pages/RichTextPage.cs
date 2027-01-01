@@ -29,7 +29,7 @@ sealed class RichTextPage : PageBase
     void Sample()
     {
         _editor.Text = "Haftalık ürün notu\nStok sayımı cuma günü yapılacak.\nKritik ürünler: boru, vana, silikon\nSorular için depo sorumlusuna ulaşın.";
-        _editor.Select(0, 18);
+        _editor.Select(0, _editor.Text.IndexOf('\n'));
         _editor.ToggleStyle(FontStyle.Bold);
         _editor.ChangeFontSize(4);
         _editor.Select(_editor.Text.IndexOf("Kritik", StringComparison.Ordinal), "Kritik ürünler: boru, vana, silikon".Length);

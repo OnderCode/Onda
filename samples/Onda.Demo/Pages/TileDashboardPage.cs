@@ -13,6 +13,7 @@ sealed class TileDashboardPage : PageBase
     internal static bool PersistLayout = true;
 
     static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
+    static string Percent(string number) => OndaStrings.Format(OndaStrings.Current.PercentFormat, number);
 
     readonly OndaDashboard _dash = new() { Columns = 12, RowHeight = 72 };
     readonly OndaButton _reset = new() { Text = "Düzeni sıfırla", Icon = "", Kind = OndaButtonKind.Secondary, Width = 150 };
@@ -166,7 +167,7 @@ sealed class TileDashboardPage : PageBase
             var tone = good ? c.Success : c.Danger;
 
             string val = _prefix == "%"
-                ? "%" + _value.ToString("N" + _decimals, Tr)
+                ? Percent(_value.ToString("N" + _decimals, Tr))
                 : _prefix + _value.ToString("N" + _decimals, Tr);
             bool compact = h < Dpi(86);
             var font = compact ? OndaTheme.FontSemiboldLarge : OndaTheme.FontValue;
@@ -174,7 +175,7 @@ sealed class TileDashboardPage : PageBase
             Gfx.Text(g, val, font, new Rectangle(0, 0, w, vh), c.Text, Gfx.Left);
 
             // değişim rozeti + açıklama
-            string chip = (_delta >= 0 ? "▲ " : "▼ ") + Math.Abs(_delta).ToString("0.0", Tr) + "%";
+            string chip = (_delta >= 0 ? "▲ " : "▼ ") + Percent(Math.Abs(_delta).ToString("0.0", Tr));
             var cs = Gfx.Measure(chip, OndaTheme.FontSemiboldSmall);
             int ch = Dpi(22), cw = cs.Width + Dpi(16);
             int cy = h - ch;
@@ -344,7 +345,7 @@ sealed class TileDashboardPage : PageBase
                 var col = pct >= 90 ? c.Danger : pct >= 70 ? c.Warning : c.Success;
                 int y = i * rowH;
                 Gfx.Text(g, name, OndaTheme.FontSemiboldSmall, new Rectangle(0, y, Width - Dpi(52), Dpi(20)), c.Text, Gfx.Left);
-                Gfx.Text(g, "%" + pct.ToString("0", Tr), OndaTheme.FontSemiboldSmall, new Rectangle(Width - Dpi(50), y, Dpi(50), Dpi(20)), col, Gfx.Left & ~TextFormatFlags.EndEllipsis | TextFormatFlags.Right);
+                Gfx.Text(g, Percent(pct.ToString("0", Tr)), OndaTheme.FontSemiboldSmall, new Rectangle(Width - Dpi(50), y, Dpi(50), Dpi(20)), col, Gfx.Left & ~TextFormatFlags.EndEllipsis | TextFormatFlags.Right);
                 int bh = Dpi(8);
                 var track = new Rectangle(0, y + Dpi(26), Width, bh);
                 Gfx.FillRound(g, ColorX.Alpha(c.TextMuted, 36), track, bh / 2f);

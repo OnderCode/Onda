@@ -49,7 +49,7 @@ The `DeleteRequested` event removes the record from the source; the list then ca
 | `ConfirmDelete` | `bool` | `true` | Asks for confirmation before deleting. |
 | `DeleteMessage` | `string` | `OndaStrings.DeleteConfirm` | Delete confirmation text. |
 | `DeleteTitle` | `string` | `OndaStrings.DeleteConfirmTitle` | Delete confirmation title. |
-| `ExcelFileName` | `string` | `OndaStrings.ListFileName` ("Liste", Turkish for "List") | Default name of the Excel file (Pro only). |
+| `ExcelFileName` | `string` | `OndaStrings.ListFileName` ("List") | Default name of the Excel file (Pro only). |
 | `NewButton`, `EditButton`, `DeleteButton`, `SearchBox` | - | - | Access to the inner controls for adjusting text and behavior. |
 
 Methods: `PerformNew()`, `PerformEdit()`, `PerformDelete()`. They raise the event from code as if the button had been pressed; `PerformEdit` and `PerformDelete` do nothing if there is no selection.
@@ -132,7 +132,7 @@ At bind time the value is read from the object and stored as the "initial value"
 
 - `IsDirty`: `true` if a field differs from its initial value at bind time.
 - A "•" is appended to the title while there are changes.
-- If the user presses Discard, the close button or `Esc` while there are changes, a confirmation is asked using `UnsavedMessage` (default "Kaydedilmemiş değişiklikler var. Çıkılsın mı?", Turkish for "There are unsaved changes. Exit?"). If the user answers yes, the window closes and nothing is written to the object.
+- If the user presses Discard, the close button or `Esc` while there are changes, a confirmation is asked using `UnsavedMessage` (a default text asks whether to exit). If the user answers yes, the window closes and nothing is written to the object.
 - `Reload()` reloads the fields from the object's current values and resets the dirty state.
 
 ### Validation and saving

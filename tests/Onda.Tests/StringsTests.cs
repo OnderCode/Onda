@@ -29,6 +29,25 @@ public class StringsTests
     }
 
     [Fact]
+    public void Culture_FollowsLanguageOfTexts()
+    {
+        var old = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+            Assert.Equal("en-US", OndaStrings.English().GetCulture().Name);           // İngilizce metnin yanında "Oca" çıkmasın
+            System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-GB");
+            Assert.Equal("en-GB", OndaStrings.English().GetCulture().Name);           // aynı dil: kullanıcının bölgesi
+            Assert.Equal(",", OndaStrings.Turkish().GetCulture().NumberFormat.NumberDecimalSeparator);
+            var de = OndaStrings.English(); de.CultureName = "de-DE";
+            Assert.Equal("de-DE", de.GetCulture().Name);
+        }
+        finally { System.Globalization.CultureInfo.CurrentCulture = old; }
+        Assert.Equal("%25", OndaStrings.Format(OndaStrings.Turkish().PercentFormat, "25"));
+        Assert.Equal("25%", OndaStrings.Format(OndaStrings.English().PercentFormat, "25"));
+    }
+
+    [Fact]
     public void UseTurkish_SetsCurrent()
     {
         var old = OndaStrings.Current;
