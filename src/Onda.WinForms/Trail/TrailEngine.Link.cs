@@ -18,6 +18,19 @@ internal sealed partial class TrailEngine
 
     public TrailType? TypeByLinkName(string name) => _types.Find(t => LinkName(t) == name);
 
+    /// <summary>Kontrolün içinde bulunduğu formun gösterdiği tanıtılmış kayıt ve formun kendisi. Kaydı anlatan metni hesaplamaz: çizim sırasında da sorulur.</summary>
+    public (Control Root, TrailType Type, object Record)? OwnerObject(Control c)
+    {
+        for (Control? p = c; p != null; p = p.Parent)
+            if (ObjectAt(p) is { } rec) return TypeOf(rec) is { } type ? (p, type, rec) : null;
+        return null;
+    }
+
+    public object? ObjectAt(Control p) =>
+        _records.TryGetValue(p, out var box) ? box.Value
+        : p is IOndaTrailRecord { Record: { } rec } ? rec
+        : p is OndaPage { Parameter: { } prm } && TypeOf(prm) != null ? prm : null;
+
     public TrailRecord RecordOf(object record) => Describe(record);
 
     /// <summary>İmlecin bulunduğu tanıtılmış kayıt ve alan; yoksa null. <paramref name="unsaved"/>: kayıt var ama daha kaydedilmemiş.</summary>

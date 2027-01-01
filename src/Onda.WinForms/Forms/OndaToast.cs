@@ -339,7 +339,7 @@ internal sealed class ToastForm : Form
         _item = item; _summary = summary; _title = title; _message = message; _kind = kind; _actionText = actionText ?? "";
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
-        TopMost = true;
+        // TopMost = true yazma: WinForms onu uygularken pencereyi etkinleştirir, kullanıcının yazdığı alan odağı yitirir. Bayrak CreateParams'ta.
         StartPosition = FormStartPosition.Manual;
         DoubleBuffered = true;
         Cursor = Cursors.Hand;

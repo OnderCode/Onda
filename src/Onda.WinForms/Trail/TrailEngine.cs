@@ -106,6 +106,7 @@ internal sealed partial class TrailEngine : IMessageFilter
     {
         _records.Remove(root);
         if (record != null) _records.Add(root, new Box { Value = record });
+        StickyEngine.RecordChanged(root);
     }
 
     public void Ignore(Control control)
@@ -168,7 +169,7 @@ internal sealed partial class TrailEngine : IMessageFilter
     static Control? FocusedControl() => FieldAccess.Focused();
 
     // İzlenebilen giriş kontrolü (kendisi ya da üstü). Tablonun iç kutuları alan değildir; hücreyi tablo haber verir.
-    static Control? FieldOf(Control? c)
+    internal static Control? FieldOf(Control? c)
     {
         for (; c != null; c = c.Parent)
         {
@@ -265,7 +266,7 @@ internal sealed partial class TrailEngine : IMessageFilter
         return null;
     }
 
-    TrailType? TypeOf(object record)
+    internal TrailType? TypeOf(object record)
     {
         // EF Core vekil sınıfları türden türer: en yakın tanıtılmış taban kullanılır
         for (var t = record.GetType(); t != null && t != typeof(object); t = t.BaseType)

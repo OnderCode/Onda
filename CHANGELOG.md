@@ -4,6 +4,15 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Eklenenler
+- **OndaSticky:** kaydın bir alanına yapışkan not. `Shift+F2` bulunulan alana ya da tablo hücresine not yazdırır; köşesi kıvrılır ve kaydı açan herkes notu o alanda görür. `Ctrl+Shift+F2` penceredeki sonraki nota gider, gerekirse sekmeyi açar.
+- Not fareyle üstüne gelince ya da alana girince açılır, odağı almaz. "Tamam" herkesten kaldırır ve geri alınabilir; notu yalnız yazan düzenler. Süreli not günü geçince görünmez.
+- Notlar ortak bir klasörde (`OndaStickyFolder`) ya da üç yöntemli `IOndaStickyStore` ile kendi veritabanınızda durur. Programın gizlediği alanların notu gösterilmez, parola alanına not bırakılamaz.
+- Demo ve Atölye: "Yapışkan not".
+
+### Düzeltilenler
+- `OndaToast`: bildirim açılırken pencere odağını alabiliyordu; kullanıcı yazarken harfler boşa gidiyordu.
+
 ## [1.14.0] — 2027-01-01
 
 ### Eklenenler

@@ -882,6 +882,8 @@ public class OndaTabs : OndaControl, IOndaAccessible
             if (hoverClose) Gfx.FillRound(g, ColorX.Alpha(c.Danger, 40), InTab(r, cr), Dpi(5f));
             Txt("", OndaTheme.IconFontSmall, cr, hoverClose ? c.Danger : c.TextMuted, Gfx.Center);
         }
+        if (!ghost && StickyEngine.CountIn(p) > 0)
+            using (var dot = new SolidBrush(c.Warning)) g.FillEllipse(dot, InTab(r, new Rectangle(r.Right - TabPad + Dpi(1), Dpi(11), Dpi(7), Dpi(7)))); // içinde not olan sekme
         if (!ghost && p.FindTitle != FindMark.None)
             FindPaint.Mark(g, new RectangleF(r.X + Dpi(1), Dpi(5), r.Width - Dpi(2), StripH - Dpi(10)), p.FindTitle, Dpi((float)OndaTheme.Radius), DpiScale, true);
     }
@@ -915,6 +917,7 @@ public class OndaTabs : OndaControl, IOndaAccessible
         var p = _pages[i];
         var r = Rects()[i]; r.Offset(-_scroll, 0);
         string name = p.FindCount > 0 ? p.Text + ", " + OndaStrings.Format(OndaStrings.Current.FindCountFormat, p.FindCount) : p.Badge.Length > 0 ? p.Text + ", " + p.Badge : p.Text;
+        if (StickyEngine.CountIn(p) is > 0 and var notes) name += ", " + string.Format(OndaStrings.Current.StickyTabFormat, notes);
         return new(name, AccessibleRole.PageTab,
             AccessibleStates.Selectable | AccessibleStates.Focusable | (i == _sel ? AccessibleStates.Selected | AccessibleStates.Focused : AccessibleStates.None),
             r, null, OndaStrings.Current.ActionSelect);

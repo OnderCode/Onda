@@ -35,6 +35,7 @@ sealed class ShellForm : OndaForm
         _menu.Items.Add(new OndaMenuItem("Bu pencerede ara", "\uE721", "find") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Kayıt bağlantısı", "\uE71B", "link") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Resim olarak paylaş", "\uE72D", "postcard") { Badge = "Yeni" });
+        _menu.Items.Add(new OndaMenuItem("Yapışkan not", "\uE70B", "sticky") { Badge = "Yeni" });
         _menu.Items.Add(new OndaMenuItem("Belgeler", "\uE7C3", "docs"));
         _menu.Items.Add(OndaMenuItem.Header("Veri girişi"));
         _menu.Items.Add(new OndaMenuItem("Hazır liste ve form", "\uE8FD", "crud"));
@@ -167,6 +168,7 @@ sealed class ShellForm : OndaForm
                 "find" => new FindPage(),
                 "link" => new LinkPage(),
                 "postcard" => new PostcardPage(),
+                "sticky" => new StickyPage(),
                 "range" => new RangePage(),
                 "numtime" => new NumberTimePage(),
                 "docs" => new DocumentsPage(),

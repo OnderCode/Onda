@@ -251,6 +251,21 @@ The link holds the record type, its key and the field name, never a value or the
 
 ![Links to a record](../images/link-acik.png)
 
+### Sticky notes on a field
+
+"Don't call before noon" belongs on the phone field, not on someone's monitor. `Shift+F2` leaves a note on the current field or grid cell. Its corner folds, and everyone who opens that record reads the note there. `Ctrl+Shift+F2` goes to the next note in the window, opening its tab if needed.
+
+```csharp
+OndaSticky.Enable(new OndaStickyFolder(@"\\server\share\notes"), () => session.UserName);   // after sign-in
+OndaSticky.Register("Account", (Account a) => a.Id);
+OndaSticky.SetRecord(this, account);   // in your own forms; OndaEditForm<T> does this by itself
+OndaSticky.SetField(txtPhone, "Phone"); // only if the grid column and the field have different captions
+```
+
+Grids need nothing else: any `OndaGrid` whose rows are a registered type shows the notes. **Done** removes a note for everyone, with an undo; only its author can edit it. A note can expire tomorrow, in a week or in a month. `OndaStickyFolder` keeps one file per note in a shared folder; implement the three methods of `IOndaStickyStore` to keep them in your database. Notes are not encrypted, so anyone who can read the store can read them. Notes on hidden fields and columns are not shown, and password fields don't take notes.
+
+![Sticky notes on a field](../images/sticky-acik.png)
+
 ## Theme
 
 Light/dark theme and accent color in one line; every open window updates immediately:

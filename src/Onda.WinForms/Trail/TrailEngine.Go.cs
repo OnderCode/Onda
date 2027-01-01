@@ -66,7 +66,7 @@ internal sealed partial class TrailEngine
         return MyForms().Any(f => f.Modal && f.Visible);
     }
 
-    static IEnumerable<Form> MyForms() => Application.OpenForms.Cast<Form>().Where(f => !f.IsDisposed && !f.InvokeRequired).ToList();
+    internal static IEnumerable<Form> MyForms() => Application.OpenForms.Cast<Form>().Where(f => !f.IsDisposed && !f.InvokeRequired).ToList();
 
     /// <summary>İmleç şu an bu yerde mi.</summary>
     bool IsHere(OndaTrailPlace p)

@@ -219,8 +219,20 @@ public abstract class OndaControl : Control
     private protected void PaintFindMark(Graphics g) => PaintFindMark(g, new RectangleF(0, 0, Width, Height));
 
     /// <summary>İşareti kontrolün bir parçasına çizer (giriş kutusunun başlığı dışında kalan yeri gibi).</summary>
-    private protected void PaintFindMark(Graphics g, RectangleF r) =>
+    private protected void PaintFindMark(Graphics g, RectangleF r)
+    {
+        PaintStickyFold(g, r);
         FindPaint.Mark(g, r, _findMark, Dpi((float)OndaTheme.Radius), DpiScale, false);
+    }
+
+    /// <summary>Alanda yapışkan not varsa köşesini kıvırır (<see cref="OndaSticky"/>).</summary>
+    private protected void PaintStickyFold(Graphics g, RectangleF r)
+    {
+        if (StickyEngine.HasNotes(this)) StickyPaint.Fold(g, r, Dpi(13f), Dpi((float)OndaTheme.Radius), IsRtl);
+    }
+
+    /// <summary>Kontrolün not ve kart için sayılan yeri: giriş kutusunda başlığın altındaki kutu.</summary>
+    internal virtual Rectangle MarkArea => ClientRectangle;
 
     // ---------------- Yüksek DPI ----------------
 

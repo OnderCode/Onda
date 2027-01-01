@@ -243,6 +243,7 @@ public class OndaRating : OndaControl, IOndaAccessible
             var tr = new Rectangle((int)starsEnd + Dpi(8), 0, Width - (int)starsEnd - Dpi(8), Height);
             Gfx.Text(g, ValueText(shown), OndaTheme.FontSemibold, tr, shown > 0 ? c.Text : c.TextMuted, Gfx.Left);
         }
+        PaintStickyFold(g, new RectangleF(0, 0, Width, Height));
     }
 
     // ---------------- Erişilebilirlik ----------------

@@ -27,6 +27,7 @@ Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır
 - [OndaTrail](#ondatrail)
 - [OndaFind](#ondafind)
 - [OndaLink](#ondalink)
+- [OndaSticky](#ondasticky)
 
 ---
 
@@ -1605,6 +1606,82 @@ OndaLink.Opening += (_, e) => e.Cancel = !yetki.Var(e.RecordType);
 - Önde kalıcı (modal) bir pencere varken şerit bekler, pencere kapanınca çıkar.
 - Şerit odağı almaz ve 20 saniye sonra gider; fare üstündeyken ya da kullanıcı başka programdayken süre durur.
 - Metinler `OndaStrings` içindedir (`LinkOpen`, `LinkCopied`…).
+
+---
+
+## OndaSticky
+
+"Öğleden önce arama" notu monitöre değil, telefon alanına yapışır. Kaydı kim açarsa o alanda görür.
+
+![OndaSticky](images/sticky-acik.png)
+
+### Hızlı başlangıç
+
+```csharp
+// Kullanıcı giriş yaptıktan sonra bir kez
+OndaSticky.Enable(new OndaStickyFolder(@"\\sunucu\ortak\notlar"), () => oturum.AdSoyad);
+
+// Kayıt türleri: ad ve değişmeyen anahtar
+OndaSticky.Register("Cari", (Cari c) => c.Id);
+
+// Kendi formunuz hangi kaydı gösteriyor (OndaEditForm<T> bunu kendisi bildirir)
+OndaSticky.SetRecord(this, cari);
+```
+
+Tanımlar `OndaTrail` ve `OndaLink` ile ortaktır; birine yaptığınızı ötekinde yinelemeyin. Tablolar için ek bir şey gerekmez: satırı tanıtılmış türden olan her `OndaGrid` notları gösterir.
+
+### Nasıl çalışır
+- `Shift+F2` bulunulan alana ya da tablo hücresine not yazdırır. Not varsa onu açar.
+- Notlu alanın ve hücrenin köşesi kıvrılır, içinde not olan sekmenin başlığında nokta çıkar.
+- Fareyle üstüne gelince ya da alana girince not yanında açılır. Odağı almaz; yazmaya başlayınca kapanır.
+- `Ctrl+Shift+F2` penceredeki sonraki nota gider, gerekirse sekmeyi açar.
+- "Tamam" notu herkesten kaldırır, bildirimdeki "Geri al" geri getirir. Notu yalnız yazan düzenler.
+- Süre seçilirse (yarın, 1 hafta, 1 ay) not o günden sonra görünmez.
+
+### Notlar nerede durur
+`OndaStickyFolder` her notu bir klasörde ayrı dosya olarak tutar. Ortak bir ağ klasörü verirseniz bütün bilgisayarlar aynı notları görür. Veritabanında tutmak için üç yöntem yazın:
+
+```csharp
+sealed class NotDeposu : IOndaStickyStore
+{
+    public IEnumerable<OndaStickyNote> Load() => db.Notlar.ToList();   // arka plan iş parçacığında çağrılır
+    public void Save(OndaStickyNote not) => db.Yaz(not);               // Id aynıysa üstüne yazın
+    public void Remove(OndaStickyNote not) => db.Sil(not.Id);
+}
+```
+
+Notlar açılışta ve kullanıcı pencereye dönünce (en çok 10 saniyede bir) yeniden okunur. Başkasının notunu hemen göstermek için `OndaSticky.Refresh()` çağırın.
+
+Süresi dolan not silinmez, yalnız görünmez; temizlik saklama yerinin işidir.
+
+### Güvenlik ve gizlilik
+- Notu, saklama yerini okuyabilen herkes okur. Klasörün yetkilerini buna göre verin.
+- Notlar şifrelenmez; parola alanına not bırakılamaz.
+- `Visible = false` yapılmış alanın ve gizli kolonun notu gösterilmez.
+- Her firmanın notları ayrı yerde dursun: firma değişince `Enable`'ı o firmanın yeriyle yeniden çağırın.
+
+### Önemli özellikler
+| Üye | Varsayılan | Açıklama |
+|---|---|---|
+| `Enable(yer, kullanıcı)`, `Disable()`, `IsEnabled` | kapalı | Oturum kapanınca `Disable` çağırın; saklanan notlara dokunmaz. |
+| `Register<T, TKey>(ad, anahtar)` | — | Kayıt türünü tanıtır. Anahtar metin, sayı ya da `Guid` olabilir. |
+| `SetRecord(form, kayıt)` | — | Form hangi kaydı gösteriyor; kayıt değişince yeniden çağırın. |
+| `SetField(kontrol, ad)` | — | Alanın notlardaki adı; tablodaki kolonun `Field`'ı ile aynı yazın. |
+| `Edit()`, `Edit(kontrol)`, `Next()` | — | Kısayolların menü ve düğme karşılığı. |
+| `Add(kayıt, alan, metin, until)` | — | Koddan not bırakır. |
+| `Notes(kayıt)` | — | Kaydın bugün görünen notları. |
+| `Refresh()` | — | Notları yeniden okur. |
+| `CanRemove` | `null` | Notu kimin kaldırabileceği; `null` ise herkes. |
+| `ShowOnFocus` | `true` | Notlu alana girince not açılsın mı. |
+| `Shortcut`, `NextShortcut` | `Shift+F2`, `Ctrl+Shift+F2` | Not yazma ve sonraki nota gitme tuşları. |
+
+### İpuçları
+- Alan sırayla şöyle bulunur: `SetField` adı, veri bağının alanı, kontrolün `Name` değeri, başlık. Tablodaki ve formdaki başlık aynıysa `SetField` gerekmez.
+- Kaldırdığınız bir alanın notu kaybolmaz; formdaki ilk alanda, eski alanının adıyla durur.
+- Nottaki kayıt türü, sınıfın kod adıdır (`Cari`). Sınıfın adını değiştirirseniz eski notlar tanınmaz.
+- Henüz kaydedilmemiş kayda not bırakılamaz; kullanıcıya önce kaydetmesi söylenir.
+- Bir not en çok 300 harftir.
+- Metinler `OndaStrings` içindedir (`StickyDone`, `StickyAdd`…).
 
 ---
 

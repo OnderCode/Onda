@@ -364,6 +364,7 @@ public abstract class OndaInputBase : OndaControl
     /// <summary>Kutunun altındaki yardım/hata şeridinin yüksekliği: OndaFormLayout bunu satır aralığı yerine sayar.</summary>
     internal int LayoutHelpStrip => HelpBlockH;
     protected Rectangle BoxRect => new(0, BoxTop, Width, BoxH);
+    internal override Rectangle MarkArea => BoxRect;
     Rectangle DropRect => RtlRect(new(Width - DropButtonWidth, BoxTop, DropButtonWidth, BoxH));
     int SuffixW => _suffix.Length > 0 ? Gfx.Measure(_suffix, Font).Width + Dpi(12) : 0;
     bool ClearVisible => _showClear && Input.Text.Length > 0 && !Input.ReadOnly && Enabled;

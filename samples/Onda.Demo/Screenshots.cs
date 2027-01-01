@@ -202,6 +202,19 @@ static class Screenshots
                 await Task.Delay(300);
             }
         }
+        else if (key == "sticky" && f.Page<StickyPage>(key) is { } st)
+        {
+            foreach (var state in new[] { "oku", "yaz", "tablo" })
+            {
+                st.DemoShow(state);
+                await Task.Delay(500);
+                var note = Application.OpenForms.Cast<Form>().FirstOrDefault(x => x != f && x.Visible && x.Owner == f);
+                if (note == null) continue;
+                SnapWith(f, note, dir, name + "-" + state);
+                note.Close();
+                await Task.Delay(200);
+            }
+        }
         else if (key == "appshell" && f.Page<AppShellPage>(key) is { } ap)
         {
             foreach (var state in new[] { "yukleniyor", "hata", "bos" })
@@ -286,6 +299,18 @@ static class Screenshots
         var b = f.Bounds;
         using var bmp = new Bitmap(b.Width, b.Height);
         using (var g = Graphics.FromImage(bmp)) g.CopyFromScreen(b.Location, Point.Empty, b.Size);
+        bmp.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
+    }
+
+    /// <summary>Pencere ve üstünde açılan küçük kart, ekrandaki yerinde.</summary>
+    static void SnapWith(Form f, Form card, string dir, string name)
+    {
+        f.Refresh(); card.Refresh();
+        using var bmp = new Bitmap(f.Width, f.Height);
+        f.DrawToBitmap(bmp, new Rectangle(Point.Empty, f.Size));
+        using var top = new Bitmap(card.Width, card.Height);
+        card.DrawToBitmap(top, new Rectangle(Point.Empty, card.Size));
+        using (var g = Graphics.FromImage(bmp)) g.DrawImageUnscaled(top, card.Left - f.Left, card.Top - f.Top);
         bmp.Save(Path.Combine(dir, name + ".png"), ImageFormat.Png);
     }
 

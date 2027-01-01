@@ -1318,7 +1318,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
     {
         int row = RowAt(p.Y);
         var col = row >= 0 ? ColumnAt(p.X) : null;
-        if (col != null && Slot(row).Item is { } item && col.Kind is not (OndaColumnKind.Check or OndaColumnKind.Badge or OndaColumnKind.Progress))
+        if (col != null && Slot(row).Item is { } item && StickyEngine.RowNotes(this, item)?.ContainsKey(col) != true && col.Kind is not (OndaColumnKind.Check or OndaColumnKind.Badge or OndaColumnKind.Progress))
         {
             var cr = CellRect(row, col);
             if (_past?.Tip(item, col) is { } past) { OndaTooltip.Show(this, RtlRect(cr), past, null, 300); return; }
@@ -1727,6 +1727,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         if (focusRow)
             using (var bar = new SolidBrush(marked ? c.Primary : ColorX.Alpha(c.Primary, 110))) g.FillRectangle(bar, 0, y, Dpi(3), RowPx);
 
+        var sticky = StickyEngine.RowNotes(this, item);
         for (int ci = 0; ci < cols.Count; ci++)
         {
             var (col, cr0) = cols[ci];
@@ -1760,6 +1761,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 using var tri = new SolidBrush(c.Warning);
                 g.FillPolygon(tri, new[] { new Point(cr.X + 1, cr.Y + 1), new Point(cr.X + Dpi(9), cr.Y + 1), new Point(cr.X + 1, cr.Y + Dpi(9)) });
             }
+            if (sticky?.ContainsKey(col) == true) StickyPaint.Fold(g, new RectangleF(cr.X, cr.Y, cr.Width, cr.Height - 1), Dpi(12f), 0, false);
             if (AllowEdit && i == _sel && ci == _curCol && _editCol == null && Focused)
                 Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 200), new RectangleF(cr.X + Dpi(2), cr.Y + Dpi(3), cr.Width - Dpi(4), cr.Height - Dpi(6)), Dpi(5f), Dpi(1.5f));
             if (clipSt != null) g.Restore(clipSt);
