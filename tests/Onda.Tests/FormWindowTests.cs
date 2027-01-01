@@ -123,7 +123,8 @@ public class FormWindowTests
         Assert.True(l.AutoScrollPosition.Y < y);
         Assert.InRange(l.ScrollThumb.Bottom, l.Height - OndaDpi.ScaleFor(8, l.DeviceDpi), l.Height); // sona dayandı
         // sığınca çubuk kalkar, sona kaymış içerik geri gelir
-        f.Size = new Size(760, 2400);
+        // (pencere büyütülmez: Windows onu ekrandan uzun yapmaz, CI makinesinin ekranı 768 piksel)
+        while (l.Controls.Count > 8) l.Controls.RemoveAt(l.Controls.Count - 1);
         Application.DoEvents();
         Assert.True(l.ScrollThumb.IsEmpty);
         Assert.Equal(0, l.AutoScrollPosition.Y);
