@@ -2139,3 +2139,71 @@ Onda.OndaStrings.StickyUntilName.set -> void
 Onda.OndaStrings.StickyWeek.get -> string!
 Onda.OndaStrings.StickyWeek.set -> void
 const Onda.OndaStickyNote.MaxTextLength = 300 -> int
+Onda.IOndaStampStore
+Onda.IOndaStampStore.Load() -> System.Collections.Generic.IEnumerable<Onda.OndaStampMark!>!
+Onda.IOndaStampStore.Remove(Onda.OndaStampMark! stamp) -> void
+Onda.IOndaStampStore.Save(Onda.OndaStampMark! stamp) -> void
+Onda.OndaStampFolder
+Onda.OndaStampFolder.FolderPath.get -> string!
+Onda.OndaStampFolder.Load() -> System.Collections.Generic.IEnumerable<Onda.OndaStampMark!>!
+Onda.OndaStampFolder.OndaStampFolder(string! path) -> void
+Onda.OndaStampFolder.Remove(Onda.OndaStampMark! stamp) -> void
+Onda.OndaStampFolder.Save(Onda.OndaStampMark! stamp) -> void
+Onda.OndaStampMark
+Onda.OndaStampMark.Author.get -> string!
+Onda.OndaStampMark.Author.set -> void
+Onda.OndaStampMark.CreatedAt.get -> System.DateTime
+Onda.OndaStampMark.CreatedAt.set -> void
+Onda.OndaStampMark.Id.get -> string!
+Onda.OndaStampMark.Id.set -> void
+Onda.OndaStampMark.Name.get -> string!
+Onda.OndaStampMark.Name.set -> void
+Onda.OndaStampMark.OndaStampMark() -> void
+Onda.OndaStampMark.RecordKey.get -> string!
+Onda.OndaStampMark.RecordKey.set -> void
+Onda.OndaStampMark.RecordType.get -> string!
+Onda.OndaStampMark.RecordType.set -> void
+Onda.OndaStampMark.X.get -> double
+Onda.OndaStampMark.X.set -> void
+Onda.OndaStampMark.Y.get -> double
+Onda.OndaStampMark.Y.set -> void
+Onda.OndaStrings.StampDoneFormat.get -> string!
+Onda.OndaStrings.StampDoneFormat.set -> void
+Onda.OndaStrings.StampLoadFailed.get -> string!
+Onda.OndaStrings.StampLoadFailed.set -> void
+Onda.OndaStrings.StampMenuFormat.get -> string!
+Onda.OndaStrings.StampMenuFormat.set -> void
+Onda.OndaStrings.StampMoreFormat.get -> string!
+Onda.OndaStrings.StampMoreFormat.set -> void
+Onda.OndaStrings.StampNoneAllowed.get -> string!
+Onda.OndaStrings.StampNoneAllowed.set -> void
+Onda.OndaStrings.StampNothing.get -> string!
+Onda.OndaStrings.StampNothing.set -> void
+Onda.OndaStrings.StampPlaceHint.get -> string!
+Onda.OndaStrings.StampPlaceHint.set -> void
+Onda.OndaStrings.StampReadFormat.get -> string!
+Onda.OndaStrings.StampReadFormat.set -> void
+Onda.OndaStrings.StampRefusedFormat.get -> string!
+Onda.OndaStrings.StampRefusedFormat.set -> void
+Onda.OndaStrings.StampRemoveFormat.get -> string!
+Onda.OndaStrings.StampRemoveFormat.set -> void
+Onda.OndaStrings.StampRemovedFormat.get -> string!
+Onda.OndaStrings.StampRemovedFormat.set -> void
+Onda.OndaStrings.StampSaveFailed.get -> string!
+Onda.OndaStrings.StampSaveFailed.set -> void
+Onda.OndaStrings.StampThereFormat.get -> string!
+Onda.OndaStrings.StampThereFormat.set -> void
+Onda.OndaStrings.StampUnsaved.get -> string!
+Onda.OndaStrings.StampUnsaved.set -> void
+const Onda.OndaStampMark.MaxNameLength = 24 -> int
+Onda.OndaStrings.CultureName.get -> string!
+Onda.OndaStrings.CultureName.set -> void
+Onda.OndaStrings.PercentFormat.get -> string!
+Onda.OndaStrings.PercentFormat.set -> void
+Onda.OndaStrings.StatCardDeltaText.get -> string!
+Onda.OndaStrings.StatCardDeltaText.set -> void
+Onda.OndaStrings.ChartMillionSuffix.get -> string!
+Onda.OndaStrings.ChartMillionSuffix.set -> void
+Onda.OndaStrings.ChartThousandSuffix.get -> string!
+Onda.OndaStrings.ChartThousandSuffix.set -> void
+Onda.OndaStrings.GetCulture() -> System.Globalization.CultureInfo!

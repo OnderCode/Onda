@@ -72,7 +72,7 @@ The simplest `csproj` for a new .NET 10 project:
     <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Onda.WinForms" Version="1.15.0" />
+    <PackageReference Include="Onda.WinForms" Version="1.16.0" />
   </ItemGroup>
 </Project>
 ```
@@ -84,7 +84,7 @@ The simplest `csproj` for a new .NET 10 project:
 The fastest way is the `dotnet new` template. It creates a ready-to-edit application with a single command:
 
 ```powershell
-dotnet new install C:\Onda\paketler\Onda.Templates.1.15.0.nupkg
+dotnet new install C:\Onda\paketler\Onda.Templates.1.16.0.nupkg
 dotnet new onda-app -n StockTracker --Company "Acme Trading"
 cd StockTracker
 dotnet run

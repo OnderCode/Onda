@@ -66,7 +66,7 @@ While being dragged, Onda inputs, labels and buttons give text baseline snap lin
 ## Templates
 
 ```
-dotnet new install C:\Onda\paketler\Onda.Templates.1.15.0.nupkg   # from the zip downloaded from the site
+dotnet new install C:\Onda\paketler\Onda.Templates.1.16.0.nupkg   # from the zip downloaded from the site
 dotnet new onda-form -n MusteriFormu        # card + form layout + Save/Cancel
 dotnet new onda-listform -n MusteriListesi  # grid + buttons, async loading, persistent layout
 dotnet new onda-app -n Uygulamam            # a full application with a side menu

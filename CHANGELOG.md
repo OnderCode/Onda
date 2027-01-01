@@ -4,6 +4,8 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+## [1.16.0] — 2027-01-01
+
 ### Eklenenler
 - **OndaStamp:** kaydın üstüne "ONAYLANDI" gibi bir kaşe. `Ctrl+Shift+D` kaşe menüsünü açar; seçilen kaşe fareye yapışır ve tıklanan yere basılır. Klavyeyle oklar taşır, `Enter` basar. Kim, ne zaman bastı üstünde yazar.
 - Kaşe altındaki alanları engellemez, fare üstüne gelince solar; formla birlikte taşınır ve kayar. `ShowIn` ile tabloda küçük kaşe olarak görünür.
