@@ -66,7 +66,7 @@ Onda girişleri, etiketleri ve düğmeleri sürüklenirken yazı tabanı (baseli
 ## Şablonlar
 
 ```
-dotnet new install C:\Onda\paketler\Onda.Templates.1.14.0.nupkg   # siteden indirilen zip'ten
+dotnet new install C:\Onda\paketler\Onda.Templates.1.15.0.nupkg   # siteden indirilen zip'ten
 dotnet new onda-form -n MusteriFormu        # kart + form yerleşimi + Kaydet/Vazgeç
 dotnet new onda-listform -n MusteriListesi  # grid + düğmeler, async yükleme, düzen kalıcılığı
 dotnet new onda-app -n Uygulamam            # yan menülü tam uygulama

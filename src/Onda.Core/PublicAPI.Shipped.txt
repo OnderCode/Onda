@@ -2062,3 +2062,80 @@ Onda.OndaStrings.PostcardTotalFormat.get -> string!
 Onda.OndaStrings.PostcardTotalFormat.set -> void
 Onda.OndaStrings.PostcardWindow.get -> string!
 Onda.OndaStrings.PostcardWindow.set -> void
+Onda.IOndaStickyStore
+Onda.IOndaStickyStore.Load() -> System.Collections.Generic.IEnumerable<Onda.OndaStickyNote!>!
+Onda.IOndaStickyStore.Remove(Onda.OndaStickyNote! note) -> void
+Onda.IOndaStickyStore.Save(Onda.OndaStickyNote! note) -> void
+Onda.OndaStickyFolder
+Onda.OndaStickyFolder.FolderPath.get -> string!
+Onda.OndaStickyFolder.Load() -> System.Collections.Generic.IEnumerable<Onda.OndaStickyNote!>!
+Onda.OndaStickyFolder.OndaStickyFolder(string! path) -> void
+Onda.OndaStickyFolder.Remove(Onda.OndaStickyNote! note) -> void
+Onda.OndaStickyFolder.Save(Onda.OndaStickyNote! note) -> void
+Onda.OndaStickyNote
+Onda.OndaStickyNote.Author.get -> string!
+Onda.OndaStickyNote.Author.set -> void
+Onda.OndaStickyNote.CreatedAt.get -> System.DateTime
+Onda.OndaStickyNote.CreatedAt.set -> void
+Onda.OndaStickyNote.Field.get -> string!
+Onda.OndaStickyNote.Field.set -> void
+Onda.OndaStickyNote.Id.get -> string!
+Onda.OndaStickyNote.Id.set -> void
+Onda.OndaStickyNote.Label.get -> string!
+Onda.OndaStickyNote.Label.set -> void
+Onda.OndaStickyNote.OndaStickyNote() -> void
+Onda.OndaStickyNote.RecordKey.get -> string!
+Onda.OndaStickyNote.RecordKey.set -> void
+Onda.OndaStickyNote.RecordType.get -> string!
+Onda.OndaStickyNote.RecordType.set -> void
+Onda.OndaStickyNote.Text.get -> string!
+Onda.OndaStickyNote.Text.set -> void
+Onda.OndaStickyNote.Until.get -> System.DateTime?
+Onda.OndaStickyNote.Until.set -> void
+Onda.OndaStrings.StickyAdd.get -> string!
+Onda.OndaStrings.StickyAdd.set -> void
+Onda.OndaStrings.StickyDone.get -> string!
+Onda.OndaStrings.StickyDone.set -> void
+Onda.OndaStrings.StickyDoneHint.get -> string!
+Onda.OndaStrings.StickyDoneHint.set -> void
+Onda.OndaStrings.StickyEdit.get -> string!
+Onda.OndaStrings.StickyEdit.set -> void
+Onda.OndaStrings.StickyEditFormat.get -> string!
+Onda.OndaStrings.StickyEditFormat.set -> void
+Onda.OndaStrings.StickyForever.get -> string!
+Onda.OndaStrings.StickyForever.set -> void
+Onda.OndaStrings.StickyKeys.get -> string!
+Onda.OndaStrings.StickyKeys.set -> void
+Onda.OndaStrings.StickyLoadFailed.get -> string!
+Onda.OndaStrings.StickyLoadFailed.set -> void
+Onda.OndaStrings.StickyMonth.get -> string!
+Onda.OndaStrings.StickyMonth.set -> void
+Onda.OndaStrings.StickyMoreFormat.get -> string!
+Onda.OndaStrings.StickyMoreFormat.set -> void
+Onda.OndaStrings.StickyNewFormat.get -> string!
+Onda.OndaStrings.StickyNewFormat.set -> void
+Onda.OndaStrings.StickyNone.get -> string!
+Onda.OndaStrings.StickyNone.set -> void
+Onda.OndaStrings.StickyNothing.get -> string!
+Onda.OndaStrings.StickyNothing.set -> void
+Onda.OndaStrings.StickyReadFormat.get -> string!
+Onda.OndaStrings.StickyReadFormat.set -> void
+Onda.OndaStrings.StickyRemoved.get -> string!
+Onda.OndaStrings.StickyRemoved.set -> void
+Onda.OndaStrings.StickySaveFailed.get -> string!
+Onda.OndaStrings.StickySaveFailed.set -> void
+Onda.OndaStrings.StickyTabFormat.get -> string!
+Onda.OndaStrings.StickyTabFormat.set -> void
+Onda.OndaStrings.StickyTextName.get -> string!
+Onda.OndaStrings.StickyTextName.set -> void
+Onda.OndaStrings.StickyTomorrow.get -> string!
+Onda.OndaStrings.StickyTomorrow.set -> void
+Onda.OndaStrings.StickyUnsaved.get -> string!
+Onda.OndaStrings.StickyUnsaved.set -> void
+Onda.OndaStrings.StickyUntilFormat.get -> string!
+Onda.OndaStrings.StickyUntilFormat.set -> void
+Onda.OndaStrings.StickyUntilName.get -> string!
+Onda.OndaStrings.StickyUntilName.set -> void
+Onda.OndaStrings.StickyWeek.get -> string!
+Onda.OndaStrings.StickyWeek.set -> void
+const Onda.OndaStickyNote.MaxTextLength = 300 -> int

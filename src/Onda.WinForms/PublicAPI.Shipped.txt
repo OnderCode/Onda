@@ -3383,3 +3383,24 @@ Onda.OndaPostcardEventArgs.Columns.get -> System.Collections.Generic.IReadOnlyLi
 Onda.OndaPostcardEventArgs.Items.get -> System.Collections.Generic.IReadOnlyList<object!>!
 Onda.OndaPostcardEventArgs.Title.get -> string!
 Onda.OndaPostcardEventArgs.ToFile.get -> bool
+Onda.OndaSticky
+static Onda.OndaSticky.Add(object! record, string! field, string! text, System.DateTime? until = null) -> Onda.OndaStickyNote?
+static Onda.OndaSticky.CanRemove.get -> System.Func<Onda.OndaStickyNote!, bool>?
+static Onda.OndaSticky.CanRemove.set -> void
+static Onda.OndaSticky.Disable() -> void
+static Onda.OndaSticky.Edit() -> bool
+static Onda.OndaSticky.Edit(System.Windows.Forms.Control! control) -> bool
+static Onda.OndaSticky.Enable(Onda.IOndaStickyStore! store, System.Func<string?>! user) -> void
+static Onda.OndaSticky.IsEnabled.get -> bool
+static Onda.OndaSticky.Next() -> bool
+static Onda.OndaSticky.NextShortcut.get -> System.Windows.Forms.Keys
+static Onda.OndaSticky.NextShortcut.set -> void
+static Onda.OndaSticky.Notes(object! record) -> System.Collections.Generic.IReadOnlyList<Onda.OndaStickyNote!>!
+static Onda.OndaSticky.Refresh() -> void
+static Onda.OndaSticky.Register<T, TKey>(string! name, System.Func<T!, TKey>! key) -> void
+static Onda.OndaSticky.SetField(System.Windows.Forms.Control! control, string! name) -> void
+static Onda.OndaSticky.SetRecord(System.Windows.Forms.Control! root, object? record) -> void
+static Onda.OndaSticky.Shortcut.get -> System.Windows.Forms.Keys
+static Onda.OndaSticky.Shortcut.set -> void
+static Onda.OndaSticky.ShowOnFocus.get -> bool
+static Onda.OndaSticky.ShowOnFocus.set -> void

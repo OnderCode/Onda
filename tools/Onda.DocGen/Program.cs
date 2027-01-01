@@ -301,6 +301,7 @@ static class Program
     {
         null => "`null`",
         string s when s.Length == 0 => "`\"\"`",
+        string s when Guid.TryParseExact(s, "N", out _) => "", // her nesnede yeni kimlik: yazılırsa belge her üretimde değişir
         string s => "`\"" + Esc(s.Length > 40 ? s[..40] + "…" : s) + "\"`",
         bool b => b ? "`true`" : "`false`",
         Enum e => "`" + e + "`",

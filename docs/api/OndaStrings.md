@@ -678,6 +678,29 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `StatusFlowPending` | Durum akışı: sırası gelmemiş adımın durum metni. "Bekliyor" |
 | `StatusFlowSkipped` | Durum akışı: atlanan adımın durum metni. "Atlandı" |
 | `StepAnnouncementFormat` | Ekran okuyucunun okuduğu adım metni: {0} sıra, {1} toplam, {2} adım adı. "Adım {0} / {1}: {2}" |
+| `StickyAdd` | Alana bir not daha ekleyen düğme. "Not ekle" |
+| `StickyDone` | Notu kaldıran düğme. "Tamam" |
+| `StickyDoneHint` | Notu kaldıran düğmenin ipucu. "İş bitti, not herkesten kalkar" |
+| `StickyEdit` | Notu değiştiren düğme. "Düzenle" |
+| `StickyEditFormat` | Değiştirilen notun başlığı. {0} = alan. "{0}: notu düzenle" |
+| `StickyForever` | Not kaldırılana kadar durur. "Süresiz" |
+| `StickyKeys` | Not yazarken tuşları hatırlatan satır. "Enter kaydeder, Shift+Enter yeni satır" |
+| `StickyLoadFailed` | Notlar okunamadı. "Notlar okunamadı." |
+| `StickyMonth` | Not bir ay durur. "1 ay" |
+| `StickyMoreFormat` | Sığmayan notlar. {0} = sayı. "{0} not daha" |
+| `StickyNewFormat` | Yeni notun başlığı. {0} = alan. "{0}: yeni not" |
+| `StickyNone` | Pencerede not yok. "Bu pencerede not yok." |
+| `StickyNothing` | İmleç not bırakılabilecek bir yerde değil. "Not bırakmak için bir kaydın alanına gelin." |
+| `StickyReadFormat` | Notun ekran okuyucudaki adı. {0} = alan, {1} = metin, {2} = yazan ve zaman. "{0} notu: {1} ({2})" |
+| `StickyRemoved` | Not kaldırıldı. "Not kaldırıldı." |
+| `StickySaveFailed` | Not saklanamadı. "Not kaydedilemedi, yeniden deneyin." |
+| `StickyTabFormat` | Notu olan sekmenin ekran okuyucudaki eki. {0} = sayı. "{0} not" |
+| `StickyTextName` | Not kutusunun adı (ekran okuyucu). "Not" |
+| `StickyTomorrow` | Not yarın akşama kadar durur. "Yarın" |
+| `StickyUnsaved` | Kayıt henüz anahtar almadı. "Not bırakmak için önce kaydı kaydedin." |
+| `StickyUntilFormat` | Notun son günü. {0} = tarih. "{0} gününe kadar" |
+| `StickyUntilName` | Süre seçiminin adı (ekran okuyucu). "Not ne zamana kadar dursun" |
+| `StickyWeek` | Not bir hafta durur. "1 hafta" |
 | `Success` | "Başarılı" |
 | `SupportedFiles` | "Desteklenen dosyalar" |
 | `TagBoxCreateFormat` | {0}: yazılan metin. "“{0}” oluştur" |
