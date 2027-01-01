@@ -1322,6 +1322,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
         {
             var cr = CellRect(row, col);
             if (_past?.Tip(item, col) is { } past) { OndaTooltip.Show(this, RtlRect(cr), past, null, 300); return; }
+            if (StampEngine.RowMarks(this, item, col) is { } stamps) { OndaTooltip.Show(this, RtlRect(cr), string.Join(Environment.NewLine, stamps.Select(StampEngine.Read)), null, 300); return; }
             string text = GetText(col, item);
             var font = col.Kind is OndaColumnKind.Money ? OndaTheme.FontSemibold : Font;
             if (text.Length > 0 && Gfx.Measure(text, font).Width > cr.Width - CellPad * 2) { OndaTooltip.Show(this, RtlRect(cr), text, null, 600); return; }
@@ -1761,6 +1762,7 @@ public partial class OndaGrid : OndaControl, IOndaAccessible
                 using var tri = new SolidBrush(c.Warning);
                 g.FillPolygon(tri, new[] { new Point(cr.X + 1, cr.Y + 1), new Point(cr.X + Dpi(9), cr.Y + 1), new Point(cr.X + 1, cr.Y + Dpi(9)) });
             }
+            if (StampEngine.RowMarks(this, item, col) is { } stamps) StampEngine.PaintCell(g, this, stamps, cr, GetText(col, item).Length > 0);
             if (sticky?.ContainsKey(col) == true) StickyPaint.Fold(g, new RectangleF(cr.X, cr.Y, cr.Width, cr.Height - 1), Dpi(12f), 0, false);
             if (AllowEdit && i == _sel && ci == _curCol && _editCol == null && Focused)
                 Gfx.DrawRound(g, ColorX.Alpha(c.Primary, 200), new RectangleF(cr.X + Dpi(2), cr.Y + Dpi(3), cr.Width - Dpi(4), cr.Height - Dpi(6)), Dpi(5f), Dpi(1.5f));

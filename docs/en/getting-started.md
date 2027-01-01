@@ -266,6 +266,25 @@ Grids need nothing else: any `OndaGrid` whose rows are a registered type shows t
 
 ![Sticky notes on a field](../images/sticky-acik.png)
 
+### Stamps on a record
+
+The "APPROVED" stamp from paper, on screen. `Ctrl+Shift+D` opens the record's stamps; the one you pick sticks to the mouse and lands where you click. From the keyboard, the arrows move it, `Enter` stamps and `Esc` cancels. It shows who stamped and when, and everyone who opens the record sees it.
+
+```csharp
+OndaStamp.Enable(new OndaStampFolder(@"\\server\share\stamps"), () => session.UserName);   // after sign-in
+OndaStamp.Define("APPROVED", OndaMessageKind.Success, canUse: _ => session.IsManager);
+OndaStamp.Register("Request", (Request r) => r.No);
+OndaStamp.SetRecord(this, request);    // in your own forms; OndaEditForm<T> does this by itself
+OndaStamp.ShowIn(grid, "Stamp");       // small stamps in this grid column
+OndaStamp.Stamping += (s, e) => { if (e.Record is Request { Amount: > 60000 }) e.Cancel("Needs the general manager."); };
+```
+
+A stamp never blocks the fields under it: clicks and typing go through, and it fades when the mouse is over it. Only the person who stamped can remove it, unless you set `CanRemove`; both stamping and removing can be undone. Use `Stamped` and `Removed` to change the record's status.
+
+**A stamp is not a signature.** Anyone who can write to the shared folder can create or delete a stamp file under another name. Keep important approvals in your database by implementing the three methods of `IOndaStampStore`, and check permissions there too. A stamp does not lock the record.
+
+![Stamps on a record](../images/stamp-acik.png)
+
 ## Theme
 
 Light/dark theme and accent color in one line; every open window updates immediately:

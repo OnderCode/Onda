@@ -79,7 +79,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaPostcard](OndaPostcard.md) | Tabloda seçili kayıtları telefonda okunabilen bir resme çevirir: Ctrl+Shift+C önizlemeyi açar, Enter resmi panoya kopyalar, Ctrl+S PNG olarak kaydeder. |
 | [OndaTour](OndaTour.md) | Uygulama içi ürün turu: yeni kullanıcıya ekranı adım adım tanıtır. |
 
-## Statik yardımcılar (14)
+## Statik yardımcılar (15)
 
 | Tür | Açıklama |
 |---|---|
@@ -90,6 +90,7 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaLink](OndaLink.md) | Kayıt bağlantısı: Ctrl+Shift+L imlecin bulunduğu kaydın ve alanın bağlantısını panoya koyar. |
 | [OndaMessageBox](OndaMessageBox.md) | Temalı mesaj kutusu. `if (OndaMessageBox.Ask(this, "Silinsin mi?")) ...` |
 | [OndaPersist](OndaPersist.md) | Kullanıcının arayüz tercihlerini kendiliğinden saklayıp geri yükler: pencere konumu/boyutu, grid düzeni (kolon sırası, genişlik, sıralama), bölücü konumu ve seçili sekme. |
+| [OndaStamp](OndaStamp.md) | Kaşe: Ctrl+Shift+D ile kayda "ONAYLANDI" gibi bir kaşe basılır. |
 | [OndaSticky](OndaSticky.md) | Yapışkan not: Shift+F2 bulunulan alana not bırakır ("öğleden önce arama"). |
 | [OndaTheme](OndaTheme.md) | Onda tema motoru. `OndaTheme.Apply(OndaThemeMode.Dark, Color.Purple)` ile açık olan bütün ekranlar anında yeni temaya geçer. |
 | [OndaToast](OndaToast.md) | Ekranın sağ altında beliren, odak çalmayan bildirimler. |
@@ -164,12 +165,13 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaDropDownBase](OndaDropDownBase.md) | Açılır listeli giriş kontrollerinin tabanı (Lookup, ComboBox, DatePicker). |
 | [OndaInputBase](OndaInputBase.md) | Tüm giriş kontrollerinin ortak gövdesi: başlık, kutu, ikon, temizle düğmesi, sağ ek (₺, gün…), açılır düğme yeri, ipucu/hata satırı ve doğrulama. |
 
-## Onda.Core (arayüzden bağımsız) (51)
+## Onda.Core (arayüzden bağımsız) (54)
 
 | Tür | Açıklama |
 |---|---|
 | [IOndaDataProvider\<T>](IOndaDataProvider.md) | Sunucu modu veri kaynağı: grid bütün kayıtları belleğe almaz, yalnız ekrandaki sayfaları bu arabirimden ister. |
 | [IOndaMergeableUndoable](IOndaMergeableUndoable.md) | Ardışık benzer değişiklikleri tek adımda birleştirebilen komut (örn. |
+| [IOndaStampStore](IOndaStampStore.md) | Kaşelerin durduğu yer. |
 | [IOndaStickyStore](IOndaStickyStore.md) | Notların durduğu yer. Hazır olanı [`OndaStickyFolder`](OndaStickyFolder.md); notlar veritabanında dursun isterseniz bu üç yöntemi yazın. |
 | [IOndaUndoable](IOndaUndoable.md) | Geri alınıp yinelenebilen tek bir değişiklik. |
 | [OndaAddress](OndaAddress.md) | Türkiye adresi: il, ilçe, mahalle, cadde/sokak/numara ve posta kodu. |
@@ -205,6 +207,8 @@ dotnet run --project tools/Onda.DocGen -c Release
 | [OndaRules](OndaRules.md) | Türkiye'ye özgü doğrulama ve normalleştirme kuralları: TCKN, VKN, IBAN, telefon, e-posta. |
 | [OndaSettingsStore](OndaSettingsStore.md) | Uygulama ayar deposu: `%LOCALAPPDATA%\<Uygulama>\onda-settings.json` dosyasında anahtar/değer saklar. |
 | [OndaSortField](OndaSortField.md) | Sorgunun tek sıralama ölçütü: kolon (özellik) adı ve yön. |
+| [OndaStampFolder](OndaStampFolder.md) | Kaşeleri bir klasörde saklar; her kaşe ayrı dosyadır. |
+| [OndaStampMark](OndaStampMark.md) | Bir kayda basılmış kaşe. |
 | [OndaStickyFolder](OndaStickyFolder.md) | Notları bir klasörde saklar; her not ayrı dosyadır. |
 | [OndaStickyNote](OndaStickyNote.md) | Bir kaydın bir alanına bırakılan yapışkan not. |
 | [OndaStrings](OndaStrings.md) | Onda bileşenlerinin ekranda gösterdiği bütün metinler. |

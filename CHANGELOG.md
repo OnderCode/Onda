@@ -4,6 +4,13 @@ All notable changes to Onda are documented here. The format follows [Keep a Chan
 
 ## [Unreleased]
 
+### Eklenenler
+- **OndaStamp:** kaydın üstüne "ONAYLANDI" gibi bir kaşe. `Ctrl+Shift+D` kaşe menüsünü açar; seçilen kaşe fareye yapışır ve tıklanan yere basılır. Klavyeyle oklar taşır, `Enter` basar. Kim, ne zaman bastı üstünde yazar.
+- Kaşe altındaki alanları engellemez, fare üstüne gelince solar; formla birlikte taşınır ve kayar. `ShowIn` ile tabloda küçük kaşe olarak görünür.
+- Kimin hangi kaşeyi basabileceği `Define` ile verilir, program `Stamping` olayında nedenini söyleyerek engelleyebilir. Kaşeyi yalnız basan kaldırır, geri alınabilir.
+- Kaşeler ortak bir klasörde (`OndaStampFolder`) ya da üç yöntemli `IOndaStampStore` ile kendi veritabanınızda durur. Kaşe imza yerine geçmez.
+- Demo ve Atölye: "Kaşe".
+
 ## [1.15.0] — 2027-01-01
 
 ### Eklenenler

@@ -671,6 +671,20 @@ Onda bileşenlerinin ekranda gösterdiği bütün metinler. Varsayılan, ilk eri
 | `SignatureSignedState` | İmza atılmışken ekran okuyucuya bildirilen değer. "İmzalandı" |
 | `SplitButtonMore` | Bölünmüş düğme: ok düğmesinin ipucu ve ekran okuyucu adı. "Diğer seçenekler" |
 | `Splitter` | "Ayraç" |
+| `StampDoneFormat` | Kaşe basıldı. {0} = kaşe. "{0} kaşesi basıldı." |
+| `StampLoadFailed` | Kaşeler okunamadı. "Kaşeler okunamadı." |
+| `StampMenuFormat` | Kaşe menüsünün başlığı. {0} = kayıt. "Kaşe: {0}" |
+| `StampMoreFormat` | Tabloda sığmayan kaşelerin sayısı. {0} = sayı. "+{0}" |
+| `StampNoneAllowed` | Kullanıcının bu kayda basabileceği kaşe yok. "Bu kayda basabileceğiniz bir kaşe yok." |
+| `StampNothing` | İmleç kaşe basılabilecek bir kayıtta değil. "Kaşe basmak için bir kaydın üstüne gelin." |
+| `StampPlaceHint` | Kaşe taşınırken tuşları hatırlatan satır. "Tıkla ya da Enter: bas  ·  Esc: vazgeç" |
+| `StampReadFormat` | Kaşenin okunuşu (ipucu ve ekran okuyucu). {0} = kaşe, {1} = basan ve tarih. "{0} kaşesi: {1}" |
+| `StampRefusedFormat` | Program kaşeye izin vermedi, nedenini de söylemedi. {0} = kaşe. "{0} kaşesi bu kayda basılamaz." |
+| `StampRemoveFormat` | Basılmış kaşeyi kaldıran menü satırı. {0} = kaşe, {1} = basan ve tarih. "Kaldır: {0} ({1})" |
+| `StampRemovedFormat` | Kaşe kaldırıldı. {0} = kaşe. "{0} kaşesi kaldırıldı." |
+| `StampSaveFailed` | Kaşe saklanamadı. "Kaşe kaydedilemedi, yeniden deneyin." |
+| `StampThereFormat` | Basılmış, kullanıcının kaldıramadığı kaşenin menü satırı. {0} = kaşe, {1} = basan ve tarih. "{0} ({1})" |
+| `StampUnsaved` | Kayıt henüz anahtar almadı. "Kaşe basmak için önce kaydı kaydedin." |
 | `StatusFlowCurrent` | Durum akışı: süren adımın durum metni. "Sürüyor" |
 | `StatusFlowDone` | Durum akışı: tamamlanan adımın durum metni. "Tamamlandı" |
 | `StatusFlowFailed` | Durum akışı: hata veren adımın durum metni. "Başarısız" |

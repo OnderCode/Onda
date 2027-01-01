@@ -64,6 +64,9 @@ public static class OndaToast
     /// <summary>Bu iş parçacığında yaşayan bildirim sayısı (test için).</summary>
     internal static int LiveCount => _stack?.Items.Count ?? 0;
 
+    /// <summary>Son bildirimin düğmesi (test için).</summary>
+    internal static Action? LastAction => _stack?.Items.LastOrDefault()?.ActionClick;
+
     /// <summary>
     /// Arka plan iş parçacığından (Task.Run, zamanlayıcı…) gelen çağrıyı açık bir formun iş parçacığına taşır.
     /// Orada mesaj döngüsü olmadığından bildirim ekranda donuk kalır, hiç kapanmazdı. Beklemez (BeginInvoke).

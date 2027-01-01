@@ -102,7 +102,7 @@ static class Screenshots
     /// <summary>Üst katman/açılır pencere gösteren sayfalar: ekranın kendisinden ikinci bir görüntü (…-acik.png).</summary>
     static async Task Extra(ShellForm f, string key, string dir, string name)
     {
-        if (!Program.Offscreen) f.Activate();   // önce öne getir: açılır panel sonradan odak kaybedip kapanmasın
+        if (!Program.Offscreen) { f.TopMost = true; f.Activate(); } // önce öne getir: açılır panel sonradan kapanmasın, ekrandan alınan görüntüye başka program girmesin
         await Task.Delay(200);
         if (key == "tour" && f.Page<TourPage>(key) is { } tp)
         {
@@ -200,6 +200,15 @@ static class Screenshots
                 Snap(pv, dir, name + "-" + state);
                 pv.Close();
                 await Task.Delay(300);
+            }
+        }
+        else if (key == "stamp" && f.Page<StampPage>(key) is { } ka)
+        {
+            foreach (var state in new[] { "acik", "iki", "menu" })
+            {
+                ka.DemoShow(state);
+                await Task.Delay(500);
+                SnapScreen(f, dir, name + "-" + state); // kaşe ayrı bir saydam penceredir, yalnız ekrandan alınır
             }
         }
         else if (key == "sticky" && f.Page<StickyPage>(key) is { } st)

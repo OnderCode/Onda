@@ -28,6 +28,7 @@ Bu bölüm, bir Onda uygulamasının iskeletini oluşturan bileşenleri anlatır
 - [OndaFind](#ondafind)
 - [OndaLink](#ondalink)
 - [OndaSticky](#ondasticky)
+- [OndaStamp](#ondastamp)
 
 ---
 
@@ -1682,6 +1683,101 @@ Süresi dolan not silinmez, yalnız görünmez; temizlik saklama yerinin işidir
 - Henüz kaydedilmemiş kayda not bırakılamaz; kullanıcıya önce kaydetmesi söylenir.
 - Bir not en çok 300 harftir.
 - Metinler `OndaStrings` içindedir (`StickyDone`, `StickyAdd`…).
+
+---
+
+## OndaStamp
+
+Kâğıttaki "ONAYLANDI" kaşesi ekrana gelir: kaydın üstüne basılır, kimin ne zaman bastığı üstünde yazar. Kaydı kim açarsa görür.
+
+![OndaStamp](images/stamp-acik.png)
+
+### Hızlı başlangıç
+
+```csharp
+// Kullanıcı giriş yaptıktan sonra bir kez
+OndaStamp.Enable(new OndaStampFolder(@"\\sunucu\ortak\kaseler"), () => oturum.AdSoyad);
+
+// Kaşeler: ad, renk ve kimin basabileceği
+OndaStamp.Define("ONAYLANDI", OndaMessageKind.Success, canUse: _ => oturum.MudurMu);
+OndaStamp.Define("ÖDENDİ", OndaMessageKind.Info);
+
+// Kayıt türleri: ad ve değişmeyen anahtar
+OndaStamp.Register("Talep", (Talep t) => t.No);
+
+// Kendi formunuz hangi kaydı gösteriyor (OndaEditForm<T> bunu kendisi bildirir)
+OndaStamp.SetRecord(this, talep);
+
+// Tabloda kaşelerin görüneceği kolon
+OndaStamp.ShowIn(grid, "Kase");
+```
+
+`Register` ve `SetRecord` tanımları `OndaTrail`, `OndaLink` ve `OndaSticky` ile ortaktır; birine yaptığınızı ötekinde yinelemeyin.
+
+### Nasıl çalışır
+- `Ctrl+Shift+D` kaydın kaşe menüsünü açar. Kaşe okla ya da `1`-`9` tuşlarıyla seçilir.
+- Seçilen kaşe fareye yapışır; tıklanan yere basılır. Klavyeyle oklar taşır, `Enter` basar, `Esc` vazgeçer.
+- Kaşe altındaki alanları engellemez: tıklama ve yazı alana gider. Fare üstüne gelince ya da altındaki alana yazarken solar.
+- Kaşe formla birlikte taşınır, kayar ve form daralınca küçülür. Yeri forma göre oranla saklanır.
+- Tabloda en yeni kaşe küçük görünür, başkaları varsa sayısı yanında yazar. Üstüne gelince hepsi okunur. Seçili satıra basarken yer seçilmez.
+- Kaşeyi yalnız basan kaldırabilir; menüden kaldırılır. Basma da kaldırma da bildirimdeki "Geri al" ile geri alınır.
+- Aynı kişi bir kayda aynı kaşeyi ikinci kez basamaz, başka biri basabilir.
+
+### Engellemek ve kaydı değiştirmek
+
+```csharp
+OndaStamp.Stamping += (s, e) =>
+{
+    if (e.Record is Talep { Tutar: > 60000 } && e.Stamp.Name == "ONAYLANDI") e.Cancel("60.000 ₺ üstünü genel müdür onaylar.");
+};
+OndaStamp.Stamped += (s, e) => { if (e.Record is Talep t && e.Stamp.Name == "ONAYLANDI") db.Onayla(t.No); };
+OndaStamp.Removed += (s, e) => { if (e.Record is Talep t && e.Stamp.Name == "ONAYLANDI") db.OnayiKaldir(t.No); };
+```
+
+Bu olaylar duruktur (static): formda bağladığınızı form kapanırken çözün. Koddan `Add` ve `Remove` çağırınca çalışmazlar.
+
+### Kaşeler nerede durur
+`OndaStampFolder` her kaşeyi bir klasörde ayrı dosya olarak tutar. Veritabanında tutmak için üç yöntem yazın:
+
+```csharp
+sealed class KaseDeposu : IOndaStampStore
+{
+    public IEnumerable<OndaStampMark> Load() => db.Kaseler.ToList();   // arka plan iş parçacığında çağrılır
+    public void Save(OndaStampMark kase) => db.Yaz(kase);              // Id aynıysa üstüne yazın
+    public void Remove(OndaStampMark kase) => db.Sil(kase.Id);
+}
+```
+
+Saklanamayan kaşe basılmış görünmez, kullanıcıya söylenir. Kaşeler açılışta ve kullanıcı pencereye dönünce (en çok 10 saniyede bir) yeniden okunur.
+
+### Kaşe imza değildir
+- Kaşe elektronik imza yerine geçmez ve hukuki kanıt değildir.
+- `OndaStampFolder` klasörüne yazabilen biri, başkasının adıyla kaşe dosyası oluşturabilir ya da silebilir. **Para, sözleşme ve benzeri önemli onayları veritabanında tutun** ve yetkiyi orada da denetleyin.
+- `canUse` ve `CanRemove` yalnız ekrandaki menüyü belirler; saklama yerini korumaz.
+- Kaşe kaydı kilitlemez. Onaydan sonra değişmesin istiyorsanız alanları siz kapatın.
+
+### Önemli özellikler
+| Üye | Varsayılan | Açıklama |
+|---|---|---|
+| `Enable(yer, kullanıcı)`, `Disable()`, `IsEnabled` | kapalı | Oturum kapanınca `Disable` çağırın; saklanan kaşelere dokunmaz. |
+| `Define(ad, tür, canUse)` | — | Kaşeyi tanıtır. Ad en çok 24 harf; renk türden gelir. |
+| `Register<T, TKey>(ad, anahtar)` | — | Kayıt türünü tanıtır. |
+| `SetRecord(form, kayıt)` | — | Form hangi kaydı gösteriyor; kayıt değişince yeniden çağırın. |
+| `ShowIn(grid, kolon)` | — | Kaşeleri bu kolonda gösterir. Kolonun kayıtta karşılığı olması gerekmez. |
+| `Show()`, `Show(kontrol)` | — | Kısayolun menü ve düğme karşılığı. |
+| `Add(kayıt, ad)`, `Remove(kaşe)` | — | Koddan basar ve kaldırır; izin sormaz. |
+| `Marks(kayıt)` | — | Kaydın kaşeleri, yenisi önde. |
+| `Stamping`, `Stamped`, `Removed` | — | Basılmadan önce, basılınca, kaldırılınca. |
+| `CanRemove` | `null` | Kaşeyi kimin kaldırabileceği; `null` ise yalnız basan. |
+| `Refresh()` | — | Kaşeleri yeniden okur. |
+| `Shortcut` | `Ctrl+Shift+D` | Kaşe menüsünün tuşu. |
+
+### İpuçları
+- Yalnız bir kartın kaydı varsa `SetRecord`'a formu değil o kartı verin; kaşe kartın içinde kalır.
+- Kaşenin adını sonradan değiştirirseniz eskiler eski adıyla ve gri görünür.
+- Henüz kaydedilmemiş kayda kaşe basılamaz; kullanıcıya önce kaydetmesi söylenir.
+- Kaşeler şimdilik baskıda ve `OndaPostcard` resminde çıkmaz.
+- Metinler `OndaStrings` içindedir (`StampMenuFormat`, `StampDoneFormat`…).
 
 ---
 

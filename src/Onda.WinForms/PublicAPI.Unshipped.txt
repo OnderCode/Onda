@@ -1,1 +1,28 @@
 #nullable enable
+Onda.OndaStamp
+Onda.OndaStampEventArgs
+Onda.OndaStampEventArgs.Record.get -> object!
+Onda.OndaStampEventArgs.Stamp.get -> Onda.OndaStampMark!
+Onda.OndaStampingEventArgs
+Onda.OndaStampingEventArgs.Cancel(string? reason = null) -> void
+Onda.OndaStampingEventArgs.IsCancelled.get -> bool
+static Onda.OndaStamp.Add(object! record, string! name) -> Onda.OndaStampMark?
+static Onda.OndaStamp.CanRemove.get -> System.Func<Onda.OndaStampMark!, bool>?
+static Onda.OndaStamp.CanRemove.set -> void
+static Onda.OndaStamp.Define(string! name, Onda.OndaMessageKind kind = Onda.OndaMessageKind.Info, System.Func<object!, bool>? canUse = null) -> void
+static Onda.OndaStamp.Disable() -> void
+static Onda.OndaStamp.Enable(Onda.IOndaStampStore! store, System.Func<string?>! user) -> void
+static Onda.OndaStamp.IsEnabled.get -> bool
+static Onda.OndaStamp.Marks(object! record) -> System.Collections.Generic.IReadOnlyList<Onda.OndaStampMark!>!
+static Onda.OndaStamp.Refresh() -> void
+static Onda.OndaStamp.Register<T, TKey>(string! name, System.Func<T!, TKey>! key, System.Func<T!, string?>? title = null) -> void
+static Onda.OndaStamp.Remove(Onda.OndaStampMark! stamp) -> bool
+static Onda.OndaStamp.Removed -> System.EventHandler<Onda.OndaStampEventArgs!>?
+static Onda.OndaStamp.SetRecord(System.Windows.Forms.Control! root, object? record) -> void
+static Onda.OndaStamp.Shortcut.get -> System.Windows.Forms.Keys
+static Onda.OndaStamp.Shortcut.set -> void
+static Onda.OndaStamp.Show() -> bool
+static Onda.OndaStamp.Show(System.Windows.Forms.Control! control) -> bool
+static Onda.OndaStamp.ShowIn(Onda.OndaGrid! grid, string! field) -> void
+static Onda.OndaStamp.Stamped -> System.EventHandler<Onda.OndaStampEventArgs!>?
+static Onda.OndaStamp.Stamping -> System.EventHandler<Onda.OndaStampingEventArgs!>?

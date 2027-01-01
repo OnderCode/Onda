@@ -107,6 +107,7 @@ internal sealed partial class TrailEngine : IMessageFilter
         _records.Remove(root);
         if (record != null) _records.Add(root, new Box { Value = record });
         StickyEngine.RecordChanged(root);
+        StampEngine.RecordChanged(root);
     }
 
     public void Ignore(Control control)
